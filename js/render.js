@@ -765,6 +765,7 @@ function render(rdt) {
     }
     // gatlampor
     for (const lx of [2, 9, 16]) { const [sx, sy] = worldToScreen(lx, 12.2, 70), rr = 120 * z; const g = c.createRadialGradient(sx, sy + 40 * z, 0, sx, sy + 40 * z, rr); g.addColorStop(0, `rgba(255,220,150,${.35 * d / .55})`); g.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = g; c.fillRect(sx - rr, sy - rr + 40 * z, rr * 2, rr * 2); }
+    if (typeof cityGlow === 'function') cityGlow(c, z, d);
     c.restore();
   }
   drawWeather(c, rdt);
