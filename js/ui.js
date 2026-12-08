@@ -195,6 +195,8 @@ function phoneMenu() {
     <button id="ph-party"><span>🎉</span>Ha fest<small>300 kr · fem gäster</small></button>
     <button id="ph-job"><span>💼</span>Söka jobb<small>${s && s.job ? 'Byt karriär' : 'Se lediga jobb'}</small></button>
     <button id="ph-trip"><span>🧳</span>Planera en resa<small>Utflykter och semester</small></button>
+    <button id="ph-bank"><span>🏦</span>Banken<small>Spara, låna och flytta</small></button>
+    <button id="ph-scratch"><span>🎟️</span>Köp en skraplott<small>30 kr – chans att vinna 25 000</small></button>
     <button id="ph-pet"><span>🐾</span>Adoptera husdjur<small>${(G.pets || []).length ? (G.pets || []).length + ' av ' + PET_MAX + ' husdjur' : 'Hund eller katt'}</small></button>
     <button id="ph-clean"><span>🧹</span>Ring städhjälpen<small>250 kr · städar och vattnar</small></button>
     <button id="ph-bill"><span>🧾</span>Betala räkningar<small>${G.bills.length ? kr(G.bills.reduce((a, b) => a + b.amt, 0)) : 'Inga obetalda'}</small></button>
@@ -213,6 +215,8 @@ function phoneMenu() {
   $('#ph-clean').onclick = () => { if (!spend(250)) return; G.puddles = []; G.food = G.food.filter(f => !f.spoiled); for (const o of G.objs) if (o.water != null) o.water = 100; worldDirty = true; toast('Städhjälpen har gjort rent och vattnat växterna.', '🧹'); closeModal(); };
   $('#ph-bill').onclick = () => { payBills(); closeModal(); };
   $('#ph-pet').onclick = () => { closeModal(); adoptModal(); };
+  $('#ph-bank').onclick = () => bankModal();
+  $('#ph-scratch').onclick = () => scratchModal();
   $('#ph-trip').onclick = () => { UI.trav = null; travelModal(); };
 }
 function openJobPicker(s) {
@@ -382,6 +386,7 @@ function helpModal() {
   <p><b>📱 Telefonen:</b> Beställ pizza, bjud hem grannar, ha fest, sök jobb eller adoptera ett husdjur.</p>
   <p><b>🐾 Husdjur:</b> Hundar och katter har egna behov – mat, lek, energi och kärlek. Tryck på djuret för att klappa, leka, lära ut trick eller gå på promenad. Fyll matskålen så klarar de sig själva, och köp klösträd och leksaker under Inreda → Husdjur så busar de mindre.</p>
   <p><b>🧳 Resor:</b> Planera en dagsutflykt eller semester via telefonen. Välj vilka som följer med – barnvakt och djurpensionat ordnas vid behov. De som jobbar tar semester, och ni kommer hem med vykort, minnen och en souvenir.</p>
+  <p><b>🏦 Ekonomi:</b> I telefonen finns banken med sparkonto, fond och lån – och skraplotter för den som vill chansa. Lånet betalas av automatiskt varje dag, men går kontot för långt på minus kommer kronofogden. På jobbet kan det bli lönesamtal eller varsel, och den som blir av med jobbet får a-kassa en vecka. Via banken kan ni också flytta till ett nytt hus; möblerna hamnar i 📦 Förrådet i köpmenyn.</p>
   <p><b>❤️‍🩹 Hälsa:</b> Träning, god mat, sömn och renlighet ger bättre hälsa – och längre liv. Sjukdomar kan smitta. Vila, medicin från medicinskåpet eller ett besök på vårdcentralen hjälper. Tryck på din egen figur för att jogga eller gå till läkaren.</p>
   <p><b>🌳 Släkten:</b> Barn ärver utseende, egenskaper och talanger från sina föräldrar. När någon somnar in blir ett arvegods kvar i huset, och äldre kan skriva testamente. Följ släktträdet och krönikan i menyn – och tar familjen slut kan en släkting ärva huset.</p>
   <p><b>💼 Jobb och skola:</b> Figurerna åker själva när det är dags. Bra humör och rätt färdigheter ger befordran.</p>

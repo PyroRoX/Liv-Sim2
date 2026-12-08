@@ -693,7 +693,7 @@ function returnHome(s) {
   if (s.awayKind === 'work' || s.awayKind === 'school' || (typeof TRIPS !== 'undefined' && TRIPS[s.awayKind] && TRIPS[s.awayKind].car)) spawnCar(s.awayKind === 'work' ? 'car' : 'bus', null);
   if (s.awayKind === 'work' && s.job) {
     const C = CAREERS[s.job.c], eff = s.job.effort || 'normal';
-    const pay = Math.round(C.pay[s.job.lvl] * hrs * (1 + s.job.perf / 400));
+    const pay = Math.round(C.pay[s.job.lvl] * hrs * (1 + s.job.perf / 400) * (1 + (s.job.raise || 0)));
     earn(pay);
     let gain = (m > 40 ? 18 : m > 0 ? 11 : m > -30 ? 3 : -6) * (eff === 'hard' ? 1.5 : eff === 'lugn' ? .4 : 1);
     if (hasTrait(s, 'ambitios')) gain *= 1.3; if (hasRew(s, 'r_raket')) gain *= 1.4;

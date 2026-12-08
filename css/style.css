@@ -246,3 +246,20 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .pcimg span{font-size:64px;line-height:1}.pcimg b{font-family:Fredoka,sans-serif;font-size:24px}
 .pcbody{padding:10px 16px 14px}.pcwho{display:flex;gap:4px;margin-bottom:6px}.pcwho canvas{border-radius:50%;background:#efe7f7}
 .pcbody ul{margin:0;padding-left:18px}.pcbody li{margin:4px 0}
+/* ekonomi */
+.bank{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bcard{border:2px solid var(--line);border-radius:14px;padding:8px 10px;background:#fffdf6;display:flex;flex-direction:column;gap:4px}
+.bcard>span{font-size:13px;opacity:.85}.bcard>b{font-size:19px}.bcard small.up{color:#2e9b4f}.bcard small.down{color:#d2463a}
+.bcard .row{display:flex;flex-wrap:wrap;gap:4px}.bcard .row button{padding:5px 8px;font-size:12px}
+.bchart{display:flex;gap:6px;align-items:flex-end;height:96px;padding:4px 0;border-bottom:2px solid var(--line)}
+.bchart>div{flex:1;display:flex;gap:2px;align-items:flex-end;justify-content:center;position:relative;height:100%;padding-bottom:16px}
+.bchart small{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:11px}
+.bchart .bi,.bchart .bo{width:40%;border-radius:4px 4px 0 0;min-height:2px}.bchart .bi{background:#5fbf6f}.bchart .bo{background:#e2553f}
+.scratch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px auto;max-width:280px}
+.scratch button{aspect-ratio:1;font-size:34px;border-radius:14px;background:repeating-linear-gradient(45deg,#c9c9d4,#c9c9d4 6px,#b5b5c2 6px,#b5b5c2 12px)}
+.scratch button span{visibility:hidden}.scratch button.open{background:#fffdf6}.scratch button.open span{visibility:visible}
+.homes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.homes button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px;border-radius:14px}
+.homes button>span{font-size:26px}.homes button.on{background:#ffe9a8;outline:3px solid var(--line)}.homes .dd{opacity:.75;font-size:11px}
+.sub.warn{color:#d2463a;font-weight:700}
+@media (max-width:520px){.bank,.homes{grid-template-columns:1fr}}
