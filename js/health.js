@@ -216,7 +216,7 @@ Object.assign(DRAW, {
     if (UI.tab === 'behov' && s.stage !== 'bebis' && s.role === 'hh') {
       healthInit(s); const hv = s.health;
       const ill = s.ill ? `<span class="chip ill">${ILLS[s.ill.k].e} ${ILLS[s.ill.k].n} · ${Math.max(1, Math.ceil(s.ill.left / 60))} h kvar</span>` : '';
-      h = `<div class="hrow"><span>❤️‍🩹 Hälsa: <b>${healthWord(hv)}</b></span>${bar(hv, needCol(hv))}${ill}</div>` + h;
+      h = `<div class="hrow"><span>❤️‍🩹 Hälsa: <b>${healthWord(hv)}</b> <b class="nv" style="color:${shade(needCol(hv), -.3)}">${Math.round(hv)}</b></span>${bar(hv, needCol(hv))}${ill}</div>` + h;
     }
     return h;
   };

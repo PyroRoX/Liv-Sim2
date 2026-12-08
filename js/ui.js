@@ -79,10 +79,10 @@ function bar(v, col) { return `<span class="bar"><i style="width:${clamp(v, 0, 1
 const needCol = v => v > 60 ? '#5fbf6f' : v > 35 ? '#f6c84d' : v > 15 ? '#f2913f' : '#e2553f';
 function tabHtml(s) {
   if (s.stage === 'bebis' && UI.tab !== 'om') {
-    return `<div class="needs">${[['hunger', 'Mat', '🍼'], ['hygien', 'Blöja', '🧷'], ['socialt', 'Gos', '🤗'], ['energi', 'Sömn', '🌙']].map(([k, n, e]) => `<div class="need"><span>${e} ${n}</span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div><p class="sub">Klicka på spjälsängen med en vuxen eller tonåring för att ta hand om ${esc(s.name)}. ${s.name} växer upp om ${Math.max(0, Math.ceil(STAGES.bebis.days - s.age))} dagar.</p>`;
+    return `<div class="needs">${[['hunger', 'Mat', '🍼'], ['hygien', 'Blöja', '🧷'], ['socialt', 'Gos', '🤗'], ['energi', 'Sömn', '🌙']].map(([k, n, e]) => `<div class="need"><span>${e} ${n}<b class="nv" style="color:${shade(needCol(s.needs[k]), -.3)}">${Math.round(s.needs[k])}</b></span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div><p class="sub">Klicka på spjälsängen med en vuxen eller tonåring för att ta hand om ${esc(s.name)}. ${s.name} växer upp om ${Math.max(0, Math.ceil(STAGES.bebis.days - s.age))} dagar.</p>`;
   }
   switch (UI.tab) {
-    case 'behov': return `<div class="needs">${NEEDS.map(([k, n, e]) => `<div class="need"><span>${e} ${n}</span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div>`;
+    case 'behov': return `<div class="needs">${NEEDS.map(([k, n, e]) => `<div class="need"><span>${e} ${n}<b class="nv" style="color:${shade(needCol(s.needs[k]), -.3)}">${Math.round(s.needs[k])}</b></span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div>`;
     case 'humor': {
       const ms = s.moodlets.slice().sort((a, b) => MOODLETS[b.k].v - MOODLETS[a.k].v);
       return `<p><b>${(EMO[s.emo] || EMO.neutral)[1]} ${(EMO[s.emo] || EMO.neutral)[0]}</b> · humör ${s.mood > 0 ? '+' : ''}${s.mood}</p>` + (ms.length ? `<div class="mlist">${ms.map(m => { const M = MOODLETS[m.k]; return `<div class="ml ${M.v >= 0 ? 'pos' : 'neg'}"><b>${M.v > 0 ? '+' : ''}${M.v}</b> ${M.n}<small>${Math.max(1, Math.round((m.until - G.t) / 60))} h kvar</small></div>`; }).join('')}</div>` : `<p class="sub">Inga särskilda känslor just nu. Ge ${pron(s)} roliga upplevelser!</p>`);
@@ -347,6 +347,8 @@ function mainMenu() {
     <p class="sub">${st.bg === 'aktiv' ? 'Tiden står still när du stänger spelet.' : 'Familjen fortsätter leva även när spelet är stängt (upp till två veckor). Pausa spelet innan du går så står tiden still.'}</p>
     <div><span>Ljudeffekter</span><button id="s-sfx" class="tog ${AU.sfx ? 'on' : ''}">${AU.sfx ? 'På' : 'Av'}</button></div>
     <div><span>Musik</span><button id="s-mus" class="tog ${AU.music ? 'on' : ''}">${AU.music ? 'På' : 'Av'}</button></div>
+    <div><span>Version</span><button id="s-upd" class="tog on">🔄 Uppdatera spelet</button></div>
+    <p class="sub" id="s-ver">Kollar efter uppdateringar…</p>
     ${window.PWA ? `<div><span>Notiser</span><button id="s-not" class="tog ${st.notify ? 'on' : ''}">${st.notify ? 'På' : 'Av'}</button></div>` : ''}
   </div>
   ${window.PWA ? `<h3>☁️ Molnsparning</h3><p class="sub">Samma familj på alla enheter via din egen Firebase-databas. Se README för hur du skapar den.</p>
@@ -373,6 +375,8 @@ function mainMenu() {
   $('#s-sfx').onclick = () => { AU.sfx = !AU.sfx; saveAU(); ac(); sfx('click'); mainMenu(); };
   $('#s-mus').onclick = () => { AU.music = !AU.music; saveAU(); music(AU.music); mainMenu(); };
   const sn = $('#s-not'); if (sn) sn.onclick = async () => { await toggleNotify(); mainMenu(); };
+  $('#s-upd').onclick = () => updateGame();
+  checkUpdate();
   if (window.PWA) {
     $('#clon').onclick = () => { CL.url = $('#clurl').value.trim(); CL.code = $('#clcode').value.trim() || CL.code; if (!CL.on && !/^https:\/\/.+/.test(CL.url)) { cloudMsg('Fyll i adressen till databasen först.'); return; } CL.on = !CL.on; saveCL(); $('#clon').textContent = CL.on ? 'Molnsparning: på' : 'Slå på molnsparning'; $('#clon').classList.toggle('on', CL.on); if (CL.on) { cloudMsg('Ansluter…'); cloudPull(); } else cloudMsg('Molnsparning avstängd.'); };
     $('#clnow').onclick = () => { CL.url = $('#clurl').value.trim(); CL.code = $('#clcode').value.trim() || CL.code; saveCL(); save(); cloudPush(true); };
@@ -792,3 +796,29 @@ R.overlayWorld = c => {
     c.lineWidth = 6; c.strokeStyle = 'rgba(255,209,102,.9)'; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
   }
 };
+
+// ---- uppdatering ----------------------------------------------------------------------------------
+async function appVersions() {
+  let cur = null, latest = null;
+  try { cur = (await caches.keys()).filter(k => k.startsWith('livet2-')).sort((a, b) => parseInt(b.split('-v')[1]) - parseInt(a.split('-v')[1]))[0] || null; } catch (e) { }
+  try { const t = await (await fetch('sw.js?' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const C='([^']+)'/); latest = m && m[1]; } catch (e) { }
+  return { cur, latest };
+}
+async function checkUpdate() {
+  const el = $('#s-ver'); if (!el) return;
+  const { cur, latest } = await appVersions(); if (!$('#s-ver')) return;
+  const vn = v => v ? 'version ' + v.split('-v')[1] : 'okänd version';
+  el.textContent = !latest ? `Du kör ${vn(cur)}. Kunde inte kolla efter uppdateringar just nu (ingen anslutning?).`
+    : cur && cur !== latest ? `Ny ${vn(latest)} finns! Du kör ${vn(cur)}. Tryck på Uppdatera spelet.`
+    : `Du kör senaste ${vn(latest)}. Du kan ändå uppdatera om något verkar konstigt.`;
+  if (cur && latest && cur !== latest) $('#s-upd').classList.add('new');
+}
+async function updateGame() {
+  const b = $('#s-upd'); if (b) { b.disabled = true; b.textContent = '⏳ Uppdaterar…'; }
+  try { save(); } catch (e) { }
+  try { if (typeof cloudPush === 'function') cloudPush(true); } catch (e) { }
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { }
+  try { for (const k of await caches.keys()) if (k.startsWith('livet2-')) await caches.delete(k); } catch (e) { }
+  setTimeout(() => location.replace(location.pathname + '?v=' + Date.now()), 300);
+}
+if (/[?&]v=\d+/.test(location.search)) try { history.replaceState(null, '', location.pathname); } catch (e) { }

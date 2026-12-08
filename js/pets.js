@@ -514,7 +514,7 @@ function petInfo(p) {
   const ageTxt = `${petLabel(p)} · ${Math.floor(p.age + (p.stage === 'vuxen' ? PET_STAGES.unge.days : p.stage === 'senior' ? PET_STAGES.unge.days + PET_STAGES.vuxen.days : 0)) + 1} dagar gammal`;
   modal(`<h2>${K.e} ${esc(p.name)}</h2><div class="petinfo"><div class="pp" id="pip"></div><div><p class="sub">${ageTxt}</p>
     <p><b>${T.e} ${T.n}</b> – ${T.d}</p><p>${best ? `💛 Bästa vän: <b>${esc(best.name)}</b>` : 'Har inte hittat någon favorit än.'}</p></div></div>
-    <div class="needs">${PET_NEEDS.map(([k, nm, e]) => `<div class="need"><span>${e} ${nm}</span>${bar(p.needs[k], needCol(p.needs[k]))}</div>`).join('')}</div>
+    <div class="needs">${PET_NEEDS.map(([k, nm, e]) => `<div class="need"><span>${e} ${nm}<b class="nv" style="color:${shade(needCol(p.needs[k]), -.3)}">${Math.round(p.needs[k])}</b></span>${bar(p.needs[k], needCol(p.needs[k]))}</div>`).join('')}</div>
     <h3>🎓 Trick (${p.tricks}/5)</h3><p class="sub">${p.tricks ? TRICKS[p.kind].slice(0, p.tricks).join(' · ') : 'Inga trick än – lär ut några!'}</p>
     <div class="row"><input id="petname" value="${esc(p.name)}" maxlength="16"><button id="pren">Byt namn</button></div>
     <div class="row end"><button id="pgive" class="ghost">Lämna bort</button><button id="ok" class="primary">Stäng</button></div>`);
