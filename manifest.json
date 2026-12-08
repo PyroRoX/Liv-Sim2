@@ -1,0 +1,32 @@
+{
+ "name": "Liv_Sim 2",
+ "short_name": "Liv_Sim 2",
+ "description": "En modern Tamagotchi – ta hand om din människa genom ett helt liv och flera generationer.",
+ "lang": "sv",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f6efe4",
+ "theme_color": "#e2553f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
