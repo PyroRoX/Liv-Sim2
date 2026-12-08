@@ -174,7 +174,7 @@ function itAllowed(s, id, o) {
   if (I.special === 'baby') { const b = o && o.baby && simById(o.baby); if (!b) return false; }
   if (id === 'barn_skaffa') return isAdult(s) && s.role === 'hh' && partnersHere(s).length > 0;
   if (id === 'rakningar') return s.role === 'hh' && stageIdx(s) >= 2;
-  if (id === 'vattna') return o && o.water < 95;
+  if (id === 'vattna') return o && o.water < 55;
   if (s.role !== 'hh' && ['sova', 'rakningar', 'laga', 'grupp', 'jobb_sok', 'programmera', 'skriva', 'klader', 'barn_skaffa', 'b_mata', 'b_blojor', 'b_vagga', 'grilla', 'vattna', 'fyll_skal'].includes(id)) return false;
   if (id === 'fyll_skal') return stageIdx(s) >= 1 && (o ? (o.food || 0) < OBJ[o.t].bowl : true);
   return true;
@@ -240,6 +240,9 @@ function failAction(s, msg) {
   const a = s.cur; release(s); s.cur = null; s.pose = 'stand'; s.anim = null;
   if (a && a.exitPos) { s.x = a.exitPos[0]; s.y = a.exitPos[1]; }
   if (msg !== false && s.role === 'hh') bubble(s, msg || '❓', 3);
+  if (msg === '🚧' && s.role === 'hh' && a && a.obj != null && !(G.blockWarn > G.t)) {
+    const o = objById(a.obj); if (o) { G.blockWarn = G.t + 120; toast(`${s.name} kommer inte fram till ${OBJ[o.t].n.split(' ')[0].toLowerCase()} – något står i vägen.`, '🚧', s); }
+  }
   if (a && a.next === 'eat' && s.carry) { /* behåll tallriken */ }
 }
 function nextPhase(s, a) { a.pi++; a.t = 0; if (a.pi >= a.ph.length) finishAction(s, a); else startPhase(s, a); }
@@ -839,7 +842,7 @@ function autoChoose(s) {
       if (id === 'sova' && (s.needs.energi > 55 || (!isNight() && s.needs.energi > 30))) continue;
       if (id === 'sova' && isAdult(s) && D.kid) continue;
       if (id === 'sova' && isGuest) continue;
-      if (id.startsWith('tupplur') && s.needs.energi > 40) continue;
+      if (id.startsWith('tupplur') && (s.needs.energi > 35 || (isNight() && s.needs.energi <= 55))) continue;
       if (id === 'toa' && s.needs.blasa > 65) continue;
       if (id === 'dusch' && s.needs.hygien > 70) continue;
       if (D.use && chooseSlot(s, o) == null && !['tv', 'tvspel', 'las', 'las_kok'].includes(id)) continue;
@@ -848,7 +851,7 @@ function autoChoose(s) {
       for (const k in eff) if (eff[k] > 0) sc += wN(s.needs[k]) * Math.min(100 - s.needs[k], eff[k] * dur);
       if (id === 'sova') sc += wN(s.needs.energi) * 120;
       if (I.skill) sc += 6 + (s.asp === 'kunskap' ? 6 : 0);
-      if (id === 'vattna') sc = 25;
+      if (id === 'vattna') sc = 15 + (55 - o.water);
       if (id === 'fyll_skal') sc = bowlScore(s, o);
       if (I.score) sc = I.score(s, o);
       if (id === 'rakningar') { const tot = G.bills.reduce((a, b) => a + b.amt, 0); sc = G.bills.length && G.money >= tot && (G.bills.length >= 2 || (typeof QUIET !== 'undefined' && QUIET)) ? 40 + 20 * G.bills.length : 0; }
@@ -1135,7 +1138,7 @@ function passAway(s) {
   toast(`${s.name} har somnat in fridfullt. Vila i frid.`, '🕊️'); notify(`${s.name} har somnat in.`);
   for (const o of hh()) if (o !== s) addMood(o, 'sorg');
   // gravsten på tomten
-  for (let tries = 0; tries < 80; tries++) { const x = 1 + rnd(W - 2), y = 1 + rnd(LOT_H - 2); if (roomAt(x, y) === 0 && canPlace('stenhog', x, y, 0).ok) { addObj('stenhog', x, y, 0, 0, { who: s.name + ' ' + s.sur }); break; } }
+  for (let tries = 0; tries < 80; tries++) { const x = 1 + rnd(W - 2), y = 1 + rnd(LOT_H - 2); if (roomAt(x, y) === 0 && canPlace('stenhog', x, y, 0).ok) { const g = addObj('stenhog', x, y, 0, 0, { who: s.name + ' ' + s.sur }); if (blocksOthers(g) || doorBlocked()) { removeObj(g); rebuildWorld(); continue; } break; } }
   clearQueue(s); despawn(s);
   G.graves = (G.graves || 0) + 1;
   { const heir = hh().find(o => isAdult(o)) || hh()[0]; if (heir && typeof evFire === 'function') evFire('avsked', heir, { dname: s.name }); }
@@ -1146,8 +1149,16 @@ function autoPlace(t, pref, indoor = true) {
   const cand = [];
   for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if ((roomAt(x, y) > 0) === indoor) for (let r = 0; r < 4; r++) if (canPlace(t, x, y, r).ok) cand.push([Math.hypot(x - pref[0], y - pref[1]), x, y, r]);
   cand.sort((a, b) => a[0] - b[0]);
-  const ok = cand.find(([, x, y, r]) => { const tmp = { t, x, y, r }; return (OBJ[t].use || [{ a: [.5, 1.5] }]).some(sl => slotAccess(tmp, sl).some(([ax, ay]) => inLot(ax, ay) && !OCC[ay][ax] && !objTiles(tmp).some(([p, q]) => p === ax && q === ay))); });
-  if (!ok) return null; const o = addObj(t, ok[1], ok[2], ok[3]); if (typeof shoveSims === 'function') shoveSims(o); return o;
+  const fits = ([, x, y, r]) => { const tmp = { t, x, y, r }; return (OBJ[t].use || [{ a: [.5, 1.5] }]).some(sl => slotAccess(tmp, sl).some(([ax, ay]) => inLot(ax, ay) && !OCC[ay][ax] && !objTiles(tmp).some(([p, q]) => p === ax && q === ay))); };
+  let tries = 0;
+  for (const c of cand) {
+    if (!fits(c)) continue; if (++tries > 40) break;
+    const o = addObj(t, c[1], c[2], c[3]); rebuildWorld();
+    // får inte stänga vägen till toa, dusch, kyl osv.
+    if (blocksOthers(o) || (OBJ[t].use && !objReach(reachMap(), o))) { removeObj(o); rebuildWorld(); continue; }
+    if (typeof shoveSims === 'function') shoveSims(o); return o;
+  }
+  return null;
 }
 function deliverBaby() {
   const [p1, p2] = G.stork.p.map(simById); G.stork = null;

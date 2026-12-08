@@ -276,7 +276,7 @@ function petPassAway(p) {
   G.pets = G.pets.filter(q => q !== p);
   logEv(`${p.name} somnade in efter ett långt och lyckligt liv.`); toast(`${p.name} har somnat in efter ett långt och lyckligt liv. 🕊️`, '🐾'); notify(`${p.name} har somnat in.`);
   for (const s of hh()) addMood(s, 'djur_sorg');
-  for (let tries = 0; tries < 80; tries++) { const x = 1 + rnd(W - 2), y = 1 + rnd(LOT_H - 2); if (roomAt(x, y) === 0 && canPlace('stenhog', x, y, 0).ok) { addObj('stenhog', x, y, 0, 0, { who: p.name + ' 🐾' }); break; } }
+  for (let tries = 0; tries < 80; tries++) { const x = 1 + rnd(W - 2), y = 1 + rnd(LOT_H - 2); if (roomAt(x, y) === 0 && canPlace('stenhog', x, y, 0).ok) { const g = addObj('stenhog', x, y, 0, 0, { who: p.name + ' 🐾' }); if (blocksOthers(g) || doorBlocked()) { removeObj(g); rebuildWorld(); continue; } break; } }
 }
 
 // ---- familjen och djuren -------------------------------------------------------------------

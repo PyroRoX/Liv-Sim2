@@ -70,7 +70,7 @@ function placeTrophy(s, tier, label) {
   for (const [, x, y, r] of cand.slice(0, 30)) {
     if (Math.hypot(x - d[0], y - d[1]) < 2.2) continue;
     const o = addObj('pokal', x, y, r, tier, { label, who: s.name }); rebuildWorld();
-    if (findPath(d[0], d[1], slotAccess(o, OBJ.pokal.use[0]))) return o;
+    if (findPath(d[0], d[1], slotAccess(o, OBJ.pokal.use[0])) && !blocksOthers(o)) return o;
     removeObj(o); rebuildWorld();
   }
   (G.inv = G.inv || []).push({ t: 'pokal', c: tier, extra: { label, who: s.name } });

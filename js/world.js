@@ -259,3 +259,40 @@ function lotValue() {
   for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { if (G.lot.floor[y][x] >= 0) v += 30; if (G.lot.hw[y][x]) v += 40; if (G.lot.vw[y][x]) v += 40; }
   return v;
 }
+
+// ---- framkomlighet: får ett nytt föremål stänga vägen till andra? ----------------------
+function reachMap() {
+  if (worldDirty) rebuildWorld();
+  const N = W * (SIDEWALK + 1), seen = new Uint8Array(N);
+  const st = []; for (let x = 0; x < W; x++) st.push([x, SIDEWALK]); // trottoaren nås alltid
+  const q = [];
+  for (const [x, y] of st) if (inWalk(x, y) && !OCC[y][x]) { seen[y * W + x] = 1; q.push([x, y]); }
+  while (q.length) {
+    const [x, y] = q.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy; if (!inWalk(nx, ny) || OCC[ny][nx] || seen[ny * W + nx] || edgeBlocked(x, y, nx, ny)) continue;
+      seen[ny * W + nx] = 1; q.push([nx, ny]);
+    }
+  }
+  return seen;
+}
+function objReach(map, o) {
+  const D = OBJ[o.t]; if (!D || !D.use || !D.use.length) return true;
+  return D.use.some(sl => slotAccess(o, sl).some(([x, y]) => inWalk(x, y) && map[y * W + x]));
+}
+// sant om föremålet o (redan utställt) gör att något annat föremål inte längre går att nå
+function blocksOthers(o) {
+  rebuildWorld();
+  const withO = reachMap();
+  const tiles = objTiles(o).filter(([x, y]) => inWalk(x, y) && OCC[y][x] === o.id);
+  for (const [x, y] of tiles) OCC[y][x] = 0;
+  const without = reachMap();
+  for (const [x, y] of tiles) OCC[y][x] = o.id;
+  return G.objs.some(p => p !== o && OBJ[p.t].use && objReach(without, p) && !objReach(withO, p));
+}
+// går ytterdörren att nå från trottoaren?
+function doorBlocked() {
+  if (typeof frontDoor !== 'function') return false;
+  const m = reachMap(), [x, y] = frontDoor();
+  return !(m[y * W + x] || (y > 0 && m[(y - 1) * W + x]));
+}

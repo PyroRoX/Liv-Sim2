@@ -122,7 +122,7 @@ function placeSouvenir(near) {
   for (const [, x, y, r] of cand.slice(0, 30)) {
     if (Math.hypot(x - d[0], y - d[1]) < 2.2) continue;
     const o = addObj('souvenir', x, y, r); rebuildWorld();
-    if (findPath(d[0], d[1], slotAccess(o, OBJ.souvenir.use[0]))) return o;
+    if (findPath(d[0], d[1], slotAccess(o, OBJ.souvenir.use[0])) && !blocksOthers(o)) return o;
     removeObj(o); rebuildWorld();
   }
   return null;

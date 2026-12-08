@@ -110,7 +110,7 @@ function placeHeirloom(s, who) { // en plats inomhus som går att nå och inte s
     const tmp = { t: 'arvegods', x, y, r }, acc = slotAccess(tmp, OBJ.arvegods.use[0]);
     const o = addObj('arvegods', x, y, r); rebuildWorld();
     const ok = (!who || findPath(who.x, who.y, acc)) && findPath(door[0], door[1], [[Math.floor(s.x), Math.floor(s.y)], ...acc]);
-    if (ok) { if (typeof shoveSims === 'function') shoveSims(o); return o; }
+    if (ok && !blocksOthers(o)) { if (typeof shoveSims === 'function') shoveSims(o); return o; }
     removeObj(o); rebuildWorld();
   }
   return null;

@@ -81,7 +81,7 @@ const EVENTS = {
     opts: [
       { n: 'Ring en rörmokare', hint: '1 200 kr', w: s => 2 + T(s, 'prydlig'), fn: s => { spend(1200, false); return 'Rörmokaren fixade det på en kvart. Dyr kvart.'; } },
       { n: 'Fixa det själv', hint: 'logik', w: s => 1 + s.skills.logik * .5 + T(s, 'genialisk') * 2 - T(s, 'klantig') * 2,
-        fn: s => { const ok = Math.random() < .3 + s.skills.logik * .07 - T(s, 'klantig') * .2; if (ok) { levelUp(s, 'logik'); addMood(s, 'stolt'); return `${s.name} lagade röret med silvertejp och list. Det håller!`; } spend(2200, false); G.puddles.push({ x: 5, y: 3 }, { x: 6, y: 3 }); worldDirty = true; addMood(s, 'olycka'); return 'Oj. Det blev mycket värre. Rörmokaren fick komma ändå – 2 200 kr.'; } }
+        fn: s => { const ok = Math.random() < .3 + s.skills.logik * .07 - T(s, 'klantig') * .2; if (ok) { levelUp(s, 'logik'); addMood(s, 'stolt'); return `${s.name} lagade röret med silvertejp och list. Det håller!`; } spend(2200, false); leakPuddles(); worldDirty = true; addMood(s, 'olycka'); return 'Oj. Det blev mycket värre. Rörmokaren fick komma ändå – 2 200 kr.'; } }
     ]
   },
   investera: {
@@ -291,3 +291,12 @@ function evPump() {
   const e = evState().q.find(x => !(x.snooze > G.t)); if (e) evShow(e);
 }
 function evCount() { return G && G.ev ? G.ev.q.length : 0; }
+
+// vattenpölar vid badrummets möbler (på rutor man kan gå på)
+function leakPuddles() {
+  const wet = G.objs.filter(o => ['toa', 'dusch', 'badkar', 'handfat'].some(k => o.t.startsWith(k)));
+  const tiles = [];
+  for (const o of wet) for (const [x, y] of aroundTiles(o)) if (inWalk(x, y) && !OCC[y][x] && !G.puddles.some(p => p.x === x && p.y === y)) tiles.push([x, y]);
+  for (const [x, y] of tiles.sort(() => Math.random() - .5).slice(0, 2)) G.puddles.push({ x, y });
+  worldDirty = true;
+}
