@@ -119,17 +119,17 @@ Object.assign(EVENTS, {
     t: 'Lönesamtal', w: 1.4, cd: 7, who: s => s.job && s.job.perf >= 55,
     text: s => `Chefen vill ha ett lönesamtal med ${s.name}. Hur ska ${pron(s)} lägga upp det?`,
     opts: [
-      { n: 'Kräva rejält mer', w: s => 1 + T(s, 'ambitios') * 3 + s.skills.charm * .3, fn: s => { const p = .25 + s.skills.charm * .06 + s.job.perf / 400; if (Math.random() < p) { s.job.raise = Math.min(.6, (s.job.raise || 0) + .15); addMood(s, 'lonehojning'); return `Chefen gick med på det! ${s.name} får 15 % mer i lön från och med nu.`; } addMood(s, 'avvisad'); s.job.perf = clamp(s.job.perf - 8, 0, 100); return 'Chefen höjde på ögonbrynen och sa nej. Stämningen blev lite stel.'; } },
-      { n: 'Be om en liten höjning', w: s => 2 + T(s, 'glad'), fn: s => { if (Math.random() < .6 + s.job.perf / 500) { s.job.raise = Math.min(.6, (s.job.raise || 0) + .06); addMood(s, 'lonehojning', .6); return `${s.name} fick 6 % mer i lön. Bra jobbat!`; } return 'Inte just nu, sa chefen – men kanske nästa gång.'; } },
-      { n: 'Vara nöjd som det är', w: s => 1 + T(s, 'lat', 'enstoring') * 2, fn: s => { s.job.perf = clamp(s.job.perf + 5, 0, 100); return 'Chefen uppskattade lojaliteten.'; } }
+      { n: 'Kräva rejält mer', w: s => 1 + T(s, 'ambitios') * 3 + s.skills.charm * .3, fn: s => { if (!s.job) return 'Det spelar ingen roll längre – jobbet är redan borta.'; const p = .25 + s.skills.charm * .06 + s.job.perf / 400; if (Math.random() < p) { s.job.raise = Math.min(.6, (s.job.raise || 0) + .15); addMood(s, 'lonehojning'); return `Chefen gick med på det! ${s.name} får 15 % mer i lön från och med nu.`; } addMood(s, 'avvisad'); s.job.perf = clamp(s.job.perf - 8, 0, 100); return 'Chefen höjde på ögonbrynen och sa nej. Stämningen blev lite stel.'; } },
+      { n: 'Be om en liten höjning', w: s => 2 + T(s, 'glad'), fn: s => { if (!s.job) return 'Det spelar ingen roll längre – jobbet är redan borta.'; if (Math.random() < .6 + s.job.perf / 500) { s.job.raise = Math.min(.6, (s.job.raise || 0) + .06); addMood(s, 'lonehojning', .6); return `${s.name} fick 6 % mer i lön. Bra jobbat!`; } return 'Inte just nu, sa chefen – men kanske nästa gång.'; } },
+      { n: 'Vara nöjd som det är', w: s => 1 + T(s, 'lat', 'enstoring') * 2, fn: s => { if (!s.job) return 'Det spelar ingen roll längre – jobbet är redan borta.'; s.job.perf = clamp(s.job.perf + 5, 0, 100); return 'Chefen uppskattade lojaliteten.'; } }
     ]
   },
   varsel: {
     t: 'Varsel på jobbet', w: .8, cd: 12, who: s => s.job && s.job.perf < 65,
     text: s => `Företaget måste spara pengar och ${s.name} är en av dem som kan bli av med jobbet.`,
     opts: [
-      { n: 'Kämpa för att få stanna', w: s => 2 + T(s, 'ambitios') * 3, fn: s => { if (Math.random() < .55 + s.job.perf / 300) { s.job.perf = clamp(s.job.perf + 10, 0, 100); return `${s.name} visade vad ${pron(s)} går för och fick behålla jobbet!`; } return jobLoss(s, 'Det räckte tyvärr inte.'); } },
-      { n: 'Ta avgångsvederlaget', w: s => 1 + T(s, 'lat') * 2, fn: s => { const C = CAREERS[s.job.c], v = Math.round(C.pay[s.job.lvl] * C.hrs * 5); earn(v); return jobLoss(s, `${s.name} tog emot ${kr(v)} i avgångsvederlag.`); } }
+      { n: 'Kämpa för att få stanna', w: s => 2 + T(s, 'ambitios') * 3, fn: s => { if (!s.job) return 'Det spelar ingen roll längre – jobbet är redan borta.'; if (Math.random() < .55 + s.job.perf / 300) { s.job.perf = clamp(s.job.perf + 10, 0, 100); return `${s.name} visade vad ${pron(s)} går för och fick behålla jobbet!`; } return jobLoss(s, 'Det räckte tyvärr inte.'); } },
+      { n: 'Ta avgångsvederlaget', w: s => 1 + T(s, 'lat') * 2, fn: s => { if (!s.job) return 'Det spelar ingen roll längre – jobbet är redan borta.'; const C = CAREERS[s.job.c], v = Math.round(C.pay[s.job.lvl] * C.hrs * 5); earn(v); return jobLoss(s, `${s.name} tog emot ${kr(v)} i avgångsvederlag.`); } }
     ]
   }
 });

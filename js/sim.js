@@ -323,6 +323,7 @@ function buildPhases(s, a) {
   if (a.k === 'social') return socialPhases(s, a);
   if (a.k === 'trip') return typeof tripPhases === 'function' ? tripPhases(s, a) : null;
   if (a.k === 'pet') return typeof petPhases === 'function' ? petPhases(s, a) : null;
+  if (a.k === 'call') return typeof callPhases === 'function' ? callPhases(s, a) : null;
   if (a.k === 'eat') return eatPhases(s, a);
   if (a.k === 'serving') return servingPhases(s, a);
   if (a.k === 'work' || a.k === 'school') return commutePhases(s, a);
@@ -877,6 +878,7 @@ function autoChoose(s) {
   }
   if (typeof petOptions === 'function') petOptions(s, opts, isGuest);
   if (typeof healthOptions === 'function' && !isGuest) healthOptions(s, opts);
+  if (typeof socialOptions === 'function' && !isGuest) socialOptions(s, opts);
   // städa
   if (!isGuest && stageIdx(s) >= 2) {
     for (const p of G.puddles) opts.push({ sc: hasTrait(s, 'prydlig') ? 30 : hasTrait(s, 'slarvig') ? 2 : 10, a: A.mop(p) });

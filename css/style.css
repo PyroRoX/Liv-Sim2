@@ -263,3 +263,20 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .homes button>span{font-size:26px}.homes button.on{background:#ffe9a8;outline:3px solid var(--line)}.homes .dd{opacity:.75;font-size:11px}
 .sub.warn{color:#d2463a;font-weight:700}
 @media (max-width:520px){.bank,.homes{grid-template-columns:1fr}}
+/* grannskap */
+.chips.tabs{margin-bottom:8px}
+.nbs{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;padding-right:4px}
+.nb{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;padding:5px 8px;background:#fffdf6}
+.nb.unk{opacity:.7;background:#f3f0e8}.nb .rp{flex:none}
+.nbi{flex:1;min-width:0;display:flex;flex-direction:column}.nbi small{font-size:11px;opacity:.8}.nbi .rl{font-weight:700;opacity:1}
+.fbar{position:relative;height:6px;background:#e7e2d6;border-radius:3px;margin:3px 0;overflow:hidden}
+.fbar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line);opacity:.4}.fbar span{position:absolute;top:0;bottom:0;border-radius:3px}
+.nba{display:flex;gap:4px}.nba button{padding:6px 8px;font-size:16px}
+.news{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto}
+.news>div{display:flex;gap:8px;align-items:flex-start;border-bottom:1px dashed #d7d0c0;padding:4px 0}.news span{font-size:22px}.news p{flex:1;margin:0}.news small{opacity:.6;white-space:nowrap}
+.ptypes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ptypes button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:14px}.ptypes button>span{font-size:26px}
+.ptypes button.on{background:#ffe9a8;outline:3px solid var(--line)}
+.pguests{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;max-height:34vh;overflow:auto}
+.pguests button{display:flex;flex-direction:column;align-items:center;padding:6px;border-radius:12px;font-size:12px}.pguests button.on{background:#d6f2d6;outline:3px solid #5fbf6f}
+.pguests small{opacity:.7}

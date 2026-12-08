@@ -21,7 +21,7 @@ function tripPhases(s, a) {
 function tripHome(s) { // från returnHome
   const T = TRIPS[s.awayKind]; if (T && T.home) T.home(s, s.trip); s.trip = null;
 }
-const tripWhere = s => s.awayKind === 'work' ? 'på jobbet' : s.awayKind === 'school' ? 'i skolan' : s.awayKind === 'promenad' ? 'ute på promenad' : (TRIPS[s.awayKind] && TRIPS[s.awayKind].where) || 'borta';
+const tripWhere = s => s.awayKind === 'work' ? 'på jobbet' : s.awayKind === 'school' ? 'i skolan' : s.awayKind === 'promenad' ? 'ute på promenad' : (TRIPS[s.awayKind] && (typeof TRIPS[s.awayKind].where === 'function' ? TRIPS[s.awayKind].where(s) : TRIPS[s.awayKind].where)) || 'borta';
 
 // ---- data -----------------------------------------------------------------------------------------
 const ILLS = {

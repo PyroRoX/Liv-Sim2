@@ -189,10 +189,11 @@ function phoneMenu() {
   const s = selSim();
   const known = G.npcs.filter(n => G.rels[relKey(s.id, n.id)]?.met && !G.sims.some(x => x.id === n.id));
   modal(`<h2>📱 Telefonen</h2><div class="phone">
+    <button id="ph-hood"><span>🏘️</span>Grannskapet<small>Grannar, samtal och grannskapsbladet</small></button>
     <button id="ph-pizza"><span>🍕</span>Beställ pizza<small>150 kr · kommer om en stund</small></button>
     <button id="ph-inv"><span>🏠</span>Bjud hem någon<small>${known.length ? known.length + ' bekanta' : 'Hälsa på grannar först'}</small></button>
     <button id="ph-new"><span>👋</span>Bjud hem en ny granne<small>Lär känna grannskapet</small></button>
-    <button id="ph-party"><span>🎉</span>Ha fest<small>300 kr · fem gäster</small></button>
+    <button id="ph-party"><span>🎉</span>Ordna fest<small>Middag, fest eller grillfest</small></button>
     <button id="ph-job"><span>💼</span>Söka jobb<small>${s && s.job ? 'Byt karriär' : 'Se lediga jobb'}</small></button>
     <button id="ph-trip"><span>🧳</span>Planera en resa<small>Utflykter och semester</small></button>
     <button id="ph-bank"><span>🏦</span>Banken<small>Spara, låna och flytta</small></button>
@@ -210,7 +211,8 @@ function phoneMenu() {
     $$('#phx [data-n]').forEach(b => b.onclick = () => { const n = G.npcs.find(x => x.id === +b.dataset.n); inviteNpc(n, 25 + rnd(20)); toast(`${n.name} kommer över om en liten stund.`, '📞'); closeModal(); });
   };
   $('#ph-new').onclick = () => { const pool = G.npcs.filter(n => !G.rels[relKey(s.id, n.id)]?.met && !G.sims.some(x => x.id === n.id)); const n = pick(pool.length ? pool : G.npcs.filter(n => !G.sims.some(x => x.id === n.id))); if (!n) return; inviteNpc(n, 30); toast(`En granne, ${n.name}, kommer över för att säga hej.`, '📞'); closeModal(); };
-  $('#ph-party').onclick = () => { if (!spend(300)) return; const pool = G.npcs.filter(n => !G.sims.some(x => x.id === n.id)).sort(() => Math.random() - .5).slice(0, 5); pool.forEach((n, i) => { G.arrivals.push({ id: n.id, at: G.t + 30 + i * 12, party: 1 }); }); emit(s, 'invite', {}); toast('Festen är igång! Gästerna kommer snart. 🎉', '🎉'); logEv('Familjen ' + G.name + ' höll fest.'); closeModal(); };
+  $('#ph-party').onclick = () => partyModal();
+  $('#ph-hood').onclick = () => hoodModal();
   $('#ph-job').onclick = () => { closeModal(); openJobPicker(s); };
   $('#ph-clean').onclick = () => { if (!spend(250)) return; G.puddles = []; G.food = G.food.filter(f => !f.spoiled); for (const o of G.objs) if (o.water != null) o.water = 100; worldDirty = true; toast('Städhjälpen har gjort rent och vattnat växterna.', '🧹'); closeModal(); };
   $('#ph-bill').onclick = () => { payBills(); closeModal(); };
@@ -333,7 +335,7 @@ function mainMenu() {
   const AG = { av: 'Av', kort: 'Snabbt', normal: 'Normalt', lang: 'Långsamt' }, WM = { kap: 'Genomskurna', upp: 'Uppe', ned: 'Nere' };
   modal(`<h2>☰ Meny</h2>
   <div class="menu">
-    <button id="m-save">💾 Spara nu</button><button id="m-slots">🗂️ Sparplatser och sparfiler</button><button id="m-log">📖 Familjens dagbok</button><button id="m-tree">🌳 Släktträd och krönika</button><button id="m-help">❓ Så spelar du</button>
+    <button id="m-save">💾 Spara nu</button><button id="m-slots">🗂️ Sparplatser och sparfiler</button><button id="m-log">📖 Familjens dagbok</button><button id="m-tree">🌳 Släktträd och krönika</button><button id="m-hood">🏘️ Grannskapet</button><button id="m-help">❓ Så spelar du</button>
   </div>
   <h3>Inställningar</h3>
   <div class="settings">
@@ -358,6 +360,7 @@ function mainMenu() {
   $('#m-slots').onclick = slotModal;
   $('#m-log').onclick = logModal;
   $('#m-tree').onclick = () => treeModal();
+  $('#m-hood').onclick = () => hoodModal();
   $('#m-help').onclick = helpModal;
   $('#s-fw').onclick = () => { st.fw = !st.fw; mainMenu(); };
   $('#s-age').onclick = () => { const L = ['normal', 'lang', 'kort', 'av']; st.aging = L[(L.indexOf(st.aging) + 1) % 4]; mainMenu(); };
@@ -387,6 +390,7 @@ function helpModal() {
   <p><b>🐾 Husdjur:</b> Hundar och katter har egna behov – mat, lek, energi och kärlek. Tryck på djuret för att klappa, leka, lära ut trick eller gå på promenad. Fyll matskålen så klarar de sig själva, och köp klösträd och leksaker under Inreda → Husdjur så busar de mindre.</p>
   <p><b>🧳 Resor:</b> Planera en dagsutflykt eller semester via telefonen. Välj vilka som följer med – barnvakt och djurpensionat ordnas vid behov. De som jobbar tar semester, och ni kommer hem med vykort, minnen och en souvenir.</p>
   <p><b>🏦 Ekonomi:</b> I telefonen finns banken med sparkonto, fond och lån – och skraplotter för den som vill chansa. Lånet betalas av automatiskt varje dag, men går kontot för långt på minus kommer kronofogden. På jobbet kan det bli lönesamtal eller varsel, och den som blir av med jobbet får a-kassa en vecka. Via banken kan ni också flytta till ett nytt hus; möblerna hamnar i 📦 Förrådet i köpmenyn.</p>
+  <p><b>🏘️ Grannskap:</b> I telefonen finns Grannskapet. Där ser du alla grannar och hur väl ni känner dem, och kan ringa, bjuda hem eller gå och hälsa på vänner. Ordna middag, fest eller grillfest – festen får betyg efter hur roligt gästerna har det, och musik och mat hjälper. Grannar knackar på, vill låna saker, bjuder på fest eller ställer till med fejder. I Grannskapsbladet kan du följa grannarnas liv: de blir kära, gifter sig, får barn, flyttar in och åldras.</p>
   <p><b>❤️‍🩹 Hälsa:</b> Träning, god mat, sömn och renlighet ger bättre hälsa – och längre liv. Sjukdomar kan smitta. Vila, medicin från medicinskåpet eller ett besök på vårdcentralen hjälper. Tryck på din egen figur för att jogga eller gå till läkaren.</p>
   <p><b>🌳 Släkten:</b> Barn ärver utseende, egenskaper och talanger från sina föräldrar. När någon somnar in blir ett arvegods kvar i huset, och äldre kan skriva testamente. Följ släktträdet och krönikan i menyn – och tar familjen slut kan en släkting ärva huset.</p>
   <p><b>💼 Jobb och skola:</b> Figurerna åker själva när det är dags. Bra humör och rätt färdigheter ger befordran.</p>
