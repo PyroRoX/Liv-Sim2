@@ -228,3 +228,21 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px}
 .hrow .bar{flex:1;min-width:90px}
 .chip.ill{background:#fde0db;color:#b23a26;font-size:12px}
+/* resor */
+.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:60vh;overflow:auto;padding:2px}
+.dest{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px;border-radius:16px;background:linear-gradient(160deg,var(--g1),var(--g2));min-height:132px}
+.dest .de{font-size:34px;line-height:1.1}.dest b{font-size:16px}.dest small{font-size:12px;font-weight:700;color:var(--line)}
+.dest small.dd{font-weight:600;opacity:.8}.dest:disabled{filter:grayscale(.8);opacity:.6}
+.tpick{display:flex;flex-wrap:wrap;gap:8px}
+.tpick button{display:flex;flex-direction:column;align-items:center;gap:2px;width:96px;padding:6px 4px;border-radius:14px;opacity:.6}
+.tpick button.on{opacity:1;background:#ffe08a}.tpick button:disabled{opacity:.35}
+.tpick .rp{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#efe7f7}.tpick small{font-size:11px;color:var(--mute)}
+.tsum{margin:12px 0 4px;border:2.5px solid var(--line);border-radius:14px;padding:8px 12px;background:#fff}
+.tsum>div{display:flex;justify-content:space-between;padding:2px 0}.tsum .tot{border-top:2px dashed #d9cfe6;margin-top:4px;padding-top:6px;font-size:16px}
+.sub.warn{color:#b23a26}
+.mbox.pcard{width:min(520px,100%)}
+.postcard{border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#fffdf6;transform:rotate(-1deg);box-shadow:0 5px 0 var(--line)}
+.pcimg{background:linear-gradient(160deg,var(--g1),var(--g2));padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pcimg span{font-size:64px;line-height:1}.pcimg b{font-family:Fredoka,sans-serif;font-size:24px}
+.pcbody{padding:10px 16px 14px}.pcwho{display:flex;gap:4px;margin-bottom:6px}.pcwho canvas{border-radius:50%;background:#efe7f7}
+.pcbody ul{margin:0;padding-left:18px}.pcbody li{margin:4px 0}

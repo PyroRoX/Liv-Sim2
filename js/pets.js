@@ -110,6 +110,7 @@ function petGo(p, goals, opt) {
 }
 function tickPet(p, dt) {
   if (p.state === 'away') {
+    if (p.pension) { if (G.t < p.pension) { for (const k in p.needs) p.needs[k] = Math.max(p.needs[k], 70); return; } p.pension = 0; const d = frontDoor(); p.state = 'here'; p.x = d[0] + .5; p.y = d[1] - .5; return; }
     const w = simById(p.walker);
     if (!w || w.state !== 'away') { p.state = 'here'; p.walker = null; p.x = w ? w.x + .6 : 9.5; p.y = w ? w.y : SIDEWALK + .5; p.act = null; p.path = null; }
     return;

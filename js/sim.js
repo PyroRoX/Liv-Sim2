@@ -722,9 +722,11 @@ function returnHome(s) {
     if (s.school.perf >= 80) addMood(s, 'skolbra');
     toast(`${s.name} är hemma från skolan. Betyg: ${grade(s.school.perf)}`, '🎒', s);
   }
+  if (!(typeof TRIPS !== 'undefined' && TRIPS[s.awayKind] && TRIPS[s.awayKind].fresh && s.awayKind !== null && hrs > 12)) {
   s.needs.hunger = clamp(s.needs.hunger - hrs * 3, 5, 100); s.needs.energi = clamp(s.needs.energi - hrs * 4, 5, 100);
   s.needs.hygien = clamp(s.needs.hygien - hrs * 3, 5, 100); s.needs.noje = clamp(s.needs.noje - hrs * 3, 5, 100);
   s.needs.socialt = clamp(s.needs.socialt + 15, 0, 100); s.needs.blasa = clamp(s.needs.blasa - 10, 35, 100);
+  }
   s.awayKind = null; s.awayUntil = null;
   const door = frontDoor(); queue(s, A.go(door[0], door[1]));
 }

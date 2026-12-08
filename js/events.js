@@ -273,7 +273,7 @@ function evShow(e) {
   modal(`<div class="evc">${img ? `<img class="evimg" src="img/ev-${img}.webp" alt="">` : ''}
     <div class="evhead"><div class="evport" id="evport"></div><div><h2>${esc(tt)}</h2><small class="sub">${esc(s.name)} · ${STAGES[s.stage].n}</small></div></div>
     <p>${esc(E.text(s, e.x))}</p>
-    <div class="evopts">${opts.map(o => `<button data-o="${o.i}" ${o.okNow ? '' : 'disabled'}><b>${esc(o.n)}</b>${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</button>`).join('')}</div>
+    <div class="evopts">${opts.map(o => `<button data-o="${o.i}" ${o.okNow ? '' : 'disabled'}><b>${esc(o.n)}</b>${o.hint ? `<small>${esc(evVal(o.hint, s, e.x))}</small>` : ''}</button>`).join('')}</div>
     <div class="row evfoot"><small class="sub">Om du inte väljer bestämmer ${esc(s.name)} själv om ${left} h.</small><button id="ev-later" class="ghost">Senare</button><button id="ev-auto" class="ghost">🤔 Låt ${esc(s.name)} välja</button></div></div>`, 'evmodal');
   const pp = $('#evport'); if (pp && typeof portrait === 'function') pp.appendChild(portrait(s, 56));
   $$('.evopts [data-o]').forEach(b => b.onclick = () => { const res = evResolve(e, +b.dataset.o, false); sfx('click'); evResult(tt, img, res); });

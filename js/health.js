@@ -11,9 +11,9 @@ function tripPhases(s, a) {
   if (T.ok && !T.ok(s)) { a.failMsg = '🚫'; return null; }
   return [{ k: 'walk', goals: [[0, SIDEWALK], [W - 1, SIDEWALK], [Math.floor(W / 2), SIDEWALK]] },
     { k: 'fn', fn: s2 => {
-      const cost = typeof T.cost === 'function' ? T.cost(s2) : T.cost || 0;
+      const cost = typeof T.cost === 'function' ? T.cost(s2, a.data) : T.cost || 0;
       if (cost && !spend(cost)) return false;
-      s2.state = 'away'; s2.awayKind = a.kind; s2.awayStart = G.t; s2.awayUntil = G.t + (typeof T.mins === 'function' ? T.mins(s2) : T.mins); s2.trip = a.data || null;
+      s2.state = 'away'; s2.awayKind = a.kind; s2.awayStart = G.t; s2.awayUntil = G.t + (typeof T.mins === 'function' ? T.mins(s2, a.data) : T.mins); s2.trip = a.data || null;
       release(s2); s2.path = null; s2.q = [];
       if (T.leave) T.leave(s2);
     } }];
