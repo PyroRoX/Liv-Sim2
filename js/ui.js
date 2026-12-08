@@ -385,8 +385,8 @@ function thumb(t, c = 0) {
   cv.width = cv.height = size * dpr; cv.style.width = cv.style.height = size + 'px';
   const ctx = cv.getContext('2d'); ctx.lineJoin = ctx.lineCap = 'round';
   const fake = { id: -9, t, x: 0, y: 0, r: 0, c, water: 100 };
-  const B = Builder(fake); if (D.draw === 'rug') { ctx.scale(dpr, dpr); ctx.translate(size / 2, size / 2); ctx.beginPath(); ctx.ellipse(0, 0, 30, 15, 0, 0, 7); ctx.fillStyle = D.cols[c]; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 0, 14, 7, 0, 0, 7); ctx.fillStyle = shade(D.cols[c], .3); ctx.fill(); }
-  else {
+  const B = Builder(fake);
+  {
     (DRAW[D.draw] || DRAW.counter)(B, fake, D, D.cols[c % D.cols.length]);
     const ps = sortPrims(B.prims); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of ps) { const b = screenBox(p); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
     const sc = Math.min(1.4, (size - 8) / Math.max(x1 - x0, y1 - y0));
@@ -407,16 +407,24 @@ function setMode(m) {
   if (m === 'live') toolbar('');
   sfx('click');
 }
+function lvBadge(t) { const lv = lvOf(t), L = LVL[lv]; return `<i class="lvb" style="--c:${L.c}">${'★'.repeat(lv)} ${L.n}</i>`; }
+function lvBonus(t) {
+  const L = LVL[lvOf(t)], D = OBJ[t], p = [];
+  if (D.it && D.it.length || D.seat) { if (L.need > 1) p.push(`+${Math.round((L.need - 1) * 100)} % behov`); if (L.sk > 1 && D.it && D.it.some(i => IT[i] && IT[i].skill)) p.push(`+${Math.round((L.sk - 1) * 100)} % färdighet`); }
+  if (D.stove && lvOf(t) > 1) p.push(`+${(lvOf(t) - 1) * 8} matkvalitet`);
+  if (lvOf(t) >= 3 && (D.it && D.it.length)) p.push(lvOf(t) >= 4 ? 'ger 😊 Ren lyx' : 'ger 😊 Fin känsla');
+  if (D.b) p.push(`skönhet ${D.b}`);
+  return p.join(' · ');
+}
 function buildCatalog() {
   const c = $('#catalog');
   c.innerHTML = `<div class="ctabs">${CAT.map(([k, n, e]) => `<button data-c="${k}" class="${UI.cat === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div><div class="citems" id="citems"></div>`;
   $$('.ctabs button').forEach(b => b.onclick = () => { UI.cat = b.dataset.c; buildCatalog(); });
   const box = $('#citems');
-  for (const [k, D] of Object.entries(OBJ)) {
-    if (D.cat !== UI.cat || D.nobuy) continue;
+  for (const [k, D] of Object.entries(OBJ).filter(([, D]) => D.cat === UI.cat && !D.nobuy).sort((a, b) => a[1].pr - b[1].pr)) {
     const b = document.createElement('button'); b.className = 'citem' + (UI.buy.item === k ? ' on' : ''); b.title = D.n + (D.d2 ? ' – ' + D.d2 : '');
     b.appendChild(thumb(k, UI.buy.item === k ? UI.buy.col : 0));
-    b.insertAdjacentHTML('beforeend', `<b>${esc(D.n)}</b><small>${kr(D.pr)}${D.b ? ' · ' + '✨'.repeat(Math.min(3, Math.ceil(D.b / 2))) : ''}</small>`);
+    b.insertAdjacentHTML('beforeend', `${lvBadge(k)}<b>${esc(D.n)}</b><small>${kr(D.pr)}${D.b ? ' · ' + '✨'.repeat(Math.min(3, Math.ceil(D.b / 2))) : ''}</small>`);
     b.onclick = () => { UI.buy.item = k; UI.buy.move = null; UI.buy.col = 0; UI.buy.at = null; R.ghost = null; buildCatalog(); buyToolbar(); sfx('click'); };
     box.appendChild(b);
   }
@@ -427,7 +435,7 @@ function buyToolbar() {
   const it = UI.buy.move ? UI.buy.move.t : UI.buy.item;
   if (!it) { toolbar('<span class="sub">Välj en möbel i katalogen, eller tryck på en möbel i huset för att flytta eller sälja den.</span>'); return; }
   const D = OBJ[it];
-  toolbar(`<b>${esc(D.n)}</b> ${UI.buy.move ? '' : '<span class="sub">' + kr(D.pr) + '</span>'}
+  toolbar(`${lvBadge(it)}<b>${esc(D.n)}</b> ${UI.buy.move ? '' : '<span class="sub">' + kr(D.pr) + '</span>'}${lvBonus(it) ? `<span class="sub lvtxt">${lvBonus(it)}</span>` : ''}
     <span class="sw small">${D.cols.map((c, i) => `<button style="--c:${c}" data-col="${i}" class="${i === (UI.buy.move ? UI.buy.move.c : UI.buy.col) ? 'on' : ''}"></button>`).join('')}</span>
     <button id="t-rot">⟳ Vrid</button>${UI.buy.at && !matchMedia('(hover:hover)').matches ? '<button id="t-place" class="primary">✔ Placera</button>' : ''}${UI.buy.move ? `<button id="t-sell">🗑️ Sälj (${kr(Math.round(D.pr * .7))})</button>` : ''}<button id="t-x">✖</button>`);
   $$('#tbar [data-col]').forEach(b => b.onclick = () => { if (UI.buy.move) UI.buy.move.c = +b.dataset.col; else UI.buy.col = +b.dataset.col; buyToolbar(); if (!UI.buy.move) buildCatalog(); updateGhost(); });

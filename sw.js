@@ -1,4 +1,4 @@
-const C='livet2-v3';
+const C='livet2-v4';
 const SHELL=['./','index.html','manifest.json','css/style.css','js/data.js','js/core.js','js/world.js','js/sim.js','js/render.js','js/ui.js','js/main.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('livet2-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

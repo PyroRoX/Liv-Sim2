@@ -268,12 +268,13 @@ function tickAction(s, dt) {
     moveAlong(s, dt);
   } else if (p.k === 'do') {
     a.t += dt;
-    if (p.eff) for (const k in p.eff) s.needs[k] = clamp(s.needs[k] + p.eff[k] * dt * needMult(s, k, p.eff[k]), 0, 100);
-    if (p.skill) gainSkill(s, p.skill, (p.sk || 1) * dt);
+    const L = LVL[p.lv || 1] || LVL[1];
+    if (p.eff) for (const k in p.eff) s.needs[k] = clamp(s.needs[k] + p.eff[k] * dt * needMult(s, k, p.eff[k]) * (p.eff[k] > 0 ? L.need : 1), 0, 100);
+    if (p.skill) gainSkill(s, p.skill, (p.sk || 1) * dt * L.sk);
     if (p.tick) p.tick(s, a, dt);
     if (s.cur !== a) return;
     const done = (p.until && p.until(s, a)) || (p.dur != null && a.t >= p.dur) || (p.max && a.t >= p.max);
-    if (done) { if (p.end) p.end(s, a); if (s.cur === a) nextPhase(s, a); }
+    if (done) { if (p.lv >= 3 && (p.eff || p.skill)) addMood(s, p.lv >= 4 ? 'lyx2' : 'lyx1'); if (p.end) p.end(s, a); if (s.cur === a) nextPhase(s, a); }
   }
 }
 function needMult(s, k, v) {
@@ -312,7 +313,7 @@ function walkUse(s, o, i, doPh) {
   const acc = slotAccess(o, sl), pos = slotPos(o, sl), face = slotFace(o, sl);
   const ph = [{ k: 'walk', goals: acc }];
   const snap = sl.pose !== 'stand' || Math.hypot(pos[0] - (acc[0][0] + .5), pos[1] - (acc[0][1] + .5)) > .05;
-  ph.push({ k: 'do', ...doPh, pos: snap ? pos : null, face: doPh.face || face, pose: doPh.pose || sl.pose });
+  ph.push({ k: 'do', lv: lvOf(o.t), ...doPh, pos: snap ? pos : null, face: doPh.face || face, pose: doPh.pose || sl.pose });
   return ph;
 }
 function buildPhases(s, a) {
@@ -391,7 +392,7 @@ function specialPhases(s, a, o, I) {
     const f = o; // kyl eller grill
     if (!I.grill && !nearestObj(s, 'laga') ) return null;
     let stove = null;
-    if (I.grill) stove = o; else { stove = G.objs.filter(x => x.t === 'spis').sort((p, q) => Math.hypot(...objCenter(p).map((v, i) => v - [s.x, s.y][i])) - Math.hypot(...objCenter(q).map((v, i) => v - [s.x, s.y][i])))[0]; }
+    if (I.grill) stove = o; else { stove = G.objs.filter(x => OBJ[x.t].stove).sort((p, q) => Math.hypot(...objCenter(p).map((v, i) => v - [s.x, s.y][i])) - Math.hypot(...objCenter(q).map((v, i) => v - [s.x, s.y][i])))[0]; }
     if (!stove) { a.failMsg = '🔥?'; toast('Du behöver en spis för att laga mat.', '🍳'); return null; }
     if (!G.power && !I.grill) { a.failMsg = '🔌'; return null; }
     const cost = I.group ? 45 : 18;
@@ -406,7 +407,7 @@ function specialPhases(s, a, o, I) {
       tick: (s2, a2) => { if (hasTrait(s2, 'klantig') && !a2.oops && chance(.0015 * (10 - s2.skills.matlagning))) { a2.oops = 1; bubble(s2, '💥', 3); toast(`${s2.name} brände vid maten lite…`, '🔥', s2); } },
       end: (s2, a2) => {
         stove.on = 0;
-        let q = clamp(25 + s2.skills.matlagning * 7 + (hasTrait(s2, 'matalskare') ? 12 : 0) + rnd(20) - (a2.oops ? 30 : 0) + (s2.emo === 'inspirerad' ? 8 : 0), 5, 100);
+        let q = clamp(25 + s2.skills.matlagning * 7 + (hasTrait(s2, 'matalskare') ? 12 : 0) + rnd(20) - (a2.oops ? 30 : 0) + (s2.emo === 'inspirerad' ? 8 : 0) + (lvOf(stove.t) - 1) * 8 + (I.grill ? 0 : (lvOf(f.t) - 1) * 4), 5, 100);
         emit(s2, 'meal', {}); if (I.grill) emit(s2, 'it', { id: 'grilla' });
         const dish = I.grill ? 'Grillkorv' : pick(q > 75 ? ['Lax med dillpotatis', 'Hemlagad lasagne', 'Köttbullar med lingon', 'Thaicurry'] : q > 40 ? ['Pannkakor', 'Pasta med köttfärssås', 'Fiskpinnar', 'Tacos'] : ['Grötig gröt', 'Bränd toast', 'Blaskig soppa']);
         if (I.group) {
@@ -428,7 +429,7 @@ function specialPhases(s, a, o, I) {
     const seat = findSeat(s, tvc, 6, tvc);
     const doPh = { dur: I.dur, eff: I.eff, skill: I.skill, sk: I.sk, e: I.e, anim: id === 'tvspel' ? 'game' : 'watch', faceTo: tvc, start: () => { o.on = 1; }, end: (s2) => { o.on = G.sims.some(x => x !== s2 && x.cur && x.cur.obj === o.id) ? 1 : 0; emit(s2, 'it', { id }); }, onCancel: () => { o.on = 0; } };
     if (seat) {
-      const ph = walkUse(s, seat.o, seat.i, doPh); ph[1].face = null; ph[1].faceTo = tvc; ph[1].eff = { ...I.eff, komfort: (I.eff.komfort || 0) + .8 };
+      const ph = walkUse(s, seat.o, seat.i, doPh); ph[1].face = null; ph[1].faceTo = tvc; ph[1].eff = { ...I.eff, komfort: (I.eff.komfort || 0) + .8 }; ph[1].lv = Math.max(lvOf(o.t), lvOf(seat.o.t));
       return ph;
     }
     const [fx, fy] = front[0], alt = tf(o, .5, 1.5);
@@ -821,6 +822,7 @@ function autoChoose(s) {
       if (I.skill) sc += 6 + (s.asp === 'kunskap' ? 6 : 0);
       if (id === 'vattna') sc = 25;
       if (id === 'laxor') sc = s.hw === dayOf() ? 0 : hourOf() >= 14 && hourOf() < 21 ? 60 : 4;
+      sc *= 1 + (lvOf(o.t) - 1) * .15; // bättre möbler lockar mer
       // egenskaper
       const T = (t, m) => { if (hasTrait(s, t)) sc *= m; };
       if (['las', 'las_kok'].includes(id)) T('bokmal', 2);
@@ -841,7 +843,7 @@ function autoChoose(s) {
     const f = nearestObj(s, 'laga');
     const food = G.food.find(x => !x.spoiled && x.n > 0);
     if (food) opts.push({ sc: wN(s.needs.hunger) * 110, a: A.serving(food) });
-    else if (f && G.objs.some(o => o.t === 'spis') && G.power) opts.push({ sc: wN(s.needs.hunger) * 85 * (hasTrait(s, 'matalskare') ? 1.4 : 1), a: A.use(f, chance(.35) && hh().filter(present).length > 1 ? 'grupp' : 'laga') });
+    else if (f && G.objs.some(o => OBJ[o.t].stove) && G.power) opts.push({ sc: wN(s.needs.hunger) * 85 * (hasTrait(s, 'matalskare') ? 1.4 : 1), a: A.use(f, chance(.35) && hh().filter(present).length > 1 ? 'grupp' : 'laga') });
   }
   if (isGuest && s.needs.hunger < 50) { const food = G.food.find(x => !x.spoiled && x.n > 0); if (food) opts.push({ sc: wN(s.needs.hunger) * 110, a: A.serving(food) }); }
   // bebisar
@@ -1100,7 +1102,7 @@ function autoPlace(t, pref, indoor = true) {
 }
 function deliverBaby() {
   const [p1, p2] = G.stork.p.map(simById); G.stork = null;
-  let crib = G.objs.find(o => o.t === 'spjals' && !o.baby);
+  let crib = G.objs.find(o => OBJ[o.t].draw === 'crib' && !o.baby);
   if (!crib) {
     // ställ in en gratis spjälsäng
     crib = autoPlace('spjals', p1 ? [Math.floor(p1.x), Math.floor(p1.y)] : [8, 6]); if (crib) rebuildWorld();

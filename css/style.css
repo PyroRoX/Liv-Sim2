@@ -160,3 +160,8 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
   .phone,.menu{grid-template-columns:1fr}
   .needs{gap:2px 10px}
 }
+/* möbelnivåer */
+.lvb{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--c);border:2px solid var(--line);border-radius:99px;padding:0 6px;line-height:15px;white-space:nowrap}
+.citem .lvb{margin-bottom:-2px}
+#tbar .lvb{margin-right:4px}
+.lvtxt{font-size:12px}
