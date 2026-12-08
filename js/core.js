@@ -40,7 +40,7 @@ function fixState(s) {
   for (const k in d) if (s[k] == null) s[k] = d[k];
   s.set = Object.assign({ fw: true, aging: 'normal', notify: false, bg: 'paus', walls: 'kap' }, s.set || {});
   s.speed = 1;
-  for (const sim of s.sims) { sim.q = sim.q || []; sim.moodlets = sim.moodlets || []; sim.wishes = sim.wishes || []; sim.rewards = sim.rewards || {}; sim.dir = sim.dir || [0, 1]; sim.state = sim.state || 'here'; }
+  for (const sim of s.sims) { sim.q = sim.q || []; sim.moodlets = sim.moodlets || []; sim.wishes = sim.wishes || []; sim.rewards = sim.rewards || {}; sim.dir = sim.dir || [0, 1]; sim.state = sim.state || 'here'; if (sim.g !== 'k' && sim.g !== 'm') sim.g = Math.random() < .5 ? 'k' : 'm'; }
   return s;
 }
 function loadSlot() {

@@ -21,7 +21,7 @@ const stageIdx = s => STAGE_ORDER.indexOf(s.stage || 'ung');
 const hh = () => G.sims.filter(s => s.role === 'hh');
 const present = s => s.state !== 'away' && s.vis !== false;
 const fullName = s => s.name + ' ' + (s.sur || '');
-const pron = s => s.g === 'k' ? 'hon' : s.g === 'm' ? 'han' : 'hen';
+const pron = s => s.g === 'k' ? 'hon' : 'han';
 
 // ---- figurer -------------------------------------------------------------------
 function randomLook(g, stage) {

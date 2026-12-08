@@ -65,7 +65,7 @@ function panel(force) {
   if (head.dataset.k !== pk) { head.dataset.k = pk; const pc = $('#pport'); pc.innerHTML = ''; pc.appendChild(portrait(s, 58)); }
   $('#pname').textContent = s.name + ' ' + s.sur;
   $('#pemo').innerHTML = s.state === 'away' ? `🚌 ${s.awayKind === 'work' ? 'På jobbet' : 'I skolan'} till ${clockStr(s.awayUntil)}` : `${E[1]} ${E[0]} <span class="mood" style="--mc:${moodColor(s.mood)}"><i style="width:${(s.mood + 100) / 2}%"></i></span> <small>${moodLabel(s.mood)}</small>`;
-  $('#queue').innerHTML = q.length ? q.map((a, i) => `<button class="qi ${i === 0 && s.cur ? 'now' : ''} ${a.user === false ? 'auto' : ''}" data-uid="${a.uid}" title="${esc(a.n || '')} – tryck för att avbryta"><span>${a.e || '•'}</span><small>${esc(a.n || '')}</small></button>`).join('') : `<span class="sub">${s.stage === 'bebis' ? 'Bebisar behöver hjälp av de vuxna.' : G.set.fw ? 'Gör det som faller hen in…' : 'Väntar på dig.'}</span>`;
+  $('#queue').innerHTML = q.length ? q.map((a, i) => `<button class="qi ${i === 0 && s.cur ? 'now' : ''} ${a.user === false ? 'auto' : ''}" data-uid="${a.uid}" title="${esc(a.n || '')} – tryck för att avbryta"><span>${a.e || '•'}</span><small>${esc(a.n || '')}</small></button>`).join('') : `<span class="sub">${s.stage === 'bebis' ? 'Bebisar behöver hjälp av de vuxna.' : G.set.fw ? `Gör det som faller ${pron(s)} in…` : 'Väntar på dig.'}</span>`;
   $$('#queue .qi').forEach(b => b.onclick = () => { cancelAction(s, +b.dataset.uid); sfx('click'); panel(true); });
   if (!UI.panel) return;
   $$('#ptabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
@@ -82,7 +82,7 @@ function tabHtml(s) {
     case 'behov': return `<div class="needs">${NEEDS.map(([k, n, e]) => `<div class="need"><span>${e} ${n}</span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div>`;
     case 'humor': {
       const ms = s.moodlets.slice().sort((a, b) => MOODLETS[b.k].v - MOODLETS[a.k].v);
-      return `<p><b>${(EMO[s.emo] || EMO.neutral)[1]} ${(EMO[s.emo] || EMO.neutral)[0]}</b> · humör ${s.mood > 0 ? '+' : ''}${s.mood}</p>` + (ms.length ? `<div class="mlist">${ms.map(m => { const M = MOODLETS[m.k]; return `<div class="ml ${M.v >= 0 ? 'pos' : 'neg'}"><b>${M.v > 0 ? '+' : ''}${M.v}</b> ${M.n}<small>${Math.max(1, Math.round((m.until - G.t) / 60))} h kvar</small></div>`; }).join('')}</div>` : '<p class="sub">Inga särskilda känslor just nu. Ge hen roliga upplevelser!</p>');
+      return `<p><b>${(EMO[s.emo] || EMO.neutral)[1]} ${(EMO[s.emo] || EMO.neutral)[0]}</b> · humör ${s.mood > 0 ? '+' : ''}${s.mood}</p>` + (ms.length ? `<div class="mlist">${ms.map(m => { const M = MOODLETS[m.k]; return `<div class="ml ${M.v >= 0 ? 'pos' : 'neg'}"><b>${M.v > 0 ? '+' : ''}${M.v}</b> ${M.n}<small>${Math.max(1, Math.round((m.until - G.t) / 60))} h kvar</small></div>`; }).join('')}</div>` : `<p class="sub">Inga särskilda känslor just nu. Ge ${pron(s)} roliga upplevelser!</p>`);
     }
     case 'skills': return `<div class="skills">${SKILLS.map(([k, n, e]) => { const L = s.skills[k], p = L >= 10 ? 100 : s.xp[k] / skillXp(L) * 100; return `<div class="sk"><span>${e} ${n}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < L ? 'f' : ''}"></i>`).join('')}</span>${bar(p, '#5b6cff')}</div>`; }).join('')}</div>`;
     case 'rel': {
@@ -268,7 +268,7 @@ function showCreate(keepHouse) {
       </div>
       <div class="cas-r">
         <div class="row"><input id="cname" value="${esc(m.name)}" maxlength="18" aria-label="Förnamn"><button id="crnd" class="ghost" title="Slumpa">🎲 Slumpa</button>${fam.members.length > 1 ? '<button id="cdel" class="ghost">🗑️ Ta bort</button>' : ''}</div>
-        <label>Kön</label>${chips('g', [['k', 'Kvinna'], ['m', 'Man'], ['x', 'Ickebinär']], m.g)}
+        <label>Kön</label>${chips('g', [['k', 'Kvinna'], ['m', 'Man']], m.g)}
         <label>Livsfas</label>${chips('stage', [['barn', 'Barn'], ['tonaring', 'Tonåring'], ['ung', 'Ung vuxen'], ['vuxen', 'Vuxen'], ['aldre', 'Äldre']], m.stage)}
         ${cur > 0 ? `<label>Relation till ${esc(fam.members[0].name)}</label>${chips('relto', [['gift', 'Gift'], ['partner', 'Partner'], ['syskon', 'Syskon'], ['barn', 'Barn'], ['forald', 'Förälder'], ['van', 'Vän']], m.relto)}` : ''}
         ${lookControls(m.look)}
@@ -284,7 +284,7 @@ function showCreate(keepHouse) {
     $('#csur').oninput = e => fam.sur = e.target.value;
     $('#cname').oninput = e => { m.name = e.target.value; };
     $('#cname').onchange = () => render();
-    $$('.chips[data-k="g"] button').forEach(b => b.onclick = () => { m.g = b.dataset.v; if (m.g === 'k') m.look.lash = 1; else if (m.g === 'm') m.look.lash = 0; render(); });
+    $$('.chips[data-k="g"] button').forEach(b => b.onclick = () => { m.g = b.dataset.v; m.look.lash = m.g === 'k' ? 1 : 0; render(); });
     $$('.chips[data-k="stage"] button').forEach(b => b.onclick = () => { m.stage = b.dataset.v; m.traits = m.traits.slice(0, allowedTraits(m.stage)); if (m.stage === 'aldre') m.look.hc = 7; render(); });
     $$('.chips[data-k="relto"] button').forEach(b => b.onclick = () => { m.relto = b.dataset.v; render(); });
     $$('.tchips [data-t]').forEach(b => b.onclick = () => {

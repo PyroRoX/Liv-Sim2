@@ -821,7 +821,7 @@ function drawBaby(c, s, S, skin, hair) {
   c.scale(S, S);
   const lie = s.pose === 'lie';
   c.translate(0, -16);
-  c.beginPath(); c.ellipse(0, 4, 11, 8, 0, 0, 7); c.fillStyle = s.g === 'k' ? '#ffc4d8' : s.g === 'm' ? '#bcd9f7' : '#fde8a0'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.5; c.stroke();
+  c.beginPath(); c.ellipse(0, 4, 11, 8, 0, 0, 7); c.fillStyle = s.g === 'k' ? '#ffc4d8' : '#bcd9f7'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.5; c.stroke();
   c.beginPath(); c.arc(0, -6, 8.5, 0, 7); c.fillStyle = skin; c.fill(); c.stroke();
   c.fillStyle = hair; c.beginPath(); c.arc(0, -13, 3, 0, 7); c.fill();
   c.strokeStyle = OUT; c.lineWidth = 1.2;
