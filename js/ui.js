@@ -335,7 +335,7 @@ function mainMenu() {
   const AG = { av: 'Av', kort: 'Snabbt', normal: 'Normalt', lang: 'Långsamt' }, WM = { kap: 'Genomskurna', upp: 'Uppe', ned: 'Nere' };
   modal(`<h2>☰ Meny</h2>
   <div class="menu">
-    <button id="m-save">💾 Spara nu</button><button id="m-slots">🗂️ Sparplatser och sparfiler</button><button id="m-log">📖 Familjens dagbok</button><button id="m-tree">🌳 Släktträd och krönika</button><button id="m-hood">🏘️ Grannskapet</button><button id="m-help">❓ Så spelar du</button>
+    <button id="m-save">💾 Spara nu</button><button id="m-slots">🗂️ Sparplatser och sparfiler</button><button id="m-log">📖 Familjens dagbok</button><button id="m-tree">🌳 Släktträd och krönika</button><button id="m-hood">🏘️ Grannskapet</button><button id="m-mem">📸 Familjens minnesalbum</button><button id="m-help">❓ Så spelar du</button>
   </div>
   <h3>Inställningar</h3>
   <div class="settings">
@@ -361,6 +361,7 @@ function mainMenu() {
   $('#m-log').onclick = logModal;
   $('#m-tree').onclick = () => treeModal();
   $('#m-hood').onclick = () => hoodModal();
+  $('#m-mem').onclick = () => memModal(null);
   $('#m-help').onclick = helpModal;
   $('#s-fw').onclick = () => { st.fw = !st.fw; mainMenu(); };
   $('#s-age').onclick = () => { const L = ['normal', 'lang', 'kort', 'av']; st.aging = L[(L.indexOf(st.aging) + 1) % 4]; mainMenu(); };
@@ -391,6 +392,7 @@ function helpModal() {
   <p><b>🧳 Resor:</b> Planera en dagsutflykt eller semester via telefonen. Välj vilka som följer med – barnvakt och djurpensionat ordnas vid behov. De som jobbar tar semester, och ni kommer hem med vykort, minnen och en souvenir.</p>
   <p><b>🏦 Ekonomi:</b> I telefonen finns banken med sparkonto, fond och lån – och skraplotter för den som vill chansa. Lånet betalas av automatiskt varje dag, men går kontot för långt på minus kommer kronofogden. På jobbet kan det bli lönesamtal eller varsel, och den som blir av med jobbet får a-kassa en vecka. Via banken kan ni också flytta till ett nytt hus; möblerna hamnar i 📦 Förrådet i köpmenyn.</p>
   <p><b>🏘️ Grannskap:</b> I telefonen finns Grannskapet. Där ser du alla grannar och hur väl ni känner dem, och kan ringa, bjuda hem eller gå och hälsa på vänner. Ordna middag, fest eller grillfest – festen får betyg efter hur roligt gästerna har det, och musik och mat hjälper. Grannar knackar på, vill låna saker, bjuder på fest eller ställer till med fejder. I Grannskapsbladet kan du följa grannarnas liv: de blir kära, gifter sig, får barn, flyttar in och åldras.</p>
+  <p><b>📸 Minnen:</b> Livets stora ögonblick – första kyssen, bröllop, födslar, studenten, befordringar, resor och lyckade fester – sparas automatiskt med en liten bild. Bläddra i minnesalbumet under Om-fliken eller i menyn.</p>
   <p><b>❤️‍🩹 Hälsa:</b> Träning, god mat, sömn och renlighet ger bättre hälsa – och längre liv. Sjukdomar kan smitta. Vila, medicin från medicinskåpet eller ett besök på vårdcentralen hjälper. Tryck på din egen figur för att jogga eller gå till läkaren.</p>
   <p><b>🌳 Släkten:</b> Barn ärver utseende, egenskaper och talanger från sina föräldrar. När någon somnar in blir ett arvegods kvar i huset, och äldre kan skriva testamente. Följ släktträdet och krönikan i menyn – och tar familjen slut kan en släkting ärva huset.</p>
   <p><b>💼 Jobb och skola:</b> Figurerna åker själva när det är dags. Bra humör och rätt färdigheter ger befordran.</p>

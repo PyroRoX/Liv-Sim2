@@ -637,7 +637,7 @@ function doSocial(a, b, D) {
     }
     if (D.id === 'hejda') { b.q = []; b.cur = null; queue(b, A.leave()); }
     if (D.id === 'halsa') { b.role === 'walker' && inviteWalker(b); }
-    emit(a, 'social', { id: D.id });
+    emit(a, 'social', { id: D.id, t: b.id });
   } else {
     r.met = 1; r.f = clamp(r.f - 4, -100, 100); if (D.r) r.r = clamp(r.r - 6, 0, 100);
     a.needs.socialt = clamp(a.needs.socialt + soc * .3, 0, 100);
