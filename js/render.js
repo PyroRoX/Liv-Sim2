@@ -909,9 +909,10 @@ function drawSim(c, s, x, y, S) {
   if (L.outfit === 'klanning') { c.moveTo(-bodyW / 2 + 2, bTop); c.lineTo(bodyW / 2 - 2, bTop); c.lineTo(bodyW / 2 + 4, bTop + bH); c.lineTo(-bodyW / 2 - 4, bTop + bH); c.closePath(); }
   else c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6);
   c.fillStyle = cloth; c.fill(); out();
+  // ränderna syns även bakifrån (annars ser tröjan ut som bar hud)
+  if (L.outfit === 'randig') { c.save(); c.beginPath(); c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6); c.clip(); c.fillStyle = 'rgba(255,255,255,.6)'; for (let yy = bTop + 3; yy < hipY + 3; yy += 5) c.fillRect(-bodyW, yy, bodyW * 2, 2.2); c.restore(); }
   if (!back) {
     if (L.outfit === 'kavaj') { c.beginPath(); c.moveTo(-3, bTop); c.lineTo(0, bTop + 9); c.lineTo(3, bTop); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.moveTo(0, bTop + 9); c.lineTo(0, hipY); c.strokeStyle = shade(cloth, -.3); c.lineWidth = 1; c.stroke(); c.fillStyle = '#e2553f'; c.fillRect(-1, bTop + 2, 2, 7); }
-    if (L.outfit === 'randig') { c.save(); c.beginPath(); c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6); c.clip(); c.fillStyle = 'rgba(255,255,255,.6)'; for (let yy = bTop + 3; yy < hipY + 3; yy += 5) c.fillRect(-bodyW, yy, bodyW * 2, 2.2); c.restore(); }
     if (L.outfit === 'hoodie') { c.beginPath(); c.roundRect(-5, hipY - 7, 10, 5, 2); c.fillStyle = shade(cloth, -.12); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(-2, bTop + 1); c.lineTo(-2, bTop + 7); c.moveTo(2, bTop + 1); c.lineTo(2, bTop + 7); c.stroke(); }
     if (L.outfit === 'overall') { c.fillStyle = shade(cloth, .25); c.fillRect(-bodyW / 2 + 2, bTop + 1, bodyW - 4, 6); c.fillStyle = '#f6d04d'; c.beginPath(); c.arc(-4, bTop + 8, 1.5, 0, 7); c.arc(4, bTop + 8, 1.5, 0, 7); c.fill(); }
     if (L.outfit === 'tshirt') { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(0, bTop + 8, 3, 0, 7); c.fill(); }

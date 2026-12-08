@@ -220,7 +220,17 @@ const A = {
 };
 
 // ---- utförande -----------------------------------------------------------------------------
+// ställ ner tallriken innan något annat görs (ingen mat i duschen)
+function putDownCarry(s) {
+  const c = s.carry; if (!c) return;
+  if (['plate', 'pizza'].includes(c.k) && s.state !== 'away') {
+    const f = placeFood([s.x, s.y], { n: 1, q: c.q, name: c.name || 'Mat', pizza: c.pizza ? 1 : 0, plate: 1 });
+    f.t = Math.min(f.t, G.t); worldDirty = true;
+  }
+  s.carry = null;
+}
 function startAction(s, a) {
+  if (s.carry && a.k !== 'eat' && !(a.k === 'serving')) putDownCarry(s);
   s.cur = a; a.pi = 0; a.t = 0;
   try { a.ph = buildPhases(s, a); } catch (e) { console.warn(e); a.ph = null; }
   if (!a.ph) { failAction(s, a.failMsg); return; }
@@ -228,13 +238,14 @@ function startAction(s, a) {
 }
 function failAction(s, msg) {
   const a = s.cur; release(s); s.cur = null; s.pose = 'stand'; s.anim = null;
+  if (a && a.exitPos) { s.x = a.exitPos[0]; s.y = a.exitPos[1]; }
   if (msg !== false && s.role === 'hh') bubble(s, msg || '❓', 3);
   if (a && a.next === 'eat' && s.carry) { /* behåll tallriken */ }
 }
 function nextPhase(s, a) { a.pi++; a.t = 0; if (a.pi >= a.ph.length) finishAction(s, a); else startPhase(s, a); }
 function finishAction(s, a) {
   release(s); s.cur = null; s.anim = null;
-  if (a.exitPos && s.pose !== 'stand') { s.x = a.exitPos[0]; s.y = a.exitPos[1]; }
+  if (a.exitPos) { s.x = a.exitPos[0]; s.y = a.exitPos[1]; }
   s.pose = 'stand';
   if (a.after) queue(s, a.after, false);
 }
@@ -540,13 +551,13 @@ function foodAccess(f) {
 }
 function placeFood(near, data) {
   // hitta en fri yta (bänk/bord/spis) nära
-  const [nx, ny] = objCenter(near);
+  const [nx, ny] = Array.isArray(near) ? near : objCenter(near);
   const surf = G.objs.filter(o => OBJ[o.t].surf && !G.food.some(f => f.on === o.id) && Math.hypot(objCenter(o)[0] - nx, objCenter(o)[1] - ny) < 7)
     .sort((a, b) => Math.hypot(objCenter(a)[0] - nx, objCenter(a)[1] - ny) - Math.hypot(objCenter(b)[0] - nx, objCenter(b)[1] - ny))
     .filter(o => o.t !== 'spis' || true)[0];
   let f;
   if (surf) { const [cx, cy] = objCenter(surf); f = { id: ++G.nid, x: Math.floor(cx - .01), y: Math.floor(cy - .01), on: surf.id, z: OBJ[surf.t].surf, t: G.t, ...data }; }
-  else { const [tx, ty] = [Math.floor(nx), Math.floor(ny) + 1]; f = { id: ++G.nid, x: tx, y: ty, on: 0, z: 0, t: G.t, ...data }; }
+  else { const [tx, ty] = Array.isArray(near) ? [Math.floor(nx), Math.floor(ny)] : [Math.floor(nx), Math.floor(ny) + 1]; f = { id: ++G.nid, x: tx, y: ty, on: 0, z: 0, t: G.t, ...data }; }
   G.food.push(f); return f;
 }
 function servingPhases(s, a) {
