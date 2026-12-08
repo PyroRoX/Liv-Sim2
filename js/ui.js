@@ -7,7 +7,7 @@ const UI = { mode: 'live', paused: false, tab: 'behov', panel: false, buy: { ite
 function modal(html, cls = '') { const m = $('#modal'); $('#mbox').className = 'mbox ' + cls; $('#mbox').innerHTML = html; m.hidden = false; UI.paused = true; hideMenu(); }
 function closeModal() { $('#modal').hidden = true; UI.paused = false; }
 function toast(msg, icon = '💬', sim) {
-  const box = $('#toasts'); if (!box) return;
+  const box = $('#toasts'); if (!box || (typeof QUIET !== 'undefined' && QUIET)) return;
   const el = document.createElement('div'); el.className = 'toast';
   el.innerHTML = `<span class="ti">${icon}</span><span>${esc(msg)}</span>`;
   if (sim) el.onclick = () => { selectSim(sim.id, true); el.remove(); };
@@ -15,7 +15,7 @@ function toast(msg, icon = '💬', sim) {
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 4500);
 }
 function moneyFx(v) {
-  const p = $('#money'); if (!p || Math.abs(v) < 1) return;
+  const p = $('#money'); if (!p || Math.abs(v) < 1 || (typeof QUIET !== 'undefined' && QUIET)) return;
   const el = document.createElement('div'); el.className = 'mfx ' + (v >= 0 ? 'plus' : 'minus'); el.textContent = (v >= 0 ? '+' : '−') + kr(Math.abs(v));
   p.appendChild(el); setTimeout(() => el.remove(), 1500);
 }
@@ -319,7 +319,7 @@ function newSimDraft(g, stage) {
 // ---- meny och inställningar ----------------------------------------------------------------------------
 function mainMenu() {
   const st = G.set;
-  const AG = { av: 'Av', kort: 'Snabbt', normal: 'Normalt', lang: 'Långsamt' }, WM = { kap: 'Genomskurna', upp: 'Uppe', ned: 'Nere' }, BG = { paus: 'Pausa spelet', fortsatt: 'Fortsätt (max 4 h)' };
+  const AG = { av: 'Av', kort: 'Snabbt', normal: 'Normalt', lang: 'Långsamt' }, WM = { kap: 'Genomskurna', upp: 'Uppe', ned: 'Nere' };
   modal(`<h2>☰ Meny</h2>
   <div class="menu">
     <button id="m-save">💾 Spara nu</button><button id="m-slots">🗂️ Sparplatser och sparfiler</button><button id="m-log">📖 Familjens dagbok</button><button id="m-help">❓ Så spelar du</button>
@@ -329,7 +329,8 @@ function mainMenu() {
     <div><span>Fri vilja</span><button id="s-fw" class="tog ${st.fw ? 'on' : ''}">${st.fw ? 'På' : 'Av'}</button></div>
     <div><span>Åldrande</span><button id="s-age" class="tog on">${AG[st.aging]}</button></div>
     <div><span>Väggar</span><button id="s-wall" class="tog on">${WM[R.wallMode]}</button></div>
-    <div><span>När appen är stängd</span><button id="s-bg" class="tog on">${BG[st.bg]}</button></div>
+    <div><span>När du inte spelar</span><button id="s-bg" class="tog ${st.bg !== 'aktiv' ? 'on' : ''}">${(BG_MODES[st.bg] || BG_MODES.lever).n}</button></div>
+    <p class="sub">${st.bg === 'aktiv' ? 'Tiden står still när du stänger spelet.' : 'Familjen fortsätter leva även när spelet är stängt (upp till två veckor). Pausa spelet innan du går så står tiden still.'}</p>
     <div><span>Ljudeffekter</span><button id="s-sfx" class="tog ${AU.sfx ? 'on' : ''}">${AU.sfx ? 'På' : 'Av'}</button></div>
     <div><span>Musik</span><button id="s-mus" class="tog ${AU.music ? 'on' : ''}">${AU.music ? 'På' : 'Av'}</button></div>
     ${window.PWA ? `<div><span>Notiser</span><button id="s-not" class="tog ${st.notify ? 'on' : ''}">${st.notify ? 'På' : 'Av'}</button></div>` : ''}
@@ -348,7 +349,7 @@ function mainMenu() {
   $('#s-fw').onclick = () => { st.fw = !st.fw; mainMenu(); };
   $('#s-age').onclick = () => { const L = ['normal', 'lang', 'kort', 'av']; st.aging = L[(L.indexOf(st.aging) + 1) % 4]; mainMenu(); };
   $('#s-wall').onclick = () => { const L = ['kap', 'upp', 'ned']; R.wallMode = st.walls = L[(L.indexOf(R.wallMode) + 1) % 3]; mainMenu(); };
-  $('#s-bg').onclick = () => { st.bg = st.bg === 'paus' ? 'fortsatt' : 'paus'; mainMenu(); };
+  $('#s-bg').onclick = () => { const L = ['lever', 'snabb', 'aktiv']; st.bg = L[(L.indexOf(st.bg) + 1) % L.length]; mainMenu(); };
   $('#s-sfx').onclick = () => { AU.sfx = !AU.sfx; saveAU(); ac(); sfx('click'); mainMenu(); };
   $('#s-mus').onclick = () => { AU.music = !AU.music; saveAU(); music(AU.music); mainMenu(); };
   const sn = $('#s-not'); if (sn) sn.onclick = async () => { await toggleNotify(); mainMenu(); };
@@ -371,7 +372,7 @@ function helpModal() {
   <p><b>📱 Telefonen:</b> Beställ pizza, bjud hem grannar, ha fest eller sök jobb.</p>
   <p><b>💼 Jobb och skola:</b> Figurerna åker själva när det är dags. Bra humör och rätt färdigheter ger befordran.</p>
   <p><b>🌠 Önskningar:</b> Uppfyll önskningar för lyckopoäng och köp belöningar.</p>
-  <p><b>🎂 Livet:</b> Figurerna åldras, blir kära, gifter sig och får barn. Åldrandet kan stängas av i menyn.</p>
+  <p><b>⏰ När du är borta:</b> Familjen lever vidare i realtid även när spelet är stängt, och du får en sammanfattning när du kommer tillbaka. Pausa innan du går så står tiden still, eller välj "Bara när jag spelar" i menyn.</p><p><b>🎂 Livet:</b> Figurerna åldras, blir kära, gifter sig och får barn. Åldrandet kan stängas av i menyn.</p>
   <p><b>⌨️ Tangenter:</b> Mellanslag = paus, 1–3 = hastighet, R = vrid, Esc = avbryt, piltangenter = flytta kameran, scrollhjul = zooma.</p>
   </div><div class="row end"><button class="primary" id="ok">Uppfattat!</button></div>`);
   $('#ok').onclick = () => { closeModal(); try { localStorage.setItem('livsim2-help', '1'); } catch (e) { } };

@@ -25,6 +25,7 @@ function packState() {
   }
   s.sims = s.sims.filter(x => !x._drop);
   s.v = SAVE_V; s.app = 'livsim2'; s.savedAt = Date.now();
+  if (G.speed === 0) s.bgPaused = 1; else delete s.bgPaused; // pausat spel står still när du är borta
   return s;
 }
 function save() {
@@ -39,7 +40,8 @@ function validSave(o) { return o && o.v === SAVE_V && o.app === 'livsim2' && Arr
 function fixState(s) {
   const d = { food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], rels: {}, npcs: [], stats: { earned: 0 }, power: true, weather: 'sol', speed: 1 };
   for (const k in d) if (s[k] == null) s[k] = d[k];
-  s.set = Object.assign({ fw: true, aging: 'normal', notify: false, bg: 'paus', walls: 'kap' }, s.set || {});
+  s.set = Object.assign({ fw: true, aging: 'normal', notify: false, bg: 'lever', walls: 'kap' }, s.set || {});
+  if (s.set.bg === 'paus' || s.set.bg === 'fortsatt') s.set.bg = 'lever'; // gamla inställningar
   s.speed = 1;
   for (const sim of s.sims) { sim.q = sim.q || []; sim.moodlets = sim.moodlets || []; sim.wishes = sim.wishes || []; sim.rewards = sim.rewards || {}; sim.dir = sim.dir || [0, 1]; sim.state = sim.state || 'here'; if (sim.g !== 'k' && sim.g !== 'm') sim.g = Math.random() < .5 ? 'k' : 'm'; }
   return s;
@@ -165,6 +167,7 @@ function tone(f, d = .12, type = 'sine', v = .12, when = 0, slide = 0) {
 }
 let lastSfx = {};
 function sfx(k) {
+  if (typeof QUIET !== 'undefined' && (QUIET || document.hidden)) return;
   if (!AU.sfx || !ac()) return; const now = performance.now(); if (now - (lastSfx[k] || 0) < 120) return; lastSfx[k] = now;
   const S = {
     click: () => tone(660, .06, 'triangle', .08),

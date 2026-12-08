@@ -821,6 +821,7 @@ function autoChoose(s) {
       if (id === 'sova') sc += wN(s.needs.energi) * 120;
       if (I.skill) sc += 6 + (s.asp === 'kunskap' ? 6 : 0);
       if (id === 'vattna') sc = 25;
+      if (id === 'rakningar') { const tot = G.bills.reduce((a, b) => a + b.amt, 0); sc = G.bills.length && G.money >= tot && (G.bills.length >= 2 || (typeof QUIET !== 'undefined' && QUIET)) ? 40 + 20 * G.bills.length : 0; }
       if (id === 'laxor') sc = s.hw === dayOf() ? 0 : hourOf() >= 14 && hourOf() < 21 ? 60 : 4;
       sc *= 1 + (lvOf(o.t) - 1) * .15; // bättre möbler lockar mer
       // egenskaper

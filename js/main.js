@@ -9,6 +9,7 @@ function setSpeed(n) { if (!G) return; G.speed = n; if (UI.paused && n > 0 && $(
 let last = performance.now();
 function frame(now) {
   const rdt = Math.min(.1, (now - last) / 1000); last = now;
+  if (G && !document.hidden) bgClock = Date.now();
   if (G) {
     const rate = gameRate(); let gm = rdt * rate;
     while (gm > 0) { const st = Math.min(.25, gm); simStep(st); gm -= st; }
@@ -21,8 +22,52 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-// bakgrund: fortsätt i lugn takt när fliken är dold om spelaren vill det
-setInterval(() => { if (G && document.hidden && G.set.bg === 'fortsatt' && !UI.paused) { for (let i = 0; i < 4; i++) simStep(.25); } }, 1000);
+// ---- livet fortsätter när du inte tittar ----------------------------------------------
+// lever: realtid (1 minut = 1 spelminut), snabb: 1 timme = 1 spelddygn, aktiv: tiden går bara när du spelar
+const BG_MODES = { lever: { n: 'Lever sitt liv – realtid', rate: 1 }, snabb: { n: 'Lever sitt liv – 1 h = 1 dygn', rate: 24 }, aktiv: { n: 'Bara när jag spelar', rate: 0 } };
+const BG_MAX = 14 * 1440; // som mest två veckor ikapp
+let QUIET = false, bgClock = Date.now(), bgFrom = null;
+function bgRate() { return G && G.speed > 0 ? (BG_MODES[G.set.bg] || BG_MODES.lever).rate : 0; }
+function runGameMinutes(min) { // kör spelet snabbt framåt utan ljud och rutor
+  if (!G || min <= 0) return 0;
+  min = Math.min(min, BG_MAX);
+  const q = QUIET, fw = G.set.fw; QUIET = true; G.set.fw = true; // utan fri vilja klarar de sig inte själva
+  let left = min;
+  try { while (left > 0 && !G.over) { const st = Math.min(1, left); simStep(st); left -= st; } }
+  finally { QUIET = q; G.set.fw = fw; }
+  return min - left;
+}
+function awayStart() { if (!bgFrom && G) bgFrom = { t: G.t, money: G.money, real: Date.now() }; }
+function catchUpReal() { // kör ikapp den verkliga tiden sedan förra gången
+  const now = Date.now(), gap = now - bgClock; bgClock = now;
+  if (!G || gap <= 0) return;
+  const r = bgRate(); if (r) runGameMinutes(gap / 60000 * r);
+}
+function awaySummary() {
+  if (!bgFrom || !G) return; const f = bgFrom; bgFrom = null;
+  const mins = G.t - f.t; if (mins < 30) return;
+  const all = G.log.filter(e => e.t > f.t), dm = G.money - f.money, skills = {};
+  for (const e of all) { const m = /^(.+) blev bättre på (.+) \(nivå (\d+)\)\.$/.exec(e.m); if (m) { const k = m[1]; skills[k] = skills[k] || {}; if (!skills[k][m[2]]) skills[k][m[2]] = m[3]; } }
+  const items = all.filter(e => !/ blev bättre på /.test(e.m)).slice(0, 12);
+  const skl = Object.entries(skills).map(([n, o]) => `<li>📈 <b>${esc(n)}</b>: ${Object.entries(o).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</li>`).join('');
+  const d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = Math.round(mins % 60);
+  const dur = [d ? d + (d === 1 ? ' dygn' : ' dygn') : '', h ? h + ' h' : '', !d && m ? m + ' min' : ''].filter(Boolean).join(' ');
+  const hhm = t => { const tt = Math.floor(t % 1440); return String(Math.floor(tt / 60)).padStart(2, '0') + ':' + String(tt % 60).padStart(2, '0'); };
+  const warn = hh().filter(s => present(s) && s.stage !== 'bebis' && NEEDS.some(([k]) => s.needs[k] < 15)).map(s => s.name);
+  modal(`<h2>⏰ Medan du var borta</h2><p>Familjen ${esc(G.name)} levde vidare i <b>${dur}</b>. Kassan: <b>${dm >= 0 ? '+' : '−'}${kr(Math.abs(dm))}</b>.</p>
+    ${items.length || skl ? `<ul class="away">${items.map(e => `<li><b>Dag ${Math.floor(e.t / 1440) + 1} ${hhm(e.t)}</b> ${esc(e.m)}</li>`).join('')}${skl}</ul>` : '<p class="sub">Inget särskilt hände.</p>'}
+    ${warn.length ? `<p>⚠️ ${esc(warn.join(', '))} behöver hjälp med något.</p>` : ''}
+    <div class="row end"><button class="primary" id="aw-ok">Okej</button></div>`);
+  $('#aw-ok').onclick = closeModal;
+  hud(); simsBar(); worldDirty = true;
+}
+// medan fliken är dold: kör ikapp varje sekund (webbläsaren kan glesa ut det, då tas allt igen ändå)
+setInterval(() => { if (G && document.hidden) { awayStart(); catchUpReal(); } }, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (!G) return;
+  if (document.hidden) { awayStart(); bgClock = Date.now(); }
+  else { catchUpReal(); awaySummary(); }
+});
 
 // ---- kamera och inmatning ----------------------------------------------------------------------
 function clampCam() { const c = R.cam; c.z = clamp(c.z, .55, 2.6); c.x = clamp(c.x, -W * HW * .8, W * HW * .9); c.y = clamp(c.y, -60, (W + H) * HHt + 40); }
@@ -172,7 +217,7 @@ function bindHud() {
 // ---- nytt spel -----------------------------------------------------------------------------------
 function newGame(fam, keepHouse) {
   const old = keepHouse && G ? G : null;
-  G = { v: SAVE_V, app: 'livsim2', name: fam.sur, money: START_MONEY, t: 8 * 60, nid: 0, lot: newLot(), objs: [], sims: [], npcs: [], rels: {}, food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], stats: { earned: 0 }, power: true, weather: 'sol', speed: 1, set: { fw: true, aging: 'normal', notify: false, bg: 'paus', walls: 'kap' } };
+  G = { v: SAVE_V, app: 'livsim2', name: fam.sur, money: START_MONEY, t: 8 * 60, nid: 0, lot: newLot(), objs: [], sims: [], npcs: [], rels: {}, food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], stats: { earned: 0 }, power: true, weather: 'sol', speed: 1, set: { fw: true, aging: 'normal', notify: false, bg: 'lever', walls: 'kap' } };
   if (old) { G.lot = old.lot; G.objs = old.objs; G.nid = old.nid + 1; G.t = Math.ceil(old.t / 1440) * 1440 + 8 * 60; G.money = START_MONEY; G.set = old.set; }
   else buildStarterHouse();
   worldDirty = true; rebuildWorld();
@@ -226,9 +271,11 @@ function bootGame() {
   UI.build.orig = null; UI.simsKey = ''; setMode('live'); centerCam();
   const sel = selSim(); if (sel && present(sel)) { const [px, py] = iso(sel.x, sel.y); R.cam.x = px; R.cam.y = py; clampCam(); }
   // ikappspelning om spelaren valt det
-  if (G.set.bg === 'fortsatt' && G.savedAt) {
-    const away = Math.min(240, (Date.now() - G.savedAt) / 1000);
-    if (away > 5) { const m0 = G.money; for (let t = 0; t < away; t += .25) simStep(.25); toast(`Medan du var borta gick ${Math.round(away)} spelminuter. Kassan: ${G.money - m0 >= 0 ? '+' : ''}${kr(G.money - m0)}.`, '⏰'); }
+  bgClock = Date.now(); bgFrom = null;
+  if (G.bgPaused) { G.speed = 0; delete G.bgPaused; }
+  else if (G.savedAt && !G.over) {
+    const r = (BG_MODES[G.set.bg] || BG_MODES.lever).rate, gap = Date.now() - G.savedAt;
+    if (r && gap > 5000) { awayStart(); bgFrom.real = G.savedAt; runGameMinutes(gap / 60000 * r); setTimeout(awaySummary, 300); }
   }
   if (G.over) showGameOver();
   hud();

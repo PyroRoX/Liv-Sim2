@@ -278,7 +278,7 @@ const IT = {
   leka: { n: 'Leka med leksaker', e: '🧸', eff: { noje: 1.3 }, skill: 'kreativitet', sk: .4, dur: 45, auto: 1, kidsOnly: 1 },
   vattna: { n: 'Vattna växten', e: '💧', dur: 4, special: 'water', auto: 1 },
   minnas: { n: 'Minnas', e: '🕊️', eff: { noje: -.1 }, dur: 20, mood: ['nostalgisk'] },
-  rakningar: { n: 'Betala räkningar', e: '🧾', dur: 6, special: 'bills' },
+  rakningar: { n: 'Betala räkningar', e: '🧾', dur: 6, special: 'bills', auto: 1, adult: 1 },
   gunga: { n: 'Gunga', e: '🎠', eff: { noje: 1.2, komfort: .2 }, dur: 30, auto: 1, anim: 'swing' },
   barn_skaffa: { n: 'Mysa under täcket', e: '💞', special: 'woohoo' },
   ata: { n: 'Äta', e: '🍽️', special: 'eat' },

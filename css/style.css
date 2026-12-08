@@ -191,3 +191,4 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
   .citem{width:84px}.citem canvas{width:60px!important;height:60px!important}
   .citems{min-height:100px}
 }
+.away{max-height:45vh;overflow:auto;padding-left:18px;margin:6px 0}.away li{margin:3px 0}
