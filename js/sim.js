@@ -587,8 +587,12 @@ function eatPhases(s, a) {
 }
 
 // ---- socialt -----------------------------------------------------------------------------------
+// sover figuren? (i sängen, tupplur, svimmat)
+const SLEEP_ITS = ['sova', 'tupplur', 'tupplur_soffa'];
+function asleep(t) { return !!t && ((t.pose === 'lie' && t.anim === 'sleep') || (t.cur && (SLEEP_ITS.includes(t.cur.it) || t.cur.k === 'passout') && t.cur.pi > 0) || (t.stage === 'bebis' && t.sleepUntil > G.t)); }
 function socialPhases(s, a) {
   const t = simById(a.target); if (!t || !present(t) || t.stage === 'bebis') return null;
+  if (asleep(t) || asleep(s)) { a.failMsg = '💤'; if (a.user !== false && s.role === 'hh') toast(`${t.name} sover just nu – prata senare.`, '💤', s); return null; }
   const D = SOCIAL.find(x => x.id === a.it);
   return [
     { k: 'walk', goals: () => { const tx = Math.floor(t.x), ty = Math.floor(t.y), g = []; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) g.push([tx + dx, ty + dy]); return g; } },
@@ -599,7 +603,8 @@ function socialPhases(s, a) {
       },
       tick: (s2, a2, dt) => {
         if (Math.random() < dt * .35) bubble(chance(.5) ? s2 : t, pick([D.e, '💬', '🗨️', pick(['☀️', '🐶', '🍕', '⚽', '🎵', '📺', '🚗', '🌧️'])]), 1.8, 'say');
-        if (Math.hypot(t.x - s2.x, t.y - s2.y) > 2.5 || !present(t)) { failAction(s2, '😕'); }
+        if (Math.hypot(t.x - s2.x, t.y - s2.y) > 2.5 || !present(t)) { failAction(s2, '😕'); return; }
+        if (asleep(t)) { failAction(s2, '💤'); return; }
       },
       end: (s2) => doSocial(s2, t, D) }
   ];
@@ -866,7 +871,7 @@ function autoChoose(s) {
   // sällskap
   if (s.needs.socialt < 70 || isGuest) {
     for (const t of G.sims) {
-      if (t === s || !present(t) || t.stage === 'bebis' || t.role === 'service' || t.role === 'walker' || (t.cur && t.cur.k === 'social')) continue;
+      if (t === s || !present(t) || t.stage === 'bebis' || t.role === 'service' || t.role === 'walker' || (t.cur && t.cur.k === 'social') || asleep(t)) continue;
       const d = Math.hypot(t.x - s.x, t.y - s.y); if (d > 12) continue;
       const r = rel(s, t);
       const cands = SOCIAL.filter(D => D.req(r, s, t) && !D.set && !['flytta', 'hejda', 'brak', 'slut'].includes(D.id));

@@ -603,7 +603,8 @@ function simPrim(s, list) {
   const r = .15, [sx, sy] = iso(s.x, s.y, z0);
   const hgt = s.pose === 'lie' ? 16 : 64 * S;
   list.push({ x0: s.x - r, x1: s.x + r, y0: s.y - r, y1: s.y + r, z0, z1: z0 + hgt, sim: s, ref: { k: 'sim', id: s.id },
-    sb: s.pose === 'lie' ? [sx - 34, sy - 26, sx + 34, sy + 16] : [sx - 18 * S, sy - 72 * S, sx + 18 * S, sy + 4],
+    seat: s.pose === 'sit' && s.cur && s.cur.obj != null ? s.cur.obj : null,
+    sb: s.pose === 'lie' ? [sx - 34, sy - 26, sx + 34, sy + 16] : [sx - 18 * S, sy - 72 * S, sx + 18 * S, sy + (s.pose === 'sit' ? 22 : 4)],
     draw: c => drawSim(c, s, sx, sy, S * (s.stage === 'bebis' ? 1.1 : 1)) });
 }
 function foodPrims(list) {
@@ -661,6 +662,9 @@ function screenBox(p) {
 }
 function before(a, b) {
   const E = 1e-4;
+  // möbeln man sitter på: allt under sitthöjd ritas före figuren
+  if (a.seat != null && b.ref && b.ref.k === 'obj' && b.ref.id === a.seat && b.z1 <= a.z0 + 4) return 1;
+  if (b.seat != null && a.ref && a.ref.k === 'obj' && a.ref.id === b.seat && a.z1 <= b.z0 + 4) return -1;
   if (a.x1 <= b.x0 + E) return -1; if (b.x1 <= a.x0 + E) return 1;
   if (a.y1 <= b.y0 + E) return -1; if (b.y1 <= a.y0 + E) return 1;
   if (a.z1 <= b.z0 + E) return -1; if (b.z1 <= a.z0 + E) return 1;
@@ -866,15 +870,29 @@ function drawSim(c, s, x, y, S) {
   c.translate(0, -bob);
   const out = () => { c.strokeStyle = OUT; c.lineWidth = 1.6 / S; c.stroke(); };
   const rr = (x0, y0, w, h, r, fill) => { c.beginPath(); c.roundRect(x0, y0, w, h, r); c.fillStyle = fill; c.fill(); out(); };
-  const hipY = sit ? -12 : -18, shoulderY = hipY - 19;
+  const hipY = sit ? (pose === 'swing' ? -12 : -5) : -18, shoulderY = hipY - 19;
   const elder = s.stage === 'aldre';
   // ben
   if (pose !== 'bath') {
     const legC = L.outfit === 'overall' ? cloth : L.outfit === 'klanning' ? skin : pants;
-    if (sit) {
+    if (sit && pose === 'swing') {
       rr(-bodyW / 2 + 1, hipY - 3, 7, 8, 3, legC); rr(bodyW / 2 - 8, hipY - 3, 7, 8, 3, legC);
       rr(-bodyW / 2 + 1, hipY + 2, 6.5, 10, 3, legC); rr(bodyW / 2 - 7.5, hipY + 2, 6.5, 10, 3, legC);
       rr(-bodyW / 2, hipY + 10, 8.5, 4.5, 2.2, '#3b3b48'); rr(bodyW / 2 - 8.5, hipY + 10, 8.5, 4.5, 2.2, '#3b3b48');
+    } else if (sit) {
+      // sittande: låren pekar framåt (åt +x efter spegling), underbenen hänger ner mot golvet
+      const floor = Math.min(20 / S - 1, hipY + 21), knee = bodyW / 2 + 5, dy = back ? -3 : 3;
+      for (const [k, ox] of [[0, -3.5], [1, 3.5]]) {
+        const lc = k === 0 ? shade(legC, -.12) : legC, sx0 = ox * .35, yo = (k === 0 ? -1.5 : 1.5) * (back ? -1 : 1);
+        c.save(); c.translate(sx0, yo);
+        // lår
+        c.beginPath(); c.moveTo(-4, hipY - 3.2); c.lineTo(knee, hipY - 3.2 + dy); c.lineTo(knee, hipY + 3.4 + dy); c.lineTo(-4, hipY + 3.4); c.closePath(); c.fillStyle = lc; c.fill(); out();
+        c.beginPath(); c.arc(knee, hipY + dy + .1, 3.4, -Math.PI / 2, Math.PI / 2); c.fillStyle = lc; c.fill(); out();
+        // underben och sko
+        rr(knee - 3.6, hipY + dy, 6.4, floor - hipY - dy - 3, 3, lc);
+        rr(knee - 4, floor - 4.5, 9.5, 4.5, 2.2, '#3b3b48');
+        c.restore();
+      }
     } else {
       for (const side of [-1, 1]) {
         const ph = side * sw; const lift = Math.max(0, ph) * 3;
