@@ -49,11 +49,17 @@ function simsBar() {
   for (const b of $$('#simbar .pbtn')) { const s = simById(+b.dataset.id); if (!s) continue; b.style.setProperty('--mc', moodColor(s.mood)); b.classList.toggle('away', s.state === 'away'); b.classList.toggle('alert', s.stage === 'bebis' ? !!s.crying : Object.values(s.needs).some(v => v < 15)); }
   if (typeof petBarUpdate === 'function') petBarUpdate();
 }
+// var är figuren när den inte är hemma?
+function awayText(s) {
+  const w = typeof tripWhere === 'function' ? tripWhere(s) : s.awayKind === 'work' ? 'på jobbet' : 'i skolan';
+  return s.awayKind === 'stad' || !s.awayUntil || s.awayUntil - G.t > 20 * 60 ? w : `${w} till kl ${clockStr(s.awayUntil)}`;
+}
+const awayIcon = s => s.awayKind === 'work' || s.awayKind === 'school' ? '🚌' : s.awayKind === 'stad' ? '📍' : s.awayKind === 'promenad' ? '🦮' : '🚶';
 function selectSim(id, center) {
   const s = simById(id); if (!s || s.role !== 'hh') return;
   G.sel = id; UI.simsKey = ''; UI.lastPanel = 0; sfx('click');
   if (center && present(s)) { const [px, py] = iso(s.x, s.y, 30); R.camT = { x: px, y: py }; }
-  if (center && s.state === 'away') toast(`${s.name} är ${s.awayKind === 'work' ? 'på jobbet' : 'i skolan'} till kl ${clockStr(s.awayUntil)}.`, '🚌');
+  if (center && s.state === 'away') toast(`${s.name} är ${awayText(s)}.`, awayIcon(s));
 }
 
 // ---- figurpanel ------------------------------------------------------------------------------
@@ -67,7 +73,7 @@ function panel(force) {
   const pk = s.id + s.stage + JSON.stringify(s.look);
   if (head.dataset.k !== pk) { head.dataset.k = pk; const pc = $('#pport'); pc.innerHTML = ''; pc.appendChild(portrait(s, 58)); }
   $('#pname').textContent = s.name + ' ' + s.sur;
-  $('#pemo').innerHTML = s.state === 'away' ? `🚌 ${s.awayKind === 'work' ? 'På jobbet' : 'I skolan'} till ${clockStr(s.awayUntil)}` : `${E[1]} ${E[0]} <span class="mood" style="--mc:${moodColor(s.mood)}"><i style="width:${(s.mood + 100) / 2}%"></i></span> <small>${moodLabel(s.mood)}</small>`;
+  $('#pemo').innerHTML = s.state === 'away' ? `${awayIcon(s)} ${esc(awayText(s).replace(/^./, ch => ch.toUpperCase()))}` : `${E[1]} ${E[0]} <span class="mood" style="--mc:${moodColor(s.mood)}"><i style="width:${(s.mood + 100) / 2}%"></i></span> <small>${moodLabel(s.mood)}</small>`;
   $('#queue').innerHTML = q.length ? q.map((a, i) => `<button class="qi ${i === 0 && s.cur ? 'now' : ''} ${a.user === false ? 'auto' : ''}" data-uid="${a.uid}" title="${esc(a.n || '')} – tryck för att avbryta"><span>${a.e || '•'}</span><small>${esc(a.n || '')}</small></button>`).join('') : `<span class="sub">${s.stage === 'bebis' ? 'Bebisar behöver hjälp av de vuxna.' : G.set.fw ? `Gör det som faller ${pron(s)} in…` : 'Väntar på dig.'}</span>`;
   $$('#queue .qi').forEach(b => b.onclick = () => { cancelAction(s, +b.dataset.uid); sfx('click'); panel(true); });
   if (!UI.panel) return;

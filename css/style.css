@@ -364,3 +364,42 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 @media (max-height:520px) and (orientation:landscape){
   .mbox>.row.end:last-child{bottom:-14px;margin:6px -14px -14px;padding:7px 14px 9px}
 }
+/* ---- staden: platsfönstret ---- */
+#venue{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;background:rgba(40,30,60,.35);padding:10px}
+#venue[hidden]{display:none}
+.vbox{background:var(--paper);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);width:min(720px,100%);max-height:calc(100dvh - 20px);display:flex;flex-direction:column;overflow:hidden}
+.vhead{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:2.5px solid var(--line)}
+.vhead b{flex:1;font-family:Fredoka,sans-serif;font-size:17px;line-height:1.1}
+@media (max-width:520px){.vhead{flex-wrap:wrap;gap:6px}.vhead b{flex:1 1 100%;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vhead .vclock{flex:1}}
+.vclock{font-size:12px;color:var(--mute);font-weight:700;white-space:nowrap}
+.vspeed{display:flex;gap:3px}.vspeed button{min-height:30px;padding:0 8px;font-size:13px}.vspeed button.on{background:var(--acc);color:#fff}
+#v-x{width:38px;height:38px;padding:0;font-size:17px}
+.vstage{position:relative;flex:none;height:min(300px,38dvh);background:#120c22}
+#v-cv{width:100%;height:100%;display:block}
+.vnow{position:absolute;left:8px;bottom:8px;right:8px;background:rgba(255,253,247,.92);border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-weight:800;font-size:13px;text-align:center}
+.vnow small{color:var(--mute);margin-left:6px}
+.vbody{overflow:auto;padding:8px 12px 0}
+.vbody h4{margin:8px 0 5px;font-size:13px}
+.vneeds{display:flex;gap:8px;flex-wrap:wrap}
+.vn{display:flex;align-items:center;gap:3px;font-size:13px}.vn i{display:block;width:44px;height:8px;border-radius:9px;border:2px solid var(--line);background:linear-gradient(90deg,var(--c) var(--v),#eee var(--v))}
+.vacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.vacts button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px;font-size:12px;font-weight:800;line-height:1.1}
+.vacts button span{font-size:20px}.vacts button small{font-weight:600;color:var(--mute);font-size:10px}
+.vacts button.on,.vp.on{background:#fff1cf;border-color:#c99a2e}
+.vppl{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.vp{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;padding:4px;font-size:11px;line-height:1.1}
+.vp small{color:var(--mute);font-size:9.5px;text-align:center}
+.vp .rp canvas{border-radius:50%;border:2px solid var(--line);background:#fff}
+.vlog{margin-top:8px;font-size:12px;color:var(--mute);background:#f6f1fb;border-radius:10px;padding:5px 9px}
+.vbox .row.end{position:sticky;bottom:0;background:var(--paper);padding:8px 0 10px;margin-top:6px}
+.cplaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.cplace{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:7px 9px;gap:1px}
+.cplace span{font-size:20px}.cplace b{font-size:13px}.cplace small{font-size:10.5px;color:var(--mute);line-height:1.2}
+.cplace.dis{opacity:.55}
+@media (max-height:520px) and (orientation:landscape){
+  .vbox{flex-direction:row;flex-wrap:wrap;width:100%;max-height:calc(100dvh - 10px)}
+  .vhead{width:100%;padding:4px 8px}.vhead b{font-size:14px}
+  .vstage{width:45%;height:calc(100dvh - 70px)}
+  .vbody{width:55%;height:calc(100dvh - 70px)}
+  #venue{padding:4px}
+}
