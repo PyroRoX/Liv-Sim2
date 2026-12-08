@@ -44,6 +44,7 @@ function fixState(s) {
   s.set = Object.assign({ fw: true, aging: 'normal', notify: false, bg: 'lever', walls: 'kap', evAuto: 'borta' }, s.set || {});
   if (!s.ev) s.ev = { q: [], last: {} };
   if (!Array.isArray(s.pets)) s.pets = [];
+  for (const o of s.objs || []) delete o.hidden; // en möbel som var lyft när spelet sparades
   if (s.set.bg === 'paus' || s.set.bg === 'fortsatt') s.set.bg = 'lever'; // gamla inställningar
   s.speed = 1;
   for (const sim of s.sims) { sim.q = sim.q || []; sim.moodlets = sim.moodlets || []; sim.wishes = sim.wishes || []; sim.rewards = sim.rewards || {}; sim.dir = sim.dir || [0, 1]; sim.state = sim.state || 'here'; if (sim.g !== 'k' && sim.g !== 'm') sim.g = Math.random() < .5 ? 'k' : 'm'; }

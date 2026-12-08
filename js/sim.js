@@ -332,6 +332,7 @@ function walkUse(s, o, i, doPh) {
   return ph;
 }
 function buildPhases(s, a) {
+  if (a.obj != null) { const ob = objById(a.obj); if (ob && ob.hidden) { a.failMsg = '📦'; return null; } }
   if (a.k === 'go') return [{ k: 'walk', goals: [[a.x, a.y]] }];
   if (a.k === 'passout') return [{ k: 'do', pose: 'lie', anim: 'sleep', dur: 180, eff: { energi: .2 }, e: '💤' }];
   if (a.k === 'social') return socialPhases(s, a);
@@ -384,7 +385,7 @@ function buildPhases(s, a) {
 function nearestObj(s, itId, pred) {
   let best = null, bd = 1e9;
   for (const o of G.objs) {
-    const D = OBJ[o.t]; if (!D.it || !D.it.includes(itId)) continue; if (pred && !pred(o)) continue;
+    const D = OBJ[o.t]; if (!D.it || !D.it.includes(itId) || o.hidden) continue; if (pred && !pred(o)) continue;
     if (D.el && !G.power) continue;
     const [cx, cy] = objCenter(o), d = Math.hypot(cx - s.x, cy - s.y);
     if (d < bd) { bd = d; best = o; }
@@ -394,7 +395,7 @@ function nearestObj(s, itId, pred) {
 function findSeat(s, near, maxD, faceTarget) {
   let best = null, bd = 1e9;
   for (const o of G.objs) {
-    const D = OBJ[o.t]; if (!D.seat) continue;
+    const D = OBJ[o.t]; if (!D.seat || o.hidden) continue;
     D.use.forEach((sl, i) => {
       if (!slotFree(o, i, s)) return;
       const p = slotPos(o, sl), d = Math.hypot(p[0] - near[0], p[1] - near[1]); if (d > maxD) return;
@@ -577,7 +578,7 @@ function eatPhases(s, a) {
   // stol vid bord föredras
   let best = null, bd = 1e9;
   for (const o of G.objs) {
-    if (!OBJ[o.t].seat) continue;
+    if (!OBJ[o.t].seat || o.hidden) continue;
     OBJ[o.t].use.forEach((sl, i) => {
       if (!slotFree(o, i, s)) return;
       const p = slotPos(o, sl), f = slotFace(o, sl), ahead = [Math.floor(p[0] + f[0] * .8), Math.floor(p[1] + f[1] * .8)];
@@ -834,7 +835,7 @@ function autoChoose(s) {
   const opts = [];
   const isGuest = s.role === 'guest';
   for (const o of G.objs) {
-    const D = OBJ[o.t]; if (!D.it) continue;
+    const D = OBJ[o.t]; if (!D.it || o.hidden) continue;
     const [cx, cy] = objCenter(o), dist = Math.hypot(cx - s.x, cy - s.y);
     for (const id of D.it) {
       const I = IT[id]; if (!I.auto) continue;

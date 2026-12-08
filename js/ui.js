@@ -187,11 +187,9 @@ function simMenu(t, sx, sy) {
 // ---- telefon ------------------------------------------------------------------------------
 function phoneMenu() {
   const s = selSim();
-  const known = G.npcs.filter(n => G.rels[relKey(s.id, n.id)]?.met && !G.sims.some(x => x.id === n.id));
   modal(`<h2>📱 Telefonen</h2><div class="phone">
     <button id="ph-hood"><span>🏘️</span>Grannskapet<small>Grannar, samtal och grannskapsbladet</small></button>
     <button id="ph-pizza"><span>🍕</span>Beställ pizza<small>150 kr · kommer om en stund</small></button>
-    <button id="ph-inv"><span>🏠</span>Bjud hem någon<small>${known.length ? known.length + ' bekanta' : 'Hälsa på grannar först'}</small></button>
     <button id="ph-new"><span>👋</span>Bjud hem en ny granne<small>Lär känna grannskapet</small></button>
     <button id="ph-party"><span>🎉</span>Ordna fest<small>Middag, fest eller grillfest</small></button>
     <button id="ph-job"><span>💼</span>Söka jobb<small>${s && s.job ? 'Byt karriär' : 'Se lediga jobb'}</small></button>
@@ -204,12 +202,6 @@ function phoneMenu() {
   </div><div id="phx"></div><div class="row end"><button id="ok" class="primary">Lägg på</button></div>`);
   $('#ok').onclick = closeModal;
   $('#ph-pizza').onclick = () => { if (G.arrivals.some(a => a.pizza)) { toast('Pizzan är redan beställd!', '🍕'); return; } if (!spend(150)) return; G.arrivals.push({ pizza: 1, at: G.t + 40 }); emit(s, 'pizza', {}); toast('Pizzan är beställd och kommer om ungefär 40 minuter.', '🍕'); closeModal(); };
-  $('#ph-inv').onclick = () => {
-    if (!known.length) { toast('Ni känner inga grannar än. Hälsa på någon som går förbi, eller bjud hem en ny granne.', '👋'); return; }
-    $('#phx').innerHTML = `<h3>Vem vill du bjuda hem?</h3><div class="invl">${known.map(n => `<button data-n="${n.id}"><span class="rp" data-pid="${n.id}"></span>${esc(n.name)} ${esc(n.sur)}<small>${relLabel(G.rels[relKey(s.id, n.id)])}</small></button>`).join('')}</div>`;
-    $$('#phx .rp').forEach(el => { const o = G.npcs.find(x => x.id === +el.dataset.pid); if (o) el.appendChild(portrait(o, 34)); });
-    $$('#phx [data-n]').forEach(b => b.onclick = () => { const n = G.npcs.find(x => x.id === +b.dataset.n); inviteNpc(n, 25 + rnd(20)); toast(`${n.name} kommer över om en liten stund.`, '📞'); closeModal(); });
-  };
   $('#ph-new').onclick = () => { const pool = G.npcs.filter(n => !G.rels[relKey(s.id, n.id)]?.met && !G.sims.some(x => x.id === n.id)); const n = pick(pool.length ? pool : G.npcs.filter(n => !G.sims.some(x => x.id === n.id))); if (!n) return; inviteNpc(n, 30); toast(`En granne, ${n.name}, kommer över för att säga hej.`, '📞'); closeModal(); };
   $('#ph-party').onclick = () => partyModal();
   $('#ph-hood').onclick = () => hoodModal();
@@ -435,7 +427,7 @@ function setMode(m) {
   if (UI.mode === m && m !== 'live') m = 'live';
   if (UI.mode === 'build' && m !== 'build' && UI.build.orig) { planLeave(m); return; }
   if (m === 'build') UI.build.tool = null;
-  UI.mode = m; hideMenu(); R.ghost = null; R.ghostId = null; UI.buy.item = null; UI.buy.move = null; UI.build.drag = null;
+  dropMove(); UI.mode = m; hideMenu(); R.ghost = null; R.ghostId = null; UI.buy.item = null; UI.buy.move = null; UI.build.drag = null;
   $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m || (b.dataset.m === 'home' && (m === 'buy' || m === 'build'))));
   if (m === 'buy' || m === 'build') UI.lastHome = m;
   $('#catalog').hidden = m === 'live';
@@ -472,7 +464,7 @@ function buildCatalog() {
     const b = document.createElement('button'); b.className = 'citem' + (UI.buy.item === k ? ' on' : ''); b.title = D.n + (D.d2 ? ' – ' + D.d2 : '');
     b.appendChild(thumb(k, UI.buy.item === k ? UI.buy.col : 0));
     b.insertAdjacentHTML('beforeend', `${lvBadge(k)}<b>${esc(D.n)}</b><small>${kr(D.pr)}${D.b ? ' · ' + '✨'.repeat(Math.min(3, Math.ceil(D.b / 2))) : ''}</small>`);
-    b.onclick = () => { const same = UI.buy.item === k; UI.buy.item = k; UI.buy.move = null; UI.buy.col = same ? UI.buy.col : 0; if (!same) { UI.buy.rot = 0; UI.buy.autoRot = true; } const at = UI.buy.at || viewCenterWorld(); UI.buy.at = null; updateGhost(at[0], at[1], true); buildCatalog(); buyToolbar(); ensureGhostVisible(); sfx('click'); };
+    b.onclick = () => { dropMove(); UI.buy.inv = null; const same = UI.buy.item === k; UI.buy.item = k; UI.buy.move = null; UI.buy.col = same ? UI.buy.col : 0; if (!same) { UI.buy.rot = 0; UI.buy.autoRot = true; } const at = UI.buy.at || viewCenterWorld(); UI.buy.at = null; updateGhost(at[0], at[1], true); buildCatalog(); buyToolbar(); ensureGhostVisible(); sfx('click'); };
     box.appendChild(b);
   }
   buyToolbar();
@@ -498,18 +490,29 @@ function buyToolbar() {
 function toolbar(html) { const t = $('#tbar'); t.innerHTML = html; t.hidden = !html; placeTbar(); }
 function placeTbar() { // verktygsraden ligger alltid precis ovanför katalogen
   const t = $('#tbar'), c = $('#catalog'); if (!t || t.hidden) return;
-  t.style.bottom = c && !c.hidden ? (innerHeight - c.getBoundingClientRect().top + 8) + 'px' : '';
+  t.style.top = ''; t.style.left = ''; t.style.transform = ''; t.style.maxWidth = ''; t.style.bottom = c && !c.hidden ? (innerHeight - c.getBoundingClientRect().top + 8) + 'px' : '';
+  // ryms den inte ovanför katalogen (liggande mobil)? lägg den precis under toppraden i stället
+  const hud = $('#hud'), hb = hud ? hud.getBoundingClientRect().bottom : 0;
+  if (t.getBoundingClientRect().top < hb + 4) { t.style.bottom = 'auto'; t.style.top = (hb + 4) + 'px'; t.style.left = '8px'; t.style.transform = 'none'; t.style.maxWidth = 'calc(55vw)'; }
 }
+
 function rotateBuy() { UI.buy.autoRot = false; if (UI.buy.move) UI.buy.move.r = (UI.buy.move.r + 1) & 3; else UI.buy.rot = (UI.buy.rot + 1) & 3; updateGhost(); sfx('click'); }
+// lägg tillbaka en lyft möbel där den stod (så den aldrig blir kvar osynlig)
+function dropMove() {
+  const o = UI.buy.move; if (!o) return;
+  if (UI.buy.orig) Object.assign(o, UI.buy.orig);
+  o.hidden = false; worldDirty = true; UI.buy.move = null; R.ghost = null; R.ghostId = null;
+}
 function cancelBuy() {
   if (UI.buy.move) { const o = UI.buy.move; Object.assign(o, UI.buy.orig); o.hidden = false; worldDirty = true; }
   UI.buy.item = null; UI.buy.move = null; UI.buy.at = null; R.ghost = null; R.ghostId = null; buildCatalog();
 }
 function sellMoving() {
   const o = UI.buy.move; if (!o) return; const D = OBJ[o.t];
+  const b = $('#t-sell'); if (b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Sälja? Tryck igen`; b.classList.add('warnb'); return; }
   for (const s of G.sims) if (s.cur && s.cur.obj === o.id) cancelCur(s);
   if (o.baby) { toast('Du kan inte sälja spjälsängen medan bebisen ligger i den.', '👶'); return; }
-  removeObj(o); earn(Math.round(D.pr * .7)); sfx('sell'); UI.buy.move = null; UI.buy.at = null; R.ghost = null; buildCatalog();
+  removeObj(o); earn(Math.round(D.pr * .7)); sfx('sell'); toast(`${D.n} såldes för ${kr(Math.round(D.pr * .7))}.`, '💰'); UI.buy.move = null; UI.buy.at = null; R.ghost = null; R.ghostId = null; buildCatalog();
 }
 function ghostAt(wx, wy) {
   const t = UI.buy.move ? UI.buy.move.t : UI.buy.item; if (!t) return null;
@@ -629,6 +632,7 @@ function shoveSims(o) {
 }
 function pickUp(o) {
   const D = OBJ[o.t]; if (D.fixed) { toast(`${D.n} kan inte flyttas.`, '📌'); return; }
+  if (UI.buy.move && UI.buy.move !== o) dropMove();
   for (const s of G.sims) if (s.cur && s.cur.obj === o.id) cancelCur(s);
   UI.buy.move = o; UI.buy.orig = { x: o.x, y: o.y, r: o.r, c: o.c }; o.hidden = true; worldDirty = true; UI.buy.item = null; UI.buy.autoRot = false;
   const [cx, cy] = objCenter(o); UI.buy.at = [cx, cy]; updateGhost(); buyToolbar(); ensureGhostVisible(); sfx('click');
@@ -686,6 +690,10 @@ function planAccept() {
   if (P.net > 0 && !spend(P.net)) return false;
   if (P.net < 0) earn(-P.net);
   UI.build.orig = null; worldDirty = true; rebuildWorld(); sfx('build');
+  // väggföremål (tavlor m.m.) vars vägg har rivits läggs i förrådet
+  const loose = G.objs.filter(o => OBJ[o.t].wall && !canPlace(o.t, o.x, o.y, o.r, o.id).ok);
+  for (const o of loose) { const { id, x, y, r, t, c, baby, on, hidden, ...extra } = o; (G.inv = G.inv || []).push({ t, c: c || 0, extra }); removeObj(o); }
+  if (loose.length) { rebuildWorld(); toast(`${loose.length === 1 ? OBJ[loose[0].t].n + ' satt' : loose.length + ' saker satt'} på en riven vägg och ligger nu i förrådet.`, '📦'); }
   if (P.n) toast(`Bygget är klart${P.net > 0 ? ' för ' + kr(P.net) : ''}!`, '🏗️');
   if (UI.mode === 'build') buildTools();
   return true;

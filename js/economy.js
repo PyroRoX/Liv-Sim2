@@ -237,19 +237,18 @@ const HOME_BUILD = {
   const _cat = buildCatalog;
   buildCatalog = function () {
     const inv = G.inv || [];
-    if (UI.cat === 'forrad' && !inv.length) UI.cat = 'sovrum';
     _cat();
-    if (!inv.length) return;
     const tabs = $('.ctabs'); if (!tabs) return;
     const b = document.createElement('button'); b.dataset.c = 'forrad'; b.className = UI.cat === 'forrad' ? 'on' : ''; b.innerHTML = `📦<small>Förråd (${inv.length})</small>`;
     b.onclick = () => { UI.cat = 'forrad'; buildCatalog(); }; tabs.prepend(b);
     if (UI.cat !== 'forrad') return;
     const box = $('#citems'); box.innerHTML = '';
+    if (!inv.length) { box.innerHTML = '<p class="sub hint">📦 Förrådet är tomt. Tryck på en möbel i huset och välj <b>📦 Förråd</b> för att lägga undan den här – gratis att ställa ut igen.</p>'; return; }
     inv.forEach((e, i) => {
       const D = OBJ[e.t]; if (!D) return;
       const el = document.createElement('button'); el.className = 'citem' + (UI.buy.inv === i && UI.buy.item === e.t ? ' on' : ''); el.title = e.extra && e.extra.label || D.n;
       el.appendChild(thumb(e.t, e.c || 0)); el.insertAdjacentHTML('beforeend', `${lvBadge(e.t)}<b>${esc(e.extra && e.extra.label || (e.extra && e.extra.who ? D.n + ' – ' + e.extra.who : D.n))}</b><small>Ställ ut gratis</small>`);
-      el.onclick = () => { UI.buy.item = e.t; UI.buy.inv = i; UI.buy.move = null; UI.buy.col = e.c || 0; UI.buy.rot = 0; UI.buy.autoRot = true; const at = UI.buy.at || viewCenterWorld(); UI.buy.at = null; updateGhost(at[0], at[1], true); buildCatalog(); buyToolbar(); ensureGhostVisible(); sfx('click'); };
+      el.onclick = () => { dropMove(); UI.buy.item = e.t; UI.buy.inv = i; UI.buy.move = null; UI.buy.col = e.c || 0; UI.buy.rot = 0; UI.buy.autoRot = true; const at = UI.buy.at || viewCenterWorld(); UI.buy.at = null; updateGhost(at[0], at[1], true); buildCatalog(); buyToolbar(); ensureGhostVisible(); sfx('click'); };
       box.appendChild(el);
     });
   };
@@ -259,7 +258,7 @@ const HOME_BUILD = {
     _tb();
     if (UI.buy.inv != null && !UI.buy.move) { const tp = $('#t-place'); if (tp) tp.textContent = '✔ Ställ ut'; const pr = $('#tbar .trow .sub'); if (pr) pr.textContent = 'Från förrådet'; }
     if (UI.buy.move && !OBJ[UI.buy.move.t].fixed) {
-      const x = $('#t-x'); if (x && !$('#t-store')) { x.insertAdjacentHTML('beforebegin', '<button id="t-store">📦 Förråd</button>'); $('#t-store').onclick = () => { const o = UI.buy.move; if (o.baby) { toast('Inte medan bebisen ligger där.', '👶'); return; } const { id, x: ox, y, r, t, c, baby, on, hidden, ...extra } = o; (G.inv = G.inv || []).push({ t, c: c || 0, extra }); removeObj(o); UI.buy.move = null; UI.buy.at = null; R.ghost = null; R.ghostId = null; sfx('pop'); buildCatalog(); }; }
+      const x = $('#t-x'); if (x && !$('#t-store')) { x.insertAdjacentHTML('beforebegin', '<button id="t-store">📦 Förråd</button>'); $('#t-store').onclick = () => { const o = UI.buy.move; if (!o) return; if (o.baby) { toast('Inte medan bebisen ligger där.', '👶'); return; } const { id, x: ox, y, r, t, c, baby, on, hidden, ...extra } = o; (G.inv = G.inv || []).push({ t, c: c || 0, extra }); removeObj(o); UI.buy.move = null; UI.buy.at = null; R.ghost = null; R.ghostId = null; sfx('pop'); toast(`${OBJ[t].n} ligger nu i förrådet (📦 i katalogen).`, '📦'); buildCatalog(); }; }
     }
   };
   const _place = placeBuy;
@@ -271,7 +270,6 @@ const HOME_BUILD = {
     const e = G.inv[UI.buy.inv]; if (!e) return;
     const o = addObj(g.t, g.x, g.y, g.r, g.c, e.extra || {}); shoveSims(o); sfx('place');
     G.inv.splice(UI.buy.inv, 1); UI.buy.inv = null; UI.buy.item = null; UI.buy.at = null; R.ghost = null;
-    if (!G.inv.length && UI.cat === 'forrad') UI.cat = 'sovrum';
     buildCatalog(); buyToolbar();
   };
   const _cancel = cancelBuy;
