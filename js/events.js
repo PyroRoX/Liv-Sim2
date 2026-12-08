@@ -131,6 +131,8 @@ const EVENTS = {
     text: s => `En liten jamande kattunge sitter under buskarna. Den verkar hungrig.`,
     opts: [
       { n: 'Ge den mat', w: s => 3 + T(s, 'glad') * 2, fn: s => { addMood(s, 'gjorde_ratt'); return 'Kattungen åt upp allt och spann. Sedan gick den hem till sin ägare tre hus bort.'; } },
+      { n: 'Ta hem den', hint: 'nytt husdjur', ok: () => typeof adoptPet === 'function' && (G.pets || []).length < PET_MAX, w: s => 1 + (s.stage === 'barn' ? 3 : 0) + T(s, 'glad', 'social') * 2,
+        fn: s => { const p = newPet({ kind: 'katt' }); adoptPet(p, true); addMood(s, 'nytt_djur'); return `Ingen saknade den – så nu bor ${p.name} hos er! 🐱 Ni kan byta namn under Om ${p.name}.`; } },
       { n: 'Gosa med den', w: s => 2 + (s.stage === 'barn' ? 3 : 0), fn: s => { needAdd(s, 'noje', 20); needAdd(s, 'socialt', 15); addMood(s, 'lekte'); return 'Mjuk, varm och spinnande. Bästa stunden på hela dagen.'; } }
     ]
   },
@@ -234,7 +236,7 @@ function evRandom() {
   }
   if (!pool.length) return;
   let r = Math.random() * pool.reduce((a, p) => a + p[0], 0);
-  for (const [w, id, who] of pool) { r -= w; if (r <= 0) { evFire(id, pick(who)); return; } }
+  for (const [w, id, who] of pool) { r -= w; if (r <= 0) { const s = pick(who), E = EVENTS[id]; evFire(id, s, E.mk ? E.mk(s) : {}); return; } }
 }
 const evVal = (v, s, x) => typeof v === 'function' ? v(s, x) : v;
 function evOptions(e) { const E = EVENTS[e.id], s = simById(e.sid); return E.opts.map((o, i) => ({ ...o, i, okNow: !o.ok || o.ok(s, e.x) })); }

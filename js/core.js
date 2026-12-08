@@ -24,6 +24,7 @@ function packState() {
     if (sim.role === 'walker' || sim.role === 'service') sim._drop = 1;
   }
   s.sims = s.sims.filter(x => !x._drop);
+  for (const p of s.pets || []) { p.path = null; p.act = null; p.lockUntil = 0; p.bub = null; p.anim = null; p.z = 0; }
   s.v = SAVE_V; s.app = 'livsim2'; s.savedAt = Date.now();
   if (G.speed === 0) s.bgPaused = 1; else delete s.bgPaused; // pausat spel står still när du är borta
   return s;
@@ -42,6 +43,7 @@ function fixState(s) {
   for (const k in d) if (s[k] == null) s[k] = d[k];
   s.set = Object.assign({ fw: true, aging: 'normal', notify: false, bg: 'lever', walls: 'kap', evAuto: 'borta' }, s.set || {});
   if (!s.ev) s.ev = { q: [], last: {} };
+  if (!Array.isArray(s.pets)) s.pets = [];
   if (s.set.bg === 'paus' || s.set.bg === 'fortsatt') s.set.bg = 'lever'; // gamla inställningar
   s.speed = 1;
   for (const sim of s.sims) { sim.q = sim.q || []; sim.moodlets = sim.moodlets || []; sim.wishes = sim.wishes || []; sim.rewards = sim.rewards || {}; sim.dir = sim.dir || [0, 1]; sim.state = sim.state || 'here'; if (sim.g !== 'k' && sim.g !== 'm') sim.g = Math.random() < .5 ? 'k' : 'm'; }

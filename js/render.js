@@ -723,6 +723,7 @@ function render(rdt) {
   }
   if (R.ghost) list.push(...R.ghost);
   for (const s of G.sims) simPrim(s, list);
+  if (typeof petPrims === 'function') petPrims(list);
   foodPrims(list); carPrims(list);
   // kulling
   const [vx0, vy0] = [R.cam.x - R.cw / 2 / z - 80, R.cam.y - R.ch / 2 / z - 140], [vx1, vy1] = [R.cam.x + R.cw / 2 / z + 80, R.cam.y + R.ch / 2 / z + 80];
@@ -766,6 +767,7 @@ function render(rdt) {
   // bubblor och markör ovanpå
   c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
   for (const s of G.sims) drawOverlay(c, s, sel);
+  if (typeof petOverlay === 'function') petOverlay(c);
   if (R.overlayTop) R.overlayTop(c);
 }
 function drawOverlay(c, s, sel) {

@@ -203,3 +203,12 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .evopts button:disabled{opacity:.45}
 .evfoot{align-items:center;flex-wrap:wrap;gap:6px}.evfoot small{flex:1;min-width:160px}
 .evb{cursor:pointer}
+/* husdjur */
+.pbtn.pet{width:46px;height:46px;align-self:center;background:#fff7e6}
+.pbtn.pet canvas{width:42px!important;height:42px!important}
+.petinfo{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.petinfo .pp{flex:none;width:96px;height:96px;border-radius:50%;background:#fff7e6;box-shadow:0 0 0 3px var(--line);display:grid;place-items:center;overflow:hidden}
+.petinfo p{margin:4px 0}
+#adopt h3{margin:10px 0 4px;font-size:14px}
+#adopt input,.mbox input#pname{flex:1;min-width:0}
+@media (max-width:700px){.pbtn.pet{width:40px;height:40px}.pbtn.pet canvas{width:36px!important;height:36px!important}}

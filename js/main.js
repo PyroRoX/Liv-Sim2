@@ -82,10 +82,10 @@ function hitTest(sx, sy) {
   const px = (sx - R.cw / 2) / R.cam.z + R.cam.x, py = (sy - R.ch / 2) / R.cam.z + R.cam.y;
   // figurer först (frikostigt)
   let best = null, bd = 1e9;
-  for (const p of R.drawn) if (p.sim) { const b = p.sb; if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]) { const d = Math.abs(px - (b[0] + b[2]) / 2) + Math.abs(py - (b[1] + b[3]) / 2) * .5; if (d < bd) { bd = d; best = { k: 'sim', id: p.sim.id }; } } }
+  for (const p of R.drawn) if (p.sim || p.pet) { const b = p.sb; if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]) { const d = Math.abs(px - (b[0] + b[2]) / 2) + Math.abs(py - (b[1] + b[3]) / 2) * .5 + (p.pet ? 4 : 0); if (d < bd) { bd = d; best = p.sim ? { k: 'sim', id: p.sim.id } : { k: 'pet', id: p.pet.id }; } } }
   if (best) return best;
   for (let i = R.drawn.length - 1; i >= 0; i--) {
-    const p = R.drawn[i]; if (!p.ref || p.ref.k === 'deco' || p.sim) continue;
+    const p = R.drawn[i]; if (!p.ref || p.ref.k === 'deco' || p.sim || p.pet) continue;
     if (p.ref.k === 'wall' && UI.mode === 'live') continue;
     const pts = []; for (const x of [p.x0, p.x1]) for (const y of [p.y0, p.y1]) for (const z of [p.z0, p.z1]) pts.push(iso(x, y, z));
     if (inHull(pts, px, py)) return p.ref;
@@ -120,6 +120,7 @@ function tapAt(sx, sy, pointerType) {
   const s = selSim(); if (!s) return;
   const h = hitTest(sx, sy);
   if (h && h.k === 'sim') { const t = simById(h.id); if (t) { if (t.role === 'hh' && t !== s && (s.state === 'away' || s.stage === 'bebis')) { selectSim(t.id); return; } simMenu(t, sx, sy); } return; }
+  if (h && h.k === 'pet') { const p = petById(h.id); if (p) petMenu(p, sx, sy); return; }
   if (h && h.k === 'obj') { const o = objById(h.id); if (o) objMenu(o, sx, sy); return; }
   if (h && h.k === 'food') {
     const f = G.food.find(x => x.id === h.id); if (!f) return;
@@ -160,7 +161,7 @@ function bindInput() {
     const w = screenToWorld(sx, sy);
     if (!down) {
       if (e.pointerType === 'mouse') {
-        const h = hitTest(sx, sy); R.hover = h && h.k === 'sim' ? h.id : null; cv.style.cursor = h ? 'pointer' : 'default';
+        const h = hitTest(sx, sy); R.hover = h && h.k === 'sim' ? h.id : h && h.k === 'pet' ? 'p' + h.id : null; cv.style.cursor = h ? 'pointer' : 'default';
         if (UI.mode === 'buy' && (UI.buy.item || UI.buy.move)) updateGhost(...w);
         R.hoverW = w;
       }
@@ -220,7 +221,7 @@ function bindHud() {
 // ---- nytt spel -----------------------------------------------------------------------------------
 function newGame(fam, keepHouse) {
   const old = keepHouse && G ? G : null;
-  G = { v: SAVE_V, app: 'livsim2', name: fam.sur, money: START_MONEY, t: 8 * 60, nid: 0, lot: newLot(), objs: [], sims: [], npcs: [], rels: {}, food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], stats: { earned: 0 }, ev: { q: [], last: {} }, power: true, weather: 'sol', speed: 1, set: { fw: true, aging: 'normal', notify: false, bg: 'lever', evAuto: 'borta', walls: 'kap' } };
+  G = { v: SAVE_V, app: 'livsim2', name: fam.sur, money: START_MONEY, t: 8 * 60, nid: 0, lot: newLot(), objs: [], sims: [], npcs: [], rels: {}, food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], stats: { earned: 0 }, ev: { q: [], last: {} }, pets: [], power: true, weather: 'sol', speed: 1, set: { fw: true, aging: 'normal', notify: false, bg: 'lever', evAuto: 'borta', walls: 'kap' } };
   if (old) { G.lot = old.lot; G.objs = old.objs; G.nid = old.nid + 1; G.t = Math.ceil(old.t / 1440) * 1440 + 8 * 60; G.money = START_MONEY; G.set = old.set; }
   else buildStarterHouse();
   worldDirty = true; rebuildWorld();

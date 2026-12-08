@@ -175,7 +175,8 @@ function itAllowed(s, id, o) {
   if (id === 'barn_skaffa') return isAdult(s) && s.role === 'hh' && partnersHere(s).length > 0;
   if (id === 'rakningar') return s.role === 'hh' && stageIdx(s) >= 2;
   if (id === 'vattna') return o && o.water < 95;
-  if (s.role !== 'hh' && ['sova', 'rakningar', 'laga', 'grupp', 'jobb_sok', 'programmera', 'skriva', 'klader', 'barn_skaffa', 'b_mata', 'b_blojor', 'b_vagga', 'grilla', 'vattna'].includes(id)) return false;
+  if (s.role !== 'hh' && ['sova', 'rakningar', 'laga', 'grupp', 'jobb_sok', 'programmera', 'skriva', 'klader', 'barn_skaffa', 'b_mata', 'b_blojor', 'b_vagga', 'grilla', 'vattna', 'fyll_skal'].includes(id)) return false;
+  if (id === 'fyll_skal') return stageIdx(s) >= 1 && (o ? (o.food || 0) < OBJ[o.t].bowl : true);
   return true;
 }
 function partnersHere(s) { return G.sims.filter(o => o !== s && present(o) && isAdult(o) && ['partner', 'forlovad', 'gift'].includes(rel(s, o).st)); }
@@ -320,6 +321,7 @@ function buildPhases(s, a) {
   if (a.k === 'go') return [{ k: 'walk', goals: [[a.x, a.y]] }];
   if (a.k === 'passout') return [{ k: 'do', pose: 'lie', anim: 'sleep', dur: 180, eff: { energi: .2 }, e: '💤' }];
   if (a.k === 'social') return socialPhases(s, a);
+  if (a.k === 'pet') return typeof petPhases === 'function' ? petPhases(s, a) : null;
   if (a.k === 'eat') return eatPhases(s, a);
   if (a.k === 'serving') return servingPhases(s, a);
   if (a.k === 'work' || a.k === 'school') return commutePhases(s, a);
@@ -353,6 +355,7 @@ function buildPhases(s, a) {
         if (I.mood) I.mood.forEach(m => addMood(s2, m));
         if (a.it === 'kaffe') addMood(s2, 'fokus');
         if (I.earn) { const v = Math.round(I.earn(s2)); earn(v); toast(`${s2.name} sålde en app för ${kr(v)}!`, '📱', s2); }
+        if (I.done) I.done(s2, o);
         emit(s2, 'it', { id: a.it });
         if (a.it === 'toa' && chance(.85)) queue(s2, A.use(nearestObj(s2, 'tvatta_hander') || o, nearestObj(s2, 'tvatta_hander') ? 'tvatta_hander' : 'toa'), true);
       },
@@ -685,7 +688,7 @@ function commutePhases(s, a) {
 function returnHome(s) {
   s.state = 'here'; s.x = 9.5 + rnd(2); s.y = SIDEWALK + .5; s.pose = 'stand';
   const hrs = (G.t - (s.awayStart || G.t)) / 60, m = s.mood;
-  spawnCar(s.awayKind === 'work' ? 'car' : 'bus', null);
+  if (s.awayKind !== 'promenad') spawnCar(s.awayKind === 'work' ? 'car' : 'bus', null);
   if (s.awayKind === 'work' && s.job) {
     const C = CAREERS[s.job.c], eff = s.job.effort || 'normal';
     const pay = Math.round(C.pay[s.job.lvl] * hrs * (1 + s.job.perf / 400));
@@ -709,6 +712,7 @@ function returnHome(s) {
         notify(`${s.name} blev befordrad till ${C.t[s.job.lvl]}!`);
       } else { s.job.perf = 90; toast(`${s.name} behöver bli bättre på ${C.sk.map(k => SKILLS.find(x => x[0] === k)[1].toLowerCase()).join(' och ')} för att bli befordrad.`, '📚', s); }
     }
+  } else if (s.awayKind === 'promenad') { petWalkHome(s); s.awayKind = null; s.awayUntil = null; return;
   } else if (s.awayKind === 'school' && s.school) {
     const gain = (m > 30 ? 8 : m > -10 ? 4 : -4) + (s.hw === dayOf() - 1 || s.hw === dayOf() ? 6 : -8);
     s.school.perf = clamp(s.school.perf + gain, 0, 100);
@@ -821,6 +825,7 @@ function autoChoose(s) {
       if (id === 'sova') sc += wN(s.needs.energi) * 120;
       if (I.skill) sc += 6 + (s.asp === 'kunskap' ? 6 : 0);
       if (id === 'vattna') sc = 25;
+      if (id === 'fyll_skal') sc = bowlScore(s, o);
       if (id === 'rakningar') { const tot = G.bills.reduce((a, b) => a + b.amt, 0); sc = G.bills.length && G.money >= tot && (G.bills.length >= 2 || (typeof QUIET !== 'undefined' && QUIET)) ? 40 + 20 * G.bills.length : 0; }
       if (id === 'laxor') sc = s.hw === dayOf() ? 0 : hourOf() >= 14 && hourOf() < 21 ? 60 : 4;
       sc *= 1 + (lvOf(o.t) - 1) * .15; // bättre möbler lockar mer
@@ -864,6 +869,7 @@ function autoChoose(s) {
       opts.push({ sc, a: A.social(t, D.id) });
     }
   }
+  if (typeof petOptions === 'function') petOptions(s, opts, isGuest);
   // städa
   if (!isGuest && stageIdx(s) >= 2) {
     for (const p of G.puddles) opts.push({ sc: hasTrait(s, 'prydlig') ? 30 : hasTrait(s, 'slarvig') ? 2 : 10, a: A.mop(p) });
@@ -890,6 +896,7 @@ function simStep(dt) {
   G.t += dt;
   const m0 = Math.floor(G.t - dt), m1 = Math.floor(G.t);
   for (const s of [...G.sims]) tickSim(s, dt);
+  if (typeof tickPets === 'function') tickPets(dt);
   if (m1 !== m0) minuteTick();
 }
 function decaySim(s, dt) {
@@ -1020,6 +1027,7 @@ function minuteTick() {
   }
   // stork
   if (G.stork && t >= G.stork.at) { deliverBaby(); }
+  if (typeof petMinute === 'function') petMinute();
   tickArrivals(); tickWalkers();
   if (mod === 0 || Math.floor(t / 1440) !== Math.floor((t - 1) / 1440)) newDay();
   if (Math.floor(mod) === 9 * 60 && dayOf() % 3 === 2 && G.billDay !== dayOf()) newBill();
@@ -1059,6 +1067,7 @@ function newDay() {
     if (s.stage === 'aldre' && s.job && !s.penAsked && typeof evFire === 'function') { s.penAsked = 1; evFire('pension', s); }
     if (s.pension) { earn(s.pension); }
   }
+  if (typeof petNewDay === 'function') petNewDay();
   if (dayOf() % 7 === 0) toast(`${seasonOf()[2]} Det har blivit ${seasonOf()[1].toLowerCase()}.`, seasonOf()[2]);
   for (const s of hh()) if (s.job) s.job.went = s.job.went === dayOf() ? s.job.went : s.job.went;
 }

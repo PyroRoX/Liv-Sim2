@@ -35,7 +35,7 @@ function hud() {
 }
 function simsBar() {
   const list = hh();
-  const key = list.map(s => s.id + s.stage + JSON.stringify(s.look)).join('|') + G.sel;
+  const key = list.map(s => s.id + s.stage + JSON.stringify(s.look)).join('|') + G.sel + '#' + (G.pets || []).map(p => p.id + p.name + p.stage + p.col + p.pat).join('|');
   if (key !== UI.simsKey) {
     UI.simsKey = key; const bar = $('#simbar'); bar.innerHTML = '';
     for (const s of list) {
@@ -44,8 +44,10 @@ function simsBar() {
       b.onclick = () => selectSim(s.id, s.id === G.sel);
       bar.appendChild(b);
     }
+    if (typeof petBarButtons === 'function') petBarButtons(bar);
   }
   for (const b of $$('#simbar .pbtn')) { const s = simById(+b.dataset.id); if (!s) continue; b.style.setProperty('--mc', moodColor(s.mood)); b.classList.toggle('away', s.state === 'away'); b.classList.toggle('alert', s.stage === 'bebis' ? !!s.crying : Object.values(s.needs).some(v => v < 15)); }
+  if (typeof petBarUpdate === 'function') petBarUpdate();
 }
 function selectSim(id, center) {
   const s = simById(id); if (!s || s.role !== 'hh') return;
@@ -161,7 +163,7 @@ function objMenu(o, sx, sy) {
   }
   if (o.baby) { const b = simById(o.baby); if (b) items.unshift({ sep: b.name }); }
   if (o.t === 'stenhog') items.unshift({ sep: 'Till minne av ' + (o.who || 'en kär vän') });
-  if (!items.length) items.push({ n: D.n, e: 'ℹ️', dis: 1, sub: 'Dekor' });
+  if (!items.length) items.push({ n: D.n, e: D.cat === 'djur' ? '🐾' : 'ℹ️', dis: 1, sub: D.cat === 'djur' ? 'För husdjuren' : 'Dekor' });
   showMenu(sx, sy, D.n, items);
 }
 function simMenu(t, sx, sy) {
@@ -192,6 +194,7 @@ function phoneMenu() {
     <button id="ph-new"><span>👋</span>Bjud hem en ny granne<small>Lär känna grannskapet</small></button>
     <button id="ph-party"><span>🎉</span>Ha fest<small>300 kr · fem gäster</small></button>
     <button id="ph-job"><span>💼</span>Söka jobb<small>${s && s.job ? 'Byt karriär' : 'Se lediga jobb'}</small></button>
+    <button id="ph-pet"><span>🐾</span>Adoptera husdjur<small>${(G.pets || []).length ? (G.pets || []).length + ' av ' + PET_MAX + ' husdjur' : 'Hund eller katt'}</small></button>
     <button id="ph-clean"><span>🧹</span>Ring städhjälpen<small>250 kr · städar och vattnar</small></button>
     <button id="ph-bill"><span>🧾</span>Betala räkningar<small>${G.bills.length ? kr(G.bills.reduce((a, b) => a + b.amt, 0)) : 'Inga obetalda'}</small></button>
   </div><div id="phx"></div><div class="row end"><button id="ok" class="primary">Lägg på</button></div>`);
@@ -208,6 +211,7 @@ function phoneMenu() {
   $('#ph-job').onclick = () => { closeModal(); openJobPicker(s); };
   $('#ph-clean').onclick = () => { if (!spend(250)) return; G.puddles = []; G.food = G.food.filter(f => !f.spoiled); for (const o of G.objs) if (o.water != null) o.water = 100; worldDirty = true; toast('Städhjälpen har gjort rent och vattnat växterna.', '🧹'); closeModal(); };
   $('#ph-bill').onclick = () => { payBills(); closeModal(); };
+  $('#ph-pet').onclick = () => { closeModal(); adoptModal(); };
 }
 function openJobPicker(s) {
   if (!s || !isAdult(s)) { toast('Bara vuxna kan söka jobb.', '💼'); return; }
@@ -372,7 +376,8 @@ function helpModal() {
   <p><b>📊 Behov:</b> Hunger, energi, hygien, blåsa, nöje, sällskap och komfort. Fulla behov och roliga upplevelser ger bra humör, som gör allt lättare – från jobbet till kärleken.</p>
   <p><b>🛋️ Köpa:</b> Välj en möbel i katalogen och placera den. Tryck på en möbel du redan har för att flytta, vrida, byta färg eller sälja den.</p>
   <p><b>🔨 Bygga:</b> Välj ett verktyg först. Dra väggar längs rutnätet, sätt in dörrar och fönster, lägg golv och måla väggar. Inget betalas förrän du trycker på ✔ Godkänn – ↩ Ångra allt tar bort det du ritat.</p>
-  <p><b>📱 Telefonen:</b> Beställ pizza, bjud hem grannar, ha fest eller sök jobb.</p>
+  <p><b>📱 Telefonen:</b> Beställ pizza, bjud hem grannar, ha fest, sök jobb eller adoptera ett husdjur.</p>
+  <p><b>🐾 Husdjur:</b> Hundar och katter har egna behov – mat, lek, energi och kärlek. Tryck på djuret för att klappa, leka, lära ut trick eller gå på promenad. Fyll matskålen så klarar de sig själva, och köp klösträd och leksaker under Inreda → Husdjur så busar de mindre.</p>
   <p><b>💼 Jobb och skola:</b> Figurerna åker själva när det är dags. Bra humör och rätt färdigheter ger befordran.</p>
   <p><b>🌠 Önskningar:</b> Uppfyll önskningar för lyckopoäng och köp belöningar.</p>
   <p><b>⏰ När du är borta:</b> Familjen lever vidare i realtid även när spelet är stängt, och du får en sammanfattning när du kommer tillbaka. Pausa innan du går så står tiden still, eller välj "Bara när jag spelar" i menyn.</p><p><b>🎂 Livet:</b> Figurerna åldras, blir kära, gifter sig och får barn. Åldrandet kan stängas av i menyn.</p>
