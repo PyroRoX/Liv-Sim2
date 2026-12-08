@@ -204,7 +204,7 @@ function newGame(fam, keepHouse) {
   R.wallMode = G.set.walls || 'kap';
   centerCam();
   logEv(`Familjen ${G.name} flyttade in${old ? ' i ett hus fullt av minnen' : ''}.`);
-  save(); setMode('live'); UI.simsKey = '';
+  UI.build.orig = null; save(); setMode('live'); UI.simsKey = '';
   toast(`Välkommen hem, familjen ${G.name}! Tryck på möbler för att se vad ni kan göra.`, '🏡');
   if (!localStorage.getItem('livsim2-help')) setTimeout(helpModal, 600);
 }
@@ -219,7 +219,7 @@ function bootGame() {
   R.wallMode = G.set.walls || 'kap';
   for (const sim of G.sims) { if (sim.stage !== 'bebis') sim.pose = 'stand'; calcMood(sim); }
   if (!simById(G.sel) || simById(G.sel).role !== 'hh') G.sel = (hh()[0] || {}).id;
-  UI.simsKey = ''; setMode('live'); centerCam();
+  UI.build.orig = null; UI.simsKey = ''; setMode('live'); centerCam();
   const sel = selSim(); if (sel && present(sel)) { const [px, py] = iso(sel.x, sel.y); R.cam.x = px; R.cam.y = py; clampCam(); }
   // ikappspelning om spelaren valt det
   if (G.set.bg === 'fortsatt' && G.savedAt) {

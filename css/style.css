@@ -165,3 +165,4 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .citem .lvb{margin-bottom:-2px}
 #tbar .lvb{margin-right:4px}
 .lvtxt{font-size:12px}
+#tbar .plan{font-weight:700;margin-right:6px}

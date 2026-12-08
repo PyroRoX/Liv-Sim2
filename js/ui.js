@@ -1,7 +1,7 @@
 /* Liv_Sim 2 – gränssnitt: HUD, panel, menyer, köp/bygg, skapa familj */
 'use strict';
 
-const UI = { mode: 'live', paused: false, tab: 'behov', panel: false, buy: { item: null, rot: 0, col: 0, move: null, at: null }, build: { tool: 'vagg', floor: 0, paint: 0, drag: null }, cat: 'sovrum', lastPanel: 0, simsKey: '' };
+const UI = { mode: 'live', paused: false, tab: 'behov', panel: false, buy: { item: null, rot: 0, col: 0, move: null, at: null }, build: { tool: null, floor: 0, paint: 0, drag: null, orig: null }, cat: 'sovrum', lastPanel: 0, simsKey: '' };
 
 // ---- modaler och notiser ------------------------------------------------------------------
 function modal(html, cls = '') { const m = $('#modal'); $('#mbox').className = 'mbox ' + cls; $('#mbox').innerHTML = html; m.hidden = false; UI.paused = true; hideMenu(); }
@@ -367,7 +367,7 @@ function helpModal() {
   <p><b>🏠 Leva:</b> Tryck på en möbel för att se vad din figur kan göra. Tryck på en annan figur för att umgås. Tryck på golvet för att gå dit. Handlingar hamnar i kön i panelen – tryck på en ikon för att avbryta.</p>
   <p><b>📊 Behov:</b> Hunger, energi, hygien, blåsa, nöje, sällskap och komfort. Fulla behov och roliga upplevelser ger bra humör, som gör allt lättare – från jobbet till kärleken.</p>
   <p><b>🛋️ Köpa:</b> Välj en möbel i katalogen och placera den. Tryck på en möbel du redan har för att flytta, vrida, byta färg eller sälja den.</p>
-  <p><b>🔨 Bygga:</b> Dra väggar längs rutnätet, sätt in dörrar och fönster, lägg golv och måla väggar.</p>
+  <p><b>🔨 Bygga:</b> Välj ett verktyg först. Dra väggar längs rutnätet, sätt in dörrar och fönster, lägg golv och måla väggar. Inget betalas förrän du trycker på ✔ Godkänn – ↩ Ångra allt tar bort det du ritat.</p>
   <p><b>📱 Telefonen:</b> Beställ pizza, bjud hem grannar, ha fest eller sök jobb.</p>
   <p><b>💼 Jobb och skola:</b> Figurerna åker själva när det är dags. Bra humör och rätt färdigheter ger befordran.</p>
   <p><b>🌠 Önskningar:</b> Uppfyll önskningar för lyckopoäng och köp belöningar.</p>
@@ -398,6 +398,8 @@ function thumb(t, c = 0) {
 function cloneCanvas(src) { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.style.cssText = src.style.cssText; c.getContext('2d').drawImage(src, 0, 0); return c; }
 function setMode(m) {
   if (UI.mode === m && m !== 'live') m = 'live';
+  if (UI.mode === 'build' && m !== 'build' && UI.build.orig) { planLeave(m); return; }
+  if (m === 'build') UI.build.tool = null;
   UI.mode = m; hideMenu(); R.ghost = null; R.ghostId = null; UI.buy.item = null; UI.buy.move = null; UI.build.drag = null;
   $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   $('#catalog').hidden = m === 'live';
@@ -498,16 +500,67 @@ const TOOLS = [['vagg', 'Vägg', '🧱', '40 kr/del'], ['dorr', 'Dörr', '🚪',
 function buildTools() {
   const c = $('#catalog'), T = UI.build.tool;
   c.innerHTML = `<div class="ctabs">${TOOLS.map(([k, n, e, p]) => `<button data-t="${k}" class="${T === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div><div class="citems" id="citems"></div>`;
-  $$('.ctabs button').forEach(b => b.onclick = () => { UI.build.tool = b.dataset.t; buildTools(); sfx('click'); });
+  $$('.ctabs button').forEach(b => b.onclick = () => { UI.build.tool = UI.build.tool === b.dataset.t ? null : b.dataset.t; UI.build.preview = null; buildTools(); sfx('click'); });
   const box = $('#citems');
   if (T === 'golv') box.innerHTML = FLOORS.map((F, i) => `<button class="citem fl ${UI.build.floor === i ? 'on' : ''}" data-f="${i}"><i style="background:${F.p === 'check' ? `repeating-conic-gradient(${F.c[0]} 0 25%, ${F.c[1]} 0 50%) 0 0/20px 20px` : F.p === 'plank' ? `repeating-linear-gradient(90deg, ${F.c[0]} 0 12px, ${F.c[1]} 12px 14px)` : `linear-gradient(135deg, ${F.c[0]}, ${F.c[1]})`}"></i><b>${F.n}</b><small>${F.pr} kr/ruta</small></button>`).join('');
   else if (T === 'tapet') box.innerHTML = PAINTS.map((P, i) => `<button class="citem fl ${UI.build.paint === i ? 'on' : ''}" data-p="${i}"><i style="background:${P.s ? `repeating-linear-gradient(90deg, ${P.c} 0 8px, #fff 8px 11px)` : P.c}"></i><b>${P.n}</b><small>Tryck på en vägg eller ett golv</small></button>`).join('');
   else if (T === 'fasad') box.innerHTML = EXTERIOR.map((c2, i) => `<button class="citem fl ${G.lot.ext === i ? 'on' : ''}" data-x="${i}"><i style="background:${c2}"></i><b>Fasadfärg ${i + 1}</b><small>200 kr</small></button>`).join('');
-  else box.innerHTML = `<p class="sub hint">${{ vagg: 'Dra längs rutnätet för att bygga väggar. Två fingrar flyttar kameran.', riv: 'Dra över väggar för att riva dem.', dorr: 'Tryck på en vägg för att sätta in en dörr. Tryck på en dörr för att göra den till vägg igen.', fonster: 'Tryck på en vägg för att sätta in ett fönster.', rivgolv: 'Dra över golv för att riva det och få gräs.' }[T] || ''}</p>`;
+  else if (!T) box.innerHTML = `<p class="sub hint">👆 Välj ett verktyg ovan för att börja bygga. Inget byggs eller betalas förrän du trycker på <b>✔ Godkänn</b>.</p>`;
+  else box.innerHTML = `<p class="sub hint">${{ vagg: 'Dra längs rutnätet för att bygga väggar. Två fingrar flyttar kameran.', riv: 'Dra över väggar för att riva dem.', dorr: 'Tryck på en vägg för att sätta in en dörr. Tryck på en dörr för att göra den till vägg igen.', fonster: 'Tryck på en vägg för att sätta in ett fönster.', rivgolv: 'Dra över golv för att riva det och få gräs.' }[T] || ''}<br>Tryck på verktyget igen för att släppa det och bara flytta kameran.</p>`;
   $$('[data-f]').forEach(b => b.onclick = () => { UI.build.floor = +b.dataset.f; buildTools(); });
   $$('[data-p]').forEach(b => b.onclick = () => { UI.build.paint = +b.dataset.p; buildTools(); });
-  $$('[data-x]').forEach(b => b.onclick = () => { if (G.lot.ext === +b.dataset.x) return; if (!spend(200)) return; G.lot.ext = +b.dataset.x; sfx('build'); buildTools(); });
-  toolbar(`<span class="sub">💰 Huset är värt ${kr(lotValue())}</span>`);
+  $$('[data-x]').forEach(b => b.onclick = () => { if (G.lot.ext === +b.dataset.x) return; planStart(); G.lot.ext = +b.dataset.x; sfx('click'); buildTools(); });
+  planBar();
+}
+// ---- väntande bygge: ändringar visas direkt men betalas först när man godkänner ----
+function planStart() { if (!UI.build.orig) UI.build.orig = JSON.parse(JSON.stringify(G.lot)); }
+function planCost() {
+  const O = UI.build.orig; let cost = 0, refund = 0, n = 0;
+  if (!O) return { cost, refund, net: 0, n };
+  const extra = k => k === 2 ? 120 : k === 3 ? 100 : 0;
+  for (const k of ['hw', 'vw']) for (let y = 0; y < O[k].length; y++) for (let x = 0; x < O[k][y].length; x++) {
+    const a = O[k][y][x], b = G.lot[k][y][x];
+    if (!a && !b) continue;
+    if (a && b && a[0] === b[0] && a[1] === b[1]) continue;
+    n++;
+    if (!a) cost += 40 + extra(b[0]) + (b[1] ? 5 : 0);
+    else if (!b) refund += 20;
+    else { if (a[0] !== b[0]) cost += extra(b[0]); if (a[1] !== b[1]) cost += 5; }
+  }
+  for (let y = 0; y < O.floor.length; y++) for (let x = 0; x < O.floor[y].length; x++) { const a = O.floor[y][x], b = G.lot.floor[y][x]; if (a !== b) { n++; if (b >= 0) cost += FLOORS[b].pr; } }
+  if (O.ext !== G.lot.ext) { n++; cost += 200; }
+  return { cost, refund, net: cost - refund, n };
+}
+function planBar() {
+  if (UI.mode !== 'build') return;
+  if (!UI.build.orig) { toolbar(`<span class="sub">💰 Huset är värt ${kr(lotValue())}</span>`); return; }
+  const P = planCost();
+  if (!P.n) { UI.build.orig = null; planBar(); return; }
+  const price = P.net > 0 ? `Kostar <b>${kr(P.net)}</b>` : P.net < 0 ? `Ger tillbaka <b>${kr(-P.net)}</b>` : 'Gratis';
+  toolbar(`<span class="plan">🏗️ Ej godkänt bygge · ${P.n} ändring${P.n === 1 ? '' : 'ar'} · ${price}</span><button id="b-ok" class="primary">✔ Godkänn</button><button id="b-undo">↩ Ångra allt</button>`);
+  $('#b-ok').onclick = () => planAccept();
+  $('#b-undo').onclick = () => planCancel();
+}
+function planAccept() {
+  const P = planCost();
+  if (P.net > 0 && !spend(P.net)) return false;
+  if (P.net < 0) earn(-P.net);
+  UI.build.orig = null; worldDirty = true; rebuildWorld(); sfx('build');
+  if (P.n) toast(`Bygget är klart${P.net > 0 ? ' för ' + kr(P.net) : ''}!`, '🏗️');
+  if (UI.mode === 'build') buildTools();
+  return true;
+}
+function planCancel() {
+  if (!UI.build.orig) return;
+  G.lot = UI.build.orig; UI.build.orig = null; UI.build.preview = null; worldDirty = true; rebuildWorld(); sfx('click');
+  if (UI.mode === 'build') buildTools();
+}
+function planLeave(next) {
+  const P = planCost();
+  modal(`<h2>🏗️ Godkänna bygget?</h2><p>Du har ${P.n} ändring${P.n === 1 ? '' : 'ar'} som inte är godkända. ${P.net > 0 ? `Det kostar ${kr(P.net)}.` : P.net < 0 ? `Du får tillbaka ${kr(-P.net)}.` : 'Det är gratis.'}</p><div class="row end"><button id="pl-back">Fortsätt bygga</button><button id="pl-undo">↩ Ångra allt</button><button class="primary" id="pl-ok">✔ Godkänn</button></div>`);
+  $('#pl-back').onclick = () => closeModal();
+  $('#pl-undo').onclick = () => { closeModal(); planCancel(); setMode(next); };
+  $('#pl-ok').onclick = () => { closeModal(); if (planAccept()) setMode(next); };
 }
 function nearestEdge(wx, wy) {
   const fx = wx - Math.floor(wx), fy = wy - Math.floor(wy);
@@ -524,21 +577,20 @@ function buildTap(wx, wy) {
     const e = nearestEdge(wx, wy), w = wallAt(e.kind, e.x, e.y);
     if (!w) { toast('Tryck på en vägg.', '🧱'); return; }
     const kind = T === 'dorr' ? 2 : 3;
-    if (w[0] === kind) { w[0] = 1; worldDirty = true; sfx('build'); return; }
-    if (!spend(T === 'dorr' ? 120 : 100)) return;
-    w[0] = kind; worldDirty = true; sfx('build');
+    planStart();
+    w[0] = w[0] === kind ? 1 : kind; worldDirty = true; sfx('click'); planBar();
     return;
   }
   if (T === 'tapet') {
     const e = nearestEdge(wx, wy), fx = wx - Math.floor(wx), fy = wy - Math.floor(wy);
     const close = Math.min(fx, 1 - fx, fy, 1 - fy) < .22;
     const w = wallAt(e.kind, e.x, e.y);
-    if (close && w) { if (!spend(5)) return; w[1] = UI.build.paint; sfx('build'); return; }
+    if (close && w) { planStart(); w[1] = UI.build.paint; worldDirty = true; sfx('click'); planBar(); return; }
     // hela rummet
     const r = roomAt(wx, wy); if (r <= 0) { toast('Tryck på en vägg, eller på golvet i ett rum.', '🖌️'); return; }
-    let n = 0;
+    let n = 0; planStart();
     for (const [x, y] of ROOMINFO[r].tiles) { const hw = G.lot.hw[y][x]; if (hw) { hw[1] = UI.build.paint; n++; } const vw = G.lot.vw[y][x]; if (vw) { vw[1] = UI.build.paint; n++; } }
-    if (n) { spend(n * 5, false); sfx('build'); toast(`Målade ${n} väggar för ${kr(n * 5)}.`, '🖌️'); }
+    if (n) { sfx('click'); worldDirty = true; } planBar();
     return;
   }
 }
@@ -556,15 +608,13 @@ function buildDrag(a, b, commit) {
     UI.build.preview = null;
     if (T === 'vagg') {
       const add = valid.filter(([k, x, y]) => !wallAt(k, x, y) && !edgeHasObjectAcross(k, x, y));
-      if (!add.length) return; if (!spend(add.length * 40)) return;
+      if (!add.length) return; planStart();
       for (const [k, x, y] of add) setWall(k, x, y, [1, 0]);
-      sfx('build');
     } else {
-      const rm = valid.filter(([k, x, y]) => wallAt(k, x, y)); if (!rm.length) return;
+      const rm = valid.filter(([k, x, y]) => wallAt(k, x, y)); if (!rm.length) return; planStart();
       for (const [k, x, y] of rm) setWall(k, x, y, 0);
-      earn(rm.length * 20); sfx('build');
     }
-    rebuildWorld();
+    sfx('click'); rebuildWorld(); planBar();
     return;
   }
   if (T === 'golv' || T === 'rivgolv') {
@@ -575,9 +625,9 @@ function buildDrag(a, b, commit) {
     const tiles = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles.push([x, y]);
     if (T === 'golv') {
       const ch = tiles.filter(([x, y]) => G.lot.floor[y][x] !== UI.build.floor), cost = ch.length * FLOORS[UI.build.floor].pr;
-      if (!ch.length) return; if (!spend(cost)) return; for (const [x, y] of ch) G.lot.floor[y][x] = UI.build.floor;
-    } else for (const [x, y] of tiles) G.lot.floor[y][x] = -1;
-    sfx('build');
+      if (!ch.length) return; planStart(); for (const [x, y] of ch) G.lot.floor[y][x] = UI.build.floor;
+    } else { planStart(); for (const [x, y] of tiles) G.lot.floor[y][x] = -1; }
+    worldDirty = true; sfx('click'); planBar();
   }
 }
 // overlay för bygg/köp

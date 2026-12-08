@@ -14,6 +14,7 @@ let K = SLOTK(SLOT);
 
 function packState() {
   const s = JSON.parse(JSON.stringify(G, (k, v) => (typeof v === 'function' ? undefined : v)));
+  if (typeof UI !== 'undefined' && UI.build.orig) s.lot = JSON.parse(JSON.stringify(UI.build.orig)); // obetalt bygge sparas inte
   for (const sim of s.sims) {
     const live = G.sims.find(x => x.id === sim.id);
     if (live && live.cur && live.cur.exitPos) { sim.x = live.cur.exitPos[0]; sim.y = live.cur.exitPos[1]; }
