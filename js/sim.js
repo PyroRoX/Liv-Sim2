@@ -324,6 +324,7 @@ function buildPhases(s, a) {
   if (a.k === 'trip') return typeof tripPhases === 'function' ? tripPhases(s, a) : null;
   if (a.k === 'pet') return typeof petPhases === 'function' ? petPhases(s, a) : null;
   if (a.k === 'call') return typeof callPhases === 'function' ? callPhases(s, a) : null;
+  if (a.k === 'doorwait') return typeof doorPhases === 'function' ? doorPhases(s, a) : null;
   if (a.k === 'eat') return eatPhases(s, a);
   if (a.k === 'serving') return servingPhases(s, a);
   if (a.k === 'work' || a.k === 'school') return commutePhases(s, a);
@@ -783,6 +784,7 @@ function tickArrivals() {
     const n = G.npcs.find(x => x.id === a.id); if (!n) continue;
     const s = npcSpawn(n, 'guest'); if (!s) continue;
     s.leaveAt = G.t + (a.party ? 360 : 180 + rnd(120));
+    if (typeof A.doorwait === 'function' && !a.ok) { s.stay = s.leaveAt - G.t; s.party = 0; s.door = 'coming'; s.arr = { party: a.party, welcome: a.welcome }; queue(s, A.doorwait()); continue; }
     const d = frontDoor(); queue(s, A.go(d[0], d[1] - 1));
     toast(`${s.name} har kommit på besök!`, '🔔'); sfx('bell');
   }

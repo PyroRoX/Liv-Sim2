@@ -150,7 +150,7 @@ Object.assign(EVENTS, {
     t: 'Det knackar på dörren', w: 0, who: () => false, img: 'nyhem',
     text: (s, x) => { const n = npcById(x.nid), r = n && G.rels[relKey(s.id, n.id)]; return n ? `${n.name} ${n.sur} står utanför dörren${r && r.f >= 35 ? ' med ett stort leende' : ''}. "Hej! Jag gick förbi och tänkte titta in."` : 'Det knackade, men ingen stod där.'; },
     opts: [
-      { n: 'Bjud in på fika', ok: (s, x) => !!npcById(x.nid) && !atHouse(npcById(x.nid)), w: s => 3 + T(s, 'social', 'glad') * 2, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; G.arrivals.push({ id: n.id, at: G.t + 1 }); return `${n.name} kommer in och slår sig ner.`; } },
+      { n: 'Bjud in på fika', ok: (s, x) => !!npcById(x.nid) && !atHouse(npcById(x.nid)), w: s => 3 + T(s, 'social', 'glad') * 2, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; G.arrivals.push({ id: n.id, at: G.t + 1, ok: 1 }); return `${n.name} kommer in och slår sig ner.`; } },
       { n: 'Prata en stund i dörren', w: () => 2, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; const r = rel(s, n); r.met = 1; r.f = Math.min(100, r.f + 5); needAdd(s, 'socialt', 15); return `${s.name} och ${n.name} pratade en stund på trappan.`; } },
       { n: 'Låtsas att ingen är hemma', w: s => 1 + T(s, 'enstoring', 'lat') * 3, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; const r = rel(s, n); r.f -= r.f >= 35 ? 8 : 3; return `${n.name} knackade en gång till och gick sedan hem igen.`; } }
     ]
@@ -189,7 +189,7 @@ Object.assign(EVENTS, {
     text: (s, x) => `${npcName(x.nid)} står i morgonrock utanför dörren. "Det är mitt i natten! Kan ni sänka musiken?"`,
     opts: [
       { n: 'Förlåt, vi sänker', w: s => 2 + T(s, 'prydlig') * 2, fn: (s, x) => { const n = npcById(x.nid); if (n) rel(s, n).f += 2; const P = hood().party; if (P) P.end = Math.min(P.end, G.t + 30); return 'Festen lugnar ner sig och gästerna börjar gå hem.'; } },
-      { n: 'Bjud in grannen', w: s => 2 + T(s, 'social') * 3, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; if (chance(.5)) { const P = hood().party; if (P) P.guests.push(n.id); G.arrivals.push({ id: n.id, at: G.t + 5, party: 1 }); rel(s, n).f += 10; rel(s, n).met = 1; return `${n.name} tvekade – och kom sedan in i morgonrocken och dansade!`; } rel(s, n).f -= 8; return `${n.name} fnös och gick hem.`; } },
+      { n: 'Bjud in grannen', w: s => 2 + T(s, 'social') * 3, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; if (chance(.5)) { const P = hood().party; if (P) P.guests.push(n.id); G.arrivals.push({ id: n.id, at: G.t + 5, party: 1, ok: 1 }); rel(s, n).f += 10; rel(s, n).met = 1; return `${n.name} tvekade – och kom sedan in i morgonrocken och dansade!`; } rel(s, n).f -= 8; return `${n.name} fnös och gick hem.`; } },
       { n: 'Skruva upp volymen', w: s => 1 + T(s, 'slarvig') * 3, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; rel(s, n).f -= 25; rel(s, n).met = 1; return `${n.name} smällde igen dörren. Det här kommer grannen inte att glömma.`; } }
     ]
   }
@@ -322,7 +322,7 @@ function welcomeWagon() {
   const _ta = tickArrivals;
   tickArrivals = function () {
     const W0 = hood().welcome; _ta();
-    if (W0) for (const s of G.sims.filter(x => x.role === 'guest' && W0.includes(x.id))) {
+    if (W0) for (const s of G.sims.filter(x => x.role === 'guest' && W0.includes(x.id) && !['coming', 'ringing', 'nobody'].includes(x.door))) {
       hood().welcome = W0.filter(id => id !== s.id); if (!hood().welcome.length) hood().welcome = null;
       toast(`${s.name} kommer med en hembakad kaka för att hälsa er välkomna till kvarteret!`, '🍰');
       for (const m of hh()) { const r = rel(m, s); r.met = 1; r.f = Math.max(r.f, 15); addMood(m, 'valkomnad'); }
