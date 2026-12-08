@@ -253,6 +253,7 @@ function newGame(fam, keepHouse) {
   }
   makeNpcs();
   for (const s of sims) refillWishes(s, true);
+  if (typeof treeSync === 'function') { treeSync(true); chron('🏡', `Familjen ${G.name} flyttade in${old ? ' i ett hus fullt av minnen' : ''}.`, 0); }
   G.sel = first.id; G.weather = 'sol'; G.lastDay = dayOf();
   R.wallMode = G.set.walls || 'kap';
   centerCam();
@@ -272,6 +273,7 @@ function bootGame() {
   R.wallMode = G.set.walls || 'kap';
   for (const sim of G.sims) { if (sim.stage !== 'bebis') sim.pose = 'stand'; calcMood(sim); }
   if (!simById(G.sel) || simById(G.sel).role !== 'hh') G.sel = (hh()[0] || {}).id;
+  if (typeof treeSync === 'function' && hh().length) treeSync(true);
   UI.build.orig = null; UI.simsKey = ''; setMode('live'); centerCam();
   const sel = selSim(); if (sel && present(sel)) { const [px, py] = iso(sel.x, sel.y); R.cam.x = px; R.cam.y = py; clampCam(); }
   // ikappspelning om spelaren valt det

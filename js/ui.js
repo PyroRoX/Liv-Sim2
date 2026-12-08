@@ -327,7 +327,7 @@ function mainMenu() {
   const AG = { av: 'Av', kort: 'Snabbt', normal: 'Normalt', lang: 'Långsamt' }, WM = { kap: 'Genomskurna', upp: 'Uppe', ned: 'Nere' };
   modal(`<h2>☰ Meny</h2>
   <div class="menu">
-    <button id="m-save">💾 Spara nu</button><button id="m-slots">🗂️ Sparplatser och sparfiler</button><button id="m-log">📖 Familjens dagbok</button><button id="m-help">❓ Så spelar du</button>
+    <button id="m-save">💾 Spara nu</button><button id="m-slots">🗂️ Sparplatser och sparfiler</button><button id="m-log">📖 Familjens dagbok</button><button id="m-tree">🌳 Släktträd och krönika</button><button id="m-help">❓ Så spelar du</button>
   </div>
   <h3>Inställningar</h3>
   <div class="settings">
@@ -351,6 +351,7 @@ function mainMenu() {
   $('#m-save').onclick = () => { save(); cloudPush(true); toast('Spelet är sparat.', '💾'); };
   $('#m-slots').onclick = slotModal;
   $('#m-log').onclick = logModal;
+  $('#m-tree').onclick = () => treeModal();
   $('#m-help').onclick = helpModal;
   $('#s-fw').onclick = () => { st.fw = !st.fw; mainMenu(); };
   $('#s-age').onclick = () => { const L = ['normal', 'lang', 'kort', 'av']; st.aging = L[(L.indexOf(st.aging) + 1) % 4]; mainMenu(); };
@@ -378,6 +379,7 @@ function helpModal() {
   <p><b>🔨 Bygga:</b> Välj ett verktyg först. Dra väggar längs rutnätet, sätt in dörrar och fönster, lägg golv och måla väggar. Inget betalas förrän du trycker på ✔ Godkänn – ↩ Ångra allt tar bort det du ritat.</p>
   <p><b>📱 Telefonen:</b> Beställ pizza, bjud hem grannar, ha fest, sök jobb eller adoptera ett husdjur.</p>
   <p><b>🐾 Husdjur:</b> Hundar och katter har egna behov – mat, lek, energi och kärlek. Tryck på djuret för att klappa, leka, lära ut trick eller gå på promenad. Fyll matskålen så klarar de sig själva, och köp klösträd och leksaker under Inreda → Husdjur så busar de mindre.</p>
+  <p><b>🌳 Släkten:</b> Barn ärver utseende, egenskaper och talanger från sina föräldrar. När någon somnar in blir ett arvegods kvar i huset, och äldre kan skriva testamente. Följ släktträdet och krönikan i menyn – och tar familjen slut kan en släkting ärva huset.</p>
   <p><b>💼 Jobb och skola:</b> Figurerna åker själva när det är dags. Bra humör och rätt färdigheter ger befordran.</p>
   <p><b>🌠 Önskningar:</b> Uppfyll önskningar för lyckopoäng och köp belöningar.</p>
   <p><b>⏰ När du är borta:</b> Familjen lever vidare i realtid även när spelet är stängt, och du får en sammanfattning när du kommer tillbaka. Pausa innan du går så står tiden still, eller välj "Bara när jag spelar" i menyn.</p><p><b>🎂 Livet:</b> Figurerna åldras, blir kära, gifter sig och får barn. Åldrandet kan stängas av i menyn.</p>

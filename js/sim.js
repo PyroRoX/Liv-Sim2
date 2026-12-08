@@ -625,7 +625,7 @@ function doSocial(a, b, D) {
     if (D.set) {
       if (D.set === 'partner') { r.st = 'partner'; toast(`${a.name} och ${b.name} är nu ett par!`, '💞'); logEv(`${a.name} och ${b.name} blev ett par.`); }
       if (D.set === 'forlovad') { r.st = 'forlovad'; toast(`${b.name} sa JA! ${a.name} och ${b.name} är förlovade.`, '💍'); logEv(`${a.name} och ${b.name} förlovade sig.`); sfx('wish'); }
-      if (D.set === 'gift') { const hs = a.role === 'hh' ? a : b, ot = hs === a ? b : a; if (typeof evFire === 'function' && hs.role === 'hh') evFire('brollop', hs, { pid: ot.id, pname: ot.name }); r.st = 'gift'; toast(`${a.name} och ${b.name} har gift sig!`, '💒'); logEv(`${a.name} och ${b.name} gifte sig.`); confetti(a); sfx('wish'); if (b.role === 'hh' && a.role === 'hh') b.sur = a.sur; }
+      if (D.set === 'gift') { const hs = a.role === 'hh' ? a : b, ot = hs === a ? b : a; if (typeof evFire === 'function' && hs.role === 'hh') evFire('brollop', hs, { pid: ot.id, pname: ot.name }); r.st = 'gift'; toast(`${a.name} och ${b.name} har gift sig!`, '💒'); logEv(`${a.name} och ${b.name} gifte sig.`); if (typeof chron === 'function' && (a.role === 'hh' || b.role === 'hh')) chron('💒', `${a.name} och ${b.name} gifte sig.`, 10); confetti(a); sfx('wish'); if (b.role === 'hh' && a.role === 'hh') b.sur = a.sur; }
       if (D.set === 'ex') { r.st = 'ex'; addMood(b, 'dumpad'); addMood(a, 'brak'); toast(`${a.name} gjorde slut med ${b.name}.`, '💔'); logEv(`${a.name} och ${b.name} gjorde slut.`); }
     }
     if (D.id === 'flytta') {
@@ -708,7 +708,7 @@ function returnHome(s) {
       if (sk >= need * .8 || s.job.lvl < 1) {
         s.job.lvl++; s.job.perf = 25; addMood(s, 'befordrad'); emit(s, 'promo', {}); sfx('wish'); confetti(s);
         const bonus = C.pay[s.job.lvl] * 5; earn(bonus);
-        toast(`${s.name} blev befordrad till ${C.t[s.job.lvl]}! Bonus ${kr(bonus)}.`, '📈', s); logEv(`${s.name} befordrades till ${C.t[s.job.lvl]}.`);
+        toast(`${s.name} blev befordrad till ${C.t[s.job.lvl]}! Bonus ${kr(bonus)}.`, '📈', s); logEv(`${s.name} befordrades till ${C.t[s.job.lvl]}.`); if (s.job.lvl >= 5 && typeof chron === 'function') chron('🏅', `${s.name} nådde toppen som ${C.t[s.job.lvl]}.`, 15);
         notify(`${s.name} blev befordrad till ${C.t[s.job.lvl]}!`);
       } else { s.job.perf = 90; toast(`${s.name} behöver bli bättre på ${C.sk.map(k => SKILLS.find(x => x[0] === k)[1].toLowerCase()).join(' och ')} för att bli befordrad.`, '📚', s); }
     }
@@ -826,6 +826,7 @@ function autoChoose(s) {
       if (I.skill) sc += 6 + (s.asp === 'kunskap' ? 6 : 0);
       if (id === 'vattna') sc = 25;
       if (id === 'fyll_skal') sc = bowlScore(s, o);
+      if (I.score) sc = I.score(s, o);
       if (id === 'rakningar') { const tot = G.bills.reduce((a, b) => a + b.amt, 0); sc = G.bills.length && G.money >= tot && (G.bills.length >= 2 || (typeof QUIET !== 'undefined' && QUIET)) ? 40 + 20 * G.bills.length : 0; }
       if (id === 'laxor') sc = s.hw === dayOf() ? 0 : hourOf() >= 14 && hourOf() < 21 ? 60 : 4;
       sc *= 1 + (lvOf(o.t) - 1) * .15; // bättre möbler lockar mer
