@@ -40,7 +40,8 @@ function validSave(o) { return o && o.v === SAVE_V && o.app === 'livsim2' && Arr
 function fixState(s) {
   const d = { food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], rels: {}, npcs: [], stats: { earned: 0 }, power: true, weather: 'sol', speed: 1 };
   for (const k in d) if (s[k] == null) s[k] = d[k];
-  s.set = Object.assign({ fw: true, aging: 'normal', notify: false, bg: 'lever', walls: 'kap' }, s.set || {});
+  s.set = Object.assign({ fw: true, aging: 'normal', notify: false, bg: 'lever', walls: 'kap', evAuto: 'borta' }, s.set || {});
+  if (!s.ev) s.ev = { q: [], last: {} };
   if (s.set.bg === 'paus' || s.set.bg === 'fortsatt') s.set.bg = 'lever'; // gamla inställningar
   s.speed = 1;
   for (const sim of s.sims) { sim.q = sim.q || []; sim.moodlets = sim.moodlets || []; sim.wishes = sim.wishes || []; sim.rewards = sim.rewards || {}; sim.dir = sim.dir || [0, 1]; sim.state = sim.state || 'here'; if (sim.g !== 'k' && sim.g !== 'm') sim.g = Math.random() < .5 ? 'k' : 'm'; }

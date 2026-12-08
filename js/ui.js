@@ -30,7 +30,8 @@ function hud() {
   $('#clock').innerHTML = `<b>${clockStr()}</b> <span>${WEEKDAYS[weekday()]} · dag ${dayOf() + 1}</span> <span>${seasonOf()[2]} ${WX[G.weather] || ''}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}</span>`;
   $$('#speed button').forEach(b => b.classList.toggle('on', +b.dataset.sp === (UI.paused ? 0 : G.speed)));
   $('#ff').hidden = !fastForward();
-  $('#warn').innerHTML = (!G.power ? '<span title="Strömmen är avstängd">🔌</span>' : '') + (G.bills.length ? `<span title="${G.bills.length} obetalda räkningar">🧾${G.bills.length}</span>` : '');
+  const evn = evCount(), wk = (G.power ? 1 : 0) + '|' + G.bills.length + '|' + evn;
+  if (hud.wk !== wk) { hud.wk = wk; $('#warn').innerHTML = (!G.power ? '<span title="Strömmen är avstängd">🔌</span>' : '') + (G.bills.length ? `<span title="${G.bills.length} obetalda räkningar">🧾${G.bills.length}</span>` : '') + (evn ? `<span id="evb" class="evb" title="Händelser som väntar">📨${evn}</span>` : ''); const eb = $('#evb'); if (eb) eb.onclick = () => { if ($('#modal').hidden) evShow(); }; }
 }
 function simsBar() {
   const list = hh();
@@ -329,6 +330,7 @@ function mainMenu() {
     <div><span>Fri vilja</span><button id="s-fw" class="tog ${st.fw ? 'on' : ''}">${st.fw ? 'På' : 'Av'}</button></div>
     <div><span>Åldrande</span><button id="s-age" class="tog on">${AG[st.aging]}</button></div>
     <div><span>Väggar</span><button id="s-wall" class="tog on">${WM[R.wallMode]}</button></div>
+    <div><span>Livshändelser</span><button id="s-ev" class="tog ${st.evAuto !== 'alltid' ? 'on' : ''}">${st.evAuto === 'alltid' ? 'Figurerna väljer alltid själva' : 'Jag väljer (annars de själva)'}</button></div>
     <div><span>När du inte spelar</span><button id="s-bg" class="tog ${st.bg !== 'aktiv' ? 'on' : ''}">${(BG_MODES[st.bg] || BG_MODES.lever).n}</button></div>
     <p class="sub">${st.bg === 'aktiv' ? 'Tiden står still när du stänger spelet.' : 'Familjen fortsätter leva även när spelet är stängt (upp till två veckor). Pausa spelet innan du går så står tiden still.'}</p>
     <div><span>Ljudeffekter</span><button id="s-sfx" class="tog ${AU.sfx ? 'on' : ''}">${AU.sfx ? 'På' : 'Av'}</button></div>
@@ -349,6 +351,7 @@ function mainMenu() {
   $('#s-fw').onclick = () => { st.fw = !st.fw; mainMenu(); };
   $('#s-age').onclick = () => { const L = ['normal', 'lang', 'kort', 'av']; st.aging = L[(L.indexOf(st.aging) + 1) % 4]; mainMenu(); };
   $('#s-wall').onclick = () => { const L = ['kap', 'upp', 'ned']; R.wallMode = st.walls = L[(L.indexOf(R.wallMode) + 1) % 3]; mainMenu(); };
+  $('#s-ev').onclick = () => { st.evAuto = st.evAuto === 'alltid' ? 'borta' : 'alltid'; mainMenu(); };
   $('#s-bg').onclick = () => { const L = ['lever', 'snabb', 'aktiv']; st.bg = L[(L.indexOf(st.bg) + 1) % L.length]; mainMenu(); };
   $('#s-sfx').onclick = () => { AU.sfx = !AU.sfx; saveAU(); ac(); sfx('click'); mainMenu(); };
   $('#s-mus').onclick = () => { AU.music = !AU.music; saveAU(); music(AU.music); mainMenu(); };

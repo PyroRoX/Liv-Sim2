@@ -85,11 +85,11 @@ const SCHOOL = { barn: { start: 8, hrs: 6, n: 'Lågstadiet' }, tonaring: { start
 const WEEKDAYS = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag'];
 const SEASONS = [['var', 'Vår', '🌷'], ['sommar', 'Sommar', '☀️'], ['host', 'Höst', '🍂'], ['vinter', 'Vinter', '❄️']];
 const HOLIDAYS = { // [säsong, dag i säsongen 0-6]
-  'sommar-3': { n: 'Midsommar', e: '🌼', d: 'Dans kring stången och sill till lunch!' },
-  'vinter-2': { n: 'Lucia', e: '🕯️', d: 'Lussekatter och ljus i mörkret.' },
-  'vinter-5': { n: 'Julafton', e: '🎄', d: 'God jul! Ingen jobbar idag.' },
-  'var-4': { n: 'Valborg', e: '🔥', d: 'Brasor och vårsång.' },
-  'host-5': { n: 'Kanelbullens dag', e: '🥐', d: 'Fika hela dagen.' }
+  'sommar-3': { n: 'Midsommar', e: '🌼', d: 'Dans kring stången och sill till lunch!', img: 'hol-midsommar' },
+  'vinter-2': { n: 'Lucia', e: '🕯️', d: 'Lussekatter och ljus i mörkret.', img: 'hol-lucia' },
+  'vinter-5': { n: 'Julafton', e: '🎄', d: 'God jul! Ingen jobbar idag.', img: 'hol-jul' },
+  'var-4': { n: 'Valborg', e: '🔥', d: 'Brasor och vårsång.', img: 'hol-valborg' },
+  'host-5': { n: 'Kanelbullens dag', e: '🥐', d: 'Fika hela dagen.', img: 'hol-kanelbulle' }
 };
 
 // ---- golv och väggar ------------------------------------------------------
@@ -304,6 +304,18 @@ const lvOf = t => (OBJ[t] && OBJ[t].lv) || 1;
 
 const MOODLETS = {
   lyx1: { n: 'Fin känsla', v: 8, emo: 'glad', dur: 180 },
+  vann: { n: 'Vann lite pengar', v: 10, emo: 'glad', dur: 240 },
+  vann_stort: { n: 'Storvinst!', v: 35, emo: 'strålande', dur: 1440 },
+  'ångrar': { n: 'Ångrar sig', v: -10, emo: 'ledsen', dur: 360 },
+  gjorde_ratt: { n: 'Gjorde det rätta', v: 10, emo: 'glad', dur: 360 },
+  skuld: { n: 'Dåligt samvete', v: -10, emo: 'spand', dur: 480 },
+  stolt: { n: 'Stolt', v: 16, emo: 'strålande', dur: 480 },
+  'strålande_gåva': { n: 'Fick en efterlängtad present', v: 22, emo: 'strålande', dur: 720 },
+  tjurig: { n: 'Tjurig', v: -12, emo: 'arg', dur: 360 },
+  forkyld: { n: 'Förkyld', v: -12, emo: 'ledsen', dur: 1080 },
+  studenten: { n: 'Studenten!', v: 30, emo: 'strålande', dur: 1440 },
+  pensionar: { n: 'Nybliven pensionär', v: 20, emo: 'avslappnad', dur: 2880 },
+  farval: { n: 'Tog farväl', v: 6, emo: 'ledsen', dur: 720 },
   lyx2: { n: 'Ren och skär lyx', v: 16, emo: 'strålande', dur: 300 },
   fraschig: { n: 'Nyduschad', v: 10, emo: 'glad', dur: 180 },
   avslappnad: { n: 'Avslappnad', v: 12, emo: 'avslappnad', dur: 180 },

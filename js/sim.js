@@ -622,7 +622,7 @@ function doSocial(a, b, D) {
     if (D.set) {
       if (D.set === 'partner') { r.st = 'partner'; toast(`${a.name} och ${b.name} är nu ett par!`, '💞'); logEv(`${a.name} och ${b.name} blev ett par.`); }
       if (D.set === 'forlovad') { r.st = 'forlovad'; toast(`${b.name} sa JA! ${a.name} och ${b.name} är förlovade.`, '💍'); logEv(`${a.name} och ${b.name} förlovade sig.`); sfx('wish'); }
-      if (D.set === 'gift') { r.st = 'gift'; toast(`${a.name} och ${b.name} har gift sig!`, '💒'); logEv(`${a.name} och ${b.name} gifte sig.`); confetti(a); sfx('wish'); if (b.role === 'hh' && a.role === 'hh') b.sur = a.sur; }
+      if (D.set === 'gift') { const hs = a.role === 'hh' ? a : b, ot = hs === a ? b : a; if (typeof evFire === 'function' && hs.role === 'hh') evFire('brollop', hs, { pid: ot.id, pname: ot.name }); r.st = 'gift'; toast(`${a.name} och ${b.name} har gift sig!`, '💒'); logEv(`${a.name} och ${b.name} gifte sig.`); confetti(a); sfx('wish'); if (b.role === 'hh' && a.role === 'hh') b.sur = a.sur; }
       if (D.set === 'ex') { r.st = 'ex'; addMood(b, 'dumpad'); addMood(a, 'brak'); toast(`${a.name} gjorde slut med ${b.name}.`, '💔'); logEv(`${a.name} och ${b.name} gjorde slut.`); }
     }
     if (D.id === 'flytta') {
@@ -664,7 +664,7 @@ function payBills() {
 
 // ---- jobb och skola ---------------------------------------------------------------------------
 function jobToday(s, t = G.t) {
-  if (holidayOf(t)) return null;
+  if (holidayOf(t) || s.sickDay === dayOf(t)) return null;
   if (s.job) { const C = CAREERS[s.job.c]; if (C.days.includes(weekday(t))) return { start: C.start, hrs: C.hrs, k: 'work' }; }
   if (s.school && SCHOOL[s.stage] && weekday(t) >= 1 && weekday(t) <= 5) return { start: SCHOOL[s.stage].start, hrs: SCHOOL[s.stage].hrs, k: 'school' };
   return null;
@@ -976,6 +976,7 @@ let lastNotify = {};
 function minuteTick() {
   const t = G.t, mod = minOfDay();
   if (worldDirty) rebuildWorld();
+  if (Math.floor(t) % 60 === 0 && typeof evHour === 'function') evHour();
   for (const s of G.sims) {
     s.moodlets = s.moodlets.filter(m => m.until > t);
     if (s.state === 'away' || s.role === 'walker') continue;
@@ -1050,7 +1051,14 @@ function newDay() {
   G.royalty = G.royalty.filter(r => r.days > 0);
   // högtid
   const hd = holidayOf();
-  if (hd) { for (const s of hh()) addMood(s, 'hogtid'); toast(`${hd.e} Idag är det ${hd.n}! ${hd.d}`, hd.e); logEv(`Det var ${hd.n}.`); }
+  if (hd) {
+    for (const s of hh()) addMood(s, 'hogtid'); toast(`${hd.e} Idag är det ${hd.n}! ${hd.d}`, hd.e); logEv(`Det var ${hd.n}.`);
+    const who = hh().find(s => isAdult(s) && s.state !== 'away'); if (who && hd.img && typeof evFire === 'function') evFire('hogtid', who, { ...hd });
+  }
+  for (const s of hh()) {
+    if (s.stage === 'aldre' && s.job && !s.penAsked && typeof evFire === 'function') { s.penAsked = 1; evFire('pension', s); }
+    if (s.pension) { earn(s.pension); }
+  }
   if (dayOf() % 7 === 0) toast(`${seasonOf()[2]} Det har blivit ${seasonOf()[1].toLowerCase()}.`, seasonOf()[2]);
   for (const s of hh()) if (s.job) s.job.went = s.job.went === dayOf() ? s.job.went : s.job.went;
 }
@@ -1077,6 +1085,7 @@ function growUp(s) {
     refillWishes(s, true);
   }
   if (next === 'tonaring') { s.traits.push(...randomTraits(3).filter(t => !s.traits.includes(t)).slice(0, 1)); s.school = { perf: s.school?.perf ?? 60 }; }
+  if (next === 'ung' && was === 'tonaring' && typeof evFire === 'function') evFire('examen', s);
   if (next === 'ung') { s.school = null; if (s.traits.length < 3) s.traits.push(...randomTraits(4).filter(t => !s.traits.includes(t) && !TRAIT_CLASH.some(([a, b]) => (a === t && s.traits.includes(b)) || (b === t && s.traits.includes(a)))).slice(0, 3 - s.traits.length)); }
   if (next === 'aldre') { s.look.hc = chance(.5) ? 6 : 7; }
   addMood(s, 'fodelsedag'); confetti(s); sfx('wish');
@@ -1091,6 +1100,7 @@ function passAway(s) {
   for (let tries = 0; tries < 80; tries++) { const x = 1 + rnd(W - 2), y = 1 + rnd(LOT_H - 2); if (roomAt(x, y) === 0 && canPlace('stenhog', x, y, 0).ok) { addObj('stenhog', x, y, 0, 0, { who: s.name + ' ' + s.sur }); break; } }
   clearQueue(s); despawn(s);
   G.graves = (G.graves || 0) + 1;
+  { const heir = hh().find(o => isAdult(o)) || hh()[0]; if (heir && typeof evFire === 'function') evFire('avsked', heir, { dname: s.name }); }
   if (!hh().length) setTimeout(() => showGameOver(), 400);
   else if (!simById(G.sel)) G.sel = hh()[0].id;
 }

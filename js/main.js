@@ -19,6 +19,7 @@ function frame(now) {
     keyPan(rdt);
     render(rdt);
     hud(); simsBar(); if (UI.mode === 'live') panel();
+    if ((frame.ev = (frame.ev || 0) + rdt) > 1) { frame.ev = 0; evPump(); }
   }
   requestAnimationFrame(frame);
 }
@@ -48,7 +49,8 @@ function awaySummary() {
   const mins = G.t - f.t; if (mins < 30) return;
   const all = G.log.filter(e => e.t > f.t), dm = G.money - f.money, skills = {};
   for (const e of all) { const m = /^(.+) blev bättre på (.+) \(nivå (\d+)\)\.$/.exec(e.m); if (m) { const k = m[1]; skills[k] = skills[k] || {}; if (!skills[k][m[2]]) skills[k][m[2]] = m[3]; } }
-  const items = all.filter(e => !/ blev bättre på /.test(e.m)).slice(0, 12);
+  const items = all.filter(e => !/ blev bättre på | kom hem från jobbet/.test(e.m)).slice(0, 12);
+  const pend = evCount();
   const skl = Object.entries(skills).map(([n, o]) => `<li>📈 <b>${esc(n)}</b>: ${Object.entries(o).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</li>`).join('');
   const d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = Math.round(mins % 60);
   const dur = [d ? d + (d === 1 ? ' dygn' : ' dygn') : '', h ? h + ' h' : '', !d && m ? m + ' min' : ''].filter(Boolean).join(' ');
@@ -57,6 +59,7 @@ function awaySummary() {
   modal(`<h2>⏰ Medan du var borta</h2><p>Familjen ${esc(G.name)} levde vidare i <b>${dur}</b>. Kassan: <b>${dm >= 0 ? '+' : '−'}${kr(Math.abs(dm))}</b>.</p>
     ${items.length || skl ? `<ul class="away">${items.map(e => `<li><b>Dag ${Math.floor(e.t / 1440) + 1} ${hhm(e.t)}</b> ${esc(e.m)}</li>`).join('')}${skl}</ul>` : '<p class="sub">Inget särskilt hände.</p>'}
     ${warn.length ? `<p>⚠️ ${esc(warn.join(', '))} behöver hjälp med något.</p>` : ''}
+    ${pend ? `<p>📨 <b>${pend} ${pend === 1 ? 'händelse väntar' : 'händelser väntar'}</b> på ditt val.</p>` : ''}
     <div class="row end"><button class="primary" id="aw-ok">Okej</button></div>`);
   $('#aw-ok').onclick = closeModal;
   hud(); simsBar(); worldDirty = true;
@@ -217,7 +220,7 @@ function bindHud() {
 // ---- nytt spel -----------------------------------------------------------------------------------
 function newGame(fam, keepHouse) {
   const old = keepHouse && G ? G : null;
-  G = { v: SAVE_V, app: 'livsim2', name: fam.sur, money: START_MONEY, t: 8 * 60, nid: 0, lot: newLot(), objs: [], sims: [], npcs: [], rels: {}, food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], stats: { earned: 0 }, power: true, weather: 'sol', speed: 1, set: { fw: true, aging: 'normal', notify: false, bg: 'lever', walls: 'kap' } };
+  G = { v: SAVE_V, app: 'livsim2', name: fam.sur, money: START_MONEY, t: 8 * 60, nid: 0, lot: newLot(), objs: [], sims: [], npcs: [], rels: {}, food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], stats: { earned: 0 }, ev: { q: [], last: {} }, power: true, weather: 'sol', speed: 1, set: { fw: true, aging: 'normal', notify: false, bg: 'lever', evAuto: 'borta', walls: 'kap' } };
   if (old) { G.lot = old.lot; G.objs = old.objs; G.nid = old.nid + 1; G.t = Math.ceil(old.t / 1440) * 1440 + 8 * 60; G.money = START_MONEY; G.set = old.set; }
   else buildStarterHouse();
   worldDirty = true; rebuildWorld();

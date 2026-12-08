@@ -192,3 +192,14 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
   .citems{min-height:100px}
 }
 .away{max-height:45vh;overflow:auto;padding-left:18px;margin:6px 0}.away li{margin:3px 0}
+/* händelsekort */
+.evmodal{max-width:520px}
+.evc .evimg{display:block;width:calc(100% + 40px);max-width:none;margin:-20px -20px 12px;aspect-ratio:2/1;object-fit:cover;border-bottom:3px solid var(--line);border-radius:21px 21px 0 0}
+.evhead{display:flex;gap:10px;align-items:center;margin-bottom:4px}.evhead h2{margin:0}
+.evport canvas{border-radius:50%;border:2.5px solid var(--line);background:#fff}
+.evopts{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.evopts button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 14px;font-size:15px}
+.evopts button small{color:var(--mute);font-weight:700;white-space:nowrap}
+.evopts button:disabled{opacity:.45}
+.evfoot{align-items:center;flex-wrap:wrap;gap:6px}.evfoot small{flex:1;min-width:160px}
+.evb{cursor:pointer}
