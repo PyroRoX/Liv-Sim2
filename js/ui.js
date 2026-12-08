@@ -379,6 +379,7 @@ function helpModal() {
   <p><b>🔨 Bygga:</b> Välj ett verktyg först. Dra väggar längs rutnätet, sätt in dörrar och fönster, lägg golv och måla väggar. Inget betalas förrän du trycker på ✔ Godkänn – ↩ Ångra allt tar bort det du ritat.</p>
   <p><b>📱 Telefonen:</b> Beställ pizza, bjud hem grannar, ha fest, sök jobb eller adoptera ett husdjur.</p>
   <p><b>🐾 Husdjur:</b> Hundar och katter har egna behov – mat, lek, energi och kärlek. Tryck på djuret för att klappa, leka, lära ut trick eller gå på promenad. Fyll matskålen så klarar de sig själva, och köp klösträd och leksaker under Inreda → Husdjur så busar de mindre.</p>
+  <p><b>❤️‍🩹 Hälsa:</b> Träning, god mat, sömn och renlighet ger bättre hälsa – och längre liv. Sjukdomar kan smitta. Vila, medicin från medicinskåpet eller ett besök på vårdcentralen hjälper. Tryck på din egen figur för att jogga eller gå till läkaren.</p>
   <p><b>🌳 Släkten:</b> Barn ärver utseende, egenskaper och talanger från sina föräldrar. När någon somnar in blir ett arvegods kvar i huset, och äldre kan skriva testamente. Följ släktträdet och krönikan i menyn – och tar familjen slut kan en släkting ärva huset.</p>
   <p><b>💼 Jobb och skola:</b> Figurerna åker själva när det är dags. Bra humör och rätt färdigheter ger befordran.</p>
   <p><b>🌠 Önskningar:</b> Uppfyll önskningar för lyckopoäng och köp belöningar.</p>

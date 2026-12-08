@@ -515,11 +515,11 @@ function petInfo(p) {
     <p><b>${T.e} ${T.n}</b> – ${T.d}</p><p>${best ? `💛 Bästa vän: <b>${esc(best.name)}</b>` : 'Har inte hittat någon favorit än.'}</p></div></div>
     <div class="needs">${PET_NEEDS.map(([k, nm, e]) => `<div class="need"><span>${e} ${nm}</span>${bar(p.needs[k], needCol(p.needs[k]))}</div>`).join('')}</div>
     <h3>🎓 Trick (${p.tricks}/5)</h3><p class="sub">${p.tricks ? TRICKS[p.kind].slice(0, p.tricks).join(' · ') : 'Inga trick än – lär ut några!'}</p>
-    <div class="row"><input id="pname" value="${esc(p.name)}" maxlength="16"><button id="pren">Byt namn</button></div>
+    <div class="row"><input id="petname" value="${esc(p.name)}" maxlength="16"><button id="pren">Byt namn</button></div>
     <div class="row end"><button id="pgive" class="ghost">Lämna bort</button><button id="ok" class="primary">Stäng</button></div>`);
   $('#pip').appendChild(petPortrait(p, 96));
   $('#ok').onclick = closeModal;
-  $('#pren').onclick = () => { const v = $('#pname').value.trim(); if (v) { p.name = v; UI.simsKey = ''; toast(`Nu heter husdjuret ${v}.`, '🐾'); closeModal(); } };
+  $('#pren').onclick = () => { const v = $('#petname').value.trim(); if (v) { p.name = v; UI.simsKey = ''; toast(`Nu heter husdjuret ${v}.`, '🐾'); closeModal(); } };
   $('#pgive').onclick = () => {
     $('#pgive').outerHTML = `<span class="sub">Säkert? ${esc(p.name)} får ett nytt hem.</span><button id="pyes" class="ghost">Ja</button>`;
     $('#pyes').onclick = () => { G.pets = G.pets.filter(q => q !== p); for (const s of hh()) addMood(s, 'djur_sorg', .5); logEv(`${p.name} fick ett nytt hem hos en annan familj.`); toast(`${p.name} har fått ett nytt hem.`, '🐾'); UI.simsKey = ''; closeModal(); };

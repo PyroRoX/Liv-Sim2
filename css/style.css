@@ -210,7 +210,7 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .petinfo .pp{flex:none;width:96px;height:96px;border-radius:50%;background:#fff7e6;box-shadow:0 0 0 3px var(--line);display:grid;place-items:center;overflow:hidden}
 .petinfo p{margin:4px 0}
 #adopt h3{margin:10px 0 4px;font-size:14px}
-#adopt input,.mbox input#pname{flex:1;min-width:0}
+#adopt input,.mbox input#petname{flex:1;min-width:0}
 @media (max-width:700px){.pbtn.pet{width:40px;height:40px}.pbtn.pet canvas{width:36px!important;height:36px!important}}
 /* släktträd */
 .tree{max-height:min(60vh,560px);overflow:auto;padding:2px 2px 8px}
@@ -224,3 +224,7 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .chron>div{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed #d9cfe6}
 .chron span{font-size:20px;line-height:1.2}.chron p{margin:0}.chron small{display:block;color:var(--mute);font-size:11px}
 @media (max-width:700px){.tcard{width:calc(50% - 5px)}}
+/* hälsa */
+.hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px}
+.hrow .bar{flex:1;min-width:90px}
+.chip.ill{background:#fde0db;color:#b23a26;font-size:12px}

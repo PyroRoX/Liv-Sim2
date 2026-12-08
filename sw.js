@@ -1,5 +1,5 @@
-const C='livet2-v10';
-const SHELL=['./','index.html','manifest.json','css/style.css','js/data.js','js/core.js','js/world.js','js/sim.js','js/render.js','js/ui.js','js/events.js','js/pets.js','js/legacy.js','js/main.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+const C='livet2-v11';
+const SHELL=['./','index.html','manifest.json','css/style.css','js/data.js','js/core.js','js/world.js','js/sim.js','js/render.js','js/ui.js','js/events.js','js/pets.js','js/legacy.js','js/health.js','js/main.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('livet2-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;

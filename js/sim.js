@@ -321,6 +321,7 @@ function buildPhases(s, a) {
   if (a.k === 'go') return [{ k: 'walk', goals: [[a.x, a.y]] }];
   if (a.k === 'passout') return [{ k: 'do', pose: 'lie', anim: 'sleep', dur: 180, eff: { energi: .2 }, e: '💤' }];
   if (a.k === 'social') return socialPhases(s, a);
+  if (a.k === 'trip') return typeof tripPhases === 'function' ? tripPhases(s, a) : null;
   if (a.k === 'pet') return typeof petPhases === 'function' ? petPhases(s, a) : null;
   if (a.k === 'eat') return eatPhases(s, a);
   if (a.k === 'serving') return servingPhases(s, a);
@@ -574,6 +575,7 @@ function eatPhases(s, a) {
   const doPh = { dur: 22, anim: 'eat', e: s.carry.pizza ? '🍕' : '🍽️', eff: { hunger: 3.4 + q / 60 },
     end: (s2) => {
       if (s2.carry && s2.carry.pizza) addMood(s2, 'pizza'); else if (q >= 70) addMood(s2, 'god_mat'); else if (q < 25) addMood(s2, 'usel_mat');
+      if (typeof healthEat === 'function') healthEat(s2, q, s2.carry && s2.carry.pizza);
       s2.carry = null; emit(s2, 'it', { id: 'ata' });
       if (G.sims.some(o => o !== s2 && o.cur && o.cur.k === 'eat' && Math.hypot(o.x - s2.x, o.y - s2.y) < 3)) { s2.needs.socialt = clamp(s2.needs.socialt + 10, 0, 100); }
     },
@@ -688,7 +690,7 @@ function commutePhases(s, a) {
 function returnHome(s) {
   s.state = 'here'; s.x = 9.5 + rnd(2); s.y = SIDEWALK + .5; s.pose = 'stand';
   const hrs = (G.t - (s.awayStart || G.t)) / 60, m = s.mood;
-  if (s.awayKind !== 'promenad') spawnCar(s.awayKind === 'work' ? 'car' : 'bus', null);
+  if (s.awayKind === 'work' || s.awayKind === 'school' || (typeof TRIPS !== 'undefined' && TRIPS[s.awayKind] && TRIPS[s.awayKind].car)) spawnCar(s.awayKind === 'work' ? 'car' : 'bus', null);
   if (s.awayKind === 'work' && s.job) {
     const C = CAREERS[s.job.c], eff = s.job.effort || 'normal';
     const pay = Math.round(C.pay[s.job.lvl] * hrs * (1 + s.job.perf / 400));
@@ -712,6 +714,7 @@ function returnHome(s) {
         notify(`${s.name} blev befordrad till ${C.t[s.job.lvl]}!`);
       } else { s.job.perf = 90; toast(`${s.name} behöver bli bättre på ${C.sk.map(k => SKILLS.find(x => x[0] === k)[1].toLowerCase()).join(' och ')} för att bli befordrad.`, '📚', s); }
     }
+  } else if (typeof TRIPS !== 'undefined' && TRIPS[s.awayKind]) { tripHome(s);
   } else if (s.awayKind === 'promenad') { petWalkHome(s); s.awayKind = null; s.awayUntil = null; return;
   } else if (s.awayKind === 'school' && s.school) {
     const gain = (m > 30 ? 8 : m > -10 ? 4 : -4) + (s.hw === dayOf() - 1 || s.hw === dayOf() ? 6 : -8);
@@ -871,6 +874,7 @@ function autoChoose(s) {
     }
   }
   if (typeof petOptions === 'function') petOptions(s, opts, isGuest);
+  if (typeof healthOptions === 'function' && !isGuest) healthOptions(s, opts);
   // städa
   if (!isGuest && stageIdx(s) >= 2) {
     for (const p of G.puddles) opts.push({ sc: hasTrait(s, 'prydlig') ? 30 : hasTrait(s, 'slarvig') ? 2 : 10, a: A.mop(p) });
@@ -1029,6 +1033,7 @@ function minuteTick() {
   // stork
   if (G.stork && t >= G.stork.at) { deliverBaby(); }
   if (typeof petMinute === 'function') petMinute();
+  if (typeof healthMinute === 'function') healthMinute();
   tickArrivals(); tickWalkers();
   if (mod === 0 || Math.floor(t / 1440) !== Math.floor((t - 1) / 1440)) newDay();
   if (Math.floor(mod) === 9 * 60 && dayOf() % 3 === 2 && G.billDay !== dayOf()) newBill();
