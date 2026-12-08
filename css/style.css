@@ -307,3 +307,14 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .topit{display:flex;flex-direction:column;gap:3px}.topit>div{display:flex;gap:8px;align-items:center;font-size:13px}.topit b{margin-left:auto}
 .stab{width:100%;border-collapse:collapse;font-size:12.5px}.stab th,.stab td{text-align:left;padding:4px 6px;border-bottom:1px dashed #d7d0c0}.stab th{font-size:11px;opacity:.7}
 @media (max-width:520px){.cweek{grid-template-columns:30px repeat(7,1fr)}.cwl small{display:none}.cday{min-height:50px}}
+/* hobbyer och troféer */
+.hobby{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:8px;background:#f6efff}
+.hobby>div{flex:1;display:flex;flex-direction:column;gap:2px}.hobby small{font-size:11px;opacity:.8}.hobby button{padding:5px 9px;font-size:12px}
+.hpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.hpick button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px;border-radius:12px}.hpick span{font-size:24px}.hpick small{font-size:10.5px;opacity:.7}
+.hpick button.on{background:#ffe9a8;outline:3px solid var(--line)}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.ach{border:2px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#eeeae1;opacity:.6}
+.ach.got{background:linear-gradient(160deg,#fff6cf,#ffe39a);opacity:1}.ach span{font-size:24px}.ach b{font-size:12.5px}.ach small{font-size:10.5px;opacity:.75}
+.hobl{display:flex;flex-direction:column;gap:6px}.hobl>div{display:flex;gap:8px;align-items:center}.hobl>div>div{flex:1;display:flex;flex-direction:column}.hobl small{font-size:11px;opacity:.8}
+.cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.cups>div{display:flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:5px;background:#fffdf6}.cups span{font-size:22px}.cups small{font-size:11px}

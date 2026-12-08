@@ -22,7 +22,7 @@ function ecoDay() {
   if (E.loan) {
     const L = E.loan, pay = Math.min(L.left, L.daily);
     spend(pay, false); L.left -= pay;
-    if (L.left <= 0) { E.loan = null; toast('Lånet är färdigbetalt! 🎉', '🏦'); logEv('Familjen betalade av sitt lån.'); }
+    if (L.left <= 0) { E.loan = null; E.paid = (E.paid || 0) + 1; toast('Lånet är färdigbetalt! 🎉', '🏦'); logEv('Familjen betalade av sitt lån.'); }
   }
   if (G.money < -1500) {
     E.inkasso++;
@@ -82,7 +82,7 @@ function bankModal() {
     if (k === 'sout') { G.money += E.save; E.save = 0; }
     if (k === 'f1' || k === 'f5') { const v = k === 'f1' ? 1000 : 5000; if (G.money < v) { toast('Det finns inte så mycket i plånboken.', '💸'); return; } G.money -= v; E.fund += v; E.fundIn += v; }
     if (k === 'fout') { G.money += E.fund; logEv(`Familjen sålde fonden för ${kr(E.fund)} (${E.fund >= E.fundIn ? 'vinst' : 'förlust'} ${kr(Math.abs(E.fund - E.fundIn))}).`); E.fund = 0; E.fundIn = 0; }
-    if (k === 'lpay' && E.loan) { if (spend(E.loan.left)) { E.loan = null; toast('Lånet är betalt!', '🏦'); } }
+    if (k === 'lpay' && E.loan) { if (spend(E.loan.left)) { E.loan = null; E.paid = (E.paid || 0) + 1; toast('Lånet är betalt!', '🏦'); } }
     if (k[0] === 'l' && k !== 'lpay') { const v = +k.slice(1); E.loan = { left: Math.round(v * 1.15), daily: Math.round(v * 1.15 / 20), took: v }; G.money += v; moneyFx(v); logEv(`Familjen lånade ${kr(v)}.`); toast(`${kr(v)} har satts in. ${kr(E.loan.daily)} dras varje dag i 20 dagar.`, '🏦'); }
     sfx('money'); bankModal();
   });
@@ -165,6 +165,7 @@ function moveModal() {
   $('#mgo').onclick = () => { if (!$('#mgo').dataset.c) { $('#mgo').dataset.c = 1; $('#mgo').textContent = 'Säkert? Tryck igen'; return; } closeModal(); moveHouse(st.home, st.keep); UI.mv = null; };
 }
 function moveHouse(k, keep) {
+  G.home = k;
   const H = HOMES[k], hv = houseValue() + furnValue(true), fv = furnValue();
   G.inv = G.inv || [];
   for (const o of G.objs) {

@@ -157,7 +157,7 @@ Object.assign(EVENTS, {
   },
   grannlan: {
     t: 'Grannen vill låna', w: 1.3, cd: 6, who: s => isAdult(s) && metNpcs(s).length > 0,
-    mk: s => ({ nid: pick(metNpcs(s)).id, what: pick(['en kopp socker', 'stegen', 'borrmaskinen', 'gräsklipparen', 'en tårtform', 'ett par stövlar']) }),
+    mk: s => ({ nid: pick(metNpcs(s))?.id, what: pick(['en kopp socker', 'stegen', 'borrmaskinen', 'gräsklipparen', 'en tårtform', 'ett par stövlar']) }),
     text: (s, x) => { const n = npcById(x.nid); return `${npcName(x.nid)} ringer på och undrar om ${n ? pron(n) : "hen"} kan få låna ${x.what}.`; },
     opts: [
       { n: 'Klart det!', w: s => 3 + T(s, 'glad', 'social') * 2, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; const r = rel(s, n); r.met = 1; r.f = Math.min(100, r.f + 9); if (chance(.35)) { addMood(s, 'gjorde_ratt'); return `${n.name} kom tillbaka dagen efter med en hembakad kaka som tack!`; } if (chance(.15)) return `Ingen har sett till ${x.what} sedan dess…`; return `${n.name} blev jätteglad.`; } },
@@ -166,7 +166,7 @@ Object.assign(EVENTS, {
   },
   grannfest_inb: {
     t: 'Inbjudan till grannfest', w: 1, cd: 8, big: 1, who: s => (isAdult(s) || s.stage === 'tonaring') && hourOf() >= 12 && hourOf() < 19 && metNpcs(s).length > 0,
-    mk: s => ({ nid: pick(metNpcs(s)).id }),
+    mk: s => ({ nid: pick(metNpcs(s))?.id }),
     text: (s, x) => `${npcName(x.nid)} har fest i kväll och hela familjen ${G.name} är bjuden! "Det kommer massor av folk från kvarteret."`,
     opts: [
       { n: 'Hela familjen går', w: s => 3 + T(s, 'social') * 3, fn: (s, x) => { const who = hh().filter(m => present(m) && stageIdx(m) >= 2 && !(m.cur && m.cur.k === 'trip')); for (const m of who) queue(m, A.trip('grannfest', { data: { nid: x.nid } }), true); return `${who.map(m => m.name).join(', ')} går på fest.`; } },
@@ -176,7 +176,7 @@ Object.assign(EVENTS, {
   },
   grannbrak: {
     t: 'Grannfejd', w: .9, cd: 6, who: s => isAdult(s) && G.npcs.some(n => visible(n) && (G.rels[relKey(s.id, n.id)] || {}).f <= -15),
-    mk: s => ({ nid: pick(G.npcs.filter(n => visible(n) && (G.rels[relKey(s.id, n.id)] || {}).f <= -15)).id, what: pick(['har klagat på er häck till kommunen', 'parkerade framför er infart', 'har sagt elaka saker om er i matbutiken', 'kastade ner löv i er trädgård']) }),
+    mk: s => ({ nid: pick(G.npcs.filter(n => visible(n) && (G.rels[relKey(s.id, n.id)] || {}).f <= -15))?.id, what: pick(['har klagat på er häck till kommunen', 'parkerade framför er infart', 'har sagt elaka saker om er i matbutiken', 'kastade ner löv i er trädgård']) }),
     text: (s, x) => `${npcName(x.nid)} ${x.what}. ${s.name} kokar inombords.`,
     opts: [
       { n: 'Gå dit och säg ifrån', w: s => 1 + T(s, 'ambitios') * 2 + s.skills.charm * .3, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; const r = rel(s, n); if (chance(.3 + s.skills.charm * .07)) { r.f += 30; return `Efter en stund började de skratta åt alltihop. ${s.name} och ${n.name} är sams igen!`; } r.f -= 10; addMood(s, 'grannbrak'); return 'Det slutade med att båda skrek. Fejden fortsätter.'; } },

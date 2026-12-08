@@ -879,6 +879,7 @@ function autoChoose(s) {
   if (typeof petOptions === 'function') petOptions(s, opts, isGuest);
   if (typeof healthOptions === 'function' && !isGuest) healthOptions(s, opts);
   if (typeof socialOptions === 'function' && !isGuest) socialOptions(s, opts);
+  if (typeof hobbyOptions === 'function' && !isGuest) hobbyOptions(s, opts);
   // städa
   if (!isGuest && stageIdx(s) >= 2) {
     for (const p of G.puddles) opts.push({ sc: hasTrait(s, 'prydlig') ? 30 : hasTrait(s, 'slarvig') ? 2 : 10, a: A.mop(p) });
