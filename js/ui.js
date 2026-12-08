@@ -1,0 +1,600 @@
+/* Liv_Sim 2 – gränssnitt: HUD, panel, menyer, köp/bygg, skapa familj */
+'use strict';
+
+const UI = { mode: 'live', paused: false, tab: 'behov', panel: false, buy: { item: null, rot: 0, col: 0, move: null, at: null }, build: { tool: 'vagg', floor: 0, paint: 0, drag: null }, cat: 'sovrum', lastPanel: 0, simsKey: '' };
+
+// ---- modaler och notiser ------------------------------------------------------------------
+function modal(html, cls = '') { const m = $('#modal'); $('#mbox').className = 'mbox ' + cls; $('#mbox').innerHTML = html; m.hidden = false; UI.paused = true; hideMenu(); }
+function closeModal() { $('#modal').hidden = true; UI.paused = false; }
+function toast(msg, icon = '💬', sim) {
+  const box = $('#toasts'); if (!box) return;
+  const el = document.createElement('div'); el.className = 'toast';
+  el.innerHTML = `<span class="ti">${icon}</span><span>${esc(msg)}</span>`;
+  if (sim) el.onclick = () => { selectSim(sim.id, true); el.remove(); };
+  box.prepend(el); while (box.children.length > 3) box.lastChild.remove();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 4500);
+}
+function moneyFx(v) {
+  const p = $('#money'); if (!p || Math.abs(v) < 1) return;
+  const el = document.createElement('div'); el.className = 'mfx ' + (v >= 0 ? 'plus' : 'minus'); el.textContent = (v >= 0 ? '+' : '−') + kr(Math.abs(v));
+  p.appendChild(el); setTimeout(() => el.remove(), 1500);
+}
+
+// ---- HUD ----------------------------------------------------------------------------------
+const WX = { sol: '☀️', moln: '⛅', regn: '🌧️', sno: '🌨️' };
+function hud() {
+  $('#hname').textContent = 'Familjen ' + G.name;
+  $('#money b').textContent = kr(G.money);
+  $('#money').classList.toggle('neg', G.money < 0);
+  const hd = holidayOf();
+  $('#clock').innerHTML = `<b>${clockStr()}</b> <span>${WEEKDAYS[weekday()]} · dag ${dayOf() + 1}</span> <span>${seasonOf()[2]} ${WX[G.weather] || ''}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}</span>`;
+  $$('#speed button').forEach(b => b.classList.toggle('on', +b.dataset.sp === (UI.paused ? 0 : G.speed)));
+  $('#ff').hidden = !fastForward();
+  $('#warn').innerHTML = (!G.power ? '<span title="Strömmen är avstängd">🔌</span>' : '') + (G.bills.length ? `<span title="${G.bills.length} obetalda räkningar">🧾${G.bills.length}</span>` : '');
+}
+function simsBar() {
+  const list = hh();
+  const key = list.map(s => s.id + s.stage + JSON.stringify(s.look)).join('|') + G.sel;
+  if (key !== UI.simsKey) {
+    UI.simsKey = key; const bar = $('#simbar'); bar.innerHTML = '';
+    for (const s of list) {
+      const b = document.createElement('button'); b.className = 'pbtn' + (s.id === G.sel ? ' sel' : ''); b.dataset.id = s.id; b.title = s.name;
+      b.appendChild(portrait(s, 50)); const n = document.createElement('i'); n.textContent = s.name; b.appendChild(n);
+      b.onclick = () => selectSim(s.id, s.id === G.sel);
+      bar.appendChild(b);
+    }
+  }
+  for (const b of $$('#simbar .pbtn')) { const s = simById(+b.dataset.id); if (!s) continue; b.style.setProperty('--mc', moodColor(s.mood)); b.classList.toggle('away', s.state === 'away'); b.classList.toggle('alert', s.stage === 'bebis' ? !!s.crying : Object.values(s.needs).some(v => v < 15)); }
+}
+function selectSim(id, center) {
+  const s = simById(id); if (!s || s.role !== 'hh') return;
+  G.sel = id; UI.simsKey = ''; UI.lastPanel = 0; sfx('click');
+  if (center && present(s)) { const [px, py] = iso(s.x, s.y, 30); R.camT = { x: px, y: py }; }
+  if (center && s.state === 'away') toast(`${s.name} är ${s.awayKind === 'work' ? 'på jobbet' : 'i skolan'} till kl ${clockStr(s.awayUntil)}.`, '🚌');
+}
+
+// ---- figurpanel ------------------------------------------------------------------------------
+const TABS = [['behov', 'Behov', '📊'], ['humor', 'Humör', '😊'], ['skills', 'Färdigheter', '⭐'], ['rel', 'Relationer', '❤️'], ['jobb', 'Jobb', '💼'], ['onsk', 'Önskningar', '🌠'], ['om', 'Om', '🪪']];
+function panel(force) {
+  const s = selSim(); if (!s) return;
+  const now = performance.now(); if (!force && now - UI.lastPanel < 350) return; UI.lastPanel = now;
+  const E = EMO[s.emo] || EMO.neutral;
+  const q = [s.cur, ...s.q].filter(Boolean);
+  const head = $('#phead');
+  const pk = s.id + s.stage + JSON.stringify(s.look);
+  if (head.dataset.k !== pk) { head.dataset.k = pk; const pc = $('#pport'); pc.innerHTML = ''; pc.appendChild(portrait(s, 58)); }
+  $('#pname').textContent = s.name + ' ' + s.sur;
+  $('#pemo').innerHTML = s.state === 'away' ? `🚌 ${s.awayKind === 'work' ? 'På jobbet' : 'I skolan'} till ${clockStr(s.awayUntil)}` : `${E[1]} ${E[0]} <span class="mood" style="--mc:${moodColor(s.mood)}"><i style="width:${(s.mood + 100) / 2}%"></i></span> <small>${moodLabel(s.mood)}</small>`;
+  $('#queue').innerHTML = q.length ? q.map((a, i) => `<button class="qi ${i === 0 && s.cur ? 'now' : ''} ${a.user === false ? 'auto' : ''}" data-uid="${a.uid}" title="${esc(a.n || '')} – tryck för att avbryta"><span>${a.e || '•'}</span><small>${esc(a.n || '')}</small></button>`).join('') : `<span class="sub">${s.stage === 'bebis' ? 'Bebisar behöver hjälp av de vuxna.' : G.set.fw ? 'Gör det som faller hen in…' : 'Väntar på dig.'}</span>`;
+  $$('#queue .qi').forEach(b => b.onclick = () => { cancelAction(s, +b.dataset.uid); sfx('click'); panel(true); });
+  if (!UI.panel) return;
+  $$('#ptabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
+  $('#pbody').innerHTML = tabHtml(s);
+  wireTab(s);
+}
+function bar(v, col) { return `<span class="bar"><i style="width:${clamp(v, 0, 100)}%;background:${col}"></i></span>`; }
+const needCol = v => v > 60 ? '#5fbf6f' : v > 35 ? '#f6c84d' : v > 15 ? '#f2913f' : '#e2553f';
+function tabHtml(s) {
+  if (s.stage === 'bebis' && UI.tab !== 'om') {
+    return `<div class="needs">${[['hunger', 'Mat', '🍼'], ['hygien', 'Blöja', '🧷'], ['socialt', 'Gos', '🤗'], ['energi', 'Sömn', '🌙']].map(([k, n, e]) => `<div class="need"><span>${e} ${n}</span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div><p class="sub">Klicka på spjälsängen med en vuxen eller tonåring för att ta hand om ${esc(s.name)}. ${s.name} växer upp om ${Math.max(0, Math.ceil(STAGES.bebis.days - s.age))} dagar.</p>`;
+  }
+  switch (UI.tab) {
+    case 'behov': return `<div class="needs">${NEEDS.map(([k, n, e]) => `<div class="need"><span>${e} ${n}</span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div>`;
+    case 'humor': {
+      const ms = s.moodlets.slice().sort((a, b) => MOODLETS[b.k].v - MOODLETS[a.k].v);
+      return `<p><b>${(EMO[s.emo] || EMO.neutral)[1]} ${(EMO[s.emo] || EMO.neutral)[0]}</b> · humör ${s.mood > 0 ? '+' : ''}${s.mood}</p>` + (ms.length ? `<div class="mlist">${ms.map(m => { const M = MOODLETS[m.k]; return `<div class="ml ${M.v >= 0 ? 'pos' : 'neg'}"><b>${M.v > 0 ? '+' : ''}${M.v}</b> ${M.n}<small>${Math.max(1, Math.round((m.until - G.t) / 60))} h kvar</small></div>`; }).join('')}</div>` : '<p class="sub">Inga särskilda känslor just nu. Ge hen roliga upplevelser!</p>');
+    }
+    case 'skills': return `<div class="skills">${SKILLS.map(([k, n, e]) => { const L = s.skills[k], p = L >= 10 ? 100 : s.xp[k] / skillXp(L) * 100; return `<div class="sk"><span>${e} ${n}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < L ? 'f' : ''}"></i>`).join('')}</span>${bar(p, '#5b6cff')}</div>`; }).join('')}</div>`;
+    case 'rel': {
+      const others = [...G.sims.filter(o => o !== s && (o.role === 'hh' || o.role === 'guest')), ...G.npcs.filter(n => !G.sims.some(x => x.id === n.id))]
+        .map(o => ({ o, r: G.rels[relKey(s.id, o.id)] })).filter(x => x.r && (x.r.met || x.r.st)).sort((a, b) => (b.r.f + b.r.r) - (a.r.f + a.r.r));
+      if (!others.length) return '<p class="sub">Inga relationer än. Prata med familjen eller hälsa på grannar som går förbi!</p>';
+      return `<div class="rels">${others.map(({ o, r }) => `<div class="rl"><span class="rp" data-pid="${o.id}"></span><div><b>${esc(o.name)} ${esc(o.sur)}</b> <small>${relLabel(r)}${o.role === 'hh' ? ' · familj' : o.role === 'guest' ? ' · på besök' : ''}</small>${bar((r.f + 100) / 2, r.f >= 0 ? '#5fbf6f' : '#e2553f')}${r.r > 0 ? bar(r.r, '#ff6fae') : ''}</div></div>`).join('')}</div>`;
+    }
+    case 'jobb': {
+      if (s.school) return `<p><b>🎒 ${SCHOOL[s.stage]?.n || 'Skolan'}</b></p><p>Betyg: <b class="grade">${grade(s.school.perf)}</b></p>${bar(s.school.perf, '#5b6cff')}<p class="sub">Skoldagar mån–fre kl ${SCHOOL[s.stage]?.start}–${SCHOOL[s.stage]?.start + SCHOOL[s.stage]?.hrs}. Läxor vid datorn höjer betyget.${s.hw === dayOf() ? ' ✔ Läxorna är gjorda idag.' : ''}</p>`;
+      if (!isAdult(s)) return '<p class="sub">För ung för att jobba.</p>';
+      if (!s.job) return `<p class="sub">${esc(s.name)} har inget jobb.</p><div class="row"><button id="jfind" class="primary">💼 Hitta ett jobb</button></div>`;
+      const C = CAREERS[s.job.c], L = s.job.lvl;
+      return `<p><b>${C.e} ${C.t[L]}</b> <span class="sub">· ${C.n} nivå ${L + 1}/6</span></p><p>${kr(C.pay[L])}/h · ${C.days.map(d => WEEKDAYS[d].slice(0, 3)).join(' ')} kl ${C.start}–${C.start + C.hrs}</p>
+      <p>Prestation</p>${bar(s.job.perf, '#5fbf6f')}<p class="sub">Viktiga färdigheter: ${C.sk.map(k => SKILLS.find(x => x[0] === k)[2] + ' ' + SKILLS.find(x => x[0] === k)[1]).join(', ')}.${L < 5 ? ' Nästa: ' + C.t[L + 1] + ' (' + kr(C.pay[L + 1]) + '/h).' : ' Toppen är nådd!'}</p>
+      <p>Arbetsinsats</p><div class="seg" id="effort">${[['lugn', '😌 Lugnt'], ['normal', '🙂 Normalt'], ['hard', '🔥 Hårt']].map(([k, n]) => `<button data-e="${k}" class="${s.job.effort === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="row"><button id="jquit" class="ghost">Säg upp sig</button></div>`;
+    }
+    case 'onsk': return `<p><b>🌟 ${s.lp.toLocaleString('sv-SE')}</b> lyckopoäng</p><div class="wishes">${s.wishes.map(id => { const w = WISHES.find(x => x.id === id); return w ? `<div class="wish"><span>${w.e}</span><b>${w.t}</b><small>+${w.p}</small><button data-wx="${id}" title="Ta bort önskan">✕</button></div>` : ''; }).join('') || '<p class="sub">Inga önskningar just nu.</p>'}</div><div class="row"><button id="rshop" class="primary">🎁 Belöningsbutik</button></div><p class="sub">Livsmål: ${ASPIRATIONS[s.asp] ? ASPIRATIONS[s.asp].e + ' ' + ASPIRATIONS[s.asp].n : '–'}</p>`;
+    case 'om': {
+      const S = STAGES[s.stage], left = Math.max(0, Math.ceil(S.days + (s.extraDays || 0) - s.age));
+      return `<p><b>${S.n}</b>${G.set.aging !== 'av' && s.stage !== 'aldre' ? ` · nästa livsfas om ${left} ${left === 1 ? 'dag' : 'dagar'}` : G.set.aging !== 'av' ? ` · ${left} dagar kvar` : ' · åldrande avstängt'}</p>
+      <div class="traits">${s.traits.map(t => `<span class="chip" title="${esc(TRAITS[t].d)}">${TRAITS[t].e} ${TRAITS[t].n}</span>`).join('')}</div>
+      <p class="sub">${s.traits.map(t => TRAITS[t].n + ': ' + TRAITS[t].d).join('<br>')}</p>
+      ${isAdult(s) ? `<p>Livsmål: ${ASPIRATIONS[s.asp]?.e} <b>${ASPIRATIONS[s.asp]?.n}</b> – ${ASPIRATIONS[s.asp]?.d}</p>` : ''}
+      ${Object.keys(s.rewards).length ? `<p>Belöningar: ${Object.keys(s.rewards).map(k => REWARDS.find(r => r.id === k)).filter(Boolean).map(r => r.e + ' ' + r.n).join(', ')}</p>` : ''}
+      ${s.novel ? `<p class="sub">Romanen är ${Math.floor(s.novel)} % klar.</p>` : ''}
+      <div class="row"><button id="restyle">👗 Ändra stil</button></div>`;
+    }
+  }
+  return '';
+}
+function wireTab(s) {
+  $$('#pbody .rp').forEach(el => { const o = simById(+el.dataset.pid) || G.npcs.find(n => n.id === +el.dataset.pid); if (o) el.appendChild(portrait(o, 36)); });
+  const jf = $('#jfind'); if (jf) jf.onclick = () => openJobPicker(s);
+  const jq = $('#jquit'); if (jq) jq.onclick = () => { if (jq.dataset.c !== '1') { jq.dataset.c = '1'; jq.textContent = 'Säker?'; return; } quitJob(s); panel(true); };
+  $$('#effort button').forEach(b => b.onclick = () => { s.job.effort = b.dataset.e; panel(true); });
+  $$('[data-wx]').forEach(b => b.onclick = () => { s.wishes = s.wishes.filter(x => x !== b.dataset.wx); refillWishes(s); panel(true); });
+  const rs = $('#rshop'); if (rs) rs.onclick = () => rewardShop(s);
+  const st = $('#restyle'); if (st) st.onclick = () => openDressPicker(s);
+}
+function rewardShop(s) {
+  modal(`<h2>🎁 Belöningsbutik – ${esc(s.name)}</h2><p>Du har <b>${s.lp.toLocaleString('sv-SE')}</b> lyckopoäng.</p><div class="rewards">${REWARDS.map(r => { const own = s.rewards[r.id] && r.id !== 'r_ungdom'; return `<div class="rw ${own ? 'own' : ''}"><span class="big">${r.e}</span><div><b>${r.n}</b><br><small>${r.d}</small></div><button data-r="${r.id}" ${own || s.lp < r.p ? 'disabled' : ''}>${own ? 'Ägs' : r.p.toLocaleString('sv-SE')}</button></div>`; }).join('')}</div><div class="row end"><button class="primary" id="ok">Stäng</button></div>`);
+  $('#ok').onclick = closeModal;
+  $$('[data-r]').forEach(b => b.onclick = () => { const r = REWARDS.find(x => x.id === b.dataset.r); if (s.lp < r.p) return; s.lp -= r.p; if (r.id === 'r_ungdom') s.extraDays = (s.extraDays || 0) + 5; else s.rewards[r.id] = 1; sfx('wish'); toast(`${s.name} fick belöningen ${r.n}!`, r.e, s); rewardShop(s); });
+}
+
+// ---- interaktionsmeny ------------------------------------------------------------------------
+function showMenu(sx, sy, title, items) {
+  const m = $('#pie'); m.innerHTML = `<div class="ph">${esc(title)}</div>` + items.map((it, i) => it.sep ? `<div class="psep">${esc(it.sep)}</div>` : `<button data-i="${i}" ${it.dis ? 'disabled' : ''} title="${esc(it.tip || '')}"><span>${it.e || ''}</span>${esc(it.n)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('');
+  m.hidden = false;
+  const r = m.getBoundingClientRect(), W0 = innerWidth, H0 = innerHeight;
+  m.style.left = clamp(sx - r.width / 2, 8, W0 - r.width - 8) + 'px';
+  m.style.top = clamp(sy - r.height - 14, 60, H0 - r.height - 8) + 'px';
+  $$('#pie button[data-i]').forEach(b => b.onclick = e => { e.stopPropagation(); const it = items[+b.dataset.i]; hideMenu(); sfx('pop'); it.fn(); });
+}
+function hideMenu() { const m = $('#pie'); if (m) m.hidden = true; }
+function objMenu(o, sx, sy) {
+  const s = selSim(), D = OBJ[o.t];
+  if (!s) return;
+  const items = [];
+  if (s.state === 'away') { toast(`${s.name} är inte hemma.`, '🚌'); return; }
+  for (const id of D.it || []) {
+    const I = IT[id];
+    if (id === 'barn_skaffa') {
+      for (const p of partnersHere(s)) { items.push({ n: `Mysa med ${p.name}`, e: '💞', fn: () => queue(s, { ...A.use(o, id), with: p.id, n: 'Mysa med ' + p.name }) }); items.push({ n: `Skaffa barn med ${p.name}`, e: '👶', fn: () => queue(s, { ...A.use(o, id), with: p.id, baby: 1, n: 'Skaffa barn med ' + p.name }) }); }
+      continue;
+    }
+    if (!itAllowed(s, id, o)) { if (D.el && !G.power) items.push({ n: I.n, e: I.e, dis: 1, sub: 'Ingen ström' }); continue; }
+    let sub = I.cost ? kr(I.cost) : '';
+    if (id === 'laga') sub = kr(18); if (id === 'grupp') sub = kr(45);
+    if (id === 'skriva' && s.novel) sub = Math.floor(s.novel) + ' % klar';
+    if (id === 'rakningar' && G.bills.length) sub = kr(G.bills.reduce((a, b) => a + b.amt, 0));
+    items.push({ n: I.n, e: I.e, sub, fn: () => queue(s, A.use(o, id)) });
+  }
+  if (o.baby) { const b = simById(o.baby); if (b) items.unshift({ sep: b.name }); }
+  if (o.t === 'stenhog') items.unshift({ sep: 'Till minne av ' + (o.who || 'en kär vän') });
+  if (!items.length) items.push({ n: D.n, e: 'ℹ️', dis: 1, sub: 'Dekor' });
+  showMenu(sx, sy, D.n, items);
+}
+function simMenu(t, sx, sy) {
+  const s = selSim(); if (!s) return;
+  if (t.role === 'hh' && t !== s && t.stage !== 'bebis') {
+    if (s.state === 'away' || s.stage === 'bebis') { selectSim(t.id); return; }
+  }
+  if (t === s) { showMenu(sx, sy, s.name, [{ n: 'Avbryt allt', e: '✋', fn: () => clearQueue(s) }, { n: 'Ändra stil', e: '👗', fn: () => openDressPicker(s) }]); return; }
+  if (t.stage === 'bebis') { const crib = G.objs.find(o => o.baby === t.id); if (crib) objMenu(crib, sx, sy); return; }
+  if (s.state === 'away' || s.stage === 'bebis') { toast(`${s.name} kan inte umgås just nu.`, '🙈'); return; }
+  if (t.role === 'service') { showMenu(sx, sy, t.name, [{ n: 'Vinka', e: '👋', fn: () => bubble(s, '👋', 2, 'say') }]); return; }
+  if (t.role === 'walker') t.lockUntil = G.t + 25;
+  const r = rel(s, t), items = [];
+  if (t.role === 'hh') items.push({ n: `Styr ${t.name}`, e: '🎮', fn: () => selectSim(t.id) });
+  const groups = {};
+  for (const D of SOCIAL) { if (!D.req(r, s, t)) continue; (groups[D.g] = groups[D.g] || []).push(D); }
+  for (const g of ['Vänlig', 'Rolig', 'Romantisk', 'Elak']) if (groups[g]) { items.push({ sep: g }); for (const D of groups[g]) items.push({ n: D.n, e: D.e, fn: () => queue(s, A.social(t, D.id)) }); }
+  showMenu(sx, sy, `${t.name} ${t.sur} · ${relLabel(r)}`, items);
+}
+
+// ---- telefon ------------------------------------------------------------------------------
+function phoneMenu() {
+  const s = selSim();
+  const known = G.npcs.filter(n => G.rels[relKey(s.id, n.id)]?.met && !G.sims.some(x => x.id === n.id));
+  modal(`<h2>📱 Telefonen</h2><div class="phone">
+    <button id="ph-pizza"><span>🍕</span>Beställ pizza<small>150 kr · kommer om en stund</small></button>
+    <button id="ph-inv"><span>🏠</span>Bjud hem någon<small>${known.length ? known.length + ' bekanta' : 'Hälsa på grannar först'}</small></button>
+    <button id="ph-new"><span>👋</span>Bjud hem en ny granne<small>Lär känna grannskapet</small></button>
+    <button id="ph-party"><span>🎉</span>Ha fest<small>300 kr · fem gäster</small></button>
+    <button id="ph-job"><span>💼</span>Söka jobb<small>${s && s.job ? 'Byt karriär' : 'Se lediga jobb'}</small></button>
+    <button id="ph-clean"><span>🧹</span>Ring städhjälpen<small>250 kr · städar och vattnar</small></button>
+    <button id="ph-bill"><span>🧾</span>Betala räkningar<small>${G.bills.length ? kr(G.bills.reduce((a, b) => a + b.amt, 0)) : 'Inga obetalda'}</small></button>
+  </div><div id="phx"></div><div class="row end"><button id="ok" class="primary">Lägg på</button></div>`);
+  $('#ok').onclick = closeModal;
+  $('#ph-pizza').onclick = () => { if (G.arrivals.some(a => a.pizza)) { toast('Pizzan är redan beställd!', '🍕'); return; } if (!spend(150)) return; G.arrivals.push({ pizza: 1, at: G.t + 40 }); emit(s, 'pizza', {}); toast('Pizzan är beställd och kommer om ungefär 40 minuter.', '🍕'); closeModal(); };
+  $('#ph-inv').onclick = () => {
+    if (!known.length) { toast('Ni känner inga grannar än. Hälsa på någon som går förbi, eller bjud hem en ny granne.', '👋'); return; }
+    $('#phx').innerHTML = `<h3>Vem vill du bjuda hem?</h3><div class="invl">${known.map(n => `<button data-n="${n.id}"><span class="rp" data-pid="${n.id}"></span>${esc(n.name)} ${esc(n.sur)}<small>${relLabel(G.rels[relKey(s.id, n.id)])}</small></button>`).join('')}</div>`;
+    $$('#phx .rp').forEach(el => { const o = G.npcs.find(x => x.id === +el.dataset.pid); if (o) el.appendChild(portrait(o, 34)); });
+    $$('#phx [data-n]').forEach(b => b.onclick = () => { const n = G.npcs.find(x => x.id === +b.dataset.n); inviteNpc(n, 25 + rnd(20)); toast(`${n.name} kommer över om en liten stund.`, '📞'); closeModal(); });
+  };
+  $('#ph-new').onclick = () => { const pool = G.npcs.filter(n => !G.rels[relKey(s.id, n.id)]?.met && !G.sims.some(x => x.id === n.id)); const n = pick(pool.length ? pool : G.npcs.filter(n => !G.sims.some(x => x.id === n.id))); if (!n) return; inviteNpc(n, 30); toast(`En granne, ${n.name}, kommer över för att säga hej.`, '📞'); closeModal(); };
+  $('#ph-party').onclick = () => { if (!spend(300)) return; const pool = G.npcs.filter(n => !G.sims.some(x => x.id === n.id)).sort(() => Math.random() - .5).slice(0, 5); pool.forEach((n, i) => { G.arrivals.push({ id: n.id, at: G.t + 30 + i * 12, party: 1 }); }); emit(s, 'invite', {}); toast('Festen är igång! Gästerna kommer snart. 🎉', '🎉'); logEv('Familjen ' + G.name + ' höll fest.'); closeModal(); };
+  $('#ph-job').onclick = () => { closeModal(); openJobPicker(s); };
+  $('#ph-clean').onclick = () => { if (!spend(250)) return; G.puddles = []; G.food = G.food.filter(f => !f.spoiled); for (const o of G.objs) if (o.water != null) o.water = 100; worldDirty = true; toast('Städhjälpen har gjort rent och vattnat växterna.', '🧹'); closeModal(); };
+  $('#ph-bill').onclick = () => { payBills(); closeModal(); };
+}
+function openJobPicker(s) {
+  if (!s || !isAdult(s)) { toast('Bara vuxna kan söka jobb.', '💼'); return; }
+  modal(`<h2>💼 Lediga jobb</h2><p class="sub">${esc(s.name)} börjar på första nivån. Färdigheterna avgör hur snabbt det går uppåt.</p><div class="jobs">${Object.entries(CAREERS).map(([k, C]) => `<div class="job ${s.job && s.job.c === k ? 'cur' : ''}"><span class="big">${C.e}</span><div><b>${C.n}: ${C.t[0]}</b><br><small>${kr(C.pay[0])}/h · ${C.days.map(d => WEEKDAYS[d].slice(0, 2)).join(' ')} kl ${C.start}–${C.start + C.hrs}<br>Färdigheter: ${C.sk.map(x => SKILLS.find(y => y[0] === x)[1]).join(', ')} · topp: ${C.t[5]}</small></div><button data-c="${k}" ${s.job && s.job.c === k ? 'disabled' : ''}>${s.job && s.job.c === k ? 'Nuvarande' : 'Ta jobbet'}</button></div>`).join('')}</div><div class="row end"><button id="ok">Stäng</button></div>`);
+  $('#ok').onclick = closeModal;
+  $$('[data-c]').forEach(b => b.onclick = () => { takeJob(s, b.dataset.c); closeModal(); panel(true); });
+}
+function openDressPicker(s) {
+  const L = { ...s.look };
+  const draw = () => { const pv = $('#dprev'); pv.innerHTML = ''; pv.appendChild(portrait({ ...s, look: L }, 120, true)); };
+  modal(`<h2>👗 Stil för ${esc(s.name)}</h2><div class="dress"><div id="dprev" class="prev"></div><div class="opts">${lookControls(L, s.stage !== 'bebis')}</div></div><div class="row end"><button id="dcancel">Avbryt</button><button class="primary" id="dok">Spara stilen</button></div>`);
+  wireLook(L, draw); draw();
+  $('#dcancel').onclick = closeModal;
+  $('#dok').onclick = () => { s.look = L; UI.simsKey = ''; $('#phead').dataset.k = ''; closeModal(); sfx('wish'); };
+}
+function swatches(name, cols, cur) { return `<div class="sw" data-k="${name}">${cols.map((c, i) => `<button style="--c:${c}" data-v="${i}" class="${i === cur ? 'on' : ''}"></button>`).join('')}</div>`; }
+function chips(name, opts, cur) { return `<div class="chips" data-k="${name}">${opts.map(([v, n]) => `<button data-v="${v}" class="${v === cur ? 'on' : ''}">${n}</button>`).join('')}</div>`; }
+function lookControls(L, full = true) {
+  return `<label>Hudton</label>${swatches('skin', SKINS, L.skin)}<label>Frisyr</label>${chips('hair', HAIRS, L.hair)}<label>Hårfärg</label>${swatches('hc', HAIRC, L.hc)}<label>Ögon</label>${swatches('eye', EYEC, L.eye)}
+  ${full ? `<label>Kläder</label>${chips('outfit', OUTFITS, L.outfit)}<label>Överdel</label>${swatches('oc', CLOTHC, L.oc)}<label>Byxor</label>${swatches('pc', CLOTHC, L.pc ?? 8)}<label>Kroppsform</label>${chips('body', BODIES, L.body)}` : ''}
+  <label>Detaljer</label><div class="chips" data-k="x"><button data-t="glasses" class="${L.glasses ? 'on' : ''}">👓 Glasögon</button><button data-t="lash" class="${L.lash ? 'on' : ''}">✨ Fransar</button></div>`;
+}
+function wireLook(L, draw) {
+  $$('.sw[data-k] button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; L[k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  $$('.chips[data-k] button').forEach(b => b.onclick = () => {
+    const k = b.parentNode.dataset.k;
+    if (k === 'x') { const t = b.dataset.t; L[t] = L[t] ? 0 : 1; b.classList.toggle('on', !!L[t]); draw(); return; }
+    if (!(k in L) && !['hair', 'outfit', 'body'].includes(k)) return;
+    L[k] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw();
+  });
+}
+function nameBaby(b) {
+  modal(`<h2>🐣 Välkommen till världen!</h2><div class="dress"><div id="bprev" class="prev"></div><div class="opts"><p>Ett litet knyte har landat i spjälsängen. Det är ${b.g === 'k' ? 'en flicka' : 'en pojke'}! Vad ska bebisen heta?</p><input id="bname" value="${esc(b.name)}" maxlength="18"><button id="brnd" class="ghost">🎲 Slumpa namn</button></div></div><div class="row end"><button class="primary" id="bok">Klart</button></div>`);
+  $('#bprev').appendChild(portrait(b, 110, true));
+  $('#brnd').onclick = () => { $('#bname').value = pick(b.g === 'k' ? NAMES_A : NAMES_B); };
+  $('#bok').onclick = () => { b.name = $('#bname').value.trim() || b.name; refillWishes(b); toast(`${b.name} ${b.sur} har fötts!`, '👶', b); closeModal(); UI.simsKey = ''; };
+}
+function showGameOver() {
+  G.over = true; save();
+  modal(`<h2>🕊️ Familjen ${esc(G.name)} har lämnat oss</h2><p>Alla i familjen har levt klart sina liv. Huset står kvar med alla minnen.</p><div class="row end"><button id="go-keep" class="primary">Ny familj flyttar in i huset</button><button id="go-new">Börja om helt</button></div>`);
+  $('#go-keep').onclick = () => { closeModal(); showCreate(true); };
+  $('#go-new').onclick = () => { closeModal(); showCreate(false); };
+}
+
+// ---- skapa familj ------------------------------------------------------------------------------------
+function showCreate(keepHouse) {
+  const fam = { sur: pick(SURNAMES), members: [] };
+  const addMember = (stage = 'ung') => { const g = pick(['k', 'm']); const m = newSimDraft(g, stage); fam.members.push(m); return m; };
+  addMember('ung');
+  let cur = 0;
+  const allowedTraits = st => st === 'barn' ? 1 : st === 'tonaring' ? 2 : 3;
+  const render = () => {
+    const m = fam.members[cur];
+    $('#mbox').innerHTML = `<div class="cas">
+      <div class="cas-l"><h2>Skapa din familj</h2>
+        <label>Efternamn</label><input id="csur" value="${esc(fam.sur)}" maxlength="18">
+        <div id="cprev" class="prev big"></div>
+        <div class="mem">${fam.members.map((x, i) => `<button data-m="${i}" class="${i === cur ? 'on' : ''}"><span class="rp" data-mi="${i}"></span>${esc(x.name)}</button>`).join('')}${fam.members.length < 4 ? '<button id="cadd" class="add">＋ Lägg till</button>' : ''}</div>
+      </div>
+      <div class="cas-r">
+        <div class="row"><input id="cname" value="${esc(m.name)}" maxlength="18" aria-label="Förnamn"><button id="crnd" class="ghost" title="Slumpa">🎲 Slumpa</button>${fam.members.length > 1 ? '<button id="cdel" class="ghost">🗑️ Ta bort</button>' : ''}</div>
+        <label>Kön</label>${chips('g', [['k', 'Kvinna'], ['m', 'Man'], ['x', 'Ickebinär']], m.g)}
+        <label>Livsfas</label>${chips('stage', [['barn', 'Barn'], ['tonaring', 'Tonåring'], ['ung', 'Ung vuxen'], ['vuxen', 'Vuxen'], ['aldre', 'Äldre']], m.stage)}
+        ${cur > 0 ? `<label>Relation till ${esc(fam.members[0].name)}</label>${chips('relto', [['gift', 'Gift'], ['partner', 'Partner'], ['syskon', 'Syskon'], ['barn', 'Barn'], ['forald', 'Förälder'], ['van', 'Vän']], m.relto)}` : ''}
+        ${lookControls(m.look)}
+        <label>Egenskaper <small>(välj ${allowedTraits(m.stage)})</small></label><div class="tchips">${Object.entries(TRAITS).map(([k, T]) => `<button data-t="${k}" class="${m.traits.includes(k) ? 'on' : ''}" title="${esc(T.d)}">${T.e} ${T.n}</button>`).join('')}</div>
+        ${['ung', 'vuxen', 'aldre', 'tonaring'].includes(m.stage) ? `<label>Livsmål</label><div class="tchips asp">${Object.entries(ASPIRATIONS).map(([k, A0]) => `<button data-a="${k}" class="${m.asp === k ? 'on' : ''}" title="${esc(A0.d)}">${A0.e} ${A0.n}</button>`).join('')}</div>` : ''}
+        <p id="cmsg" class="sub"></p>
+        <div class="row end"><button id="cgo" class="primary big">🏡 Flytta in!</button></div>
+      </div></div>`;
+    $$('.mem .rp').forEach(el => el.appendChild(portrait({ ...fam.members[+el.dataset.mi], sur: fam.sur }, 30)));
+    const draw = () => { const pv = $('#cprev'); pv.innerHTML = ''; pv.appendChild(portrait({ ...m, sur: fam.sur }, 170, true)); };
+    draw();
+    wireLook(m.look, draw);
+    $('#csur').oninput = e => fam.sur = e.target.value;
+    $('#cname').oninput = e => { m.name = e.target.value; };
+    $('#cname').onchange = () => render();
+    $$('.chips[data-k="g"] button').forEach(b => b.onclick = () => { m.g = b.dataset.v; if (m.g === 'k') m.look.lash = 1; else if (m.g === 'm') m.look.lash = 0; render(); });
+    $$('.chips[data-k="stage"] button').forEach(b => b.onclick = () => { m.stage = b.dataset.v; m.traits = m.traits.slice(0, allowedTraits(m.stage)); if (m.stage === 'aldre') m.look.hc = 7; render(); });
+    $$('.chips[data-k="relto"] button').forEach(b => b.onclick = () => { m.relto = b.dataset.v; render(); });
+    $$('.tchips [data-t]').forEach(b => b.onclick = () => {
+      const k = b.dataset.t;
+      if (m.traits.includes(k)) m.traits = m.traits.filter(x => x !== k);
+      else {
+        const cl = TRAIT_CLASH.find(([a, c]) => (a === k && m.traits.includes(c)) || (c === k && m.traits.includes(a)));
+        if (cl) { $('#cmsg').textContent = `${TRAITS[cl[0]].n} och ${TRAITS[cl[1]].n} går inte ihop.`; return; }
+        if (m.traits.length >= allowedTraits(m.stage)) m.traits.shift();
+        m.traits.push(k);
+      }
+      render();
+    });
+    $$('.tchips [data-a]').forEach(b => b.onclick = () => { m.asp = b.dataset.a; render(); });
+    $$('.mem [data-m]').forEach(b => b.onclick = () => { cur = +b.dataset.m; render(); });
+    const ca = $('#cadd'); if (ca) ca.onclick = () => { const st = fam.members.length === 1 ? 'ung' : 'barn'; const nm = addMember(st); nm.relto = st === 'barn' ? 'barn' : 'gift'; cur = fam.members.length - 1; render(); };
+    const cd = $('#cdel'); if (cd) cd.onclick = () => { fam.members.splice(cur, 1); cur = Math.max(0, cur - 1); render(); };
+    $('#crnd').onclick = () => { const st = m.stage, rt = m.relto, nm = newSimDraft(pick(['k', 'm']), st); nm.relto = rt; fam.members[cur] = nm; render(); };
+    $('#cgo').onclick = () => {
+      if (!fam.members.some(x => ['ung', 'vuxen', 'aldre'].includes(x.stage))) { $('#cmsg').textContent = 'Familjen behöver minst en vuxen.'; return; }
+      for (const x of fam.members) { const need = allowedTraits(x.stage); if (x.traits.length < need) x.traits.push(...randomTraits(need + 2).filter(t => !x.traits.includes(t) && !TRAIT_CLASH.some(([a, b]) => (a === t && x.traits.includes(b)) || (b === t && x.traits.includes(a)))).slice(0, need - x.traits.length)); }
+      fam.sur = fam.sur.trim() || pick(SURNAMES);
+      closeModal(); newGame(fam, keepHouse);
+    };
+  };
+  modal('', 'wide'); render();
+}
+function newSimDraft(g, stage) {
+  return { g, stage, name: pick(g === 'k' ? NAMES_A : g === 'm' ? NAMES_B : [...NAMES_A, ...NAMES_B]), look: randomLook(g, stage), traits: randomTraits(stage === 'barn' ? 1 : stage === 'tonaring' ? 2 : 3), asp: pick(Object.keys(ASPIRATIONS)), relto: 'gift' };
+}
+
+// ---- meny och inställningar ----------------------------------------------------------------------------
+function mainMenu() {
+  const st = G.set;
+  const AG = { av: 'Av', kort: 'Snabbt', normal: 'Normalt', lang: 'Långsamt' }, WM = { kap: 'Genomskurna', upp: 'Uppe', ned: 'Nere' }, BG = { paus: 'Pausa spelet', fortsatt: 'Fortsätt (max 4 h)' };
+  modal(`<h2>☰ Meny</h2>
+  <div class="menu">
+    <button id="m-save">💾 Spara nu</button><button id="m-slots">🗂️ Sparplatser och sparfiler</button><button id="m-log">📖 Familjens dagbok</button><button id="m-help">❓ Så spelar du</button>
+  </div>
+  <h3>Inställningar</h3>
+  <div class="settings">
+    <div><span>Fri vilja</span><button id="s-fw" class="tog ${st.fw ? 'on' : ''}">${st.fw ? 'På' : 'Av'}</button></div>
+    <div><span>Åldrande</span><button id="s-age" class="tog on">${AG[st.aging]}</button></div>
+    <div><span>Väggar</span><button id="s-wall" class="tog on">${WM[R.wallMode]}</button></div>
+    <div><span>När appen är stängd</span><button id="s-bg" class="tog on">${BG[st.bg]}</button></div>
+    <div><span>Ljudeffekter</span><button id="s-sfx" class="tog ${AU.sfx ? 'on' : ''}">${AU.sfx ? 'På' : 'Av'}</button></div>
+    <div><span>Musik</span><button id="s-mus" class="tog ${AU.music ? 'on' : ''}">${AU.music ? 'På' : 'Av'}</button></div>
+    ${window.PWA ? `<div><span>Notiser</span><button id="s-not" class="tog ${st.notify ? 'on' : ''}">${st.notify ? 'På' : 'Av'}</button></div>` : ''}
+  </div>
+  ${window.PWA ? `<h3>☁️ Molnsparning</h3><p class="sub">Samma familj på alla enheter via din egen Firebase-databas. Se README för hur du skapar den.</p>
+  <label for="clurl">Adress till din Firebase-databas</label><input id="clurl" placeholder="https://ditt-projekt-default-rtdb.europe-west1.firebasedatabase.app" value="${esc(CL.url)}">
+  <label for="clcode">Synkkod (samma på alla enheter)</label><input id="clcode" value="${esc(CL.code)}">
+  <div class="row"><button id="clon" class="${CL.on ? 'on' : ''}">${CL.on ? 'Molnsparning: på' : 'Slå på molnsparning'}</button><button id="clnow">Spara till molnet nu</button></div><p id="clmsg" class="sub"></p>` : ''}
+  <h3>Börja om</h3><div class="row"><button id="m-new" class="ghost">🔄 Skapa en ny familj</button></div>
+  <div class="row end"><button class="primary" id="ok">Fortsätt spela</button></div>`);
+  $('#ok').onclick = closeModal;
+  $('#m-save').onclick = () => { save(); cloudPush(true); toast('Spelet är sparat.', '💾'); };
+  $('#m-slots').onclick = slotModal;
+  $('#m-log').onclick = logModal;
+  $('#m-help').onclick = helpModal;
+  $('#s-fw').onclick = () => { st.fw = !st.fw; mainMenu(); };
+  $('#s-age').onclick = () => { const L = ['normal', 'lang', 'kort', 'av']; st.aging = L[(L.indexOf(st.aging) + 1) % 4]; mainMenu(); };
+  $('#s-wall').onclick = () => { const L = ['kap', 'upp', 'ned']; R.wallMode = st.walls = L[(L.indexOf(R.wallMode) + 1) % 3]; mainMenu(); };
+  $('#s-bg').onclick = () => { st.bg = st.bg === 'paus' ? 'fortsatt' : 'paus'; mainMenu(); };
+  $('#s-sfx').onclick = () => { AU.sfx = !AU.sfx; saveAU(); ac(); sfx('click'); mainMenu(); };
+  $('#s-mus').onclick = () => { AU.music = !AU.music; saveAU(); music(AU.music); mainMenu(); };
+  const sn = $('#s-not'); if (sn) sn.onclick = async () => { await toggleNotify(); mainMenu(); };
+  if (window.PWA) {
+    $('#clon').onclick = () => { CL.url = $('#clurl').value.trim(); CL.code = $('#clcode').value.trim() || CL.code; if (!CL.on && !/^https:\/\/.+/.test(CL.url)) { cloudMsg('Fyll i adressen till databasen först.'); return; } CL.on = !CL.on; saveCL(); $('#clon').textContent = CL.on ? 'Molnsparning: på' : 'Slå på molnsparning'; $('#clon').classList.toggle('on', CL.on); if (CL.on) { cloudMsg('Ansluter…'); cloudPull(); } else cloudMsg('Molnsparning avstängd.'); };
+    $('#clnow').onclick = () => { CL.url = $('#clurl').value.trim(); CL.code = $('#clcode').value.trim() || CL.code; saveCL(); save(); cloudPush(true); };
+  }
+  let rs = 0; $('#m-new').onclick = () => { if (!rs) { rs = 1; $('#m-new').textContent = 'Säker? Tryck igen'; return; } closeModal(); showCreate(false); };
+}
+function logModal() {
+  modal(`<h2>📖 Familjens dagbok</h2><div class="log">${G.log.map(l => `<div><small>Dag ${dayOf(l.t) + 1} ${clockStr(l.t)}</small> ${esc(l.m)}</div>`).join('') || '<p class="sub">Inget har hänt än.</p>'}</div><div class="row end"><button class="primary" id="ok">Stäng</button></div>`);
+  $('#ok').onclick = closeModal;
+}
+function helpModal() {
+  modal(`<h2>❓ Så spelar du Liv_Sim 2</h2><div class="help">
+  <p><b>🏠 Leva:</b> Tryck på en möbel för att se vad din figur kan göra. Tryck på en annan figur för att umgås. Tryck på golvet för att gå dit. Handlingar hamnar i kön i panelen – tryck på en ikon för att avbryta.</p>
+  <p><b>📊 Behov:</b> Hunger, energi, hygien, blåsa, nöje, sällskap och komfort. Fulla behov och roliga upplevelser ger bra humör, som gör allt lättare – från jobbet till kärleken.</p>
+  <p><b>🛋️ Köpa:</b> Välj en möbel i katalogen och placera den. Tryck på en möbel du redan har för att flytta, vrida, byta färg eller sälja den.</p>
+  <p><b>🔨 Bygga:</b> Dra väggar längs rutnätet, sätt in dörrar och fönster, lägg golv och måla väggar.</p>
+  <p><b>📱 Telefonen:</b> Beställ pizza, bjud hem grannar, ha fest eller sök jobb.</p>
+  <p><b>💼 Jobb och skola:</b> Figurerna åker själva när det är dags. Bra humör och rätt färdigheter ger befordran.</p>
+  <p><b>🌠 Önskningar:</b> Uppfyll önskningar för lyckopoäng och köp belöningar.</p>
+  <p><b>🎂 Livet:</b> Figurerna åldras, blir kära, gifter sig och får barn. Åldrandet kan stängas av i menyn.</p>
+  <p><b>⌨️ Tangenter:</b> Mellanslag = paus, 1–3 = hastighet, R = vrid, Esc = avbryt, piltangenter = flytta kameran, scrollhjul = zooma.</p>
+  </div><div class="row end"><button class="primary" id="ok">Uppfattat!</button></div>`);
+  $('#ok').onclick = () => { closeModal(); try { localStorage.setItem('livsim2-help', '1'); } catch (e) { } };
+}
+
+// ---- köpläge --------------------------------------------------------------------------------------------
+const thumbCache = new Map();
+function thumb(t, c = 0) {
+  const k = t + ':' + c; if (thumbCache.has(k)) return thumbCache.get(k).cloneNode ? cloneCanvas(thumbCache.get(k)) : null;
+  const D = OBJ[t], cv = document.createElement('canvas'), size = 76, dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = cv.height = size * dpr; cv.style.width = cv.style.height = size + 'px';
+  const ctx = cv.getContext('2d'); ctx.lineJoin = ctx.lineCap = 'round';
+  const fake = { id: -9, t, x: 0, y: 0, r: 0, c, water: 100 };
+  const B = Builder(fake); if (D.draw === 'rug') { ctx.scale(dpr, dpr); ctx.translate(size / 2, size / 2); ctx.beginPath(); ctx.ellipse(0, 0, 30, 15, 0, 0, 7); ctx.fillStyle = D.cols[c]; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 0, 14, 7, 0, 0, 7); ctx.fillStyle = shade(D.cols[c], .3); ctx.fill(); }
+  else {
+    (DRAW[D.draw] || DRAW.counter)(B, fake, D, D.cols[c % D.cols.length]);
+    const ps = sortPrims(B.prims); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of ps) { const b = screenBox(p); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
+    const sc = Math.min(1.4, (size - 8) / Math.max(x1 - x0, y1 - y0));
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * (size / 2 - (x0 + x1) / 2 * sc), dpr * (size / 2 - (y0 + y1) / 2 * sc));
+    for (const p of ps) p.draw(ctx);
+  }
+  thumbCache.set(k, cv); return cloneCanvas(cv);
+}
+function cloneCanvas(src) { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.style.cssText = src.style.cssText; c.getContext('2d').drawImage(src, 0, 0); return c; }
+function setMode(m) {
+  if (UI.mode === m && m !== 'live') m = 'live';
+  UI.mode = m; hideMenu(); R.ghost = null; R.ghostId = null; UI.buy.item = null; UI.buy.move = null; UI.build.drag = null;
+  $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#catalog').hidden = m === 'live';
+  $('#panel').hidden = m !== 'live';
+  if (m === 'buy') buildCatalog(); if (m === 'build') buildTools();
+  document.body.dataset.mode = m;
+  if (m === 'live') toolbar('');
+  sfx('click');
+}
+function buildCatalog() {
+  const c = $('#catalog');
+  c.innerHTML = `<div class="ctabs">${CAT.map(([k, n, e]) => `<button data-c="${k}" class="${UI.cat === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div><div class="citems" id="citems"></div>`;
+  $$('.ctabs button').forEach(b => b.onclick = () => { UI.cat = b.dataset.c; buildCatalog(); });
+  const box = $('#citems');
+  for (const [k, D] of Object.entries(OBJ)) {
+    if (D.cat !== UI.cat || D.nobuy) continue;
+    const b = document.createElement('button'); b.className = 'citem' + (UI.buy.item === k ? ' on' : ''); b.title = D.n + (D.d2 ? ' – ' + D.d2 : '');
+    b.appendChild(thumb(k, UI.buy.item === k ? UI.buy.col : 0));
+    b.insertAdjacentHTML('beforeend', `<b>${esc(D.n)}</b><small>${kr(D.pr)}${D.b ? ' · ' + '✨'.repeat(Math.min(3, Math.ceil(D.b / 2))) : ''}</small>`);
+    b.onclick = () => { UI.buy.item = k; UI.buy.move = null; UI.buy.col = 0; UI.buy.at = null; R.ghost = null; buildCatalog(); buyToolbar(); sfx('click'); };
+    box.appendChild(b);
+  }
+  buyToolbar();
+}
+function buyToolbar() {
+  if (UI.mode !== 'buy') return;
+  const it = UI.buy.move ? UI.buy.move.t : UI.buy.item;
+  if (!it) { toolbar('<span class="sub">Välj en möbel i katalogen, eller tryck på en möbel i huset för att flytta eller sälja den.</span>'); return; }
+  const D = OBJ[it];
+  toolbar(`<b>${esc(D.n)}</b> ${UI.buy.move ? '' : '<span class="sub">' + kr(D.pr) + '</span>'}
+    <span class="sw small">${D.cols.map((c, i) => `<button style="--c:${c}" data-col="${i}" class="${i === (UI.buy.move ? UI.buy.move.c : UI.buy.col) ? 'on' : ''}"></button>`).join('')}</span>
+    <button id="t-rot">⟳ Vrid</button>${UI.buy.at && !matchMedia('(hover:hover)').matches ? '<button id="t-place" class="primary">✔ Placera</button>' : ''}${UI.buy.move ? `<button id="t-sell">🗑️ Sälj (${kr(Math.round(D.pr * .7))})</button>` : ''}<button id="t-x">✖</button>`);
+  $$('#tbar [data-col]').forEach(b => b.onclick = () => { if (UI.buy.move) UI.buy.move.c = +b.dataset.col; else UI.buy.col = +b.dataset.col; buyToolbar(); if (!UI.buy.move) buildCatalog(); updateGhost(); });
+  $('#t-rot').onclick = rotateBuy;
+  const tp = $('#t-place'); if (tp) tp.onclick = () => placeBuy();
+  const ts = $('#t-sell'); if (ts) ts.onclick = sellMoving;
+  $('#t-x').onclick = cancelBuy;
+}
+function toolbar(html) { const t = $('#tbar'); t.innerHTML = html; t.hidden = !html; }
+function rotateBuy() { if (UI.buy.move) UI.buy.move.r = (UI.buy.move.r + 1) & 3; else UI.buy.rot = (UI.buy.rot + 1) & 3; updateGhost(); sfx('click'); }
+function cancelBuy() {
+  if (UI.buy.move) { const o = UI.buy.move; Object.assign(o, UI.buy.orig); o.hidden = false; worldDirty = true; }
+  UI.buy.item = null; UI.buy.move = null; UI.buy.at = null; R.ghost = null; R.ghostId = null; buildCatalog();
+}
+function sellMoving() {
+  const o = UI.buy.move; if (!o) return; const D = OBJ[o.t];
+  for (const s of G.sims) if (s.cur && s.cur.obj === o.id) cancelCur(s);
+  if (o.baby) { toast('Du kan inte sälja spjälsängen medan bebisen ligger i den.', '👶'); return; }
+  removeObj(o); earn(Math.round(D.pr * .7)); sfx('sell'); UI.buy.move = null; UI.buy.at = null; R.ghost = null; buildCatalog();
+}
+function ghostAt(wx, wy) {
+  const t = UI.buy.move ? UI.buy.move.t : UI.buy.item; if (!t) return null;
+  const r = UI.buy.move ? UI.buy.move.r : UI.buy.rot, D = OBJ[t];
+  const [w, d] = (r & 1) ? [D.d, D.w] : [D.w, D.d];
+  return { t, x: Math.floor(wx - w / 2 + .5), y: Math.floor(wy - d / 2 + .5), r, c: UI.buy.move ? UI.buy.move.c : UI.buy.col };
+}
+function updateGhost(wx, wy) {
+  if (wx != null) UI.buy.at = [wx, wy];
+  if (!UI.buy.at) { R.ghost = null; return; }
+  const g = ghostAt(...UI.buy.at); if (!g) { R.ghost = null; return; }
+  const fake = { id: -5, ...g, water: 100, baby: UI.buy.move?.baby };
+  const ok = canPlace(g.t, g.x, g.y, g.r, UI.buy.move ? UI.buy.move.id : null).ok;
+  const B = Builder(fake); (DRAW[OBJ[g.t].draw] || DRAW.counter)(B, fake, OBJ[g.t], OBJ[g.t].cols[g.c % OBJ[g.t].cols.length]);
+  B.prims.forEach(p => { const d = p.draw; p.draw = c => { c.save(); c.globalAlpha = .75; d(c); c.restore(); }; });
+  R.ghost = B.prims; R.ghostInfo = { ...g, ok };
+}
+function placeBuy() {
+  if (!UI.buy.at) return;
+  const g = ghostAt(...UI.buy.at); if (!g) return;
+  const chk = canPlace(g.t, g.x, g.y, g.r, UI.buy.move ? UI.buy.move.id : null);
+  if (!chk.ok) { toast(chk.why, '⛔'); sfx('fail'); return; }
+  if (UI.buy.move) {
+    const o = UI.buy.move; o.x = g.x; o.y = g.y; o.r = g.r; o.hidden = false; worldDirty = true;
+    UI.buy.move = null; R.ghost = null; R.ghostId = null; UI.buy.at = null; sfx('place'); buildCatalog(); return;
+  }
+  const D = OBJ[g.t]; if (!spend(D.pr)) return;
+  addObj(g.t, g.x, g.y, g.r, g.c); sfx('place'); emit(selSim(), 'buy', { t: g.t });
+  for (const s of hh()) if (s !== selSim()) emit(s, 'buy', {});
+  updateGhost();
+}
+function pickUp(o) {
+  const D = OBJ[o.t]; if (D.fixed) { toast(`${D.n} kan inte flyttas.`, '📌'); return; }
+  for (const s of G.sims) if (s.cur && s.cur.obj === o.id) cancelCur(s);
+  UI.buy.move = o; UI.buy.orig = { x: o.x, y: o.y, r: o.r, c: o.c }; o.hidden = true; worldDirty = true; UI.buy.item = null;
+  const [cx, cy] = objCenter(o); UI.buy.at = [cx, cy]; updateGhost(); buyToolbar(); sfx('click');
+}
+
+// ---- byggläge ----------------------------------------------------------------------------------------------
+const TOOLS = [['vagg', 'Vägg', '🧱', '40 kr/del'], ['dorr', 'Dörr', '🚪', '120 kr'], ['fonster', 'Fönster', '🪟', '100 kr'], ['riv', 'Riv vägg', '🔨', 'Ger 20 kr/del'], ['golv', 'Golv', '🟫', 'per ruta'], ['rivgolv', 'Riv golv', '🌱', 'Gratis'], ['tapet', 'Måla', '🖌️', '5 kr/vägg'], ['fasad', 'Fasad', '🏠', '200 kr']];
+function buildTools() {
+  const c = $('#catalog'), T = UI.build.tool;
+  c.innerHTML = `<div class="ctabs">${TOOLS.map(([k, n, e, p]) => `<button data-t="${k}" class="${T === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div><div class="citems" id="citems"></div>`;
+  $$('.ctabs button').forEach(b => b.onclick = () => { UI.build.tool = b.dataset.t; buildTools(); sfx('click'); });
+  const box = $('#citems');
+  if (T === 'golv') box.innerHTML = FLOORS.map((F, i) => `<button class="citem fl ${UI.build.floor === i ? 'on' : ''}" data-f="${i}"><i style="background:${F.p === 'check' ? `repeating-conic-gradient(${F.c[0]} 0 25%, ${F.c[1]} 0 50%) 0 0/20px 20px` : F.p === 'plank' ? `repeating-linear-gradient(90deg, ${F.c[0]} 0 12px, ${F.c[1]} 12px 14px)` : `linear-gradient(135deg, ${F.c[0]}, ${F.c[1]})`}"></i><b>${F.n}</b><small>${F.pr} kr/ruta</small></button>`).join('');
+  else if (T === 'tapet') box.innerHTML = PAINTS.map((P, i) => `<button class="citem fl ${UI.build.paint === i ? 'on' : ''}" data-p="${i}"><i style="background:${P.s ? `repeating-linear-gradient(90deg, ${P.c} 0 8px, #fff 8px 11px)` : P.c}"></i><b>${P.n}</b><small>Tryck på en vägg eller ett golv</small></button>`).join('');
+  else if (T === 'fasad') box.innerHTML = EXTERIOR.map((c2, i) => `<button class="citem fl ${G.lot.ext === i ? 'on' : ''}" data-x="${i}"><i style="background:${c2}"></i><b>Fasadfärg ${i + 1}</b><small>200 kr</small></button>`).join('');
+  else box.innerHTML = `<p class="sub hint">${{ vagg: 'Dra längs rutnätet för att bygga väggar. Två fingrar flyttar kameran.', riv: 'Dra över väggar för att riva dem.', dorr: 'Tryck på en vägg för att sätta in en dörr. Tryck på en dörr för att göra den till vägg igen.', fonster: 'Tryck på en vägg för att sätta in ett fönster.', rivgolv: 'Dra över golv för att riva det och få gräs.' }[T] || ''}</p>`;
+  $$('[data-f]').forEach(b => b.onclick = () => { UI.build.floor = +b.dataset.f; buildTools(); });
+  $$('[data-p]').forEach(b => b.onclick = () => { UI.build.paint = +b.dataset.p; buildTools(); });
+  $$('[data-x]').forEach(b => b.onclick = () => { if (G.lot.ext === +b.dataset.x) return; if (!spend(200)) return; G.lot.ext = +b.dataset.x; sfx('build'); buildTools(); });
+  toolbar(`<span class="sub">💰 Huset är värt ${kr(lotValue())}</span>`);
+}
+function nearestEdge(wx, wy) {
+  const fx = wx - Math.floor(wx), fy = wy - Math.floor(wy);
+  if (Math.min(fy, 1 - fy) < Math.min(fx, 1 - fx)) return { kind: 'h', x: Math.floor(wx), y: Math.round(wy) };
+  return { kind: 'v', x: Math.round(wx), y: Math.floor(wy) };
+}
+function edgeHasObjectAcross(kind, x, y) {
+  const [a, b] = kind === 'h' ? [[x, y - 1], [x, y]] : [[x - 1, y], [x, y]];
+  return G.objs.some(o => { if (OBJ[o.t].walk) return false; const t = objTiles(o); return t.some(([p, q]) => p === a[0] && q === a[1]) && t.some(([p, q]) => p === b[0] && q === b[1]); });
+}
+function buildTap(wx, wy) {
+  const T = UI.build.tool;
+  if (T === 'dorr' || T === 'fonster') {
+    const e = nearestEdge(wx, wy), w = wallAt(e.kind, e.x, e.y);
+    if (!w) { toast('Tryck på en vägg.', '🧱'); return; }
+    const kind = T === 'dorr' ? 2 : 3;
+    if (w[0] === kind) { w[0] = 1; worldDirty = true; sfx('build'); return; }
+    if (!spend(T === 'dorr' ? 120 : 100)) return;
+    w[0] = kind; worldDirty = true; sfx('build');
+    return;
+  }
+  if (T === 'tapet') {
+    const e = nearestEdge(wx, wy), fx = wx - Math.floor(wx), fy = wy - Math.floor(wy);
+    const close = Math.min(fx, 1 - fx, fy, 1 - fy) < .22;
+    const w = wallAt(e.kind, e.x, e.y);
+    if (close && w) { if (!spend(5)) return; w[1] = UI.build.paint; sfx('build'); return; }
+    // hela rummet
+    const r = roomAt(wx, wy); if (r <= 0) { toast('Tryck på en vägg, eller på golvet i ett rum.', '🖌️'); return; }
+    let n = 0;
+    for (const [x, y] of ROOMINFO[r].tiles) { const hw = G.lot.hw[y][x]; if (hw) { hw[1] = UI.build.paint; n++; } const vw = G.lot.vw[y][x]; if (vw) { vw[1] = UI.build.paint; n++; } }
+    if (n) { spend(n * 5, false); sfx('build'); toast(`Målade ${n} väggar för ${kr(n * 5)}.`, '🖌️'); }
+    return;
+  }
+}
+function buildDrag(a, b, commit) {
+  const T = UI.build.tool;
+  if (T === 'vagg' || T === 'riv') {
+    const ax = Math.round(a[0]), ay = Math.round(a[1]); let bx = Math.round(b[0]), by = Math.round(b[1]);
+    if (Math.abs(bx - ax) >= Math.abs(by - ay)) by = ay; else bx = ax;
+    const segs = [];
+    if (by === ay) for (let x = Math.min(ax, bx); x < Math.max(ax, bx); x++) segs.push(['h', x, ay]);
+    else for (let y = Math.min(ay, by); y < Math.max(ay, by); y++) segs.push(['v', ax, y]);
+    const valid = segs.filter(([k, x, y]) => k === 'h' ? (y >= 1 && y <= LOT_H - 1 && x >= 0 && x < W) : (x >= 1 && x <= W - 1 && y >= 0 && y < LOT_H));
+    UI.build.preview = { segs: valid, rm: T === 'riv' };
+    if (!commit) return;
+    UI.build.preview = null;
+    if (T === 'vagg') {
+      const add = valid.filter(([k, x, y]) => !wallAt(k, x, y) && !edgeHasObjectAcross(k, x, y));
+      if (!add.length) return; if (!spend(add.length * 40)) return;
+      for (const [k, x, y] of add) setWall(k, x, y, [1, 0]);
+      sfx('build');
+    } else {
+      const rm = valid.filter(([k, x, y]) => wallAt(k, x, y)); if (!rm.length) return;
+      for (const [k, x, y] of rm) setWall(k, x, y, 0);
+      earn(rm.length * 20); sfx('build');
+    }
+    rebuildWorld();
+    return;
+  }
+  if (T === 'golv' || T === 'rivgolv') {
+    const x0 = clamp(Math.floor(Math.min(a[0], b[0])), 0, W - 1), x1 = clamp(Math.floor(Math.max(a[0], b[0])), 0, W - 1), y0 = clamp(Math.floor(Math.min(a[1], b[1])), 0, LOT_H - 1), y1 = clamp(Math.floor(Math.max(a[1], b[1])), 0, LOT_H - 1);
+    UI.build.preview = { rect: [x0, y0, x1, y1] };
+    if (!commit) return;
+    UI.build.preview = null;
+    const tiles = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles.push([x, y]);
+    if (T === 'golv') {
+      const ch = tiles.filter(([x, y]) => G.lot.floor[y][x] !== UI.build.floor), cost = ch.length * FLOORS[UI.build.floor].pr;
+      if (!ch.length) return; if (!spend(cost)) return; for (const [x, y] of ch) G.lot.floor[y][x] = UI.build.floor;
+    } else for (const [x, y] of tiles) G.lot.floor[y][x] = -1;
+    sfx('build');
+  }
+}
+// overlay för bygg/köp
+R.overlayFloor = c => {
+  if (UI.mode === 'live') return;
+  c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1;
+  c.beginPath();
+  for (let x = 0; x <= W; x++) { const a = iso(x, 0), b = iso(x, LOT_H); c.moveTo(...a); c.lineTo(...b); }
+  for (let y = 0; y <= LOT_H; y++) { const a = iso(0, y), b = iso(W, y); c.moveTo(...a); c.lineTo(...b); }
+  c.stroke();
+  if (UI.mode === 'buy' && R.ghost && R.ghostInfo) {
+    const g = R.ghostInfo; const tiles = objTiles(g);
+    for (const [x, y] of tiles) poly(c, tilePts(x, y), g.ok ? 'rgba(95,191,111,.45)' : 'rgba(226,85,63,.5)', null);
+    const D = OBJ[g.t]; if (D.use) for (const sl of D.use) for (const [x, y] of slotAccess(g, sl)) { const [sx, sy] = iso(x + .5, y + .5); c.beginPath(); c.ellipse(sx, sy, 6, 3, 0, 0, 7); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); }
+  }
+};
+R.overlayWorld = c => {
+  if (UI.mode !== 'build') return;
+  const P = UI.build.preview;
+  if (UI.mode === 'build' && P) {
+    if (P.rect) { const [x0, y0, x1, y1] = P.rect; poly(c, [iso(x0, y0), iso(x1 + 1, y0), iso(x1 + 1, y1 + 1), iso(x0, y1 + 1)], 'rgba(255,255,255,.3)', '#fff', 2); }
+    if (P.segs) { c.lineWidth = 5; c.strokeStyle = P.rm ? '#e2553f' : '#fff'; c.beginPath(); for (const [k, x, y] of P.segs) { const a = iso(x, y), b = k === 'h' ? iso(x + 1, y) : iso(x, y + 1); c.moveTo(...a); c.lineTo(...b); } c.stroke(); if (!P.rm && P.segs.length) { const [k, x, y] = P.segs[P.segs.length - 1]; const p = k === 'h' ? iso(x + 1, y) : iso(x, y + 1); tag(c, kr(P.segs.filter(([k2, x2, y2]) => !wallAt(k2, x2, y2)).length * 40), p[0], p[1] - 14); } }
+  }
+  if (UI.mode === 'build' && R.hoverW && ['dorr', 'fonster', 'tapet'].includes(UI.build.tool)) {
+    const e = nearestEdge(...R.hoverW); const a = iso(e.x, e.y), b = e.kind === 'h' ? iso(e.x + 1, e.y) : iso(e.x, e.y + 1);
+    c.lineWidth = 6; c.strokeStyle = 'rgba(255,209,102,.9)'; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
+  }
+};
