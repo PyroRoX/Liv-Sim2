@@ -125,7 +125,7 @@ function healthEat(s, q, pizza) { const H = hd(s); H.meals++; H.food += pizza ? 
     _emit(s, ev, data);
     if (!s || s.role !== 'hh' || ev !== 'it') return;
     const H = hd(s);
-    if (['trana', 'dansa', 'yoga', 'gunga', 'klattra', 'simma'].includes(data.id)) {
+    if (['trana', 'dansa', 'yoga', 'gunga', 'klattra', 'simma', 'lyfta', 'cykla', 'boxas', 'studsa'].includes(data.id)) {
       H.ex += IT[data.id] ? IT[data.id].dur || 30 : 30;
       if (data.id !== 'yoga' && (s.health ?? 60) < 30 && chance(.15)) catchIll(s, 'ryggskott');
       if (data.id === 'yoga' && s.ill && s.ill.k === 'ryggskott') s.ill.left -= 300;

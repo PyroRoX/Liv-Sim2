@@ -599,7 +599,7 @@ function simPrim(s, list) {
   if (!present(s)) return;
   const S = STAGES[s.stage].s;
   let z0 = 0;
-  if (s.pose === 'sit') z0 = 20; else if (s.pose === 'lie') z0 = s.stage === 'bebis' ? 13 : 16; else if (s.pose === 'bath') z0 = 6; else if (s.pose === 'run') z0 = 7;
+  if (s.pose === 'sit') z0 = 20; else if (s.pose === 'lie') z0 = s.stage === 'bebis' ? 13 : 16; else if (s.pose === 'bath') z0 = 6; else if (s.pose === 'run') z0 = 7; else if (s.pose === 'tramp') z0 = 12;
   const r = .15, [sx, sy] = iso(s.x, s.y, z0);
   const hgt = s.pose === 'lie' ? 16 : 64 * S;
   list.push({ x0: s.x - r, x1: s.x + r, y0: s.y - r, y1: s.y + r, z0, z1: z0 + hgt, sim: s, ref: { k: 'sim', id: s.id },
@@ -865,6 +865,7 @@ function drawSim(c, s, x, y, S) {
   const sw = walk ? Math.sin(t * sp) : 0;
   let bob = walk ? Math.abs(Math.cos(t * sp)) * 2 : 0;
   if (anim === 'dance') bob = Math.abs(Math.sin(t * 6)) * 5;
+  if (anim === 'jump') bob = Math.abs(Math.sin(t * 5)) * 18;
   if (pose === 'swing') { c.rotate(Math.sin(t * 2.5) * .35); }
   const sit = pose === 'sit' || pose === 'swing';
   c.translate(0, -bob);
@@ -881,8 +882,9 @@ function drawSim(c, s, x, y, S) {
       rr(-bodyW / 2, hipY + 10, 8.5, 4.5, 2.2, '#3b3b48'); rr(bodyW / 2 - 8.5, hipY + 10, 8.5, 4.5, 2.2, '#3b3b48');
     } else if (sit) {
       // sittande: låren pekar framåt (åt +x efter spegling), underbenen hänger ner mot golvet
-      const floor = Math.min(20 / S - 1, hipY + 21), knee = bodyW / 2 + 5, dy = back ? -3 : 3;
+      const floor0 = Math.min(20 / S - 1, hipY + 21), knee = bodyW / 2 + 5, dy0 = back ? -3 : 3;
       for (const [k, ox] of [[0, -3.5], [1, 3.5]]) {
+        const ped = anim === 'bike' ? Math.sin(t * 8 + k * Math.PI) * 3 : 0, dy = dy0 - Math.max(0, ped), floor = floor0 - ped;
         const lc = k === 0 ? shade(legC, -.12) : legC, sx0 = ox * .35, yo = (k === 0 ? -1.5 : 1.5) * (back ? -1 : 1);
         c.save(); c.translate(sx0, yo);
         // lår
@@ -927,13 +929,21 @@ function drawSim(c, s, x, y, S) {
   };
   let aL = .12, aR = .12;
   if (walk) { aL = .1 + sw * .45; aR = .1 - sw * .45; }
-  const hands = ['use', 'cook', 'type', 'paint', 'game', 'read', 'eat', 'guitar', 'piano', 'rock', 'cuddle'].includes(anim);
+  const hands = ['use', 'cook', 'type', 'paint', 'game', 'read', 'eat', 'guitar', 'piano', 'rock', 'cuddle', 'clay', 'garden', 'arcade'].includes(anim);
   if (hands) { aL = -.55 + Math.sin(t * (anim === 'type' || anim === 'piano' ? 14 : 5)) * .12; aR = -.55 - Math.sin(t * (anim === 'cook' ? 6 : 14)) * .12; }
   if (anim === 'eat') { aR = -1.9 + Math.max(0, Math.sin(t * 3)) * 1.2; aL = -.5; }
   if (anim === 'talk') { aR = -.3 + Math.sin(t * 4) * .4; }
   if (anim === 'dance') { aL = -2.4 + Math.sin(t * 6) * .5; aR = -2.4 - Math.sin(t * 6) * .5; }
   if (anim === 'wave') { aR = -2.6 + Math.sin(t * 10) * .3; }
   if (anim === 'watch') { aL = .3; aR = .3; }
+  if (anim === 'lift') { const k = Math.sin(t * 3); aL = -2.2 + k * .8; aR = -2.2 + k * .8; }
+  if (anim === 'box') { aL = -.75 - Math.max(0, Math.sin(t * 9)) * .9; aR = -.75 - Math.max(0, -Math.sin(t * 9)) * .9; }
+  if (anim === 'jump') { aL = -2.5 + Math.sin(t * 5) * .4; aR = -2.5 + Math.sin(t * 5) * .4; }
+  if (anim === 'bike') { aL = -1.1; aR = -1.1; }
+  if (anim === 'drum') { aL = -.9 + Math.sin(t * 16) * .35; aR = -.9 - Math.sin(t * 16) * .35; }
+  if (anim === 'sing') { aR = -2.3; aL = -.4 + Math.sin(t * 3) * .5; }
+  if (anim === 'scope') { aL = -1.3; aR = -1.3; }
+  if (anim === 'cue') { aL = -1.2; aR = -.9 + Math.sin(t * 2.5) * .25; }
   if (pose === 'run') { aL = -.2 + sw * .9; aR = -.2 - sw * .9; }
   if (pose === 'swing') { aL = -2.8; aR = -2.8; }
   arm(-1, aL); if (!back) { } arm(1, aR);
@@ -944,6 +954,12 @@ function drawSim(c, s, x, y, S) {
     if (anim === 'guitar') { c.save(); c.translate(2, shoulderY + 14); c.rotate(-.5); c.fillStyle = '#e2553f'; c.beginPath(); c.ellipse(0, 0, 8, 6.5, 0, 0, 7); c.fill(); out(); c.fillStyle = '#5a3a20'; c.fillRect(6, -2, 16, 3.5); c.restore(); }
     if (anim === 'paint') { c.fillStyle = '#c98d5a'; c.save(); c.translate(bodyW / 2 + 2, shoulderY + 4); c.rotate(-.8 + Math.sin(t * 5) * .3); c.fillRect(-1, -12, 2, 12); c.fillStyle = '#e2553f'; c.fillRect(-1.5, -14, 3, 3); c.restore(); }
     if (anim === 'game') { rr(-7, shoulderY + 8, 14, 7, 3, '#3b3b48'); }
+    if (anim === 'lift') { const th = aL, hx = bodyW / 2 - 1 - 14 * Math.sin(th), hy2 = shoulderY + 3 + 14 * Math.cos(th); for (const sd of [-1, 1]) { c.fillStyle = '#3b3b48'; c.fillRect(sd * hx - 6, hy2 - 1, 12, 2); rr(sd * hx - 7, hy2 - 3, 3, 6, 1, '#3b3b48'); rr(sd * hx + 4, hy2 - 3, 3, 6, 1, '#3b3b48'); } }
+    if (anim === 'box') { for (const [sd, a0] of [[-1, aL], [1, aR]]) { const th = a0 * sd, hx = sd * (bodyW / 2 - 1) - 14 * Math.sin(th), hy2 = shoulderY + 3 + 14 * Math.cos(th); c.beginPath(); c.arc(hx, hy2, 4.5, 0, 7); c.fillStyle = '#e2553f'; c.fill(); out(); } }
+    if (anim === 'sing') { const th = aR, hx = (bodyW / 2 - 1) - 14 * Math.sin(th), hy2 = shoulderY + 3 + 14 * Math.cos(th); rr(hx - 1.5, hy2 - 2, 3, 8, 1, '#2e2e36'); c.beginPath(); c.arc(hx, hy2 - 3, 3, 0, 7); c.fillStyle = '#9aa3b2'; c.fill(); out(); }
+    if (anim === 'drum') for (const [sd, a0] of [[-1, aL], [1, aR]]) { const th = a0 * sd, hx = sd * (bodyW / 2 - 1) - 14 * Math.sin(th), hy2 = shoulderY + 3 + 14 * Math.cos(th); c.strokeStyle = '#e8c48a'; c.lineWidth = 2; c.beginPath(); c.moveTo(hx, hy2); c.lineTo(hx + sd * 3, hy2 + 9); c.stroke(); }
+    if (anim === 'cue') { c.strokeStyle = '#e8c48a'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-bodyW / 2 - 6, shoulderY + 16); c.lineTo(bodyW / 2 + 16 + Math.sin(t * 2.5) * 3, shoulderY + 12); c.stroke(); }
+
   }
   // huvud
   const hy = shoulderY - 12 + (elder ? 1 : 0), hr = s.stage === 'barn' ? 13 : 12;

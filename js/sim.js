@@ -177,6 +177,7 @@ function itAllowed(s, id, o) {
   if (id === 'vattna') return o && o.water < 55;
   if (s.role !== 'hh' && ['sova', 'rakningar', 'laga', 'grupp', 'jobb_sok', 'programmera', 'skriva', 'klader', 'barn_skaffa', 'b_mata', 'b_blojor', 'b_vagga', 'grilla', 'vattna', 'fyll_skal'].includes(id)) return false;
   if (id === 'fyll_skal') return stageIdx(s) >= 1 && (o ? (o.food || 0) < OBJ[o.t].bowl : true);
+  if (I.ok && !I.ok(s, o)) return false;
   return true;
 }
 function partnersHere(s) { return G.sims.filter(o => o !== s && present(o) && isAdult(o) && ['partner', 'forlovad', 'gift'].includes(rel(s, o).st)); }
@@ -315,10 +316,13 @@ function moveAlong(s, dt) {
 function chooseSlot(s, o, pred) {
   const D = OBJ[o.t]; if (!D.use) return null;
   let best = null, bd = 1e9;
+  const open = (x, y) => y >= 0 && y < H && x >= 0 && x < W && !OCC[y][x];
   D.use.forEach((sl, i) => {
     if (!slotFree(o, i, s)) return; if (pred && !pred(sl, i)) return;
     const acc = slotAccess(o, sl), d = Math.min(...acc.map(([x, y]) => Math.hypot(x + .5 - s.x, y + .5 - s.y)));
-    if (d < bd) { bd = d; best = i; }
+    // platser man inte kan nå (något står framför) väljs bara om inget annat finns
+    const dd = d + (acc.some(([x, y]) => open(x, y)) ? 0 : 1000);
+    if (dd < bd) { bd = dd; best = i; }
   });
   return best;
 }
@@ -855,12 +859,14 @@ function autoChoose(s) {
       if (id === 'vattna') sc = 15 + (55 - o.water);
       if (id === 'fyll_skal') sc = bowlScore(s, o);
       if (I.score) sc = I.score(s, o);
+      if (I.bonus) sc += I.bonus(s, o);
       if (id === 'rakningar') { const tot = G.bills.reduce((a, b) => a + b.amt, 0); sc = G.bills.length && G.money >= tot && (G.bills.length >= 2 || (typeof QUIET !== 'undefined' && QUIET)) ? 40 + 20 * G.bills.length : 0; }
       if (id === 'laxor') sc = s.hw === dayOf() ? 0 : hourOf() >= 14 && hourOf() < 21 ? 60 : 4;
       sc *= 1 + (lvOf(o.t) - 1) * .15; // bättre möbler lockar mer
       // egenskaper
       const T = (t, m) => { if (hasTrait(s, t)) sc *= m; };
       if (['las', 'las_kok'].includes(id)) T('bokmal', 2);
+      if (I.traits) for (const [t, m] of I.traits) T(t, m);
       if (id === 'trana' || id === 'dansa') { T('aktiv', 2); T('lat', .3); }
       if (['tv', 'tupplur_soffa', 'sitta'].includes(id)) T('lat', 1.6);
       if (['gitarr', 'piano'].includes(id)) { T('musikalisk', 2); T('kreativ', 1.3); }
