@@ -162,7 +162,6 @@ function canPlace(t, x, y, r, ignoreId) {
     if (!inLot(tx, ty)) return { ok: false, why: 'Utanför tomten' };
     if (!D.walk && OCC[ty][tx] && OCC[ty][tx] !== ignoreId) return { ok: false, why: 'Upptaget' };
     if (D.walk) { const other = G.objs.find(o => o.id !== ignoreId && OBJ[o.t].walk && OBJ[o.t].wall === D.wall && OBJ[o.t].floor === D.floor && objTiles(o).some(([a, b]) => a === tx && b === ty)); if (other) return { ok: false, why: 'Upptaget' }; }
-    if (!D.walk && G.sims.some(s => s.vis !== false && Math.floor(s.x) === tx && Math.floor(s.y) === ty && s.state !== 'away')) return { ok: false, why: 'Någon står i vägen' };
   }
   // ingen vägg får gå igenom föremålet
   for (const [tx, ty] of tiles) for (const [ax, ay] of tiles) {

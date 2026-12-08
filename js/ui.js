@@ -401,7 +401,8 @@ function setMode(m) {
   if (UI.mode === 'build' && m !== 'build' && UI.build.orig) { planLeave(m); return; }
   if (m === 'build') UI.build.tool = null;
   UI.mode = m; hideMenu(); R.ghost = null; R.ghostId = null; UI.buy.item = null; UI.buy.move = null; UI.build.drag = null;
-  $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m || (b.dataset.m === 'home' && (m === 'buy' || m === 'build'))));
+  if (m === 'buy' || m === 'build') UI.lastHome = m;
   $('#catalog').hidden = m === 'live';
   $('#panel').hidden = m !== 'live';
   if (m === 'buy') buildCatalog(); if (m === 'build') buildTools();
@@ -418,16 +419,25 @@ function lvBonus(t) {
   if (D.b) p.push(`skönhet ${D.b}`);
   return p.join(' · ');
 }
+function subMenu() {
+  return `<div class="subm"><div class="seg"><button data-s="buy" class="${UI.mode === 'buy' ? 'on' : ''}">🛋️ Köpa</button><button data-s="build" class="${UI.mode === 'build' ? 'on' : ''}">🔨 Bygga</button></div><button class="subx" title="Tillbaka till Leva">✖</button></div>`;
+}
+function wireSubMenu() {
+  $$('.subm [data-s]').forEach(b => b.onclick = () => { if (UI.mode !== b.dataset.s) setMode(b.dataset.s); });
+  $('.subm .subx').onclick = () => setMode('live');
+}
+function homeButton() { if (UI.mode === 'buy' || UI.mode === 'build') setMode('live'); else setMode(UI.lastHome || 'buy'); }
 function buildCatalog() {
   const c = $('#catalog');
-  c.innerHTML = `<div class="ctabs">${CAT.map(([k, n, e]) => `<button data-c="${k}" class="${UI.cat === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div><div class="citems" id="citems"></div>`;
+  c.innerHTML = subMenu() + `<div class="ctabs">${CAT.map(([k, n, e]) => `<button data-c="${k}" class="${UI.cat === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div><div class="citems" id="citems"></div>`;
+  wireSubMenu();
   $$('.ctabs button').forEach(b => b.onclick = () => { UI.cat = b.dataset.c; buildCatalog(); });
   const box = $('#citems');
   for (const [k, D] of Object.entries(OBJ).filter(([, D]) => D.cat === UI.cat && !D.nobuy).sort((a, b) => a[1].pr - b[1].pr)) {
     const b = document.createElement('button'); b.className = 'citem' + (UI.buy.item === k ? ' on' : ''); b.title = D.n + (D.d2 ? ' – ' + D.d2 : '');
     b.appendChild(thumb(k, UI.buy.item === k ? UI.buy.col : 0));
     b.insertAdjacentHTML('beforeend', `${lvBadge(k)}<b>${esc(D.n)}</b><small>${kr(D.pr)}${D.b ? ' · ' + '✨'.repeat(Math.min(3, Math.ceil(D.b / 2))) : ''}</small>`);
-    b.onclick = () => { UI.buy.item = k; UI.buy.move = null; UI.buy.col = 0; UI.buy.at = null; R.ghost = null; buildCatalog(); buyToolbar(); sfx('click'); };
+    b.onclick = () => { const same = UI.buy.item === k; UI.buy.item = k; UI.buy.move = null; UI.buy.col = same ? UI.buy.col : 0; if (!same) { UI.buy.rot = 0; UI.buy.autoRot = true; } const at = UI.buy.at || viewCenterWorld(); UI.buy.at = null; updateGhost(at[0], at[1], true); buildCatalog(); buyToolbar(); ensureGhostVisible(); sfx('click'); };
     box.appendChild(b);
   }
   buyToolbar();
@@ -437,17 +447,25 @@ function buyToolbar() {
   const it = UI.buy.move ? UI.buy.move.t : UI.buy.item;
   if (!it) { toolbar('<span class="sub">Välj en möbel i katalogen, eller tryck på en möbel i huset för att flytta eller sälja den.</span>'); return; }
   const D = OBJ[it];
-  toolbar(`${lvBadge(it)}<b>${esc(D.n)}</b> ${UI.buy.move ? '' : '<span class="sub">' + kr(D.pr) + '</span>'}${lvBonus(it) ? `<span class="sub lvtxt">${lvBonus(it)}</span>` : ''}
-    <span class="sw small">${D.cols.map((c, i) => `<button style="--c:${c}" data-col="${i}" class="${i === (UI.buy.move ? UI.buy.move.c : UI.buy.col) ? 'on' : ''}"></button>`).join('')}</span>
-    <button id="t-rot">⟳ Vrid</button>${UI.buy.at && !matchMedia('(hover:hover)').matches ? '<button id="t-place" class="primary">✔ Placera</button>' : ''}${UI.buy.move ? `<button id="t-sell">🗑️ Sälj (${kr(Math.round(D.pr * .7))})</button>` : ''}<button id="t-x">✖</button>`);
+  const touch = !matchMedia('(hover:hover)').matches;
+  toolbar(`<div class="trow">${lvBadge(it)}<b>${esc(D.n)}</b> ${UI.buy.move ? '' : '<span class="sub">' + kr(D.pr) + '</span>'}${lvBonus(it) ? `<span class="sub lvtxt">${lvBonus(it)}</span>` : ''}</div>
+    <div class="trow"><span id="t-stat" class="tstat"></span></div>
+    <div class="trow"><span class="sw small">${D.cols.map((c, i) => `<button style="--c:${c}" data-col="${i}" class="${i === (UI.buy.move ? UI.buy.move.c : UI.buy.col) ? 'on' : ''}"></button>`).join('')}</span>
+    <button id="t-rot">⟳ Vrid</button>${UI.buy.at ? `<button id="t-place" class="primary">✔ ${UI.buy.move ? 'Ställ här' : 'Köp ' + kr(D.pr)}</button>` : ''}${UI.buy.move ? `<button id="t-sell">🗑️ Sälj (${kr(Math.round(D.pr * .7))})</button>` : ''}<button id="t-x">✖</button></div>
+    <div class="trow sub thint">${touch ? 'Tryck där möbeln ska stå, eller dra den. Tryck sedan på ✔.' : 'Klicka för att ställa ut. R vrider, Esc avbryter.'}</div>`);
+  ghostStatus();
   $$('#tbar [data-col]').forEach(b => b.onclick = () => { if (UI.buy.move) UI.buy.move.c = +b.dataset.col; else UI.buy.col = +b.dataset.col; buyToolbar(); if (!UI.buy.move) buildCatalog(); updateGhost(); });
   $('#t-rot').onclick = rotateBuy;
   const tp = $('#t-place'); if (tp) tp.onclick = () => placeBuy();
   const ts = $('#t-sell'); if (ts) ts.onclick = sellMoving;
   $('#t-x').onclick = cancelBuy;
 }
-function toolbar(html) { const t = $('#tbar'); t.innerHTML = html; t.hidden = !html; }
-function rotateBuy() { if (UI.buy.move) UI.buy.move.r = (UI.buy.move.r + 1) & 3; else UI.buy.rot = (UI.buy.rot + 1) & 3; updateGhost(); sfx('click'); }
+function toolbar(html) { const t = $('#tbar'); t.innerHTML = html; t.hidden = !html; placeTbar(); }
+function placeTbar() { // verktygsraden ligger alltid precis ovanför katalogen
+  const t = $('#tbar'), c = $('#catalog'); if (!t || t.hidden) return;
+  t.style.bottom = c && !c.hidden ? (innerHeight - c.getBoundingClientRect().top + 8) + 'px' : '';
+}
+function rotateBuy() { UI.buy.autoRot = false; if (UI.buy.move) UI.buy.move.r = (UI.buy.move.r + 1) & 3; else UI.buy.rot = (UI.buy.rot + 1) & 3; updateGhost(); sfx('click'); }
 function cancelBuy() {
   if (UI.buy.move) { const o = UI.buy.move; Object.assign(o, UI.buy.orig); o.hidden = false; worldDirty = true; }
   UI.buy.item = null; UI.buy.move = null; UI.buy.at = null; R.ghost = null; R.ghostId = null; buildCatalog();
@@ -464,15 +482,86 @@ function ghostAt(wx, wy) {
   const [w, d] = (r & 1) ? [D.d, D.w] : [D.w, D.d];
   return { t, x: Math.floor(wx - w / 2 + .5), y: Math.floor(wy - d / 2 + .5), r, c: UI.buy.move ? UI.buy.move.c : UI.buy.col };
 }
-function updateGhost(wx, wy) {
+// ---- smart placering ----
+function viewCenterWorld() {
+  const r = R.cv.getBoundingClientRect(), cat = $('#catalog'), top = 110;
+  const bottom = cat && !cat.hidden ? cat.getBoundingClientRect().top - r.top - 150 : R.ch;
+  return screenToWorld(R.cw / 2, Math.max(top + 40, (top + bottom) / 2));
+}
+function ensureGhostVisible() {
+  if (!UI.buy.at) return;
+  const [px, py] = iso(UI.buy.at[0], UI.buy.at[1], 20), z = R.cam.z;
+  const sx = (px - R.cam.x) * z + R.cw / 2, sy = (py - R.cam.y) * z + R.ch / 2;
+  const r = R.cv.getBoundingClientRect(), t = $('#tbar'), c = $('#catalog');
+  const bottom = ((t && !t.hidden) ? t.getBoundingClientRect().top : (c && !c.hidden) ? c.getBoundingClientRect().top : r.bottom) - r.top - 30, top = 130;
+  if (sx > 40 && sx < R.cw - 90 && sy > top && sy < bottom) return;
+  R.camT = { x: px, y: py - ((top + bottom) / 2 - R.ch / 2) / z };
+}
+function setRot(r) { if (UI.buy.move) UI.buy.move.r = r; else UI.buy.rot = r; }
+function curRot() { return UI.buy.move ? UI.buy.move.r : UI.buy.rot; }
+// kan någon använda möbeln där den står?
+function usable(t, x, y, r, ignore) {
+  const D = OBJ[t]; if (!D.use) return true;
+  const tmp = { t, x, y, r }, own = objTiles(tmp);
+  return D.use.some(sl => slotAccess(tmp, sl).some(([ax, ay]) => {
+    if (!inWalk(ax, ay) || own.some(([a, b]) => a === ax && b === ay)) return false;
+    if (OCC[ay] && OCC[ay][ax] && OCC[ay][ax] !== ignore) return false;
+    const adj = own.filter(([a, b]) => Math.abs(a - ax) + Math.abs(b - ay) === 1);
+    return !adj.length || adj.some(([a, b]) => !edgeBlocked(a, b, ax, ay));
+  }));
+}
+function wallsBehind(t, x, y, r) {
+  const tmp = { t, x, y, r }, D = OBJ[t]; let n = 0;
+  for (let i = 0; i < D.w; i++) { const [ax, ay] = tf(tmp, i + .5, .5), [bx, by] = tf(tmp, i + .5, -.5); if (edgeWall(Math.floor(ax), Math.floor(ay), Math.floor(bx), Math.floor(by))) n++; }
+  return n;
+}
+function judge(t, x, y, r, ignore) {
+  const c = canPlace(t, x, y, r, ignore); if (!c.ok) return { ok: false, why: c.why, sc: 0 };
+  const use = usable(t, x, y, r, ignore);
+  return { ok: true, use, sc: 100 + (use ? 50 : 0) + wallsBehind(t, x, y, r) * 6 };
+}
+function bestRot(t, x, y, r0, ignore) {
+  let best = null;
+  for (const r of [r0, (r0 + 1) & 3, (r0 + 2) & 3, (r0 + 3) & 3]) { const j = judge(t, x, y, r, ignore); if (!best || j.sc > best.j.sc + (r === r0 ? -1 : 0)) best = { r, j }; }
+  return best;
+}
+function findSpot(t, cx, cy, r0, auto, ignore) {
+  const D = OBJ[t], cand = [];
+  const ute = D.cat === 'ute';
+  for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { const inne = roomAt(x, y) > 0; const d = Math.hypot(x + D.w / 2 - cx, y + D.d / 2 - cy) + (inne === ute ? 5 : 0); if (d < 12) cand.push([d, x, y]); }
+  cand.sort((a, b) => a[0] - b[0]);
+  let okOnly = null;
+  for (const [, x, y] of cand) for (const r of auto ? [r0, (r0 + 1) & 3, (r0 + 2) & 3, (r0 + 3) & 3] : [r0]) {
+    const j = judge(t, x, y, r, ignore); if (!j.ok) continue;
+    if (j.use) return { x, y, r }; if (!okOnly) okOnly = { x, y, r };
+  }
+  return okOnly;
+}
+function spotCenter(t, x, y, r) { const D = OBJ[t], [w, d] = (r & 1) ? [D.d, D.w] : [D.w, D.d]; return [x + w / 2, y + d / 2]; }
+function ghostStatus() {
+  const el = $('#t-stat'); if (!el) return; const g = R.ghostInfo;
+  if (!R.ghost || !g) { el.textContent = ''; el.className = 'tstat'; return; }
+  el.textContent = !g.ok ? '⛔ ' + g.why : g.use === false ? '⚠️ Framsidan är blockerad – ingen kommer åt den' : '✅ Bra plats';
+  el.className = 'tstat ' + (!g.ok ? 'bad' : g.use === false ? 'warn' : 'good');
+}
+function updateGhost(wx, wy, snap) {
   if (wx != null) UI.buy.at = [wx, wy];
-  if (!UI.buy.at) { R.ghost = null; return; }
-  const g = ghostAt(...UI.buy.at); if (!g) { R.ghost = null; return; }
+  if (!UI.buy.at) { R.ghost = null; ghostStatus(); return; }
+  let g = ghostAt(...UI.buy.at); if (!g) { R.ghost = null; ghostStatus(); return; }
+  const ign = UI.buy.move ? UI.buy.move.id : null;
+  if (snap) { // leta upp närmaste lediga plats runt punkten
+    const s = findSpot(g.t, UI.buy.at[0], UI.buy.at[1], g.r, UI.buy.autoRot !== false, ign);
+    if (s) { setRot(s.r); UI.buy.at = spotCenter(g.t, s.x, s.y, s.r); g = ghostAt(...UI.buy.at); }
+  } else if (UI.buy.autoRot !== false) { // vrid automatiskt så att framsidan går att nå
+    const j = judge(g.t, g.x, g.y, g.r, ign);
+    if (!j.ok || !j.use) { const b = bestRot(g.t, g.x, g.y, g.r, ign); if (b.j.sc > j.sc) { setRot(b.r); g = ghostAt(...UI.buy.at); } }
+  }
   const fake = { id: -5, ...g, water: 100, baby: UI.buy.move?.baby };
-  const ok = canPlace(g.t, g.x, g.y, g.r, UI.buy.move ? UI.buy.move.id : null).ok;
+  const chk = canPlace(g.t, g.x, g.y, g.r, ign), ok = chk.ok, use = ok ? usable(g.t, g.x, g.y, g.r, ign) : true;
   const B = Builder(fake); (DRAW[OBJ[g.t].draw] || DRAW.counter)(B, fake, OBJ[g.t], OBJ[g.t].cols[g.c % OBJ[g.t].cols.length]);
   B.prims.forEach(p => { const d = p.draw; p.draw = c => { c.save(); c.globalAlpha = .75; d(c); c.restore(); }; });
-  R.ghost = B.prims; R.ghostInfo = { ...g, ok };
+  R.ghost = B.prims; R.ghostInfo = { ...g, ok, use, why: chk.why };
+  ghostStatus();
 }
 function placeBuy() {
   if (!UI.buy.at) return;
@@ -480,26 +569,42 @@ function placeBuy() {
   const chk = canPlace(g.t, g.x, g.y, g.r, UI.buy.move ? UI.buy.move.id : null);
   if (!chk.ok) { toast(chk.why, '⛔'); sfx('fail'); return; }
   if (UI.buy.move) {
-    const o = UI.buy.move; o.x = g.x; o.y = g.y; o.r = g.r; o.hidden = false; worldDirty = true;
-    UI.buy.move = null; R.ghost = null; R.ghostId = null; UI.buy.at = null; sfx('place'); buildCatalog(); return;
+    const o = UI.buy.move; o.x = g.x; o.y = g.y; o.r = g.r; o.hidden = false; worldDirty = true; shoveSims(o);
+    UI.buy.move = null; R.ghost = null; R.ghostId = null; UI.buy.at = null; sfx('place'); buildCatalog(); buyToolbar(); return;
   }
   const D = OBJ[g.t]; if (!spend(D.pr)) return;
-  addObj(g.t, g.x, g.y, g.r, g.c); sfx('place'); emit(selSim(), 'buy', { t: g.t });
+  const no = addObj(g.t, g.x, g.y, g.r, g.c); shoveSims(no); sfx('place'); emit(selSim(), 'buy', { t: g.t });
   for (const s of hh()) if (s !== selSim()) emit(s, 'buy', {});
+  toast(`${D.n} är utställd!`, '🛋️');
+  if (!matchMedia('(hover:hover)').matches) { UI.buy.item = null; UI.buy.at = null; R.ghost = null; buildCatalog(); buyToolbar(); return; }
   updateGhost();
+}
+// figurer som står där en möbel ställs flyttas till närmaste lediga ruta
+function shoveSims(o) {
+  rebuildWorld();
+  const tiles = objTiles(o);
+  for (const s of G.sims) {
+    if (!present(s) || (s.cur && s.cur.obj != null)) continue;
+    const tx = Math.floor(s.x), ty = Math.floor(s.y);
+    if (!tiles.some(([a, b]) => a === tx && b === ty)) continue;
+    let best = null;
+    for (let y = 0; y <= SIDEWALK; y++) for (let x = 0; x < W; x++) { if (OCC[y][x]) continue; const d = Math.hypot(x - tx, y - ty); if (!best || d < best[0]) best = [d, x, y]; }
+    if (best) { cancelCur(s); s.x = best[1] + .5; s.y = best[2] + .5; s.path = null; }
+  }
 }
 function pickUp(o) {
   const D = OBJ[o.t]; if (D.fixed) { toast(`${D.n} kan inte flyttas.`, '📌'); return; }
   for (const s of G.sims) if (s.cur && s.cur.obj === o.id) cancelCur(s);
-  UI.buy.move = o; UI.buy.orig = { x: o.x, y: o.y, r: o.r, c: o.c }; o.hidden = true; worldDirty = true; UI.buy.item = null;
-  const [cx, cy] = objCenter(o); UI.buy.at = [cx, cy]; updateGhost(); buyToolbar(); sfx('click');
+  UI.buy.move = o; UI.buy.orig = { x: o.x, y: o.y, r: o.r, c: o.c }; o.hidden = true; worldDirty = true; UI.buy.item = null; UI.buy.autoRot = false;
+  const [cx, cy] = objCenter(o); UI.buy.at = [cx, cy]; updateGhost(); buyToolbar(); ensureGhostVisible(); sfx('click');
 }
 
 // ---- byggläge ----------------------------------------------------------------------------------------------
 const TOOLS = [['vagg', 'Vägg', '🧱', '40 kr/del'], ['dorr', 'Dörr', '🚪', '120 kr'], ['fonster', 'Fönster', '🪟', '100 kr'], ['riv', 'Riv vägg', '🔨', 'Ger 20 kr/del'], ['golv', 'Golv', '🟫', 'per ruta'], ['rivgolv', 'Riv golv', '🌱', 'Gratis'], ['tapet', 'Måla', '🖌️', '5 kr/vägg'], ['fasad', 'Fasad', '🏠', '200 kr']];
 function buildTools() {
   const c = $('#catalog'), T = UI.build.tool;
-  c.innerHTML = `<div class="ctabs">${TOOLS.map(([k, n, e, p]) => `<button data-t="${k}" class="${T === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div><div class="citems" id="citems"></div>`;
+  c.innerHTML = subMenu() + `<div class="ctabs">${TOOLS.map(([k, n, e, p]) => `<button data-t="${k}" class="${T === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div><div class="citems" id="citems"></div>`;
+  wireSubMenu();
   $$('.ctabs button').forEach(b => b.onclick = () => { UI.build.tool = UI.build.tool === b.dataset.t ? null : b.dataset.t; UI.build.preview = null; buildTools(); sfx('click'); });
   const box = $('#citems');
   if (T === 'golv') box.innerHTML = FLOORS.map((F, i) => `<button class="citem fl ${UI.build.floor === i ? 'on' : ''}" data-f="${i}"><i style="background:${F.p === 'check' ? `repeating-conic-gradient(${F.c[0]} 0 25%, ${F.c[1]} 0 50%) 0 0/20px 20px` : F.p === 'plank' ? `repeating-linear-gradient(90deg, ${F.c[0]} 0 12px, ${F.c[1]} 12px 14px)` : `linear-gradient(135deg, ${F.c[0]}, ${F.c[1]})`}"></i><b>${F.n}</b><small>${F.pr} kr/ruta</small></button>`).join('');
@@ -640,7 +745,7 @@ R.overlayFloor = c => {
   c.stroke();
   if (UI.mode === 'buy' && R.ghost && R.ghostInfo) {
     const g = R.ghostInfo; const tiles = objTiles(g);
-    for (const [x, y] of tiles) poly(c, tilePts(x, y), g.ok ? 'rgba(95,191,111,.45)' : 'rgba(226,85,63,.5)', null);
+    for (const [x, y] of tiles) poly(c, tilePts(x, y), !g.ok ? 'rgba(226,85,63,.5)' : g.use === false ? 'rgba(242,180,63,.55)' : 'rgba(95,191,111,.45)', null);
     const D = OBJ[g.t]; if (D.use) for (const sl of D.use) for (const [x, y] of slotAccess(g, sl)) { const [sx, sy] = iso(x + .5, y + .5); c.beginPath(); c.ellipse(sx, sy, 6, 3, 0, 0, 7); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); }
   }
 };

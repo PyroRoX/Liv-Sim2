@@ -1098,7 +1098,7 @@ function autoPlace(t, pref, indoor = true) {
   for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if ((roomAt(x, y) > 0) === indoor) for (let r = 0; r < 4; r++) if (canPlace(t, x, y, r).ok) cand.push([Math.hypot(x - pref[0], y - pref[1]), x, y, r]);
   cand.sort((a, b) => a[0] - b[0]);
   const ok = cand.find(([, x, y, r]) => { const tmp = { t, x, y, r }; return (OBJ[t].use || [{ a: [.5, 1.5] }]).some(sl => slotAccess(tmp, sl).some(([ax, ay]) => inLot(ax, ay) && !OCC[ay][ax] && !objTiles(tmp).some(([p, q]) => p === ax && q === ay))); });
-  return ok ? addObj(t, ok[1], ok[2], ok[3]) : null;
+  if (!ok) return null; const o = addObj(t, ok[1], ok[2], ok[3]); if (typeof shoveSims === 'function') shoveSims(o); return o;
 }
 function deliverBaby() {
   const [p1, p2] = G.stork.p.map(simById); G.stork = null;

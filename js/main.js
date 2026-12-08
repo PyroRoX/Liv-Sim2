@@ -61,10 +61,8 @@ function tapAt(sx, sy, pointerType) {
   const [wx, wy] = screenToWorld(sx, sy);
   if (UI.mode === 'buy') {
     if (UI.buy.item || UI.buy.move) {
-      if (pointerType === 'mouse') { updateGhost(wx, wy); placeBuy(); buyToolbar(); return; }
-      const g = ghostAt(wx, wy), prev = UI.buy.at && ghostAt(...UI.buy.at);
-      if (prev && g && prev.x === g.x && prev.y === g.y && R.ghost) { placeBuy(); buyToolbar(); return; }
-      updateGhost(wx, wy); buyToolbar(); return;
+      if (pointerType === 'mouse') { updateGhost(wx, wy); placeBuy(); return; }
+      const had = !!UI.buy.at; updateGhost(wx, wy, true); if (!had) buyToolbar(); return;
     }
     const h = hitTest(sx, sy); if (h && h.k === 'obj') { const o = objById(h.id); if (o) pickUp(o); }
     return;
@@ -95,6 +93,12 @@ function bindInput() {
     const r = cv.getBoundingClientRect();
     down = { x: e.clientX, y: e.clientY, sx: e.clientX - r.left, sy: e.clientY - r.top, cam: { ...R.cam }, moved: false, btn: e.button, type: e.pointerType };
     dragTool = UI.mode === 'build' && ['vagg', 'riv', 'golv', 'rivgolv'].includes(UI.build.tool) && e.button === 0;
+    down.ghost = false;
+    if (UI.mode === 'buy' && R.ghost && R.ghostInfo && e.pointerType !== 'mouse') {
+      const [wx, wy] = screenToWorld(down.sx, down.sy), g = R.ghostInfo;
+      down.ghost = objTiles(g).some(([a, b]) => wx >= a - .6 && wx < a + 1.6 && wy >= b - .6 && wy < b + 1.6);
+      if (down.ghost) down.goff = [UI.buy.at[0] - wx, UI.buy.at[1] - wy];
+    }
     if (dragTool) down.w0 = screenToWorld(down.sx, down.sy);
   });
   cv.addEventListener('pointermove', e => {
@@ -118,7 +122,7 @@ function bindInput() {
     if (!down.moved && Math.hypot(dx, dy) > 7) { down.moved = true; hideMenu(); }
     if (!down.moved) return;
     if (dragTool) { buildDrag(down.w0, w, false); return; }
-    if (UI.mode === 'buy' && UI.buy.move && down.type !== 'mouse') { updateGhost(...w); return; }
+    if (down.ghost) { updateGhost(w[0] + down.goff[0], w[1] + down.goff[1]); return; }
     R.camT = null; R.cam.x = down.cam.x - dx / R.cam.z; R.cam.y = down.cam.y - dy / R.cam.z; clampCam();
   });
   const up = e => {
@@ -128,7 +132,7 @@ function bindInput() {
     const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
     if (dragTool && down.moved) { buildDrag(down.w0, screenToWorld(sx, sy), true); }
     else if (!down.moved && down.btn === 0) tapAt(sx, sy, down.type);
-    else if (UI.mode === 'buy' && UI.buy.move && down.type !== 'mouse' && down.moved) buyToolbar();
+    else if (down.ghost && down.moved) { const g = R.ghostInfo; if (g && !g.ok) updateGhost(...UI.buy.at, true); buyToolbar(); }
     down = null;
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { pts.delete(e.pointerId); down = null; pinch = null; UI.build.preview = null; });
@@ -148,12 +152,12 @@ function bindInput() {
     else keys.add(k.length === 1 ? k.toLowerCase() : k);
   });
   addEventListener('keyup', e => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
-  addEventListener('resize', () => { resize(); });
+  addEventListener('resize', () => { resize(); placeTbar(); });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#pie') && e.target !== R.cv) hideMenu(); }, true);
 }
 function bindHud() {
   $$('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.sp));
-  $$('#modes button').forEach(b => b.onclick = () => { if (b.dataset.m === 'phone') { phoneMenu(); return; } setMode(b.dataset.m); });
+  $$('#modes button').forEach(b => b.onclick = () => { if (b.dataset.m === 'phone') { phoneMenu(); return; } if (b.dataset.m === 'home') { homeButton(); return; } setMode(b.dataset.m); });
   $('#menub').onclick = mainMenu;
   $('#ptoggle').onclick = () => { UI.panel = !UI.panel; $('#panel').classList.toggle('open', UI.panel); panel(true); };
   $('#ptabs').innerHTML = TABS.map(([k, n, e]) => `<button data-tab="${k}" title="${n}">${e}<small>${n}</small></button>`).join('');
