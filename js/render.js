@@ -643,13 +643,16 @@ function neighborPrims(list) {
 }
 function carPrims(list) {
   for (const car of CARS) {
-    const y = 13.5, x = car.x;
-    list.push({ x0: x - 1, x1: x + 1, y0: y - .4, y1: y + .4, z0: 0, z1: 40, ref: { k: 'deco' }, draw: c => {
-      const col = car.kind === 'bus' ? '#f6c02a' : car.c, len = car.kind === 'bus' ? 1.5 : 1;
-      drawBox(c, x - len, y - .35, 4, x + len, y + .35, 20, col);
-      drawBox(c, x - len * .6, y - .3, 20, x + len * .55, y + .3, car.kind === 'bus' ? 34 : 32, car.kind === 'bus' ? col : shade(col, .1), { left: '#bfe0ff', right: '#9fc8ee' });
-      for (const wx of [x - len * .6, x + len * .6]) { const [sx, sy] = iso(wx, y + .36, 5); c.beginPath(); c.ellipse(sx, sy, 6, 6, 0, 0, 7); c.fillStyle = '#2a2a33'; c.fill(); c.beginPath(); c.arc(sx, sy, 2.5, 0, 7); c.fillStyle = '#aaa'; c.fill(); }
-      if (car.kind === 'bus') { const [sx, sy] = iso(x, y + .36, 14); c.font = 'bold 8px Nunito,sans-serif'; c.fillStyle = OUT; c.textAlign = 'center'; c.fillText('SKOLA', sx, sy); }
+    const y = 14, x = car.x, bus = car.kind === 'bus';
+    list.push({ x0: x - (bus ? 2.6 : 1.6), x1: x + (bus ? 2.6 : 1.6), y0: y - .75, y1: y + .75, z0: 0, z1: bus ? 70 : 52, ref: { k: 'deco' }, draw: c => {
+      if (!bus && typeof carDraw === 'function') { carDraw(c, x, y, false, car.c); return; }
+      const col = bus ? '#f6c02a' : car.c, len = 2.5;
+      drawBox(c, x - len, y - .7, 7, x + len, y + .7, 60, col);
+      for (let i = 0; i < 5; i++) { const wx = x - len + .5 + i * .9; poly(c, [iso(wx, y + .7, 34), iso(wx + .65, y + .7, 34), iso(wx + .65, y + .7, 52), iso(wx, y + .7, 52)], '#bfe0ff'); }
+      poly(c, [iso(x + len, y - .55, 34), iso(x + len, y + .55, 34), iso(x + len, y + .55, 54), iso(x + len, y - .55, 54)], '#9fc8ee');
+      poly(c, [iso(x - len, y + .7, 22), iso(x + len, y + .7, 22), iso(x + len, y + .7, 26), iso(x - len, y + .7, 26)], '#2a2a33', null);
+      for (const wx of [x - len * .65, x + len * .65]) { const [sx, sy] = iso(wx, y + .72, 8); c.beginPath(); c.ellipse(sx, sy, 9, 9, 0, 0, 7); c.fillStyle = '#2a2a33'; c.fill(); c.beginPath(); c.arc(sx, sy, 3.5, 0, 7); c.fillStyle = '#aaa'; c.fill(); }
+      const [sx, sy] = iso(x, y + .72, 14); c.font = 'bold 10px Nunito,sans-serif'; c.fillStyle = OUT; c.textAlign = 'center'; c.fillText('SKOLA', sx, sy);
     } });
   }
 }
