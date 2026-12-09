@@ -52,7 +52,7 @@ const cwIn = L => L.v ? (L.dir > 0 ? 'N' : 'S') : (L.dir > 0 ? 'W' : 'E');
 const cwOut = L => L.v ? (L.dir > 0 ? 'S' : 'N') : (L.dir > 0 ? 'E' : 'W');
 // går eller väntar någon på övergångsstället? (väntande räknas bara när gubben är grön)
 function trPedsOn(xid, cw, waiting) {
-  for (const p of TR.peds) if (p.xid === xid && p.cw === cw && (p.st === 'cross' || (waiting && p.st === 'wait' && trWalk(p.rx, p.ry, TR_CW[cw].ax) === 'g'))) return true;
+  for (const p of TR.peds) if (p.xid === xid && p.cw === cw && (p.st === 'cross' || (waiting && p.st === 'wait' && p.sig && trWalk(p.rx, p.ry, TR_CW[cw].ax) === 'g'))) return true;
   return false;
 }
 const trBox = c => { const L = c.L, x = L.v ? L.c : c.p, y = L.v ? c.p : L.c, hw = .7; return L.v ? [x - hw, y - c.hl, x + hw, y + c.hl] : [x - c.hl, y - hw, x + c.hl, y + hw]; };
@@ -70,7 +70,7 @@ function trCarsCross(X, cw) {
 }
 const TR_KIND = {
   car: { hl: 1.7, z: 56 }, ambulans: { hl: 2.4, z: 90 }, buss: { hl: 2.8, z: 64, sp: 2.2 },
-  sopbil: { hl: 2.4, z: 60, sp: 1.8 }, post: { hl: 1.8, z: 48, sp: 2.4 }, plog: { hl: 2.4, z: 52, sp: 2.6 }
+  sopbil: { hl: 2.4, z: 60, sp: 1.8 }, skolbuss: { hl: 2.6, z: 62, sp: 2.2 }, post: { hl: 1.8, z: 48, sp: 2.4 }, plog: { hl: 2.4, z: 52, sp: 2.6 }
 };
 // fler vanliga bilar än förut nu när de inte krockar
 for (let i = 0; i < 10; i++) TRAFFIC.push({ road: (i * 3) % 6, sp: .9 + hash(i, 21) * .7, dir: i % 2 ? -1 : 1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48', '#f6d02a', 'taxi', '#8fd3c7'][i] });
@@ -103,12 +103,12 @@ function trLeader(car) {
   return best;
 }
 function trSpawn(kind, L, opt = {}) {
-  const K = TR_KIND[kind] || TR_KIND.car, hl = K.hl, d = L.dir, startS = d > 0 ? L.a + hl : -(L.b - hl);
+  const K = TR_KIND[kind] || TR_KIND.car, hl = opt.hl || K.hl, d = L.dir, startS = d > 0 ? L.a + hl : -(L.b - hl);
   let p = opt.p != null ? opt.p : startS * d;
   const s = p * d;
   if (TR.cars.some(o => o.L === L && Math.abs(trS(o) - s) < o.hl + hl + 1.5)) return null;
   if (opt.p != null && L.xs.some(X => s + hl > X.stopS - .5 && s - hl < X.exitS + 1.5)) return null;
-  const car = { id: ++TR.nid, kind, L, p, hl, z: K.z, vmax: opt.sp || K.sp || 2.6, v: opt.p != null ? (opt.sp || K.sp || 2.6) * .8 : 1.2, col: opt.col, siren: opt.siren, tpl: opt.tpl, svc: opt.svc, turn: {}, wait: 0, dwell: 0, stops: opt.stops || [] };
+  const car = { id: ++TR.nid, kind, L, p, hl: opt.hl || hl, z: K.z, fam: opt.fam, route: opt.route, routeStops: opt.routeStops, vmax: opt.sp || K.sp || 2.6, v: opt.p != null ? (opt.sp || K.sp || 2.6) * .8 : 1.2, col: opt.col, siren: opt.siren, tpl: opt.tpl, svc: opt.svc, turn: {}, wait: 0, dwell: 0, stops: opt.stops || [] };
   TR.cars.push(car); return car;
 }
 // hållplatser och stopp längs körbanan (mitten av fordonet), utanför korsningarna
@@ -138,14 +138,17 @@ function trStepCar(car, dt) {
     }
     if (X.stopS - front > 14) break;
     if (!(X.id in car.turn)) {
-      const r = car.kind === 'car' && !car.siren ? Math.random() : 1, nl = r < .2 ? trRight(L, X) : r < .34 ? trLeft(L, X) : null;
-      car.turn[X.id] = nl; car.blink = nl ? (r < .2 ? 'R' : 'L') : null;
+      if (car.route && X.id in car.route) { const w = car.route[X.id], nl = w === 'R' ? trRight(L, X) : w === 'L' ? trLeft(L, X) : null; car.turn[X.id] = nl; car.blink = nl ? w : null; }
+      else {
+        const r = car.kind === 'car' && !car.siren ? Math.random() : 1, nl = r < .2 ? trRight(L, X) : r < .34 ? trLeft(L, X) : null;
+        car.turn[X.id] = nl; car.blink = nl ? (r < .2 ? 'R' : 'L') : null;
+      }
     }
     let go = true;
     if (X.sig && !car.siren) { const st = trLight(X.rx, X.ry, L.v); if (st === 'r') go = false; else if (st === 'y' && X.stopS - front > car.v * car.v / 12 + .2) go = false; }
     if (go && trCrossBusy(car, X)) go = false;
     // lämna företräde åt fotgängare
-    if (go && X.sig && (trPedsOn(X.id, cwIn(L), car.turn[X.id]) || trPedsOn(X.id, cwOut(car.turn[X.id] || L), !!car.turn[X.id]) || (car.turn[X.id] && 'NSWE'.split('').some(k => trPedsOn(X.id, k))))) go = false;
+    if (go && (trPedsOn(X.id, cwIn(L), car.turn[X.id]) || trPedsOn(X.id, cwOut(car.turn[X.id] || L), !!car.turn[X.id]) || (car.turn[X.id] && 'NSWE'.split('').some(k => trPedsOn(X.id, k))))) go = false;
     // kör inte ut i korsningen om det inte finns plats på andra sidan
     if (go && ld && !car.turn[X.id] && trRear(ld) < X.exitS + 1 + 2 * car.hl + .4 && (ld.v < 1.5 || ld.dwell > 0)) go = false;
     if (go && car.turn[X.id]) { const nl = car.turn[X.id], ns = L.c * nl.dir; if (TR.cars.some(o => o.L === nl && trFront(o) > ns - car.hl - .3 && trRear(o) < ns + car.hl + .6)) go = false; }
@@ -173,7 +176,7 @@ function trStepCar(car, dt) {
   for (const X of L.xs) {
     const nl = car.turn[X.id]; if (!nl) continue;
     const ts = nl.c * L.dir;
-    if (s < ts && ns >= ts && front > X.stopS) { car.turn[X.id] = null; car.L = nl; car.p = L.c; car.turn = {}; car.blink = null; car.v = Math.min(car.v, 1.4); return; }
+    if (s < ts && ns >= ts && front > X.stopS) { car.turn[X.id] = null; car.L = nl; car.p = L.c; car.turn = {}; car.blink = null; car.v = Math.min(car.v, 1.4); if (car.routeStops && car.routeStops[nl.v + ',' + nl.r + ',' + nl.dir]) car.stops = car.routeStops[nl.v + ',' + nl.r + ',' + nl.dir].slice(); return; }
   }
   car.p = ns * L.dir;
 }
@@ -218,7 +221,7 @@ function trafficStep(dc) {
     for (const p of TR.peds) trStepPed(p, dt);
   }
   TR.peds = TR.peds.filter(p => !p.gone);
-  trSpawnPeds(dc);
+  trSpawnPeds(dc); famTick(); famFollow();
   for (let i = TR.cars.length - 1; i >= 0; i--) {
     const c = TR.cars[i], L = c.L, end = L.dir > 0 ? L.b : -L.a;
     // ut ur stan, eller (i sällsynta fall) fast i en låsning
@@ -226,23 +229,162 @@ function trafficStep(dc) {
   }
 }
 
-// ---- fotgängare vid övergångsställena ------------------------------------------------------------------
+// ---- fotgängare -----------------------------------------------------------------------------------------
+// en fotgängare går en lista med punkter; steg med cw är övergångsställen där man väntar på grön gubbe
+const TR_COLS = RX.flatMap(r => [r - .5, r + 4.5]).sort((a, b) => a - b), TR_ROWS = RY.flatMap(r => [r - .5, r + 4.5]).sort((a, b) => a - b);
+// en sträcka längs en trottoar, med övergångsställen där den korsar en gata
+function trLeg(out, ax, x0, y0, x1, y1) {
+  const d = ax === 'x' ? Math.sign(x1 - x0) : Math.sign(y1 - y0); if (!d) return;
+  const a0 = ax === 'x' ? x0 : y0, a1 = ax === 'x' ? x1 : y1, c = ax === 'x' ? y0 : x0, lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+  const spans = (ax === 'x' ? RX : RY).filter(r => r > lo && r + 4 < hi).sort((p, q) => (p - q) * d);
+  for (const r of spans) {
+    let X, cw;
+    if (ax === 'x') { const ry = RY.find(q => q - .5 === c) ?? RY.find(q => q + 4.5 === c); cw = RY.includes(c + .5) ? 'N' : 'S'; X = { rx: r, ry }; }
+    else { const rx = RX.find(q => q - .5 === c) ?? RX.find(q => q + 4.5 === c); cw = RX.includes(c + .5) ? 'W' : 'E'; X = { rx, ry: r }; }
+    const k1 = d > 0 ? r - .45 : r + 4.45, k2 = d > 0 ? r + 4.45 : r - .45, P = k => ax === 'x' ? { x: k, y: c } : { x: c, y: k };
+    out.push(P(k1));
+    if (X.rx != null && X.ry != null) out.push({ ...P(k2), cw: { xid: X.rx + ',' + X.ry, rx: X.rx, ry: X.ry, cw, sig: X.ry !== RY[1] } }); else out.push(P(k2));
+  }
+  out.push(ax === 'x' ? { x: x1, y: c } : { x: c, y: y1 });
+}
+// väg från (ax, ay) via trottoarraden yA, en tvärgata och raden yB till (bx, by)
+function trRoute(ax, ay, yA, bx, by, yB) {
+  const out = [];
+  if (Math.abs(ay - yA) > .01) out.push({ x: ax, y: yA });
+  if (Math.abs(yA - yB) < .01) trLeg(out, 'x', ax, yA, bx, yA);
+  else {
+    const between = TR_COLS.filter(x => x >= Math.min(ax, bx) - .01 && x <= Math.max(ax, bx) + .01);
+    const xc = (between.length ? between : TR_COLS).reduce((b, x) => Math.abs(x - bx) < Math.abs(b - bx) ? x : b);
+    trLeg(out, 'x', ax, yA, xc, yA); trLeg(out, 'y', xc, yA, xc, yB); trLeg(out, 'x', xc, yB, bx, yB);
+  }
+  if (Math.abs(by - yB) > .01) out.push({ x: bx, y: by });
+  return out;
+}
+const trPathLen = (x, y, steps) => { let L = 0; for (const S of steps) { L += Math.hypot(S.x - x, S.y - y); x = S.x; y = S.y; } return L; };
+// närmar sig någon bil ett övergångsställe utan trafikljus?
+function trCarNear(X, cw) {
+  const v = TR_CW[cw].ax === 'y' ? 0 : 1;
+  for (const o of TR.cars) {
+    if (o.L.v !== v) continue; const OX = o.L.xs.find(Y => Y.id === X.rx + ',' + X.ry); if (!OX) continue;
+    const g = OX.stopS - trFront(o); if (g > -.1 && g < 6 && o.v > .3) return true;
+  }
+  if (X.ry === RY[1] && typeof CARS !== 'undefined' && CARS.some(c => c.x > X.rx - 7 && c.x < X.rx + 7)) return true;
+  return false;
+}
 function trSpawnPeds(dc) {
   if (typeof crowd !== 'function' || typeof pedPool !== 'function') return;
   const want = Math.round(18 * crowd()), pool = pedPool();
-  if (!pool.length || TR.peds.length >= want || Math.random() > dc * 2) return;
+  if (!pool.length || TR.peds.filter(p => !p.fam).length >= want || Math.random() > dc * 2) return;
   // mest vid korsningen närmast mitten av skärmen
   let X = pick(TR_SIG);
   if (Math.random() < .45 && R.cw) { const [wx, wy] = screenToWorld(R.cw / 2, R.ch / 2); X = TR_SIG.reduce((b, q) => Math.hypot(q.rx + 2 - wx, q.ry + 2 - wy) < Math.hypot(b.rx + 2 - wx, b.ry + 2 - wy) ? q : b); }
-  const cw = pick(['W', 'E', 'N', 'S']), C = TR_CW[cw], d = Math.random() < .5 ? 1 : -1, [s0, s1] = C.span(X);
-  const c1 = d > 0 ? s0 - .45 : s1 + .45, c2 = d > 0 ? s1 + .45 : s0 - .45, n = pick(pool);
-  TR.peds.push({ id: ++TR.nid, xid: X.id, rx: X.rx, ry: X.ry, cw, ax: C.ax, c: C.at(X) + (Math.random() - .5) * .5, d, pos: c1 - d * (3 + Math.random() * 2), c1: c1 - d * Math.random() * .3, c2, end: c2 + d * 3.5, st: 'in', sp: .45 + Math.random() * .2, n: n.id, born: cityT });
+  const cw = pick(['W', 'E', 'N', 'S']), C = TR_CW[cw], d = Math.random() < .5 ? 1 : -1, [s0, s1] = C.span(X), c = C.at(X) + (Math.random() - .5) * .5;
+  const c1 = (d > 0 ? s0 - .45 : s1 + .45) - d * Math.random() * .3, c2 = d > 0 ? s1 + .45 : s0 - .45, st = c1 - d * (3 + Math.random() * 2), end = c2 + d * 3.5;
+  const P = k => C.ax === 'y' ? { x: c, y: k } : { x: k, y: c }, n = pick(pool), p0 = P(st);
+  TR.peds.push({ id: ++TR.nid, x: p0.x, y: p0.y, k: 0, steps: [P(c1), { ...P(c2), cw: { xid: X.id, rx: X.rx, ry: X.ry, cw, sig: true } }, P(end)], st: 'walk', sp: .45 + Math.random() * .2, n: n.id, born: cityT, fadeOut: 1, dx: C.ax === 'x' ? d : 0, dy: C.ax === 'y' ? d : 0 });
 }
 function trStepPed(p, dt) {
-  if (p.st === 'in') { p.pos += p.d * p.sp * dt; if ((p.pos - p.c1) * p.d >= 0) { p.pos = p.c1; p.st = 'wait'; p.since = cityT; } }
-  else if (p.st === 'wait') { if (trWalk(p.rx, p.ry, p.ax) === 'g' && !trCarsCross({ rx: p.rx, ry: p.ry, id: p.xid }, p.cw)) p.st = 'cross'; }
-  else if (p.st === 'cross') { p.pos += p.d * Math.max(.95, p.sp * 1.8) * dt; if ((p.pos - p.c2) * p.d >= 0) p.st = 'out'; }
-  else { p.pos += p.d * p.sp * dt; if ((p.pos - p.end) * p.d >= 0) p.gone = 1; }
+  const S = p.steps[p.k]; if (!S) { p.gone = 1; return; }
+  if (S.cw && p.st !== 'cross') {
+    const W0 = S.cw; p.st = 'wait'; p.xid = W0.xid; p.cw = W0.cw; p.rx = W0.rx; p.ry = W0.ry; p.sig = W0.sig;
+    const X = { rx: W0.rx, ry: W0.ry, id: W0.xid };
+    if ((W0.sig && trWalk(W0.rx, W0.ry, TR_CW[W0.cw].ax) !== 'g') || trCarsCross(X, W0.cw) || (!W0.sig && trCarNear(X, W0.cw))) return;
+    p.st = 'cross';
+  }
+  const dx = S.x - p.x, dy = S.y - p.y, L = Math.hypot(dx, dy), step = (p.st === 'cross' ? Math.max(.95, p.sp * 1.8) : p.sp) * dt;
+  if (L > 1e-6) { p.dx = dx / L; p.dy = dy / L; }
+  if (L <= step) { p.x = S.x; p.y = S.y; p.k++; p.st = 'walk'; p.xid = p.cw = null; if (p.k >= p.steps.length) p.gone = 1; return; }
+  p.x += dx / L * step; p.y += dy / L * step;
+}
+// avståndet kvar till slutet
+const trPedLeft = p => trPathLen(p.x, p.y, p.steps.slice(p.k));
+
+// ---- familjen ute i stan -------------------------------------------------------------------------------
+// var man går in: platsens framsida, eller grannens ytterdörr
+function famDest(pk) {
+  if (!pk) return null;
+  if (pk.startsWith('hus:')) {
+    const slot = city().homes[pk.slice(4)], L = HOME_SLOTS[slot]; if (!L) return null;
+    const x = (L.x0 + L.x1) / 2;
+    if (L.face > 0) { const row = TR_ROWS.find(r => r >= L.y1 - .01); return { x, y: L.y1 - .4, row }; }
+    const row = [...TR_ROWS].reverse().find(r => r <= L.y0 + .01); return { x, y: L.y0 + .4, row };
+  }
+  const P = PLACES[pk]; if (!P) return null;
+  const fy = P.y + P.d, row = TR_ROWS.find(r => r >= fy - .01) ?? TR_ROWS[TR_ROWS.length - 1];
+  return { x: P.x + P.w / 2, y: fy + .4, row };
+}
+const HOME_ROW = SIDEWALK + .5;
+function famWalker(s, out, dest) {
+  const D = dest || famDest(s.trip && s.trip.p); if (!D) return null;
+  const hx = D.x < W / 2 ? .5 : W - .5;
+  const steps = out ? trRoute(hx, HOME_ROW, HOME_ROW, D.x, D.y, D.row) : trRoute(D.x, D.y, D.row, hx, HOME_ROW, HOME_ROW);
+  const p0 = out ? { x: hx, y: HOME_ROW } : { x: D.x, y: D.y };
+  const p = { id: ++TR.nid, x: p0.x, y: p0.y, k: 0, steps, st: 'walk', sp: s.stage === 'barn' ? .55 : .62, fam: s.id, out, born: cityT, fadeOut: out ? 1 : 0, dx: 0, dy: 1 };
+  TR.peds.push(p); return p;
+}
+// ställ den som är på väg hem så långt fram att den hinner hem lagom till att figuren dyker upp vid tomten
+function famTrim(p, dist) {
+  let x = p.x, y = p.y, left = trPathLen(x, y, p.steps) - dist;
+  for (let k = 0; k < p.steps.length && left > 0; k++) {
+    const S = p.steps[k], L = Math.hypot(S.x - x, S.y - y);
+    if (L <= left || S.cw) { left -= L; x = S.x; y = S.y; p.k = k + 1; continue; }
+    x += (S.x - x) * left / L; y += (S.y - y) * left / L; p.k = k; left = 0;
+  }
+  p.x = x; p.y = y; p.born = cityT - 2;
+}
+function famTick() {
+  if (typeof hh !== 'function') return;
+  for (const s of hh()) {
+    const V = s.trip;
+    if (s.state !== 'away' || s.awayKind !== 'stad' || !V) continue;
+    if (!V.wOut) { V.wOut = 1; if (G.t - (s.awayStart || G.t) < 30) famWalker(s, true); }
+    if (V.leaving && !V.wHome) {
+      V.wHome = 1; TR.peds = TR.peds.filter(p => p.fam !== s.id);
+      const p = famWalker(s, false);
+      if (p) { const rate = gameRate() || 1, per = Math.min(3, Math.sqrt(rate)) / rate, dist = Math.max(3, ((s.awayUntil || G.t) - G.t) * per * p.sp); famTrim(p, dist); }
+    }
+  }
+  // de som har kommit hem eller fram försvinner
+  TR.peds = TR.peds.filter(p => { if (!p.fam) return true; const s = simById(p.fam); return s && s.state === 'away' && s.awayKind === 'stad'; });
+}
+// bilar och skolbuss från hemgatan kör vidare ut i stan
+const TR_HOME = { v: 0, r: RY[1], dir: 1, c: RY[1] + 3, a: W + 4, b: GX1, priv: 1 };
+TR_HOME.xs = RX.filter(rx => rx >= W + 6).map(rx => ({ rx, ry: RY[1], b0: rx, id: rx + ',' + RY[1], sig: false, home: true, stopS: rx - 1.15, entS: rx, exitS: rx + 4 }));
+if (typeof VEH !== 'undefined') VEH.skolbuss = { len: 2.5, w: .7, h: 60, col: '#f6c02a', win: 1, label: 'SKOLA' };
+function trHandoff(c) {
+  const T = typeof TRUCKS !== 'undefined' && TRUCKS[c.c];
+  if (c.kind === 'bus') return trSpawn('skolbuss', TR_HOME, { p: c.x, sp: 2.2, fam: c.sim, route: { [RX[3] + ',' + RY[1]]: 'R', [RX[3] + ',' + RY[2]]: 'R' }, routeStops: { ['0,' + RY[2] + ',-1']: [-(SKOLHUS.x + SKOLHUS.w / 2)] } });
+  return trSpawn(c.c === 'ambulans' ? 'ambulans' : 'car', TR_HOME, { p: c.x, sp: 2.6, col: c.c, siren: c.siren, fam: c.sim, hl: T ? T.len : undefined });
+}
+{
+  const _tc = tickCars;
+  tickCars = function () {
+    const before = CARS.slice(); _tc.apply(this, arguments);
+    for (const c of before) if (!CARS.includes(c) && c.x > W + 5) { try { trHandoff(c); } catch (e) { console.warn(e); } }
+  };
+}
+// namnskylt över familjen
+function famTag(c, x, y, z, id) {
+  const s = simById(id); if (!s || s.role !== 'hh') return;
+  sign(c, x, y, z, s.name, '#fff', G.sel === id ? '#e2553f' : '#2f8fd6', 9);
+}
+// trycker man på någon som är borta följer kameran efter
+{
+  const _ss = selectSim;
+  selectSim = function (id, center) {
+    _ss.apply(this, arguments);
+    const s = simById(id); if (!s || s.state !== 'away') return;
+    const p = TR.peds.find(q => q.fam === id), car = TR.cars.find(q => q.fam === id);
+    if (p) { const [px, py] = iso(p.x, p.y, 30); R.camT = { x: px, y: py }; R.follow = { ped: p.id }; }
+    else if (car) { const L = car.L, [px, py] = iso(L.v ? L.c : car.p, L.v ? car.p : L.c, 30); R.camT = { x: px, y: py }; R.follow = { car: car.id }; }
+  };
+}
+function famFollow() {
+  const F = R.follow; if (!F) return;
+  const p = F.ped && TR.peds.find(q => q.id === F.ped), car = F.car && TR.cars.find(q => q.id === F.car);
+  if (!p && !car) { R.follow = null; return; }
+  const [px, py] = p ? iso(p.x, p.y, 30) : iso(car.L.v ? car.L.c : car.p, car.L.v ? car.p : car.L.c, 30);
+  R.camT = { x: px, y: py };
 }
 
 // ---- ritning --------------------------------------------------------------------------------------------
@@ -253,6 +395,7 @@ function trafficPrims(list) {
     P1(list, ref, x - (v ? hw : hl), y - (v ? hl : hw), x + (v ? hw : hl), y + (v ? hl : hw), car.z, c => {
       if (car.kind === 'car' || car.kind === 'ambulans') carDraw(c, x, y, !!v, car.col, d < 0, car.siren);
       else vehDraw(c, x, y, v, d, car.kind);
+      if (car.fam) famTag(c, x, y, car.z + 18, car.fam);
       // bromsljus när bilen står still eller bromsar
       if (car.v < car.vmax * .5 && car.kind !== 'buss') {
         const rx = v ? x : x - d * (hl - .1), ry = v ? y - d * (hl - .1) : y;
@@ -295,9 +438,16 @@ function trafficPrims(list) {
     _tp.apply(this, arguments);
     const ref = { k: 'deco' }, rt = R.time, rain = G.weather === 'regn';
     for (const p of TR.peds) {
+      const x = p.x, y = p.y, moving = p.st !== 'wait';
+      if (p.fam) {
+        const s = simById(p.fam); if (!s) continue;
+        const S = STAGES[s.stage].s, fade = p.fadeOut ? Math.max(0, Math.min(1, trPedLeft(p) / 1.2)) : 1;
+        const fake = { ...s, pose: 'stand', anim: moving ? 'walk' : null, dir: [p.dx || 0, p.dy || 1], carry: null, bub: null, crying: false, sleepUntil: 0 };
+        P1(list, ref, x - .25, y - .25, x + .25, y + .25, 64 * S + 30, c => { c.save(); c.globalAlpha = fade; const [sx, sy] = iso(x, y, 0); drawSim(c, fake, sx, sy, S); if (rain) umbrella(c, x, y, '#e2553f', 64 * S + 6); famTag(c, x, y, 64 * S + 26, s.id); c.restore(); });
+        continue;
+      }
       const n = typeof npcById === 'function' && npcById(p.n); if (!n) continue;
-      const x = p.ax === 'x' ? p.pos : p.c, y = p.ax === 'x' ? p.c : p.pos, moving = p.st !== 'wait';
-      const fade = Math.max(0, Math.min(1, (cityT - p.born) / 1.5, Math.abs(p.end - p.pos) / 1.2));
+      const fade = Math.max(0, Math.min(1, (cityT - p.born) / 1.5, p.fadeOut ? trPedLeft(p) / 1.2 : 1));
       P1(list, ref, x - .25, y - .25, x + .25, y + .25, 44, c => {
         c.save(); c.globalAlpha = fade;
         const sc = n.stage === 'barn' ? 1.35 : n.stage === 'tonaring' ? 1.65 : 1.9;

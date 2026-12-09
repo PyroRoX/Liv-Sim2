@@ -88,7 +88,7 @@ document.addEventListener('visibilitychange', () => {
 function clampCam() { const c = R.cam; c.z = clamp(c.z, .55, 2.6); c.x = clamp(c.x, -W * HW * .8, W * HW * .9); c.y = clamp(c.y, -60, (W + H) * HHt + 40); }
 function zoomAt(f, sx, sy) { const [wx0, wy0] = [(sx - R.cw / 2) / R.cam.z + R.cam.x, (sy - R.ch / 2) / R.cam.z + R.cam.y]; R.cam.z = clamp(R.cam.z * f, .55, 2.6); R.cam.x = wx0 - (sx - R.cw / 2) / R.cam.z; R.cam.y = wy0 - (sy - R.ch / 2) / R.cam.z; clampCam(); }
 const keys = new Set();
-function keyPan(rdt) { const sp = 520 * rdt / R.cam.z; if (keys.has('ArrowLeft') || keys.has('a')) R.cam.x -= sp; if (keys.has('ArrowRight') || keys.has('d')) R.cam.x += sp; if (keys.has('ArrowUp') || keys.has('w')) R.cam.y -= sp; if (keys.has('ArrowDown') || keys.has('s')) R.cam.y += sp; if (keys.size) clampCam(); }
+function keyPan(rdt) { const sp = 520 * rdt / R.cam.z; if (keys.has('ArrowLeft') || keys.has('a')) R.cam.x -= sp; if (keys.has('ArrowRight') || keys.has('d')) R.cam.x += sp; if (keys.has('ArrowUp') || keys.has('w')) R.cam.y -= sp; if (keys.has('ArrowDown') || keys.has('s')) R.cam.y += sp; if (keys.size) { clampCam(); R.follow = null; R.camT = null; } }
 
 function hitTest(sx, sy) {
   const px = (sx - R.cw / 2) / R.cam.z + R.cam.x, py = (sy - R.ch / 2) / R.cam.z + R.cam.y;
@@ -196,7 +196,7 @@ function bindInput() {
     if (!down.moved) return;
     if (dragTool) { buildDrag(down.w0, w, false); return; }
     if (down.ghost) { updateGhost(w[0] + down.goff[0], w[1] + down.goff[1]); return; }
-    R.camT = null; R.cam.x = down.cam.x - dx / R.cam.z; R.cam.y = down.cam.y - dy / R.cam.z; clampCam();
+    R.camT = null; R.follow = null; R.cam.x = down.cam.x - dx / R.cam.z; R.cam.y = down.cam.y - dy / R.cam.z; clampCam();
   });
   const up = e => {
     pts.delete(e.pointerId);
