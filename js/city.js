@@ -157,7 +157,11 @@ drawGround = function (c) {
 
 // ---- ritning: hjälpare ---------------------------------------------------------------------------------
 const glow = () => darkness() > .25;
-const litWin = (k) => glow() ? (hash(k, 7) > .35 ? '#ffd98a' : '#5a6488') : '#bfe0ff';
+// hur stor del av fönstren som är tända: många på kvällen, nästan inga mitt i natten
+const litShare = () => { const h = hourOf(); return h >= 17 && h < 22 ? .7 : h >= 22 && h < 23.5 ? .4 : h >= 23.5 || h < 5 ? .1 : h < 6.5 ? .3 : .55; };
+const litWin = (k) => glow() ? (hash(k, 7) < litShare() ? '#ffd98a' : '#5a6488') : '#bfe0ff';
+// snö på taken på vintern
+const roofCol = col => seasonOf()[0] === 'vinter' ? '#eef3f7' : col;
 function sign(c, x, y, z, txt, col = '#fff', bg = OUT, size = 10) {
   const [sx, sy] = iso(x, y, z); c.font = `800 ${size}px Nunito, sans-serif`; const w = c.measureText(txt).width + 10;
   c.fillStyle = bg; c.beginPath(); c.roundRect(sx - w / 2, sy - size - 2, w, size + 7, 5); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
@@ -317,14 +321,14 @@ function drawHouse(c, q, h) {
     const [kx, ky] = iso(q.door + .25, y + d, 30); c.beginPath(); c.arc(kx, ky, 1.6, 0, 7); c.fillStyle = GOLD; c.fill();
     windowY(c, q.door - .2, q.door + .2, y + d, 38, 48, litWin(seed));
     drawBox(c, q.door - .9, y + d, 0, q.door + .9, y + d + .7, 7, '#cfc6b8');
-    drawBox(c, q.door - .95, y + d, 60, q.door + .95, y + d + .9, 64, S.roof);
+    drawBox(c, q.door - .95, y + d, 60, q.door + .95, y + d + .9, 64, roofCol(S.roof));
     for (const px of [q.door - .85, q.door + .75]) drawBox(c, px, y + d + .75, 7, px + .1, y + d + .85, 60, '#fff');
     if (glow()) { const [lx, ly] = iso(q.door + .7, y + d, 50); c.save(); c.globalAlpha = .5; c.beginPath(); c.arc(lx, ly, 8, 0, 7); c.fillStyle = '#ffe9a8'; c.fill(); c.restore(); }
   } else {
     winY(c, q.door - 1.1, q.door + 1.1, y + d, 7, 58, '#fff'); winY(c, q.door - 1, q.door + 1, y + d, 7, 56, litWin(seed + 3));
     const a = iso(q.door, y + d, 7), b = iso(q.door, y + d, 56); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
   }
-  const rise = roof(c, x, y, w, d, H1, S.roofType, S.roof);
+  const rise = roof(c, x, y, w, d, H1, S.roofType, roofCol(S.roof));
   if (S.roofType === 'flat') { drawBox(c, x + w - 2.4, y + .6, H1 + 6, x + w - 1, y + 1.8, H1 + 18, '#c9ced6'); }
   if (S.tower) {
     const tx = x + w - 1.6, ty = y + .3;
@@ -339,7 +343,7 @@ function drawHouse(c, q, h) {
 function drawGarage(c, q) {
   const { gx: x, gy: y, gw: w, gd: d, f, S } = q;
   drawBox(c, x, y, 0, x + w, y + d, 50, shade(S.wall, -.06));
-  drawBox(c, x - .1, y - .1, 50, x + w + .1, y + d + .1, 55, shade(S.roof, -.05));
+  drawBox(c, x - .1, y - .1, 50, x + w + .1, y + d + .1, 55, roofCol(shade(S.roof, -.05)));
   if (f > 0) { winY(c, x + .3, x + w - .3, y + d, 0, 38, '#e8e4dc'); c.strokeStyle = '#b9b2a6'; c.lineWidth = 1; c.beginPath(); for (let z = 6; z < 38; z += 6) { const a = iso(x + .3, y + d, z), b = iso(x + w - .3, y + d, z); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } c.stroke(); }
   else windowY(c, x + .8, x + w - .8, y + d, 20, 36, litWin(S.seed + 70));
   windowX(c, x + w, y + 1.5, y + 2.4, 20, 36, litWin(S.seed + 71));
@@ -591,11 +595,15 @@ function streetPrims(list) {
 const TRAFFIC = Array.from({ length: 14 }, (_, i) => ({ road: i % 7, sp: .9 + hash(i, 4) * .8, off: hash(4, i) * 200, dir: i % 2 ? 1 : -1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48', '#f6d02a'][(i * 3) % 8] }));
 TRAFFIC[3].c = 'taxi'; TRAFFIC[12].c = 'taxi';   // några taxibilar kör runt i stan
 let cityT = 0, cityLastT = 0;
+// mer trafik i rusningen, nästan inga bilar på natten
+const trafficLevel = () => { const h = hourOf(); return [.15, .1, .08, .08, .1, .25, .6, 1, 1, .75, .65, .7, .8, .75, .7, .8, 1, 1, .85, .7, .55, .45, .35, .25][Math.floor(h) % 24]; };
 function movers(list) {
   const dt = R.time - cityLastT; cityLastT = R.time; if (gameRate() > 0 && dt > 0 && dt < .5) cityT += dt * Math.min(3, Math.sqrt(gameRate()));
   const ref = { k: 'deco' }, roads = [...RX.map(r => ({ v: 1, r })), { v: 0, r: RY[0] }, { v: 0, r: RY[2] }, { v: 0, r: RY[1] }];
   const span = (v) => v ? [GY0, GY1] : [GX0, GX1];
-  for (const car of TRAFFIC) {
+  const tl = trafficLevel();
+  for (const [ti, car] of TRAFFIC.entries()) {
+    if (!car.siren && hash(ti, 13) > tl) continue;
     const R0 = roads[car.road]; if (!R0.v && R0.r === 13) continue; const [a, b] = span(R0.v), L = b - a;
     let p = ((cityT * car.sp * 2 + car.off) % L + L) % L; p = car.dir > 0 ? a + p : b - p;
     const lane = R0.r + ((car.dir > 0) === !R0.v ? 3 : 1), x = R0.v ? lane : p, y = R0.v ? p : lane;

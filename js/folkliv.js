@@ -164,7 +164,8 @@ function folkPrims(list) {
     const P = PLACES.park, fx = P.x + 13.8, fy = P.y + 13;
     // fotbollsplanens linjer
     P1(list, ref, fx - 3.2, fy - 1.6, fx + 3.2, fy + 1.6, 1, c => { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5; poly(c, [iso(fx - 3, fy - 1.5, 0), iso(fx + 3, fy - 1.5, 0), iso(fx + 3, fy + 1.5, 0), iso(fx - 3, fy + 1.5, 0)], null, 'rgba(255,255,255,.75)', 1.5); const a = iso(fx, fy - 1.5, 0), b = iso(fx, fy + 1.5, 0); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); const [cx, cy] = iso(fx, fy, 0); c.beginPath(); c.ellipse(cx, cy, 16, 8, 0, 0, 7); c.stroke(); });
-    if (h >= 9 && h < 20 && wx !== 'regn') {
+    const busyField = typeof evNow === 'function' && ['midsommar', 'valborg', 'tivoli'].some(evNow);
+    if (h >= 9 && h < 20 && wx !== 'regn' && !busyField) {
       const kids = (G.npcs || []).filter(n => ['barn', 'tonaring'].includes(n.stage) && !atHouse(n)).slice(0, 4), school = h < 14 && weekday() < 5;
       const nk = school ? 0 : 4;
       if (se === 'vinter') {
@@ -203,7 +204,7 @@ function folkPrims(list) {
   }
   // duvor på torget som flyger upp ibland
   if (h >= 6 && h < 21) {
-    const T = PLACES.torg, px = T.x + 7.5, py = T.y + 11.6, cyc = Math.floor(rt / 14), u = rt / 14 - cyc;
+    const T = PLACES.torg, px = T.x + 12.6, py = T.y + 13.2, cyc = Math.floor(rt / 14), u = rt / 14 - cyc;
     for (let i = 0; i < 6; i++) {
       const hx = px + (hash(i, cyc) - .5) * 3, hy = py + (hash(cyc, i) - .5) * 1.4, fly = u > .85 ? (u - .85) / .15 : 0;
       P1(list, ref, hx - .1, hy - .1, hx + .1, hy + .1, 12, c => {
