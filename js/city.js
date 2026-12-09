@@ -1024,7 +1024,7 @@ function arrowsDraw() {
 }
 function arrowHit(sx, sy) {
   let best = null, bd = 1e9;
-  for (const a of UI.arrows || []) { const d = Math.hypot(sx - a.sx, sy - (a.sy + a.r * .4)); if (d < Math.max(a.r * 2.2, 32) && d < bd) { bd = d; best = a; } }
+  for (const a of UI.arrows || []) { const dy = sy - (a.sy + a.r * .8), d = Math.hypot(sx - a.sx, dy > 0 ? dy * .7 : dy); if (d < Math.max(a.r * 3.2, 50) && d < bd) { bd = d; best = a; } }
   return best;
 }
 {
