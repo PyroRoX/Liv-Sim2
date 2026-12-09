@@ -756,14 +756,30 @@ function render(rdt) {
   const d = darkness();
   c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
   if (d > 0) {
-    c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = mix('#ffffff', '#3a3f86', d / .55); c.fillRect(0, 0, R.cw, R.ch); c.restore();
+    const dark = mix('#ffffff', '#3a3f86', d / .55), lit = homeLit();
+    c.save(); c.globalCompositeOperation = 'multiply';
+    if (lit > 0) {
+      // taklampor: rummen blir mindre mörka än resten (ritas i halv upplösning så kanterna blir mjuka)
+      const M = R.nightCv || (R.nightCv = document.createElement('canvas')), sc = .5, mw = Math.ceil(R.cw * sc), mh = Math.ceil(R.ch * sc);
+      if (M.width !== mw || M.height !== mh) { M.width = mw; M.height = mh; }
+      const m = M.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = dark; m.fillRect(0, 0, mw, mh);
+      m.setTransform(sc, 0, 0, sc, 0, 0); m.fillStyle = mix(dark, '#fff3dc', .8 * lit); m.beginPath();
+      const Hh = WALL_H * .95;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (!roomAt(x, y)) continue;
+        const P = [[x, y, Hh], [x + 1, y, Hh], [x + 1, y, 0], [x + 1, y + 1, 0], [x, y + 1, 0], [x, y + 1, Hh]].map(([a, b2, zz]) => worldToScreen(a, b2, zz));
+        m.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 6; i++) m.lineTo(P[i][0], P[i][1]); m.closePath();
+      }
+      m.fill(); c.drawImage(M, 0, 0, R.cw, R.ch);
+    } else { c.fillStyle = dark; c.fillRect(0, 0, R.cw, R.ch); }
+    c.restore();
     c.save(); c.globalCompositeOperation = 'lighter';
     for (const o of G.objs) {
       const D = OBJ[o.t]; let lr = 0, lc = '255,210,130', zz = 60;
-      if (D.light && G.power) lr = 150; else if (D.draw === 'nightstand' && G.power) { lr = 70; zz = 36; } else if ((D.draw === 'tv' || D.draw === 'desk') && o.on && G.power) { lr = 80; lc = '120,180,255'; zz = 40; } else if (o.t === 'stove' && o.on) { lr = 40; lc = '255,120,60'; }
+      if (D.light && G.power) lr = 190; else if (D.draw === 'nightstand' && G.power) { lr = 70; zz = 36; } else if ((D.draw === 'tv' || D.draw === 'desk') && o.on && G.power) { lr = 80; lc = '120,180,255'; zz = 40; } else if (o.t === 'stove' && o.on) { lr = 40; lc = '255,120,60'; }
       if (!lr) continue;
       const [cx, cy] = objCenter(o), [sx, sy] = worldToScreen(cx, cy, zz), rr = lr * z;
-      const g = c.createRadialGradient(sx, sy, 0, sx, sy, rr); g.addColorStop(0, `rgba(${lc},${.42 * d / .55})`); g.addColorStop(1, `rgba(${lc},0)`);
+      const g = c.createRadialGradient(sx, sy, 0, sx, sy, rr); g.addColorStop(0, `rgba(${lc},${.5 * d / .55})`); g.addColorStop(1, `rgba(${lc},0)`);
       c.fillStyle = g; c.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
     }
     // gatlampor
@@ -777,6 +793,13 @@ function render(rdt) {
   for (const s of G.sims) drawOverlay(c, s, sel);
   if (typeof petOverlay === 'function') petOverlay(c);
   if (R.overlayTop) R.overlayTop(c);
+}
+// hur mycket taklamporna lyser: fullt när någon är vaken hemma, nattlampa när alla sover
+function homeLit() {
+  if (!G.power) return 0;
+  const home = hh().filter(s => s.state !== 'away');
+  if (!home.length) return .3;
+  return home.some(s => s.stage !== 'bebis' && !(typeof asleep === 'function' && asleep(s))) ? 1 : .4;
 }
 function drawOverlay(c, s, sel) {
   if (!present(s)) return;
