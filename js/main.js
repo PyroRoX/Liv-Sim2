@@ -132,18 +132,18 @@ function tapAt(sx, sy, pointerType) {
   if (pud && stageIdx(s) >= 2) { showMenu(sx, sy, 'Pöl', [{ n: 'Torka upp', e: '🧽', fn: () => queue(s, A.mop(pud)) }]); return; }
   if (s.state === 'away' || s.stage === 'bebis') { toast(`${s.name} kan inte gå någonstans just nu.`, '🙈'); return; }
   hideMenu();
-  if (inWalk(tx, ty) && !OCC[ty][tx] && roomAt(tx, ty) === 0) {
-    // utomhus krävs dubbeltryck för att gå dit, så att man inte råkar skicka iväg figuren
+  if (inWalk(tx, ty) && !OCC[ty][tx]) {
+    // dubbeltryck krävs för att gå dit, så att man inte råkar skicka iväg figuren
     const now = performance.now(), L = UI.groundTap;
     if (!(L && Math.abs(L.tx - tx) <= 1 && Math.abs(L.ty - ty) <= 1 && now - L.t < 500)) {
       UI.groundTap = { tx, ty, t: now };
-      if (typeof gardenMenu === 'function' && gardenMenu(s, sx, sy, tx, ty)) return;
-      if (!UI.dblHint) { UI.dblHint = 1; toast('Dubbeltryck utomhus för att gå dit.', '👆'); }
+      if (roomAt(tx, ty) === 0 && typeof gardenMenu === 'function' && gardenMenu(s, sx, sy, tx, ty)) return;
+      if (!UI.dblHint) { UI.dblHint = 1; toast('Dubbeltryck för att gå dit.', '👆'); }
       return;
     }
     UI.groundTap = null;
   }
-  if (inWalk(tx, ty) && !OCC[ty][tx]) { queue(s, A.go(tx, ty), !s.q.length && (!s.cur || s.cur.k === 'go')); fx('conf', tx + .5, ty + .5, 2, { life: .5, vz: 20, c: '#fff' }); sfx('click'); }
+  if (inWalk(tx, ty) && !OCC[ty][tx]) { s.q = s.q.filter(a => a.k !== 'go'); queue(s, A.go(tx, ty), !s.q.length && (!s.cur || s.cur.k === 'go')); fx('conf', tx + .5, ty + .5, 2, { life: .5, vz: 20, c: '#fff' }); sfx('click'); }
 }
 function bindInput() {
   const cv = R.cv, pts = new Map();
