@@ -30,12 +30,22 @@ function randomLook(g, stage) {
     : g === 'k' ? (kid ? ['tofsar', 'flator', 'hast', 'page', 'lang', 'bullar', 'lugg', 'lockigt'] : old ? ['page', 'knut', 'kort', 'pixie', 'vagigt', 'lockar'] : ['lang', 'lang', 'lockigt', 'hast', 'hogsvans', 'flata', 'page', 'vagigt', 'pixie', 'knut', 'bullar', 'afro', 'lugg', 'dreads', 'sjal'])
     : HAIRS.map(h => h[0]).filter(h => h !== 'tunt' && h !== 'flint');
   const skins = [0, 1, 2, 3, 4, 5, 8, 9, 10, 11];
-  return {
+  const look = {
     skin: pick(skins), hair: pick(hairPool), hc: old ? (chance(.5) ? 6 : 7) : (chance(.08) ? 8 + rnd(4) : pick([0, 0, 1, 1, 2, 3, 4, 5, 12, 13, 14, 15])), eye: rnd(EYEC.length),
     outfit: pick(g === 'k' ? ['tshirt', 'klanning', 'hoodie', 'randig', 'overall', 'linne', 'stickad', 'kjol', 'jacka', 'skjorta'] : ['tshirt', 'hoodie', 'kavaj', 'randig', 'overall', 'skjorta', 'stickad', 'jacka', 'linne']),
     oc: rnd(CLOTHC.length), pc: rnd(CLOTHC.length), body: pick(['smal', 'mellan', 'mellan', 'rund']), glasses: chance(old ? .5 : .15) ? 1 : 0, lash: g === 'k' ? 1 : 0,
     beard: g === 'm' && !kid && stage !== 'tonaring' && chance(old ? .5 : .4) ? pick(['stubb', 'stubb', 'mustasch', 'bocka', 'kort', 'hel']) : ''
   };
+  const L = look; const adult = !kid && stage !== 'tonaring';
+  if (L.glasses) L.glasses = pick([1, 1, 2, 2, 3]);
+  L.hat = chance(.1) && !kid ? pick(['keps', 'mossa', 'hatt', 'basker', 'harband']) : ''; L.hatc = rnd(CLOTHC.length); L.cc = rnd(CLOTHC.length);
+  L.jewel = g === 'k' && !kid && chance(.4) ? pick(['orhangen', 'halsband', 'bada']) : (g === 'm' && adult && chance(.08) ? 'halsband' : '');
+  L.makeup = g === 'k' && adult && chance(.35) ? pick(['lappstift', 'rouge', 'ogon', 'bada']) : '';
+  L.freckles = chance(.15) ? 1 : 0; L.mole = chance(.1) ? 1 : 0; L.tattoo = adult && chance(.12) ? pick(['hjarta', 'stjarna', 'ankare', 'ros']) : '';
+  L.gray = stage === 'vuxen' && chance(.2) ? 1 : 0;
+  L.gene = { hc: old ? pick([0, 1, 2, 3, 4, 12]) : (L.hc <= 5 || (L.hc >= 12 && L.hc <= 15) ? L.hc : 1), curl: ['lockar', 'lockigt', 'afro', 'dreads'].includes(L.hair) ? 1 : 0 };
+  if (typeof genFits === 'function') L.fits = genFits(g, stage, L);
+  return L;
 }
 function randomTraits(n = 3) {
   const out = [], keys = Object.keys(TRAITS);
@@ -1194,7 +1204,7 @@ function deliverBaby() {
   const g = pick(['k', 'm']);
   const parent = p1 || hh()[0];
   const look = randomLook(g, 'bebis');
-  if (p1 && p2) { look.skin = chance(.5) ? p1.look.skin : p2.look.skin; look.hc = chance(.5) ? p1.look.hc : p2.look.hc; look.eye = chance(.5) ? p1.look.eye : p2.look.eye; }
+  if (p1 && p2) { if (typeof inheritLook === 'function') inheritLook(p1, p2, g, look); else { look.skin = chance(.5) ? p1.look.skin : p2.look.skin; look.hc = chance(.5) ? p1.look.hc : p2.look.hc; look.eye = chance(.5) ? p1.look.eye : p2.look.eye; } }
   const b = newSim({ stage: 'bebis', g, sur: parent ? parent.sur : G.name, look, parents: [p1?.id, p2?.id].filter(Boolean), traits: [] });
   b.age = 0; b.needs = { hunger: 80, energi: 80, hygien: 80, blasa: 100, noje: 100, socialt: 80, komfort: 100 };
   G.sims.push(b); crib.baby = b.id;

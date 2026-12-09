@@ -230,27 +230,79 @@ function openJobPicker(s) {
   $$('[data-c]').forEach(b => b.onclick = () => { takeJob(s, b.dataset.c); closeModal(); panel(true); });
 }
 function openDressPicker(s) {
-  const L = { ...s.look };
-  const draw = () => { const pv = $('#dprev'); pv.innerHTML = ''; pv.appendChild(portrait({ ...s, look: L }, 120, true)); };
+  const L = { ...s.look }; L.fits = JSON.parse(JSON.stringify(s.look.fits || genFits(s.g, s.stage, s.look))); LOOKV.fit = 'vardag'; LOOKV.dir = 0;
+  const draw = () => { const pv = $('#dprev'); pv.innerHTML = ''; pv.appendChild(portrait({ ...s, look: L, _cas: 1 }, 120, true)); };
   modal(`<h2>👗 Stil för ${esc(s.name)}</h2><div class="dress"><div id="dprev" class="prev"></div><div class="opts">${lookControls(L, s.stage !== 'bebis')}</div></div><div class="row end"><button id="dcancel">Avbryt</button><button class="primary" id="dok">Spara stilen</button></div>`);
-  wireLook(L, draw); draw();
+  wireLook(L, draw, { g: s.g, stage: s.stage }); draw();
   $('#dcancel').onclick = closeModal;
   $('#dok').onclick = () => { s.look = L; UI.simsKey = ''; $('#phead').dataset.k = ''; closeModal(); sfx('wish'); };
 }
 function swatches(name, cols, cur) { return `<div class="sw" data-k="${name}">${cols.map((c, i) => `<button style="--c:${c}" data-v="${i}" class="${i === cur ? 'on' : ''}"></button>`).join('')}</div>`; }
 function chips(name, opts, cur) { return `<div class="chips" data-k="${name}">${opts.map(([v, n]) => `<button data-v="${v}" class="${v === cur ? 'on' : ''}">${n}</button>`).join('')}</div>`; }
+const LOOKV = { fit: 'vardag', dir: 0, lock: {} };
+const LOOK_DIRS = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
+const LOOK_LOCKS = { har: ['hair', 'hc', 'beard', 'gray', 'gene'], ansikte: ['skin', 'eye', 'lash', 'freckles', 'mole', 'makeup'], klader: ['outfit', 'oc', 'pc', 'body', 'fits', 'cc'], acc: ['hat', 'hatc', 'glasses', 'jewel', 'tattoo'] };
+const LOOK_PRESETS = {
+  sportig: { n: '🏃 Sportig', k: { outfit: 'overall_tr', oc: 4, pc: 8, hair: 'hogsvans', hat: 'keps', hatc: 0, glasses: 0, jewel: '', makeup: '' }, m: { outfit: 'hoodie', oc: 0, pc: 8, hair: 'snagg', hat: 'keps', hatc: 4, glasses: 0, jewel: '' } },
+  bohem: { n: '🌼 Bohemisk', k: { outfit: 'klanning', oc: 11, hair: 'vagigt', hat: 'blomkrans', jewel: 'bada', makeup: 'rouge' }, m: { outfit: 'stickad', oc: 10, pc: 11, hair: 'manknut', beard: 'kort', hat: '', jewel: 'halsband' } },
+  affar: { n: '💼 Affärsmässig', k: { outfit: 'kavaj', oc: 8, pc: 8, hair: 'knut', glasses: 2, hat: '', jewel: 'orhangen', makeup: 'lappstift' }, m: { outfit: 'kavaj', oc: 8, pc: 8, hair: 'sidbena', glasses: 2, hat: '', beard: '' } },
+  rockig: { n: '🎸 Rockig', k: { outfit: 'jacka', oc: 8, pc: 8, hair: 'undercut', tattoo: 'stjarna', jewel: 'orhangen', makeup: 'ogon', hat: '' }, m: { outfit: 'jacka', oc: 8, pc: 8, hair: 'tuppkam', tattoo: 'ankare', beard: 'stubb', hat: '' } },
+  klassisk: { n: '🎩 Klassisk', k: { outfit: 'kjol', oc: 9, pc: 5, hair: 'page', glasses: 1, hat: 'hatt', hatc: 5, jewel: 'halsband' }, m: { outfit: 'skjorta', oc: 9, pc: 11, hair: 'kort', glasses: 1, hat: 'hatt', hatc: 8, beard: 'mustasch' } },
+  gullig: { n: '🧸 Gullig', k: { outfit: 'overall', oc: 7, hair: 'bullar', hat: 'harband', hatc: 0, freckles: 1 }, m: { outfit: 'randig', oc: 4, hair: 'lockar', hat: 'mossa', hatc: 2, freckles: 1 } }
+};
 function lookControls(L, full = true) {
-  return `<label>Hudton</label>${swatches('skin', SKINS, L.skin)}<label>Frisyr</label>${HAIR_GROUPS.map(([g, ks]) => `<div class="hgrp">${g}</div>${chips('hair', ks.map(k => HAIRS.find(h => h[0] === k)).filter(Boolean), L.hair)}`).join('')}<label>Hårfärg</label>${swatches('hc', HAIRC, L.hc)}<label>Ögon</label>${swatches('eye', EYEC, L.eye)}<label>Skägg</label>${chips('beard', BEARDS, L.beard || '')}
-  ${full ? `<label>Kläder</label>${chips('outfit', OUTFITS, L.outfit)}<label>Överdel</label>${swatches('oc', CLOTHC, L.oc)}<label>Byxor</label>${swatches('pc', CLOTHC, L.pc ?? 8)}<label>Kroppsform</label>${chips('body', BODIES, L.body)}` : ''}
-  <label>Detaljer</label><div class="chips" data-k="x"><button data-t="glasses" class="${L.glasses ? 'on' : ''}">👓 Glasögon</button><button data-t="lash" class="${L.lash ? 'on' : ''}">✨ Fransar</button></div>`;
+  const f = full ? LOOKV.fit : 'vardag', F = f === 'vardag' ? L : ((L.fits && L.fits[f]) || {});
+  const outs = (FIT_OUTFITS[f] || FIT_OUTFITS.vardag).map(k => OUTFITS.find(o => o[0] === k)).filter(Boolean);
+  const tog = (k, n) => `<button data-t="${k}" class="${L[k] ? 'on' : ''}">${n}</button>`;
+  return `<div class="lookbox" data-full="${full ? 1 : 0}">
+  <div class="lktop"><button class="ghost" data-lk="rnd">🎲 Slumpa utseende</button><span class="locks" title="Låsta delar ändras inte när du slumpar">🔒 ${[['har', 'Hår'], ['ansikte', 'Ansikte'], ['klader', 'Kläder'], ['acc', 'Accessoarer']].map(([k, n]) => `<button data-lock="${k}" class="${LOOKV.lock[k] ? 'on' : ''}">${n}</button>`).join('')}</span><span class="rot"><button data-rot="-1" title="Vrid åt vänster">↺</button><button data-rot="1" title="Vrid åt höger">↻</button></span></div>
+  ${full ? `<label>Färdiga stilar</label><div class="chips" data-lk="preset">${Object.entries(LOOK_PRESETS).map(([k, P]) => `<button data-v="${k}">${P.n}</button>`).join('')}</div>` : ''}
+  <details open><summary>Ansikte och hår</summary>
+  <label>Hudton</label>${swatches('skin', SKINS, L.skin)}<label>Frisyr</label>${HAIR_GROUPS.map(([g, ks]) => `<div class="hgrp">${g}</div>${chips('hair', ks.map(k => HAIRS.find(h => h[0] === k)).filter(Boolean), L.hair)}`).join('')}<label>Hårfärg</label>${swatches('hc', HAIRC, L.hc)}<label>Ögon</label>${swatches('eye', EYEC, L.eye)}<label>Skägg</label>${chips('beard', BEARDS, L.beard || '')}
+  <label>Smink</label>${chips('makeup', MAKEUPS, L.makeup || '')}
+  <label>Detaljer</label><div class="chips" data-k="x">${tog('lash', '✨ Fransar')}${tog('freckles', '🟤 Fräknar')}${tog('mole', '• Födelsemärke')}${tog('gray', '🩶 Grå slingor')}</div></details>
+  ${full ? `<details open><summary>Kläder</summary>
+  <label>Klädsats</label><div class="chips fits" data-lk="fit">${FIT_CATS.map(([k, n, e]) => `<button data-v="${k}" class="${k === f ? 'on' : ''}">${e} ${n}</button>`).join('')}</div>
+  <p class="sub lkhint">${f === 'vardag' ? 'Vardagskläderna. Ute i kyla tar simmen på sig ytterkläder av sig själv.' : `Kläderna tas på automatiskt ${{ sov: 'när det är dags att sova', trana: 'vid träning', fest: 'på fester och kalas', bad: 'i plaskpoolen' }[f]}.`}</p>
+  <label>Plagg</label>${chips('outfit', outs, F.outfit)}<label>Överdel</label>${swatches('oc', CLOTHC, F.oc ?? 0)}<label>Byxor / kjol</label>${swatches('pc', CLOTHC, F.pc ?? 8)}
+  ${f === 'vardag' ? `<label>Ytterkläder</label>${swatches('cc', CLOTHC, L.cc ?? 5)}<label>Kroppsform</label>${chips('body', BODIES, L.body)}` : ''}</details>` : ''}
+  <details open><summary>Accessoarer</summary>
+  <label>Huvudbonad</label>${chips('hat', HATS, L.hat || '')}${L.hat ? swatches('hatc', CLOTHC, L.hatc ?? 4) : ''}
+  <label>Glasögon</label>${chips('glasses', GLASSES, +L.glasses || 0)}
+  <label>Smycken</label>${chips('jewel', JEWELS, L.jewel || '')}
+  ${full ? `<label>Tatuering <small>(syns på armen med korta ärmar)</small></label>${chips('tattoo', TATTOOS, L.tattoo || '')}` : ''}</details></div>`;
 }
-function wireLook(L, draw) {
-  $$('.sw[data-k] button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; L[k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
-  $$('.chips[data-k] button').forEach(b => b.onclick = () => {
+function wireLook(L, draw, meta = {}) {
+  const box = document.querySelector('.lookbox'); if (!box) return;
+  const rerender = () => { const full = box.dataset.full === '1'; const y = box.closest('.modal, .cas-r, .opts'); const st = y ? y.scrollTop : 0; box.outerHTML = lookControls(L, full); if (y) y.scrollTop = st; wireLook(L, draw, meta); draw(); };
+  const set = (k, v) => {
+    if (['outfit', 'oc', 'pc'].includes(k) && LOOKV.fit !== 'vardag') { L.fits = L.fits || {}; L.fits[LOOKV.fit] = { ...(L.fits[LOOKV.fit] || {}), [k]: v }; }
+    else L[k] = v;
+    if (k === 'hair') L.gene = { ...(L.gene || {}), curl: ['lockar', 'lockigt', 'afro', 'dreads'].includes(v) ? 1 : 0 };
+    if (k === 'hc' && (v <= 5 || (v >= 12 && v <= 15))) L.gene = { ...(L.gene || {}), hc: v };
+  };
+  box.querySelectorAll('.sw[data-k] button').forEach(b => b.onclick = () => { set(b.parentNode.dataset.k, +b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  box.querySelectorAll('.chips[data-k] button').forEach(b => b.onclick = () => {
     const k = b.parentNode.dataset.k;
     if (k === 'x') { const t = b.dataset.t; L[t] = L[t] ? 0 : 1; b.classList.toggle('on', !!L[t]); draw(); return; }
-    if (!(k in L) && !['hair', 'outfit', 'body', 'beard'].includes(k)) return;
-    L[k] = b.dataset.v; (k === 'hair' ? document.querySelectorAll('.chips[data-k="hair"] button') : b.parentNode.querySelectorAll('button')).forEach(x => x.classList.toggle('on', x === b)); draw();
+    let v = b.dataset.v; if (k === 'glasses') v = +v;
+    set(k, v);
+    if (k === 'hat') { rerender(); return; }
+    (k === 'hair' ? box.querySelectorAll('.chips[data-k="hair"] button') : b.parentNode.querySelectorAll('button')).forEach(x => x.classList.toggle('on', x === b)); draw();
+  });
+  box.querySelectorAll('[data-lk="fit"] button').forEach(b => b.onclick = () => { LOOKV.fit = b.dataset.v; rerender(); });
+  box.querySelectorAll('[data-rot]').forEach(b => b.onclick = () => { LOOKV.dir = (LOOKV.dir + +b.dataset.rot + 4) % 4; draw(); });
+  box.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { const k = b.dataset.lock; LOOKV.lock[k] = !LOOKV.lock[k]; b.classList.toggle('on', LOOKV.lock[k]); });
+  const g = () => meta.g || 'k', stg = () => meta.stage || 'ung';
+  const rb = box.querySelector('[data-lk="rnd"]'); if (rb) rb.onclick = () => {
+    const N = randomLook(g(), stg()), keep = new Set(Object.entries(LOOK_LOCKS).filter(([k]) => LOOKV.lock[k]).flatMap(([, ks]) => ks));
+    for (const k of Object.keys(N)) if (!keep.has(k)) L[k] = N[k];
+    sfx('click'); rerender();
+  };
+  box.querySelectorAll('[data-lk="preset"] button').forEach(b => b.onclick = () => {
+    const P = LOOK_PRESETS[b.dataset.v], o = P[g() === 'm' ? 'm' : 'k'], kid = ['barn', 'tonaring'].includes(stg());
+    for (const [k, v] of Object.entries(o)) { if (LOOK_LOCKS.har.includes(k) && LOOKV.lock.har) continue; if (kid && (k === 'tattoo' || k === 'makeup' || k === 'beard')) continue; L[k] = v; }
+    if (!L.hat) L.hatc = L.hatc ?? 4; LOOKV.fit = 'vardag'; sfx('click'); rerender();
   });
 }
 function nameBaby(b) {
@@ -293,9 +345,9 @@ function showCreate(keepHouse) {
         <div class="row end"><button id="cgo" class="primary big">🏡 Flytta in!</button></div>
       </div></div>`;
     $$('.mem .rp').forEach(el => el.appendChild(portrait({ ...fam.members[+el.dataset.mi], sur: fam.sur }, 30)));
-    const draw = () => { const pv = $('#cprev'); pv.innerHTML = ''; pv.appendChild(portrait({ ...m, sur: fam.sur }, 170, true)); };
+    const draw = () => { const pv = $('#cprev'); pv.innerHTML = ''; pv.appendChild(portrait({ ...m, sur: fam.sur, _cas: 1 }, 170, true)); };
     draw();
-    wireLook(m.look, draw);
+    wireLook(m.look, draw, { g: m.g, stage: m.stage });
     $('#csur').oninput = e => fam.sur = e.target.value;
     $('#cname').oninput = e => { m.name = e.target.value; };
     $('#cname').onchange = () => render();

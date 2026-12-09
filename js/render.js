@@ -600,12 +600,12 @@ function simPrim(s, list) {
   const S = STAGES[s.stage].s;
   let z0 = 0;
   if (s.pose === 'sit') z0 = 20; else if (s.pose === 'lie') z0 = s.stage === 'bebis' ? 13 : 16; else if (s.pose === 'bath') z0 = 6; else if (s.pose === 'run') z0 = 7; else if (s.pose === 'tramp') z0 = 12;
-  const r = .15, [sx, sy] = iso(s.x, s.y, z0);
+  const r = .15, [sx, sy] = iso(s.x + (s.gx || 0), s.y + (s.gy || 0), z0);
   const hgt = s.pose === 'lie' ? 16 : 64 * S;
   list.push({ x0: s.x - r, x1: s.x + r, y0: s.y - r, y1: s.y + r, z0, z1: z0 + hgt, sim: s, ref: { k: 'sim', id: s.id },
     seat: s.pose === 'sit' && s.cur && s.cur.obj != null ? s.cur.obj : null,
     sb: s.pose === 'lie' ? [sx - 34, sy - 26, sx + 34, sy + 16] : [sx - 18 * S, sy - 72 * S, sx + 18 * S, sy + (s.pose === 'sit' ? 22 : 4)],
-    draw: c => drawSim(c, s, sx, sy, S * (s.stage === 'bebis' ? 1.1 : 1)) });
+    draw: c => { drawSim(c, s, sx, sy, S * (s.stage === 'bebis' ? 1.1 : 1)); if (G.weather === 'regn' && s.stage !== 'bebis' && !['sit', 'lie', 'bath', 'tramp'].includes(s.pose) && isOutdoors(s) && (!s.anim || s.anim === 'walk' || s.anim === 'talk' || s.anim === 'wave')) umbrella(c, s.x + (s.gx || 0), s.y + (s.gy || 0), CLOTHC[(s.look.cc ?? 5) % CLOTHC.length], 64 * S + 6); } });
 }
 function foodPrims(list) {
   for (const f of G.food) {
@@ -875,7 +875,12 @@ function drawWeather(c, rdt) {
 
 // ---- trä- och sjukvårdsfritt: figurritning ------------------------------------------------------------
 function drawSim(c, s, x, y, S) {
-  const L = s.look, skin = SKINS[L.skin % SKINS.length], hair = HAIRC[L.hc % HAIRC.length], cloth = CLOTHC[L.oc % CLOTHC.length], pants = CLOTHC[(L.pc ?? 8) % CLOTHC.length];
+  const L = wornLook(s), skin = SKINS[L.skin % SKINS.length], hair = HAIRC[L.hc % HAIRC.length], cloth = CLOTHC[L.oc % CLOTHC.length], pants = CLOTHC[(L.pc ?? 8) % CLOTHC.length];
+  const OF = L.outfit, coatC = CLOTHC[(L.cc ?? 5) % CLOTHC.length], swimwear = OF === 'baddrakt' || OF === 'bikini' || OF === 'badbyxor';
+  const shorts = !!L.shorts || OF === 'trana' || OF === 'badbyxor', shC = OF === 'badbyxor' ? cloth : pants;
+  const shoeC = swimwear ? skin : OF === 'trana' || OF === 'overall_tr' ? '#f4f1ea' : OF === 'pyjamas' || OF === 'nattlinne' ? shade(cloth, .3) : OF === 'smoking' || OF === 'festklanning' ? '#1d1d24' : '#3b3b48';
+  const sleeve = L.coat ? 'long' : NO_SLEEVE.has(OF) ? 'none' : SHORT_SLEEVE.has(OF) ? 'short' : 'long', slC = L.coat ? coatC : cloth;
+  const LH = L.hat && HAT_FLAT[L.hair] ? { ...L, hair: HAT_FLAT[L.hair] } : L;
   const t = R.time + s.id * .37;
   // riktning på skärmen
   const sdx = s.dir[0] - s.dir[1], sdy = s.dir[0] + s.dir[1];
@@ -908,45 +913,47 @@ function drawSim(c, s, x, y, S) {
   const elder = s.stage === 'aldre';
   // huvudets mått + hår som hänger bakom kroppen (framifrån)
   const hy = shoulderY - 12 + (elder ? 1 : 0), hr = s.stage === 'barn' ? 13 : 12;
-  hairDraw(c, L, hy, hr, hair, back, 'bak', S, 1.6 / S);
+  const sway = walk ? Math.sin(t * sp) * .07 : anim === 'dance' || anim === 'jump' || anim === 'splash' ? Math.sin(t * 6) * .13 : Math.sin(t * 1.1) * .015;
+  hairDraw(c, LH, hy, hr, hair, back, 'bak', S, 1.6 / S, sway);
   // ben
   if (pose !== 'bath') {
-    const legC = L.outfit === 'overall' ? cloth : L.outfit === 'klanning' || L.outfit === 'kjol' ? skin : pants;
+    const legC = OF === 'overall' || OF === 'pyjamas' ? cloth : SKIN_LEGS.has(OF) || shorts ? skin : pants, tc = shorts ? shC : legC;
     if (sit && pose === 'swing') {
-      rr(-bodyW / 2 + 1, hipY - 3, 7, 8, 3, legC); rr(bodyW / 2 - 8, hipY - 3, 7, 8, 3, legC);
+      rr(-bodyW / 2 + 1, hipY - 3, 7, 8, 3, tc); rr(bodyW / 2 - 8, hipY - 3, 7, 8, 3, tc);
       rr(-bodyW / 2 + 1, hipY + 2, 6.5, 10, 3, legC); rr(bodyW / 2 - 7.5, hipY + 2, 6.5, 10, 3, legC);
-      rr(-bodyW / 2, hipY + 10, 8.5, 4.5, 2.2, '#3b3b48'); rr(bodyW / 2 - 8.5, hipY + 10, 8.5, 4.5, 2.2, '#3b3b48');
+      rr(-bodyW / 2, hipY + 10, 8.5, 4.5, 2.2, shoeC); rr(bodyW / 2 - 8.5, hipY + 10, 8.5, 4.5, 2.2, shoeC);
     } else if (sit) {
       // sittande: låren pekar framåt (åt +x efter spegling), underbenen hänger ner mot golvet
       const floor0 = Math.min(20 / S - 1, hipY + 21), knee = bodyW / 2 + 5, dy0 = back ? -3 : 3;
       for (const [k, ox] of [[0, -3.5], [1, 3.5]]) {
         const ped = anim === 'bike' ? Math.sin(t * 8 + k * Math.PI) * 3 : 0, dy = dy0 - Math.max(0, ped), floor = floor0 - ped;
-        const lc = k === 0 ? shade(legC, -.12) : legC, sx0 = ox * .35, yo = (k === 0 ? -1.5 : 1.5) * (back ? -1 : 1);
+        const lc = k === 0 ? shade(tc, -.12) : tc, lcb = k === 0 ? shade(legC, -.12) : legC, sx0 = ox * .35, yo = (k === 0 ? -1.5 : 1.5) * (back ? -1 : 1);
         c.save(); c.translate(sx0, yo);
         // lår
         c.beginPath(); c.moveTo(-4, hipY - 3.2); c.lineTo(knee, hipY - 3.2 + dy); c.lineTo(knee, hipY + 3.4 + dy); c.lineTo(-4, hipY + 3.4); c.closePath(); c.fillStyle = lc; c.fill(); out();
         c.beginPath(); c.arc(knee, hipY + dy + .1, 3.4, -Math.PI / 2, Math.PI / 2); c.fillStyle = lc; c.fill(); out();
         // underben och sko
-        rr(knee - 3.6, hipY + dy, 6.4, floor - hipY - dy - 3, 3, lc);
-        rr(knee - 4, floor - 4.5, 9.5, 4.5, 2.2, '#3b3b48');
+        rr(knee - 3.6, hipY + dy, 6.4, floor - hipY - dy - 3, 3, lcb); if (shorts) { c.beginPath(); c.arc(knee, hipY + dy + .1, 3.4, -Math.PI / 2, Math.PI / 2); c.fillStyle = lc; c.fill(); out(); }
+        rr(knee - 4, floor - 4.5, 9.5, 4.5, 2.2, shoeC);
         c.restore();
       }
     } else {
       for (const side of [-1, 1]) {
         const ph = side * sw; const lift = Math.max(0, ph) * 3;
         c.save(); c.translate(side * 4.2, hipY);
-        rr(-3.2, 0, 6.4, -hipY - 1 - lift, 3, legC);
-        rr(-4 + ph * 1.5, -hipY - 4 - lift, 8.5, 4.5, 2.2, '#3b3b48');
+        rr(-3.2, 0, 6.4, -hipY - 1 - lift, 3, legC); if (shorts) rr(-3.5, -1, 7, 8.5, 3, shC);
+        rr(-4 + ph * 1.5, -hipY - 4 - lift, 8.5, 4.5, 2.2, shoeC);
         c.restore();
       }
     }
   }
   // kropp
-  const bTop = shoulderY, bH = hipY - shoulderY + (L.outfit === 'klanning' && !sit ? 8 : 3);
+  const dressy = OF === 'klanning' || OF === 'nattlinne', bTop = shoulderY, bH = hipY - shoulderY + (dressy && !sit ? 8 : 3);
   c.beginPath();
-  if (L.outfit === 'klanning') { c.moveTo(-bodyW / 2 + 2, bTop); c.lineTo(bodyW / 2 - 2, bTop); c.lineTo(bodyW / 2 + 4, bTop + bH); c.lineTo(-bodyW / 2 - 4, bTop + bH); c.closePath(); }
+  if (OF === 'festklanning') { const gb = sit ? hipY + 8 : -2.5; c.moveTo(-bodyW / 2 + 2, bTop); c.lineTo(bodyW / 2 - 2, bTop); c.quadraticCurveTo(bodyW / 2 - 1, hipY - 3, bodyW / 2 + 6, gb); c.quadraticCurveTo(0, gb + 2.5, -bodyW / 2 - 6, gb); c.quadraticCurveTo(-bodyW / 2 + 1, hipY - 3, -bodyW / 2 + 2, bTop); c.closePath(); }
+  else if (dressy) { c.moveTo(-bodyW / 2 + 2, bTop); c.lineTo(bodyW / 2 - 2, bTop); c.lineTo(bodyW / 2 + 4, bTop + bH); c.lineTo(-bodyW / 2 - 4, bTop + bH); c.closePath(); }
   else c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6);
-  c.fillStyle = cloth; c.fill(); out();
+  c.fillStyle = OF === 'badbyxor' || OF === 'bikini' ? skin : cloth; c.fill(); out();
   // ränderna syns även bakifrån (annars ser tröjan ut som bar hud)
   if (L.outfit === 'randig') { c.save(); c.beginPath(); c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6); c.clip(); c.fillStyle = 'rgba(255,255,255,.6)'; for (let yy = bTop + 3; yy < hipY + 3; yy += 5) c.fillRect(-bodyW, yy, bodyW * 2, 2.2); c.restore(); }
   if (L.outfit === 'kjol') { c.beginPath(); c.moveTo(-bodyW / 2 + .5, hipY - 4); c.lineTo(bodyW / 2 - .5, hipY - 4); c.lineTo(bodyW / 2 + 4, hipY + (sit ? 4 : 7)); c.quadraticCurveTo(0, hipY + (sit ? 6 : 9), -bodyW / 2 - 4, hipY + (sit ? 4 : 7)); c.closePath(); c.fillStyle = pants; c.fill(); out(); c.strokeStyle = shade(pants, -.2); c.lineWidth = .9; c.beginPath(); for (const xx of [-4, 0, 4]) { c.moveTo(xx * .8, hipY - 3); c.lineTo(xx * 1.3, hipY + 6); } c.stroke(); }
@@ -962,13 +969,16 @@ function drawSim(c, s, x, y, S) {
     if (L.outfit === 'overall') { c.fillStyle = shade(cloth, .25); c.fillRect(-bodyW / 2 + 2, bTop + 1, bodyW - 4, 6); c.fillStyle = '#f6d04d'; c.beginPath(); c.arc(-4, bTop + 8, 1.5, 0, 7); c.arc(4, bTop + 8, 1.5, 0, 7); c.fill(); }
     if (L.outfit === 'tshirt') { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(0, bTop + 8, 3, 0, 7); c.fill(); }
   }
+  outfitDeco(c, L, OF, cloth, pants, skin, bodyW, bTop, bH, hipY, sit, back, S, t);
   // armar
   const arm = (side, ang, len = 15) => {
     c.save(); c.translate(side * (bodyW / 2 - 1), shoulderY + 3); c.rotate(ang * side);
-    const shortS = ['tshirt', 'klanning', 'kjol', 'linne'].includes(L.outfit);
-    rr(-3, -2, 6, len, 3, shortS ? skin : cloth);
-    if (shortS && L.outfit !== 'linne') rr(-3.2, -2.5, 6.4, 6, 3, cloth);
-    if (L.outfit === 'skjorta' || L.outfit === 'stickad') { c.fillStyle = shade(cloth, L.outfit === 'skjorta' ? .3 : -.15); c.fillRect(-3, len - 5.5, 6, 2); }
+    rr(-3, -2, 6, len, 3, sleeve === 'long' ? slC : skin);
+    if (sleeve === 'short') rr(-3.2, -2.5, 6.4, 6, 3, cloth);
+    if (sleeve !== 'long' && side === 1) tattooDraw(c, L, len);
+    if (L.coat) { c.fillStyle = shade(coatC, -.18); c.fillRect(-3, len - 5.5, 6, 2.2); }
+    else if (OF === 'skjorta' || OF === 'stickad' || OF === 'pyjamas' || OF === 'smoking') { c.fillStyle = OF === 'smoking' ? '#fff' : shade(cloth, OF === 'skjorta' ? .3 : -.15); c.fillRect(-3, len - 5.5, 6, 2); }
+    else if (OF === 'overall_tr') { c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(1, -1, 1.2, len - 4); }
     c.beginPath(); c.arc(0, len - 1, 3.4, 0, 7); c.fillStyle = skin; c.fill(); out();
     c.restore();
   };
@@ -991,7 +1001,13 @@ function drawSim(c, s, x, y, S) {
   if (anim === 'cue') { aL = -1.2; aR = -.9 + Math.sin(t * 2.5) * .25; }
   if (pose === 'run') { aL = -.2 + sw * .9; aR = -.2 - sw * .9; }
   if (pose === 'swing') { aL = -2.8; aR = -2.8; }
-  arm(-1, aL); if (!back) { } arm(1, aR);
+  if (anim === 'hug' || anim === 'kiss') { aL = .95 + Math.sin(t * 3) * .05; aR = -1.35; }
+  if (anim === 'hi5') { aR = -2.85; aL = .15; }
+  if (anim === 'armkrok') { aR = -.75; aL = .12; }
+  if (anim === 'splash') { aL = -1.6 + Math.sin(t * 7) * .9; aR = -1.6 - Math.sin(t * 7) * .9; }
+  arm(-1, aL); arm(1, aR);
+  if (L.scarf) scarfDraw(c, L, bodyW, bTop, back, S);
+  necklaceDraw(c, L, bTop, back);
   // föremål i händerna
   if (!back) {
     if (s.carry && ['plate', 'pizza'].includes(s.carry.k)) { c.beginPath(); c.ellipse(0, shoulderY + 12, 9, 3.5, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); out(); c.fillStyle = s.carry.pizza ? '#f2a541' : '#e98a3f'; c.beginPath(); c.ellipse(0, shoulderY + 10.5, 6, 2.4, 0, 0, 7); c.fill(); }
@@ -1009,38 +1025,12 @@ function drawSim(c, s, x, y, S) {
   // huvud
   c.beginPath(); c.ellipse(-hr + 1, hy + 1, 3, 3.6, 0, 0, 7); c.ellipse(hr - 1, hy + 1, 3, 3.6, 0, 0, 7); c.fillStyle = skin; c.fill(); out();
   c.beginPath(); c.arc(0, hy, hr, 0, 7); c.fillStyle = skin; c.fill(); out();
-  // ansikte
-  if (!back) {
-    const emo = s.emo, sleep = s.pose === 'lie' && s.anim === 'sleep', blink = sleep || (Math.sin(t * 1.3) > .985);
-    const ex = 4.6, ey = hy + 1, lookX = 1.2;
-    if (blink) { c.strokeStyle = OUT; c.lineWidth = 1.5; c.beginPath(); c.arc(-ex + lookX, ey, 2.4, .2, Math.PI - .2); c.moveTo(ex + lookX + 2.4, ey); c.arc(ex + lookX, ey, 2.4, .2, Math.PI - .2); c.stroke(); }
-    else {
-      for (const sx of [-ex, ex]) { c.beginPath(); c.ellipse(sx + lookX, ey, 2.9, 3.6, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); c.beginPath(); c.arc(sx + lookX + .7, ey + .4, 2.1, 0, 7); c.fillStyle = EYEC[L.eye % EYEC.length]; c.fill(); c.beginPath(); c.arc(sx + lookX + 1.3, ey - .4, .8, 0, 7); c.fillStyle = '#fff'; c.fill(); }
-      if (L.lash) { c.strokeStyle = OUT; c.lineWidth = 1.1; c.beginPath(); for (const sx of [-ex, ex]) { c.moveTo(sx + lookX + 2.6, ey - 2.6); c.lineTo(sx + lookX + 4, ey - 3.8); } c.stroke(); }
-    }
-    // kinder
-    if (['flortig', 'generad', 'strålande'].includes(emo) || s.stage === 'barn') { c.fillStyle = 'rgba(255,120,140,.45)'; c.beginPath(); c.ellipse(-ex - 1, ey + 4.5, 2.6, 1.6, 0, 0, 7); c.ellipse(ex + 3, ey + 4.5, 2.6, 1.6, 0, 0, 7); c.fill(); }
-    if (s.stage !== 'barn') beardDraw(c, L, hy, hr, hair, lookX, 1.6 / S, false);
-    // mun
-    c.strokeStyle = OUT; c.lineWidth = 1.5; c.beginPath();
-    const my = hy + 7, mx = lookX;
-    if (anim === 'talk' && Math.sin(t * 14) > 0 || anim === 'eat' && Math.sin(t * 3) > .3) { c.ellipse(mx, my, 2.2, 1.8, 0, 0, 7); c.fillStyle = '#8a2b3a'; c.fill(); c.stroke(); }
-    else if (['glad', 'strålande', 'flortig', 'energisk', 'inspirerad'].includes(emo)) { c.arc(mx, my - 1.5, 3.2, .3, Math.PI - .3); c.stroke(); if (emo === 'strålande') { c.fillStyle = '#fff'; c.fill(); } }
-    else if (['ledsen', 'arg', 'obekvam', 'trott'].includes(emo)) { c.arc(mx, my + 2.5, 3, Math.PI + .5, -.5); c.stroke(); }
-    else if (emo === 'generad' || emo === 'spand') { c.moveTo(mx - 3, my); c.quadraticCurveTo(mx - 1.5, my - 1.5, mx, my); c.quadraticCurveTo(mx + 1.5, my + 1.5, mx + 3, my); c.stroke(); }
-    else { c.moveTo(mx - 2.4, my); c.lineTo(mx + 2.4, my); c.stroke(); }
-    if (s.stage !== 'barn') beardDraw(c, L, hy, hr, hair, lookX, 1.6 / S, true);
-    if (L.glasses) { c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.arc(-ex + lookX, ey, 3.8, 0, 7); c.moveTo(ex + lookX + 3.8, ey); c.arc(ex + lookX, ey, 3.8, 0, 7); c.moveTo(-ex + lookX + 3.8, ey); c.lineTo(ex + lookX - 3.8, ey); c.stroke(); }
-    if (elder) { c.strokeStyle = 'rgba(59,47,74,.35)'; c.lineWidth = .8; c.beginPath(); c.moveTo(-ex - 5, ey + 1); c.lineTo(-ex - 3.5, ey + 2.5); c.moveTo(ex + 6, ey + 1); c.lineTo(ex + 4.5, ey + 2.5); c.stroke(); }
-  }
+  if (!back) faceDraw(c, s, L, hy, hr, hair, S, anim, t, elder);
   // hår framför
-  hairDraw(c, L, hy, hr, hair, back, 'fram', S, 1.6 / S);
-  if (!back) { // ögonbryn ovanpå luggen
-    const emo = s.emo, ex = 4.6, ey = hy + 1, lookX = 1.2;
-    c.strokeStyle = shade(hair, -.2); c.lineWidth = 1.6;
-    const brow = { arg: [.35, 0], ledsen: [-.35, 0], spand: [-.2, 0], generad: [-.25, 0], flortig: [.15, -1] }[emo] || [0, 0];
-    c.beginPath(); c.moveTo(-ex + lookX - 2.6, ey - 5.2 - brow[0] * 3); c.lineTo(-ex + lookX + 2.4, ey - 5.2 + brow[0] * 3 + brow[1]); c.moveTo(ex + lookX - 2.4, ey - 5.2 + brow[0] * 3 + brow[1]); c.lineTo(ex + lookX + 2.6, ey - 5.2 - brow[0] * 3); c.stroke();
-  }
+  hairDraw(c, LH, hy, hr, hair, back, 'fram', S, 1.6 / S, sway);
+  if (!back) browDraw(c, s, L, hy, hair);
+  hatDraw(c, L, hy, hr, back, 1.6 / S, t);
+  jewelDraw(c, L, hy, hr, back, 1.6 / S);
   if (anim === 'shower' || pose === 'bath') { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(-10 + i * 5, hy - hr + 2 + (i % 2) * 2, 3.5, 0, 7); c.fill(); } }
   if (pose === 'lie' && s.stage !== 'bebis') { // täcke
     c.fillStyle = s.cur && objById(s.cur.obj) ? (OBJ[objById(s.cur.obj).t].cols[(objById(s.cur.obj).c || 0) % 4] || '#7aa6e0') : '#7aa6e0';
@@ -1066,7 +1056,7 @@ function portrait(s, size = 56, full = false) {
   const cv = document.createElement('canvas'); const dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = size * dpr; cv.height = size * dpr; cv.style.width = cv.style.height = size + 'px';
   const c = cv.getContext('2d'); c.scale(dpr, dpr); c.lineJoin = c.lineCap = 'round';
-  const fake = { ...s, pose: 'stand', anim: null, dir: [1, 1], carry: null, bub: null, crying: false, sleepUntil: 0, emo: s.emo || 'glad' };
+  const fake = { ...s, pose: 'stand', anim: null, dir: s._cas ? LOOK_DIRS[LOOKV.dir] : [1, 1], carry: null, bub: null, crying: false, sleepUntil: 0, emo: s.emo || 'glad', _ui: 1, _fit: s._cas ? LOOKV.fit : null, gx: 0, gy: 0 };
   const old = R.time; R.time = 0;
   if (s.stage === 'bebis') { const S = full ? size / 40 : size / 30; drawSim(c, fake, size / 2, size * .5 + 18 * S, S); }
   else if (full) { const st = STAGES[s.stage || 'ung'].s, S = size / 80; drawSim(c, fake, size / 2, size * .5 + 34 * S * st, S * st); }

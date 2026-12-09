@@ -434,3 +434,6 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 
 .hgrp{font-size:11px;font-weight:700;opacity:.6;margin:4px 0 2px;text-transform:uppercase;letter-spacing:.04em}
 .dress .prev{position:sticky;top:0;align-self:flex-start;z-index:2;box-shadow:0 4px 12px rgba(40,30,60,.12)}
+.lookbox details{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px}.lookbox summary{cursor:pointer;font-weight:800;padding:4px 0;list-style:none}.lookbox summary::before{content:'▾ ';opacity:.6}.lookbox details:not([open]) summary::before{content:'▸ '}
+.lktop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}.lktop .locks,.lktop .rot{display:flex;gap:4px;align-items:center;font-size:12px}.lktop .locks button,.lktop .rot button{padding:3px 8px;border-radius:10px;border:2px solid var(--line);background:#fff;font:inherit;font-size:12px;cursor:pointer}.lktop .locks button.on{background:#ffe9a8}.lktop .rot{margin-left:auto}
+.lkhint{margin:2px 0 4px;font-size:12px}

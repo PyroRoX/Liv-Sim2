@@ -11,7 +11,7 @@ const BEARDS = [['', 'Inget'], ['stubb', 'Skäggstubb'], ['mustasch', 'Mustasch'
 // frisyrer som har en del bakom huvudet
 const HAIR_BACK = new Set(['lang', 'lockigt', 'page', 'vagigt', 'afro', 'dreads', 'hast', 'hogsvans', 'tofsar', 'flator', 'sjal', 'bullar']);
 
-function hairDraw(c, L, cy, r, hair, back, layer, S, outW) {
+function hairDraw(c, L, cy, r, hair, back, layer, S, outW, sw = 0) {
   const st = L.hair || 'kort', dk = shade(hair, -.22), dk2 = shade(hair, -.38), lt = shade(hair, .28);
   const T = cy - r, PI = Math.PI;
   const P = () => new Path2D();
@@ -49,12 +49,14 @@ function hairDraw(c, L, cy, r, hair, back, layer, S, outW) {
   const bun = (x, y, rad) => { const p = P(); p.arc(x, y, rad, 0, 7); fill(p); c.save(); c.clip(p); c.strokeStyle = dk; c.lineWidth = .9; c.beginPath(); c.arc(x + rad * .5, y + rad * .3, rad * .8, PI * 1.05, PI * 1.6); c.moveTo(x - rad * .7, y + rad * .1); c.arc(x - rad * .1, y + rad * .6, rad * .7, PI * 1.1, PI * 1.75); c.stroke(); c.strokeStyle = lt; c.globalAlpha = .7; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, rad - 1.6, PI * 1.15, PI * 1.45); c.stroke(); c.restore(); };
   const tie = (x, y, ang = 0) => { c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.roundRect(-2.6, -1.4, 5.2, 2.8, 1.2); c.fillStyle = '#e2553f'; c.fill(); c.strokeStyle = OUT; c.lineWidth = lw * .8; c.stroke(); c.restore(); };
   const braid = (pts, w) => { // kedja av flätsegment längs punkter
+    c.save(); if (sw) { c.translate(pts[0][0], pts[0][1]); c.rotate(sw * 1.4); c.translate(-pts[0][0], -pts[0][1]); }
     for (let i = 0; i < pts.length; i++) {
       const [x, y] = pts[i], [nx, ny] = pts[Math.min(pts.length - 1, i + 1)], [px, py] = pts[Math.max(0, i - 1)], ang = Math.atan2(ny - py, nx - px) - PI / 2;
       const p = P(); p.ellipse(x, y, w * (1 - i / pts.length * .35), 3.3, ang, 0, 7); fill(p);
       c.strokeStyle = dk; c.lineWidth = .8; c.beginPath(); c.moveTo(x - w * .5, y - 1); c.lineTo(x + w * .2, y + 1.2); c.stroke();
     }
     const [ex, ey] = pts[pts.length - 1]; tie(ex, ey + 2.5); const p = P(); p.moveTo(ex - 2, ey + 3.5); p.lineTo(ex, ey + 8); p.lineTo(ex + 2, ey + 3.5); p.closePath(); fill(p);
+    c.restore();
   };
   // långt hår bakom: en form från huvudets topp ner till yb
   const longBack = (w, yb, wave = 0, curly = false) => {
@@ -74,6 +76,7 @@ function hairDraw(c, L, cy, r, hair, back, layer, S, outW) {
   // ----- bakre lagret (bara framifrån) -----
   if (layer === 'bak') {
     if (back) return;
+    c.save(); if (sw) { c.translate(0, cy - 4); c.rotate(sw); c.translate(0, -(cy - 4)); }
     switch (st) {
       case 'lang': longBack(2, 24); break;
       case 'lockigt': { const p = longBack(4, 22, 0, true); curlTex(p, 18, .7); break; }
@@ -88,7 +91,7 @@ function hairDraw(c, L, cy, r, hair, back, layer, S, outW) {
       case 'flator': break;
       case 'sjal': { const p = P(); p.moveTo(-r - 3, cy - 2); p.quadraticCurveTo(-r - 6, cy + 14, -r - 8, cy + 20); p.lineTo(r + 8, cy + 20); p.quadraticCurveTo(r + 6, cy + 14, r + 3, cy - 2); p.closePath(); fill(p, dk); break; }
     }
-    return;
+    c.restore(); return;
   }
   // ----- främre lagret -----
   let p;
@@ -194,8 +197,8 @@ function hairDraw(c, L, cy, r, hair, back, layer, S, outW) {
       // bakåtkammat med liten lugg
       if (back) {
         p = capBack(1.5, 4); fill(p); sheen(p);
-        if (st === 'hast') { tie(0, cy + 1); const q = P(); q.moveTo(-3, cy + 2); q.quadraticCurveTo(-6, cy + 12, -1, cy + 19); q.quadraticCurveTo(1, cy + 20, 3, cy + 18); q.quadraticCurveTo(5, cy + 10, 3, cy + 2); q.closePath(); fill(q); strands([[0, cy + 3, -2, cy + 11, 0, cy + 18]]); tie(0, cy + 2); }
-        if (st === 'hogsvans') { const q = P(); q.moveTo(-3, cy - 7); q.quadraticCurveTo(-7, cy + 6, -1, cy + 13); q.quadraticCurveTo(2, cy + 14, 3, cy + 11); q.quadraticCurveTo(5, cy, 3, cy - 7); q.closePath(); fill(q); strands([[0, cy - 5, -2, cy + 4, 0, cy + 12]]); tie(0, cy - 7); }
+        if (st === 'hast') { c.save(); if (sw) { c.translate(0, cy + 2); c.rotate(sw * 1.6); c.translate(0, -(cy + 2)); } const q = P(); q.moveTo(-3, cy + 2); q.quadraticCurveTo(-6, cy + 12, -1, cy + 19); q.quadraticCurveTo(1, cy + 20, 3, cy + 18); q.quadraticCurveTo(5, cy + 10, 3, cy + 2); q.closePath(); fill(q); strands([[0, cy + 3, -2, cy + 11, 0, cy + 18]]); c.restore(); tie(0, cy + 2); }
+        if (st === 'hogsvans') { c.save(); if (sw) { c.translate(0, cy - 7); c.rotate(sw * 1.6); c.translate(0, -(cy - 7)); } const q = P(); q.moveTo(-3, cy - 7); q.quadraticCurveTo(-7, cy + 6, -1, cy + 13); q.quadraticCurveTo(2, cy + 14, 3, cy + 11); q.quadraticCurveTo(5, cy, 3, cy - 7); q.closePath(); fill(q); strands([[0, cy - 5, -2, cy + 4, 0, cy + 12]]); c.restore(); tie(0, cy - 7); }
         if (st === 'knut') bun(0, T + 1, 6);
         if (st === 'bullar') for (const sd of [-1, 1]) bun(sd * (r - 3), T + 1, 5.5);
         if (st === 'flata') braid([[0, cy + 3], [0, cy + 7.5], [0, cy + 12], [0, cy + 16.5], [0, cy + 21]], 3.4);
@@ -231,6 +234,7 @@ function hairDraw(c, L, cy, r, hair, back, layer, S, outW) {
     }
     default: p = cap(2, 0, 0, frSweep(0)); fill(p); sheen(p);
   }
+  if (L.gray && p && !['flint', 'snagg', 'sjal'].includes(st)) { c.save(); c.clip(p); c.strokeStyle = '#e4e2ea'; c.globalAlpha = .75; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-r + 2, cy - 1); c.quadraticCurveTo(-r + 1, T + 2, -3, T - 1); c.moveTo(r - 2, cy + 1); c.quadraticCurveTo(r - 1, T + 3, 3, T); c.moveTo(-6, cy - 4); c.quadraticCurveTo(-5, T + 1, 0, T - 2); c.stroke(); c.restore(); }
 }
 
 // skägg — ritas i ansiktet (bara framifrån), före munnen

@@ -35,7 +35,8 @@ const HAIRS = [['flint', 'Flint'], ['tunt', 'Tunnhårigt'], ['snagg', 'Snaggat']
   ['lugg', 'Lugg'], ['page', 'Page'], ['vagigt', 'Vågigt'], ['afro', 'Afro'], ['dreads', 'Dreads'], ['manknut', 'Mansknut'],
   ['lang', 'Långt'], ['lockigt', 'Långt lockigt'], ['hast', 'Hästsvans'], ['hogsvans', 'Hög tofs'], ['flata', 'Fläta'], ['flator', 'Två flätor'], ['tofsar', 'Tofsar'],
   ['knut', 'Knut'], ['bullar', 'Två knutar'], ['sjal', 'Sjal']];
-const OUTFITS = [['tshirt', 'T-shirt'], ['hoodie', 'Huvtröja'], ['klanning', 'Klänning'], ['kavaj', 'Kavaj'], ['overall', 'Hängselbyxor'], ['randig', 'Randig tröja'], ['linne', 'Linne'], ['skjorta', 'Skjorta'], ['stickad', 'Stickad tröja'], ['jacka', 'Jacka'], ['kjol', 'Topp & kjol']];
+const OUTFITS = [['tshirt', 'T-shirt'], ['hoodie', 'Huvtröja'], ['klanning', 'Klänning'], ['kavaj', 'Kavaj'], ['overall', 'Hängselbyxor'], ['randig', 'Randig tröja'], ['linne', 'Linne'], ['skjorta', 'Skjorta'], ['stickad', 'Stickad tröja'], ['jacka', 'Jacka'], ['kjol', 'Topp & kjol'],
+  ['pyjamas', 'Pyjamas'], ['nattlinne', 'Nattlinne'], ['trana', 'Träningslinne & shorts'], ['overall_tr', 'Träningsoverall'], ['smoking', 'Smoking'], ['festklanning', 'Balklänning'], ['baddrakt', 'Baddräkt'], ['bikini', 'Bikini'], ['badbyxor', 'Badbyxor']];
 const BODIES = [['smal', 'Smal'], ['mellan', 'Mellan'], ['rund', 'Rund']];
 
 const TRAITS = {
