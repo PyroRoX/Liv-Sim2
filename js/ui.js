@@ -27,7 +27,7 @@ function hud() {
   $('#money b').textContent = kr(G.money);
   $('#money').classList.toggle('neg', G.money < 0);
   const hd = holidayOf();
-  $('#clock').innerHTML = `<b>${clockStr()}</b> <span>${WEEKDAYS[weekday()]} · dag ${dayOf() + 1}</span> <span>${seasonOf()[2]} ${WX[G.weather] || ''}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}</span>`;
+  $('#clock').innerHTML = `<b>${clockStr()}</b> <span>${WEEKDAYS[weekday()]} · dag ${dayOf() + 1}</span> <span>${seasonOf()[2]} ${WX[G.weather] || ''}${typeof skyTag === 'function' ? skyTag() : ''}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}</span>`;
   $$('#speed button').forEach(b => b.classList.toggle('on', +b.dataset.sp === (UI.paused ? 0 : G.speed)));
   $('#ff').hidden = !fastForward();
   const evn = evCount(), wk = (G.power ? 1 : 0) + '|' + G.bills.length + '|' + evn;

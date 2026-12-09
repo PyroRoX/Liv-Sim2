@@ -407,6 +407,7 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .lb{background:#fbf8f1;border:1px solid #d7d0c0;border-radius:10px;padding:10px 12px;max-height:68vh;overflow:auto;font-family:Georgia,serif;color:#2a2a33}
 .lb-mast{text-align:center;border-bottom:3px double #2a2a33;padding-bottom:6px;margin-bottom:8px}
 .lb-mast b{display:block;font-size:30px;letter-spacing:4px;font-family:Georgia,serif}
+.lb-warn{background:#fff3c4;border:2px solid #e2a23b;border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13px}
 .lb-mast small{opacity:.7}
 .lb-top{display:flex;gap:10px;align-items:center;border-bottom:1px solid #d7d0c0;padding:4px 0 8px}
 .lb-top span{font-size:38px}.lb-top h3{margin:0;font-size:19px;line-height:1.25}
