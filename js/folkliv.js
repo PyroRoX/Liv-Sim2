@@ -184,24 +184,12 @@ function folkPrims(list) {
   }
   // stadsbussar och hållplatser
   for (const st of BUS.stops) {
-    const Bs = (st.d > 0 ? [0, 45] : [60, 105]).map(o2 => busPos(t + o2, st.d)), B = Bs.find(b => b.at != null && Math.abs(b.p - st.x) < .1) || Bs[0], here = B.at != null && Math.abs(B.p - st.x) < .1;
+    const B = typeof trBusAt === 'function' ? trBusAt(st) : null, here = !!B;
     const since = (() => { const k = ((t / 7 + st.x) % 9 + 9) % 9; return k; })();
     const waiting = here ? Math.round(3 * B.left * Math.min(1, dens * 2)) : Math.min(3, Math.floor(since / 3 * Math.min(1, dens * 2 + .2)));
     busStopDraw(list, ref, st, h < 5 ? 0 : waiting);
   }
-  for (const [d, off] of [[1, 0], [1, 45], [-1, 60], [-1, 105]]) {
-    const B = busPos(t + off, d), y = BUS.road + (d > 0 ? 3 : 1), x = B.p;
-    P1(list, ref, x - 2.8, y - .8, x + 2.8, y + .8, 64, c => vehDraw(c, x, y, 0, d, 'buss'));
-  }
-  // sopbilen på vardagsmorgnar, postbilen på dagen och plogbilen när det snöar
-  const wd = weekday() < 5;
-  const road = (r, v, dir, p) => { const lane = r + ((dir > 0) === !v ? 3 : 1); return v ? [lane, p] : [p, lane]; };
-  if (wd && h >= 6 && h < 10) { const L = GY1 - GY0, p = GY0 + ((stopGo(t, .9, 9) % L) + L) % L, [x, y] = road(RX[2], 1, 1, p); P1(list, ref, x - .8, y - 2.4, x + .8, y + 2.4, 60, c => vehDraw(c, x, y, 1, 1, 'sopbil')); }
-  if (wd && h >= 9 && h < 16) { const L = GX1 - GX0, p = GX1 - ((stopGo(t, 1.2, 7) % L) + L) % L, [x, y] = road(RY[0], 0, -1, p); P1(list, ref, x - 1.8, y - .7, x + 1.8, y + .7, 48, c => vehDraw(c, x, y, 0, -1, 'post')); }
-  if (wx === 'sno') for (const [r, v, dir, k] of [[RX[1], 1, -1, 0], [RY[2], 0, 1, 90]]) {
-    const L = v ? GY1 - GY0 : GX1 - GX0, a = v ? GY0 : GX0, q = ((t * 1.3 + k) % L + L) % L, p = dir > 0 ? a + q : a + L - q, [x, y] = road(r, v, dir, p);
-    P1(list, ref, x - (v ? .9 : 2.4), y - (v ? 2.4 : .9), x + (v ? .9 : 2.4), y + (v ? 2.4 : .9), 52, c => vehDraw(c, x, y, v, dir, 'plog'));
-  }
+  // bussarna, sopbilen, postbilen och plogbilen kör nu i trafiken (trafik.js)
   // duvor på torget som flyger upp ibland
   if (h >= 6 && h < 21) {
     const T = PLACES.torg, px = T.x + 12.6, py = T.y + 13.2, cyc = Math.floor(rt / 14), u = rt / 14 - cyc;

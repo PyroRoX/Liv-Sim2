@@ -604,18 +604,10 @@ let cityT = 0, cityLastT = 0;
 // mer trafik i rusningen, nästan inga bilar på natten
 const trafficLevel = () => { const h = hourOf(); return [.15, .1, .08, .08, .1, .25, .6, 1, 1, .75, .65, .7, .8, .75, .7, .8, 1, 1, .85, .7, .55, .45, .35, .25][Math.floor(h) % 24]; };
 function movers(list) {
-  const dt = R.time - cityLastT; cityLastT = R.time; if (gameRate() > 0 && dt > 0 && dt < .5) cityT += dt * Math.min(3, Math.sqrt(gameRate()));
-  const ref = { k: 'deco' }, roads = [...RX.map(r => ({ v: 1, r })), { v: 0, r: RY[0] }, { v: 0, r: RY[2] }, { v: 0, r: RY[1] }];
-  const span = (v) => v ? [GY0, GY1] : [GX0, GX1];
-  const tl = trafficLevel();
-  for (const [ti, car] of TRAFFIC.entries()) {
-    if (!car.siren && hash(ti, 13) > tl) continue;
-    const R0 = roads[car.road]; if (!R0.v && R0.r === 13) continue; const [a, b] = span(R0.v), L = b - a;
-    let p = ((cityT * car.sp * 2 + car.off) % L + L) % L; p = car.dir > 0 ? a + p : b - p;
-    const lane = R0.r + ((car.dir > 0) === !R0.v ? 3 : 1), x = R0.v ? lane : p, y = R0.v ? p : lane;
-    const hl = car.c === 'ambulans' ? 2.4 : 1.7, hw = .75;
-    P1(list, ref, x - (R0.v ? hw : hl), y - (R0.v ? hl : hw), x + (R0.v ? hw : hl), y + (R0.v ? hl : hw), car.c === 'ambulans' ? 90 : 56, c => carDraw(c, x, y, !!R0.v, car.c, car.dir < 0, car.siren));
-  }
+  const dt = R.time - cityLastT; cityLastT = R.time; let dc = 0;
+  if (gameRate() > 0 && dt > 0 && dt < .5) { dc = dt * Math.min(3, Math.sqrt(gameRate())); cityT += dc; }
+  // fordonen sköts av trafik.js: avstånd, trafikljus och svängar
+  if (typeof trafficStep === 'function') { try { trafficStep(dc); trafficPrims(list); } catch (e) { console.warn(e); } }
 }
 neighborPrims = function (list) {
   cityFresh();
