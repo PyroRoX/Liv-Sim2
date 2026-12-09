@@ -20,10 +20,10 @@ const CARS = [
   { id: 'sport_gul', file: 'quaternius_cc0-sports-car-1370.glb', body: { Orange: [0.85, 0.62, 0.06], 'DarkOrange.001': [0.72, 0.50, 0.05] } },
   { id: 'sport_vit', file: 'quaternius_cc0-sports-car-1371.glb' },
   { id: 'sport_lila', file: 'quaternius_cc0-sports-car-1371.glb', body: { 'White.001': [0.38, 0.16, 0.62] } },
-  // texturerade modeller: skalas om till rätt längd (fit) och vänds vid behov (yaw i grader)
+  // skalas om till rätt längd (fit), vänds vid behov (yaw i grader) och kan göras lägre (hk)
   { id: 'taxi', file: 'arunangshubanerjee-taxi-2087.glb', fit: 4.5, yaw: 0, special: true },
   { id: 'polis', file: 'arunangshubanerjee-police-car-2064.glb', fit: 4.6, yaw: 0, special: true },
-  { id: 'ambulans', file: 'waqas-hader-110-ambulance-5477.glb', fit: 4.8, yaw: 180, special: true },
+  { id: 'ambulans', file: 'waqas-hader-110-ambulance-5477.glb', fit: 4.6, hk: .8, yaw: 180, special: true },
 ];
 // riktningar: framåt i spelvärlden
 const DIRS = { px: [1, 0], nx: [-1, 0], py: [0, 1], ny: [0, -1] };
@@ -102,7 +102,7 @@ function loadGLB(file, body = {}, opt = {}) {
     for (const t of tris) for (const q of t.p) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], q[a]); mx[a] = Math.max(mx[a], q[a]); }
     const swap = mx[0] - mn[0] > mx[2] - mn[2], len = Math.max(mx[0] - mn[0], mx[2] - mn[2]), k = opt.fit / len;
     const cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2, yaw = (opt.yaw || 0) * Math.PI / 180, cy = Math.cos(yaw), sy = Math.sin(yaw);
-    for (const t of tris) t.p = t.p.map(([x, y, z]) => { let X = (x - cx) * k, Z = (z - cz) * k; if (swap) [X, Z] = [-Z, X]; return [X * cy + Z * sy, (y - mn[1]) * k, -X * sy + Z * cy]; });
+    for (const t of tris) t.p = t.p.map(([x, y, z]) => { let X = (x - cx) * k, Z = (z - cz) * k; if (swap) [X, Z] = [-Z, X]; return [X * cy + Z * sy, (y - mn[1]) * k * (opt.hk || 1), -X * sy + Z * cy]; });
     console.log(file, 'storlek', (mx[0] - mn[0]).toFixed(2), (mx[1] - mn[1]).toFixed(2), (mx[2] - mn[2]).toFixed(2), 'skala', k.toFixed(3));
   }
   return tris;

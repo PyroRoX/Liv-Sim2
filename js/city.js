@@ -74,7 +74,8 @@ function traitWords(h) {
 }
 
 // ---- ritning: mark och gator ---------------------------------------------------------------------
-const GX0 = CB.x0 - 7, GX1 = CB.x1 + 8, GY0 = CB.y0 - 7, GY1 = CB.y1 + 8, GNX = GX1 - GX0, GNY = GY1 - GY0;
+// marken når ut i utkanten där polisen (norr), sjukhuset (söder) och taxistationen (väster) ligger
+const GX0 = CB.x0 - 30, GX1 = CB.x1 + 10, GY0 = CB.y0 - 28, GY1 = CB.y1 + 28, GNX = GX1 - GX0, GNY = GY1 - GY0;
 const ROAD = '#5d5d6b', WALK = '#d4d2da';
 const cityC = { key: '', grid: null, cache: null, prims: null, glow: [] };
 const cityKeyNow = () => seasonOf()[0] + '|' + households().map(h => h.slot + h.sur + (homeStyle(h).seed)).join(',');
@@ -106,6 +107,7 @@ function buildGrid() {
   rect(-48, 18, -29, 35, (x, y) => (x + y) % 2 ? '#cfc6b8' : '#ddd5c7'); rect(-40, 25, -37, 28, '#bfb5a5');
   rect(55, 18, 57, 35, '#e6d3a8'); rect(47, 25, 65, 27, '#e6d3a8'); rect(48, 32, 54, 35, '#f2d78a');
   rect(0, 50, 18, 58, '#8d8d99'); rect(8, 41, 10, 43, '#e3dccf'); rect(3, 41, 15, 43, '#e3dccf');
+  if (typeof serviceGround === 'function') serviceGround(rect);
   return g;
 }
 const cellCol = (x, y) => (x < GX0 || x >= GX1 || y < GY0 || y >= GY1) ? undefined : cityC.grid[(y - GY0) * GNX + (x - GX0)];
@@ -224,7 +226,7 @@ const CAR_IMG = typeof Image !== 'undefined' && typeof CAR_SPRITES !== 'undefine
 const CAR_IDS = typeof CAR_SPRITES !== 'undefined' ? Object.keys(CAR_SPRITES).filter(k => !(typeof CAR_SPECIAL !== 'undefined' && CAR_SPECIAL.includes(k))) : [];
 const CAR_FALLBACK = { taxi: '#f6c02a', polis: '#3b3b48', ambulans: '#f4f1ea' };
 const CAR_COLMAP = { '#e2553f': 'kombi_rod', '#3fa7d6': 'kombi_bla', '#f2a541': 'sport_orange', '#5fbf6f': 'liten_gron', '#a05bd6': 'sport_lila', '#f4f1ea': 'sport_vit', '#3b3b48': 'liten_ljusbla', '#f6d02a': 'sport_gul' };
-function carSprite(c, x, y, vert, col, flip) {
+function carSprite(c, x, y, vert, col, flip, siren) {
   if (!CAR_IMG || !CAR_IMG.complete || !CAR_IMG.naturalWidth) return false;
   const id = CAR_SPRITES[col] ? col : CAR_COLMAP[col] || CAR_IDS[Math.floor(hash(col.length, col.charCodeAt(1) || 0) * CAR_IDS.length)];
   const S = CAR_SPRITES[id] && CAR_SPRITES[id][(flip ? 'n' : 'p') + (vert ? 'y' : 'x')]; if (!S) return false;
@@ -234,11 +236,15 @@ function carSprite(c, x, y, vert, col, flip) {
   const q = vert ? [[x - .7, y - 1.55], [x + .7, y - 1.55], [x + .7, y + 1.55], [x - .7, y + 1.55]] : [[x - 1.55, y - .7], [x + 1.55, y - .7], [x + 1.55, y + .7], [x - 1.55, y + .7]];
   q.forEach(([a, b], i) => { const [u, v] = iso(a, b, 0); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); c.fill(); c.restore();
   c.drawImage(CAR_IMG, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
+  if (siren && (id === 'polis' || id === 'ambulans')) { // blinkande blåljus på taket
+    const f = flip ? -1 : 1, on = Math.floor(R.time * 6) % 2, zt = id === 'polis' ? 44 : 80, off = id === 'polis' ? -.1 : .9;
+    for (const [k2, d] of [[0, -.35], [1, .35]]) { const [bx, by] = vert ? iso(x + d, y + off * f, zt) : iso(x + off * f, y + d, zt); c.save(); c.globalAlpha = (k2 === on) ? .9 : .25; c.beginPath(); c.arc(bx, by, 9, 0, 7); c.fillStyle = id === 'polis' || k2 ? '#4aa3ff' : '#ff5a5a'; c.fill(); c.restore(); }
+  }
   if (glow()) { const f = flip ? -1 : 1, [hx, hy] = vert ? iso(x, y + 2.3 * f, 4) : iso(x + 2.3 * f, y, 4); c.save(); c.globalAlpha = .3; c.beginPath(); c.ellipse(hx, hy, 24, 12, 0, 0, 7); c.fillStyle = '#fff3b0'; c.fill(); c.restore(); }
   return true;
 }
-function carDraw(c, x, y, vert, col, flip) {
-  if (carSprite(c, x, y, vert, col, flip)) return;
+function carDraw(c, x, y, vert, col, flip, siren) {
+  if (carSprite(c, x, y, vert, col, flip, siren)) return;
   col = CAR_FALLBACK[col] || col;
   // bilarna är i figurernas skala: ca 3 rutor långa och 1,3 breda
   const L = 1.5, Wd = .62, f = flip ? -1 : 1;
@@ -574,6 +580,7 @@ function streetPrims(list) {
   for (const rx of RX) for (let y = CB.y0 + 2; y < CB.y1; y += 6) { if (isRoadY(y) || isWalkY(y) || isRoadY(y + 1)) continue; for (const x of [rx - .55, rx + 4.55]) { if (inPlayer(x, y)) continue; P1(list, ref, x - .3, y - .3, x + .3, y + .3, 80, c => tree(c, x, y, .9)); } }
   for (let y = GY0 + 1; y < GY1 - 1; y += 2) for (let x = GX0 + 1; x < GX1 - 1; x += 2) {
     const inside = x >= CB.x0 - 1 && x <= CB.x1 + 1 && y >= CB.y0 - 1 && y <= CB.y1 + 1; if (inside || isRoadX(x) || isRoadY(y) || isRoadX(x + 1) || isRoadY(y + 1) || isRoadX(x - 1) || isRoadY(y - 1)) continue;
+    if (typeof inServiceLot === 'function' && inServiceLot(x, y)) continue;
     if (hash(x * 5, y * 3) < .45) continue; const tx = x + hash(x, y), ty = y + hash(y, x);
     P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 90, c => tree(c, tx, ty, 1 + hash(x, y * 2) * .4, hash(y, x * 2) > .45 ? 1 : 0));
   }
@@ -590,7 +597,8 @@ function movers(list) {
     const R0 = roads[car.road]; if (!R0.v && R0.r === 13) continue; const [a, b] = span(R0.v), L = b - a;
     let p = ((cityT * car.sp * 2 + car.off) % L + L) % L; p = car.dir > 0 ? a + p : b - p;
     const lane = R0.r + ((car.dir > 0) === !R0.v ? 3 : 1), x = R0.v ? lane : p, y = R0.v ? p : lane;
-    P1(list, ref, x - (R0.v ? .75 : 1.7), y - (R0.v ? 1.7 : .75), x + (R0.v ? .75 : 1.7), y + (R0.v ? 1.7 : .75), 56, c => carDraw(c, x, y, !!R0.v, car.c, car.dir < 0));
+    const hl = car.c === 'ambulans' ? 2.4 : 1.7, hw = .75;
+    P1(list, ref, x - (R0.v ? hw : hl), y - (R0.v ? hl : hw), x + (R0.v ? hw : hl), y + (R0.v ? hl : hw), car.c === 'ambulans' ? 90 : 56, c => carDraw(c, x, y, !!R0.v, car.c, car.dir < 0, car.siren));
   }
 }
 neighborPrims = function (list) {
@@ -600,7 +608,7 @@ neighborPrims = function (list) {
   movers(list);
 };
 // kameran får röra sig över hela staden
-clampCam = function () { const c = R.cam; c.z = clamp(c.z, .3, 2.6); c.x = clamp(c.x, -3250, 2750); c.y = clamp(c.y, -1050, 1950); };
+clampCam = function () { const c = R.cam; c.z = clamp(c.z, .3, 2.6); c.x = clamp(c.x, -3250, 2750); c.y = clamp(c.y, -1350, 1950); };
 
 // ---- aktiviteter ---------------------------------------------------------------------------------------
 // eff: per minut. who: 'one' = med en vald person. spot: var figuren står i scenen.
@@ -739,6 +747,7 @@ function finishAct(s) {
   if (id.startsWith('soc:')) return socialDone(s, id.slice(4), npcById(V.target));
   const D = CACTS[id];
   if (D.mood) addMood(s, D.mood);
+  if (D.done) D.done(s);
   if (id === 'dansa') { emit(s, 'it', { id: 'dansa' }); if (!s._klubb || s._klubb < G.t - 600) { s._klubb = G.t; addMood(s, 'klubbkvall'); } }
   if (id === 'fika' || id === 'fika_hos') addMood(s, 'stadsfika');
   if (id === 'promenad' || id === 'faglar' || id === 'leka') addMood(s, 'parkdag');
@@ -898,7 +907,8 @@ function venueDraw() {
     drawBox(c, 2, 3, 18, 4, 4, 21, '#b98a5b');
   } else if (pk === 'torg') {
     for (let i = 0; i < 2; i++) { const sx = .4 + i * 3, sy = .4; drawBox(c, sx, sy, 0, sx + 2, sy + 1, 18, '#b5734a', { top: ['#e2553f', '#5fbf6f'][i] }); for (let j = 0; j < 4; j++) poly(c, [iso(sx + j * .5, sy - .1, 40), iso(sx + (j + 1) * .5, sy - .1, 40), iso(sx + (j + 1) * .5, sy + 1.2, 32), iso(sx + j * .5, sy + 1.2, 32)], j % 2 ? '#fff' : ['#e2553f', '#3fa7d6'][i]); }
-  } else {
+  } else if (typeof SCENE_PROPS !== 'undefined' && SCENE_PROPS[pk]) SCENE_PROPS[pk](c, t, V);
+  else {
     drawBox(c, .2, 1.5, 0, 1.1, 4.5, 18, st ? st.roof : '#5b6cff', { top: shade(st ? st.roof : '#5b6cff', .2) }); drawBox(c, .2, 1.5, 18, .5, 4.5, 34, st ? st.roof : '#5b6cff');
     drawBox(c, 2.4, 2.4, 0, 3.8, 3.6, 16, '#b5734a', { top: '#d9a46b' }); const [fx, fy] = iso(3.1, 3, 22); c.font = '14px sans-serif'; c.textAlign = 'center'; c.fillText(V.act === 'middag_hos' ? '🍲' : V.act === 'spel_hos' ? '🎲' : '☕', fx, fy);
     poly(c, [iso(2, 0, 40), iso(3.4, 0, 40), iso(3.4, 0, 80), iso(2, 0, 80)], '#bfe0ff');
