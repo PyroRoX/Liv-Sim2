@@ -734,6 +734,7 @@ function actOK(s, id, V) {
   if (A0.adult && !isAdult(s)) return false;
   if (A0.hours && (hourOf() < A0.hours[0] || hourOf() >= A0.hours[1])) return false;
   if (A0.hw && s.hw === dayOf()) return false;
+  if (A0.ok && !A0.ok(s)) return false;
   return true;
 }
 function startAct(s, id, target) {

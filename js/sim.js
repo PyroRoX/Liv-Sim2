@@ -342,6 +342,7 @@ function buildPhases(s, a) {
   if (a.k === 'social') return socialPhases(s, a);
   if (a.k === 'trip') return typeof tripPhases === 'function' ? tripPhases(s, a) : null;
   if (a.k === 'akut') return typeof akutPhases === 'function' ? akutPhases(s, a) : null;
+  if (a.k === 'brott') return typeof brottPhases === 'function' ? brottPhases(s, a) : null;
   if (a.k === 'pet') return typeof petPhases === 'function' ? petPhases(s, a) : null;
   if (a.k === 'call') return typeof callPhases === 'function' ? callPhases(s, a) : null;
   if (a.k === 'doorwait') return typeof doorPhases === 'function' ? doorPhases(s, a) : null;
