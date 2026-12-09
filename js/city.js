@@ -1004,7 +1004,7 @@ function arrowsDraw() {
   UI.arrows = [];
   if (!G || UI.mode !== 'live' || (typeof venueSim !== 'undefined' && venueSim)) return;
   if (UI.arrowSel && $('#pie') && $('#pie').hidden) UI.arrowSel = null;
-  const c = R.c, k = clamp(R.cam.z * 1.3, .8, 1.25), r = 15 * k;
+  const c = R.c, touch = matchMedia && matchMedia('(pointer: coarse)').matches, k = clamp(R.cam.z * 1.3, touch ? 1 : .8, touch ? 1.4 : 1.25), r = 15 * k;
   c.save(); c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
   for (const A0 of arrowSpots()) {
     const bob = Math.sin(R.time * 2.6 + A0.x * .3) * 3 * k;
@@ -1024,7 +1024,7 @@ function arrowsDraw() {
 }
 function arrowHit(sx, sy) {
   let best = null, bd = 1e9;
-  for (const a of UI.arrows || []) { const d = Math.hypot(sx - a.sx, sy - (a.sy + a.r * .25)); if (d < a.r * 1.5 && d < bd) { bd = d; best = a; } }
+  for (const a of UI.arrows || []) { const d = Math.hypot(sx - a.sx, sy - (a.sy + a.r * .4)); if (d < Math.max(a.r * 2.2, 32) && d < bd) { bd = d; best = a; } }
   return best;
 }
 {
