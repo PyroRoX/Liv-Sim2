@@ -33,7 +33,7 @@ function wearMinute() {
     const a = s.cur; if (!a || a.obj == null || a.k !== 'use' || (s.path && s.path.length)) continue;
     const o = objById(a.obj); if (!o || o.broken) continue; const D = OBJ[o.t]; if (!D) continue;
     o.dirt = Math.min(100, (o.dirt || 0) + (DIRT_RATE[D.cat] || .1) * (s.role === 'guest' ? 1.3 : 1) * (hasTrait(s, 'slarvig') ? 1.4 : 1));
-    if (canBreak(o) && chance(.00035 * (4 - Math.min(3, lvOf(o.t))) * (hasTrait(s, 'klantig') ? 2 : 1) * (o.dirt > 70 ? 1.5 : 1))) breakObj(o, s);
+    if (canBreak(o) && chance(.00004 * (4 - Math.min(3, lvOf(o.t))) * (hasTrait(s, 'klantig') ? 2 : 1) * (o.dirt > 70 ? 1.5 : 1)) && !G.objs.some(q => q.broken && G.t - (q.brokeAt || 0) < 720)) { o.brokeAt = G.t; breakObj(o, s); }
   }
 }
 function dirtHour() {
@@ -64,6 +64,14 @@ EXTRA_PH.repair = (s, a) => {
   const o = objById(a.oid); if (!o) return null; const t = freeAround(o); if (!t.length) return null;
   return [{ k: 'walk', goals: t }, { k: 'do', dur: 20, anim: 'use', e: '🔧', faceTo: objCenter(o), end: () => { o.broken = 0; o.dirt = Math.min(o.dirt || 0, 30); worldDirty = true; toast(`Reparatören har lagat ${OBJ[o.t].n.toLowerCase()}.`, '🔧'); } }];
 };
+// viktiga saker (toalett, dusch, kyl, spis) lagas av familjen själv efter ett tag om ingen spelare gör något
+const vital = o => { const D = OBJ[o.t]; return D && (D.stove || D.draw === 'fridge' || (D.it || []).some(i => i === 'toa' || i === 'dusch')); };
+function autoRepair() {
+  if (Math.floor(G.t) % 30 || G.sims.some(x => x.service === 'repair')) return;
+  const o = G.objs.find(q => q.broken && vital(q) && G.t - (q.brokeAt || 0) > 240); if (!o) return;
+  const s = hh().find(x => present(x) && x.state !== 'away' && isAdult(x) && !asleep(x)); if (!s || G.money < 900) return;
+  if (G.objs.filter(q => q.broken && vital(q)).length && hourOf() >= 7 && hourOf() < 21) { toast(`${s.name} tröttnade på att vänta och ringde reparatören.`, '📞', s); callRepair(o); }
+}
 function callRepair(o) {
   if (G.sims.some(x => x.service === 'repair')) { toast('Reparatören är redan på väg.', '🔧'); return; }
   if (!spend(400)) return;
@@ -435,7 +443,7 @@ function homeOverlay() {
   minuteTick = function () {
     _mt.apply(this, arguments);
     if (!G) return;
-    wearMinute(); mailMinute(); thanksMinute();
+    wearMinute(); mailMinute(); thanksMinute(); autoRepair();
     const m = minOfDay();
     if (m % 60 === 0) { gardenHour(); dirtHour(); }
     const h = hourOf();

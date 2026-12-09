@@ -163,10 +163,10 @@ function fireFight(s) {
 }
 function fireOut(pro) {
   const F = ford(), Fi = F.fire; if (!Fi) return; F.fire = null;
-  const o = objById(Fi.oid); if (o) { o.on = 0; o.broken = 1; o.dirt = 100; const [cx, cy] = objCenter(o); for (const q of G.objs) if (q !== o && Math.hypot(...objCenter(q).map((v, i) => v - [cx, cy][i])) < 3) q.dirt = Math.min(100, (q.dirt || 0) + 40); }
+  const o = objById(Fi.oid); if (o) { o.on = 0; o.broken = 1; o.brokeAt = G.t; o.dirt = 100; const [cx, cy] = objCenter(o); for (const q of G.objs) if (q !== o && Math.hypot(...objCenter(q).map((v, i) => v - [cx, cy][i])) < 3) q.dirt = Math.min(100, (q.dirt || 0) + 40); }
   worldDirty = true;
   for (const s of hh()) if (present(s) && s.state !== 'away') { if (s.stage === 'barn' && pro) addMood(s, 'brandbil'); else if (stageIdx(s) >= 1) addMood(s, 'brandskrack'); }
-  if (pro) { spend(1500, false); toast('🚒 Brandkåren har släckt branden. Självrisken kostar 1 500 kr. Spisen måste lagas.', '🚒'); }
+  if (pro) { spend(1000, false); toast('🚒 Brandkåren har släckt branden. Självrisken kostar 1 000 kr. Spisen måste lagas.', '🚒'); }
   news('🚒', `Spisbrand hos familjen ${G.name || ''} – ${pro ? 'brandkåren ryckte ut' : 'släcktes med brandsläckare'}. Ingen skadades.`);
 }
 EVENTS.spisbrand = { t: 'Det brinner i köket!', w: 0, who: () => false,
@@ -181,7 +181,7 @@ function fireMinute() {
   if (!F.fire) for (const o of G.objs) {
     if (!o.on || !OBJ[o.t] || !OBJ[o.t].stove) continue;
     const cook = G.sims.filter(s => s.role === 'hh' && present(s)).sort((a, b) => Math.hypot(a.x - objCenter(o)[0], a.y - objCenter(o)[1]) - Math.hypot(b.x - objCenter(o)[0], b.y - objCenter(o)[1]))[0];
-    const sk = cook ? cook.skills.matlagning : 0, p = .00035 * (cook && hasTrait(cook, 'klantig') ? 3 : 1) * Math.max(.15, 1 - sk / 9) * (cook && cook.needs.energi < 20 ? 2 : 1);
+    const sk = cook ? cook.skills.matlagning : 0, p = .00022 * (cook && hasTrait(cook, 'klantig') ? 3 : 1) * Math.max(.15, 1 - sk / 9) * (cook && cook.needs.energi < 20 ? 2 : 1);
     if (chance(p)) { fireStart(o, cook); break; }
   }
   if (F.fire) {
@@ -215,7 +215,7 @@ function homeFirePrims(list) {
 // ---- brandkåren: bränder i stan ---------------------------------------------------------------------------------------
 function cityFirePlan() {
   const F = ford(), se = seasonOf()[0]; F.cfire = null;
-  if (!chance(se === 'vinter' ? .08 : .05)) return;
+  if (!chance(se === 'vinter' ? .06 : .035)) return;
   const hs = typeof households === 'function' ? households() : []; if (!hs.length) return;
   const h = pick(hs), a = dayOf() * 1440 + (9 + rnd(12)) * 60; F.cfire = { sur: h.sur, from: a, until: a + 150 };
 }
@@ -253,14 +253,14 @@ function cityFirePrims(list) {
 
 // ---- familjens egen bil ------------------------------------------------------------------------------------------------
 const CAR_MODELS = [
-  { m: 'liten_gron', n: 'Pyttan', d: 'Liten och snål stadsbil', pr: 24000 },
-  { m: 'liten_ljusbla', n: 'Pyttan Blå', d: 'Liten och snål stadsbil', pr: 25000 },
-  { m: 'kombi_rod', n: 'Familjekombi Röd', d: 'Rymlig kombi med plats för alla', pr: 42000 },
-  { m: 'kombi_bla', n: 'Familjekombi Blå', d: 'Rymlig kombi med plats för alla', pr: 42000 },
-  { m: 'sport_vit', n: 'Racer Vit', d: 'Snabb och snygg', pr: 88000 },
-  { m: 'sport_lila', n: 'Racer Lila', d: 'Snabb och snygg', pr: 88000 },
-  { m: 'sport_orange', n: 'Blixten', d: 'Sportbil – grannarna kommer att titta', pr: 120000 },
-  { m: 'sport_gul', n: 'Gula faran', d: 'Sportbil – grannarna kommer att titta', pr: 120000 }
+  { m: 'liten_gron', n: 'Pyttan', d: 'Liten och snål stadsbil', pr: 8000 },
+  { m: 'liten_ljusbla', n: 'Pyttan Blå', d: 'Liten och snål stadsbil', pr: 8500 },
+  { m: 'kombi_rod', n: 'Familjekombi Röd', d: 'Rymlig kombi med plats för alla', pr: 14000 },
+  { m: 'kombi_bla', n: 'Familjekombi Blå', d: 'Rymlig kombi med plats för alla', pr: 14000 },
+  { m: 'sport_vit', n: 'Racer Vit', d: 'Snabb och snygg', pr: 30000 },
+  { m: 'sport_lila', n: 'Racer Lila', d: 'Snabb och snygg', pr: 30000 },
+  { m: 'sport_orange', n: 'Blixten', d: 'Sportbil – grannarna kommer att titta', pr: 45000 },
+  { m: 'sport_gul', n: 'Gula faran', d: 'Sportbil – grannarna kommer att titta', pr: 45000 }
 ];
 const CURB = [14.6, 13.55];
 const famCar = () => G.ford && G.ford.car;
@@ -284,7 +284,7 @@ function carModal() {
   if (C) {
     const M = carModel(C.m), age = carAge(C);
     own = `<p class="sub">Er bil: <b>${esc(M.n)}</b> · ${age} dagar gammal · skick ${Math.round(C.cond)} % · ${C.dirt > 60 ? 'smutsig' : C.dirt > 25 ? 'lite dammig' : 'ren'}${C.out ? ' · ute och kör' : C.towed ? ' · på verkstan' : ''}</p>
-      <div class="cplaces">${row('wash', '🧼', 'Biltvätten', '80 kr · blank som ny', C.dirt < 5 || !carHome())}${row('fix', '🔧', 'Service på verkstan', '900 kr · skick 100 %', C.cond > 95 || !carHome())}${row('sell', '💰', 'Sälj bilen', carValue(C).toLocaleString('sv') + ' kr', !carHome())}</div><h3>Byt bil</h3>`;
+      <div class="cplaces">${row('wash', '🧼', 'Biltvätten', '80 kr · blank som ny', C.dirt < 5 || !carHome())}${row('fix', '🔧', 'Service på verkstan', '400 kr · skick 100 %', C.cond > 95 || !carHome())}${row('sell', '💰', 'Sälj bilen', carValue(C).toLocaleString('sv') + ' kr', !carHome())}</div><h3>Byt bil</h3>`;
   }
   const list = CAR_MODELS.map(M => { const cost = M.pr - (C ? carValue(C) : 0); return row('buy:' + M.m, C && C.m === M.m ? '✅' : '🚗', M.n, `${M.d} · ${cost.toLocaleString('sv')} kr${C ? ' med inbyte' : ''}`, (C && C.m === M.m) || G.money < cost); }).join('');
   modal(`<h2>🚗 Bilhandlaren</h2>${own || '<p class="sub">Med egen bil kan de vuxna köra själva till jobbet. Bilen står parkerad vid trottoaren, blir smutsig och slits med tiden.</p>'}<div class="cplaces">${list}</div><div class="row end"><button id="car-x" class="primary">Stäng</button></div>`);
@@ -293,7 +293,7 @@ function carModal() {
     const k = b.dataset.c;
     if (k.startsWith('buy:')) return buyCar(k.slice(4));
     if (k === 'wash' && spend(80)) { C.dirt = 0; toast('Bilen blänker efter biltvätten.', '🧼'); for (const s of hh()) if (present(s) && isAdult(s)) addMood(s, 'renbil'); }
-    if (k === 'fix' && spend(900)) { C.cond = 100; toast('Bilen har fått service och går som en klocka.', '🔧'); }
+    if (k === 'fix' && spend(400)) { C.cond = 100; toast('Bilen har fått service och går som en klocka.', '🔧'); }
     if (k === 'sell') { const v = carValue(C); earn(v); F.car = null; toast(`Bilen såldes för ${v.toLocaleString('sv')} kr.`, '💰'); }
     worldDirty = true; carModal();
   });
@@ -313,9 +313,9 @@ function carMenu(sx, sy) {
 }
 function breakdown(s) {
   const C = famCar(); if (!C) return; C.towed = dayOf();
-  toast(`🚗💨 Bilen startade inte! ${s ? s.name + ' fick åka med en kollega. ' : ''}Bärgningsbilen hämtar den – reparationen kostar 1 800 kr.`, '🛻');
+  toast(`🚗💨 Bilen startade inte! ${s ? s.name + ' fick åka med en kollega. ' : ''}Bärgningsbilen hämtar den – reparationen kostar 900 kr.`, '🛻');
   for (const o of hh()) if (present(o) && isAdult(o)) addMood(o, 'bilstrul');
-  const tr = spawnCar('bargning', null, 'bargning'); tr.x = -7; tr.stop = CURB[0]; tr.hold = 1; tr.at = G.t; tr.carry = null; spend(1800, false);
+  const tr = spawnCar('bargning', null, 'bargning'); tr.x = -7; tr.stop = CURB[0]; tr.hold = 1; tr.at = G.t; tr.carry = null; spend(900, false);
 }
 function carMinute() {
   const C = famCar(); if (!C) return;
@@ -327,7 +327,7 @@ function carMinute() {
 function carDay() {
   const C = famCar(); if (!C) return;
   C.dirt = Math.min(100, C.dirt + 4 + (G.weather === 'regn' ? 8 : G.weather === 'sno' ? 10 : 0));
-  C.cond = Math.max(0, C.cond - .5 - carAge(C) / 120);
+  C.cond = Math.max(0, C.cond - .9 - carAge(C) / 80);
   if (C.towed != null && dayOf() > C.towed) { C.towed = null; C.cond = Math.max(C.cond, 70); toast('🚗 Bilen är lagad och tillbaka vid trottoaren.', '🔧'); }
   C.snow = G.weather === 'sno';
 }

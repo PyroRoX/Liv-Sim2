@@ -150,10 +150,10 @@ function repDay() {
   const S = spar(), H = typeof home2 === 'function' ? home2() : null, C = G.ford && G.ford.car;
   if (H && H.grass >= 85 && seasonOf()[0] !== 'vinter') repAdd(-1, 'Gräsmattan växer vilt');
   if (H && H.snow >= 60) repAdd(-.5, 'Oskottad trottoar');
-  const pretty = G.objs.filter(o => OBJ[o.t] && OBJ[o.t].cat === 'ute' && roomAt(o.x, o.y) === 0).length; if (pretty >= 4) repAdd(.5, 'Fin trädgård');
+  const pretty = G.objs.filter(o => OBJ[o.t] && OBJ[o.t].cat === 'ute' && !OBJ[o.t].fixed && (OBJ[o.t].b || 0) >= 2 && roomAt(o.x, o.y) === 0).length; if (pretty >= 5 && chance(.4)) repAdd(.5, 'Fin trädgård');
   if (C && C.dirt > 80) repAdd(-.5, 'Lerig bil på gatan');
   if (C && /^sport/.test(C.m) && chance(.3)) repAdd(.5, 'Flott bil');
-  for (const s of hh()) { if (s.school && s.school.perf >= 85 && chance(.3)) repAdd(.5, `${s.name} har toppbetyg`); if (s.job && s.job.lvl >= 4 && chance(.2)) repAdd(.5, `${s.name} är ${CAREERS[s.job.c].t[s.job.lvl].toLowerCase()}`); }
+  for (const s of hh()) { if (s.job && s.job.lvl >= (s.topLvl || 0)) { s.topLvl = s.job.lvl; s.topJob = CAREERS[s.job.c].t[s.job.lvl]; } if (s.school && s.school.perf >= 85 && chance(.3)) repAdd(.5, `${s.name} har toppbetyg`); if (s.job && s.job.lvl >= 4 && chance(.2)) repAdd(.5, `${s.name} är ${CAREERS[s.job.c].t[s.job.lvl].toLowerCase()}`); }
   S.rep *= .97;
   // ett gott rykte ger nya vänner
   if (S.rep > 35 && chance(.4)) { const s = pick(hh().filter(o => isAdult(o))), n = pick(G.npcs || []); if (s && n) { const r = rel(s, n); r.f = Math.min(100, r.f + 2); } }
@@ -198,9 +198,9 @@ function repModal() {
   const _nw = news;
   news = function (e, t) { _nw.apply(this, arguments); try { const S = spar(); if (!S.arch.some(a => a.d === dayOf() && a.t === t)) { S.arch.push({ d: dayOf(), e, t }); if (S.arch.length > 400) S.arch.splice(0, S.arch.length - 400); } } catch (er) { } };
 }
-const fameOf = s => (s.job && s.job.lvl >= 4 ? 2 : s.job && s.job.lvl >= 3 ? 1 : 0) + Object.values(s.skills || {}).filter(v => v >= 8).length;
+const fameOf = s => { const top = Math.max(s.topLvl || 0, s.job ? s.job.lvl : 0), sk = Object.values(s.skills || {}); return (top >= 5 ? 2 : top >= 4 ? 1 : 0) + (sk.some(v => v >= 10) ? 1 : 0) + (sk.filter(v => v >= 9).length >= 3 ? 1 : 0); };
 function fameWhy(s) {
-  if (s.job && s.job.lvl >= 3) return `${CAREERS[s.job.c].t[s.job.lvl]}`;
+  if (s.job && s.job.lvl >= 4) return `${CAREERS[s.job.c].t[s.job.lvl]}`; if ((s.topLvl || 0) >= 4 && s.topJob) return s.topJob;
   const [k] = typeof bestSkill === 'function' ? bestSkill(s) : [null]; const SK = typeof SKILLS !== 'undefined' ? SKILLS.find(x => x[0] === k) : null;
   return SK ? `Mästare i ${String(SK[1]).toLowerCase()}` : 'Älskad invånare';
 }

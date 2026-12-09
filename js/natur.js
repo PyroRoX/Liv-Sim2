@@ -33,9 +33,9 @@ function planDay() {
   if (w === 'moln' && (se === 'host' || se === 'var') && chance(.4)) add('dimma', 4.5, 9.5);
   if (w === 'sol' && se === 'sommar' && chance(.4)) add('hetta', 11, 18.5);
   if (se === 'vinter' && N.yWx === 'sno' && w !== 'sno' && chance(.6)) add('isgata', 5, 11);
-  if (N.yWx === 'regn' && w !== 'regn') add('regnbage', 8.5, 11);
+  if (N.yWx === 'regn' && w !== 'regn' && chance(.5)) add('regnbage', 8.5, 11);
   if (se === 'vinter' && w !== 'sno' && w !== 'regn' && chance(.35)) add('norrsken', 21, 26);
-  if ((w === 'sol' || w === 'moln') && chance(.3)) { const a = 22 + Math.random() * 3; add('stjarnfall', a, a + .05); }
+  if ((w === 'sol' || w === 'moln') && chance(.2)) { const a = 22 + Math.random() * 3; add('stjarnfall', a, a + .05); }
   N.plan = P; N.shown = {};
 }
 {
