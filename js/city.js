@@ -992,18 +992,59 @@ function cityModal(sid) {
 }
 
 // ---- krokar --------------------------------------------------------------------------------------------
+// pilar ovanför byggnaderna: tryck på pilen för att få upp platsens meny
+const ARROW_Z = { klubb: 150, kafe: 125, gym: 125, bibliotek: 170, torg: 150, park: 70, polis: 125, sjukhus: 150, taxi: 115 };
+function arrowSpots() {
+  const out = [];
+  for (const [k, P] of Object.entries(PLACES)) if (P.w) out.push({ id: k, e: P.e, x: P.x + P.w / 2, y: P.y + P.d / 2, z: ARROW_Z[k] || 120, open: isOpen(P) });
+  if (typeof households === 'function' && R.cam.z >= .45) for (const h of households()) { const q = homeGeo(h); out.push({ id: 'hus:' + h.sur, e: '🏠', x: q.hx + q.hw / 2, y: q.hy + q.hd / 2, z: q.H1 + 70, open: true }); }
+  return out;
+}
+function arrowsDraw() {
+  UI.arrows = [];
+  if (!G || UI.mode !== 'live' || (typeof venueSim !== 'undefined' && venueSim)) return;
+  if (UI.arrowSel && $('#pie') && $('#pie').hidden) UI.arrowSel = null;
+  const c = R.c, k = clamp(R.cam.z * 1.3, .8, 1.25), r = 15 * k;
+  c.save(); c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
+  for (const A0 of arrowSpots()) {
+    const bob = Math.sin(R.time * 2.6 + A0.x * .3) * 3 * k;
+    const [sx, sy0] = worldToScreen(A0.x, A0.y, A0.z), sy = sy0 + bob;
+    if (sx < -40 || sx > R.cw + 40 || sy < -40 || sy > R.ch + 60) continue;
+    const sel = UI.arrowSel === A0.id;
+    c.globalAlpha = A0.open ? 1 : .7;
+    // nedåtpil under bubblan
+    c.beginPath(); c.moveTo(sx - 7 * k, sy + r - 3 * k); c.lineTo(sx + 7 * k, sy + r - 3 * k); c.lineTo(sx, sy + r + 9 * k); c.closePath();
+    c.fillStyle = sel ? '#ffcf3a' : '#fff'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.arc(sx, sy, r, 0, 7); c.fillStyle = sel ? '#ffcf3a' : '#fff'; c.fill(); c.stroke();
+    c.font = `${Math.round(16 * k)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(A0.e, sx, sy + 1);
+    c.textBaseline = 'alphabetic';
+    UI.arrows.push({ id: A0.id, sx, sy, r });
+  }
+  c.restore();
+}
+function arrowHit(sx, sy) {
+  let best = null, bd = 1e9;
+  for (const a of UI.arrows || []) { const d = Math.hypot(sx - a.sx, sy - (a.sy + a.r * .25)); if (d < a.r * 1.5 && d < bd) { bd = d; best = a; } }
+  return best;
+}
+{
+  const _render = render;
+  render = function () { _render.apply(this, arguments); try { arrowsDraw(); } catch (e) { } };
+}
 {
   const _tap = tapAt;
   tapAt = function (sx, sy, pt) {
     if (G && UI.mode === 'live') {
+      const ar = arrowHit(sx, sy);
+      if (ar) { UI.placeTap = null; if (UI.arrowSel === ar.id && !$('#pie').hidden) { hideMenu(); UI.arrowSel = null; return; } UI.arrowSel = ar.id; placeMenu(ar.id, ar.sx, ar.sy - ar.r); sfx('click'); return; }
+      UI.arrowSel = null;
       const h = hitTest(sx, sy);
       if (h && h.k === 'place') {
-        // dubbeltryck på samma plats = gå dit direkt, ett tryck = visa info
+        // dubbeltryck på byggnaden = gå dit direkt; menyn öppnas med pilen ovanför
         const now = performance.now(), L = UI.placeTap;
-        if (L && L.id === h.id && now - L.t < 450) { clearTimeout(L.timer); UI.placeTap = null; hideMenu(); const s = cityWalker(); if (s) goCity(s, h.id); return; }
-        if (L) clearTimeout(L.timer);
-        // vänta en kort stund med menyn så att ett andra tryck hinner komma fram
-        UI.placeTap = { id: h.id, t: now, timer: setTimeout(() => { if (UI.placeTap && UI.placeTap.id === h.id) placeMenu(h.id, sx, sy); }, 280) }; return;
+        hideMenu(); UI.arrowSel = null;
+        if (L && L.id === h.id && now - L.t < 450) { UI.placeTap = null; const s = cityWalker(); if (s) goCity(s, h.id); return; }
+        UI.placeTap = { id: h.id, t: now }; return;
       }
     }
     return _tap.apply(this, arguments);
