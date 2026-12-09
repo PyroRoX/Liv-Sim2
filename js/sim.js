@@ -27,7 +27,7 @@ const pron = s => s.g === 'k' ? 'hon' : 'han';
 function randomLook(g, stage) {
   const old = stage === 'aldre', kid = stage === 'barn' || stage === 'bebis';
   const hairPool = g === 'm' ? (old ? ['tunt', 'tunt', 'flint', 'kort', 'sidbena', 'snagg'] : ['kort', 'kort', 'sidbena', 'tupe', 'undercut', 'spikar', 'lockar', 'snagg', 'afro', 'dreads', 'manknut', 'lugg', 'tuppkam', 'flint'])
-    : g === 'k' ? (kid ? ['tofsar', 'flator', 'hast', 'page', 'lang', 'bullar', 'lugg', 'lockigt'] : old ? ['page', 'knut', 'kort', 'pixie', 'vagigt', 'lockar'] : ['lang', 'lang', 'lockigt', 'hast', 'hogsvans', 'flata', 'page', 'vagigt', 'pixie', 'knut', 'bullar', 'afro', 'lugg', 'dreads', 'sjal'])
+    : g === 'k' ? (kid ? ['tofsar', 'flator', 'hast', 'page', 'lang', 'bullar', 'lugg', 'lockigt'] : old ? ['page', 'knut', 'kort', 'pixie', 'vagigt', 'lockar'] : ['lang', 'lang', 'lockigt', 'hast', 'hogsvans', 'flata', 'page', 'vagigt', 'pixie', 'knut', 'bullar', 'afro', 'lugg', 'dreads'])
     : HAIRS.map(h => h[0]).filter(h => h !== 'tunt' && h !== 'flint');
   const skins = [0, 1, 2, 3, 4, 5, 8, 9, 10, 11];
   const look = {

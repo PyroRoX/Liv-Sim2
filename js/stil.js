@@ -29,6 +29,7 @@ const isOutdoors = s => !s._ui && (s._out || (s.state !== 'away' && roomAt(s.x, 
 // utseendet som faktiskt syns just nu: vald klädsats + väder
 function wornLook(s) {
   const L = s.look; if (!L || s.stage === 'bebis') return L;
+  if (L.hair === 'sjal') L.hair = 'lang'; // sjalen är borttagen ur frisyrerna
   if (!L.fits) L.fits = genFits(s.g, s.stage, L);
   if (L.cc == null) L.cc = (L.oc + 5) % CLOTHC.length;
   const cat = s._fit || (s.wear && s.wear !== 'vardag' ? s.wear : null);
@@ -127,7 +128,7 @@ const TATTOOS = [['', 'Ingen'], ['hjarta', 'Hjärta'], ['stjarna', 'Stjärna'], 
 const GLASSES = [[0, 'Inga'], [1, 'Runda'], [2, 'Fyrkantiga'], [3, 'Kattöga'], [4, 'Solglasögon']];
 const HAIR_VOL = { afro: 7, lockar: 3, lockigt: 3.5, vagigt: 3, page: 2.5, dreads: 2, lang: 2.5, lugg: 2, kort: 2, sidbena: 2.5 };
 function hatDraw(c, L, cy, r, back, lw, tm) {
-  const h = L.hat; if (!h || L.hair === 'sjal') return;
+  const h = L.hat; if (!h) return;
   const col = CLOTHC[(L.hatc ?? 4) % CLOTHC.length], dk = shade(col, -.2), PI = Math.PI;
   const R = r + (HAIR_VOL[L.hair] || 1.5) * .7, T = cy - r;
   const F = (p, cl = col) => { c.fillStyle = cl; c.fill(p); c.strokeStyle = OUT; c.lineWidth = lw; c.stroke(p); };

@@ -5,11 +5,11 @@ const HAIR_GROUPS = [
   ['Kort', ['flint', 'tunt', 'snagg', 'kort', 'sidbena', 'tupe', 'undercut', 'spikar', 'tuppkam', 'lockar', 'pixie']],
   ['Mellan', ['lugg', 'page', 'vagigt', 'afro', 'dreads', 'manknut']],
   ['Långt', ['lang', 'lockigt', 'hast', 'hogsvans', 'flata', 'flator', 'tofsar']],
-  ['Uppsatt & övrigt', ['knut', 'bullar', 'sjal']]
+  ['Uppsatt & övrigt', ['knut', 'bullar']]
 ];
 const BEARDS = [['', 'Inget'], ['stubb', 'Skäggstubb'], ['mustasch', 'Mustasch'], ['bocka', 'Pipskägg'], ['kort', 'Kort skägg'], ['hel', 'Helskägg']];
 // frisyrer som har en del bakom huvudet
-const HAIR_BACK = new Set(['lang', 'lockigt', 'page', 'vagigt', 'afro', 'dreads', 'hast', 'hogsvans', 'tofsar', 'flator', 'sjal', 'bullar']);
+const HAIR_BACK = new Set(['lang', 'lockigt', 'page', 'vagigt', 'afro', 'dreads', 'hast', 'hogsvans', 'tofsar', 'flator', 'bullar']);
 
 function hairDraw(c, L, cy, r, hair, back, layer, S, outW, sw = 0) {
   const st = L.hair || 'kort', dk = shade(hair, -.22), dk2 = shade(hair, -.38), lt = shade(hair, .28);
@@ -89,7 +89,6 @@ function hairDraw(c, L, cy, r, hair, back, layer, S, outW, sw = 0) {
       case 'tofsar': for (const sd of [-1, 1]) { const p = P(); p.moveTo(sd * (r - 2), cy - 6); p.quadraticCurveTo(sd * (r + 11), cy - 8, sd * (r + 7), cy + 9); p.quadraticCurveTo(sd * (r + 4), cy + 12, sd * (r + 1), cy + 6); p.quadraticCurveTo(sd * (r + 3), cy, sd * (r - 1), cy - 1); p.closePath(); fill(p); strands([[sd * (r + 2), cy - 4, sd * (r + 7), cy, sd * (r + 5), cy + 7]]); } break;
       case 'bullar': for (const sd of [-1, 1]) bun(sd * (r - 3), T + 1, 5.5); break;
       case 'flator': break;
-      case 'sjal': { const p = P(); p.moveTo(-r - 3, cy - 2); p.quadraticCurveTo(-r - 6, cy + 14, -r - 8, cy + 20); p.lineTo(r + 8, cy + 20); p.quadraticCurveTo(r + 6, cy + 14, r + 3, cy - 2); p.closePath(); fill(p, dk); break; }
     }
     c.restore(); return;
   }
@@ -224,17 +223,9 @@ function hairDraw(c, L, cy, r, hair, back, layer, S, outW, sw = 0) {
       for (const sd of [-1, 1]) tie(sd * (r + .5), cy - 4, sd * .5);
       break;
     }
-    case 'sjal': {
-      if (back) { p = P(); p.moveTo(-r - 3, cy - 2); p.ellipse(0, cy - 2, r + 3, r + 3.5, 0, PI, PI * 2); p.quadraticCurveTo(r + 4, cy + 12, r - 1, cy + 20); p.quadraticCurveTo(0, cy + 22, -r + 1, cy + 20); p.quadraticCurveTo(-r - 4, cy + 12, -r - 3, cy - 2); p.closePath(); fill(p); sheen(p, { hr: r, hy: cy - 1, sy: cy + 20, sh: 8 }); strands([[-4, T, -7, cy + 6, -7, cy + 18], [4, T, 7, cy + 6, 7, cy + 18]]); break; }
-      p = P(); p.moveTo(-r - 3, cy + 2); p.ellipse(0, cy - 1, r + 3, r + 3.5, 0, PI, PI * 2); p.lineTo(r + 3, cy + 2); p.quadraticCurveTo(r + 2, cy + 12, r + 3, cy + 16); p.quadraticCurveTo(0, cy + 19, -r - 3, cy + 16); p.quadraticCurveTo(-r - 2, cy + 12, -r - 3, cy + 2); p.closePath();
-      p.moveTo(.8 + r - 1.5, cy + 1); p.ellipse(.8, cy + 1.5, r - 1.5, r - .5, 0, 0, 7, true);
-      c.fillStyle = hair; c.fill(p, 'evenodd'); c.strokeStyle = OUT; c.lineWidth = lw; c.stroke(p);
-      sheen(p, { shadow: false, hr: r + 1.5, hy: cy - 1 }); c.strokeStyle = dk; c.lineWidth = .9; c.beginPath(); c.moveTo(-r - 1, cy + 6); c.quadraticCurveTo(0, cy + 17, r + 1, cy + 6); c.stroke();
-      break;
-    }
     default: p = cap(2, 0, 0, frSweep(0)); fill(p); sheen(p);
   }
-  if (L.gray && p && !['flint', 'snagg', 'sjal'].includes(st)) { c.save(); c.clip(p); c.strokeStyle = '#e4e2ea'; c.globalAlpha = .75; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-r + 2, cy - 1); c.quadraticCurveTo(-r + 1, T + 2, -3, T - 1); c.moveTo(r - 2, cy + 1); c.quadraticCurveTo(r - 1, T + 3, 3, T); c.moveTo(-6, cy - 4); c.quadraticCurveTo(-5, T + 1, 0, T - 2); c.stroke(); c.restore(); }
+  if (L.gray && p && !['flint', 'snagg'].includes(st)) { c.save(); c.clip(p); c.strokeStyle = '#e4e2ea'; c.globalAlpha = .75; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-r + 2, cy - 1); c.quadraticCurveTo(-r + 1, T + 2, -3, T - 1); c.moveTo(r - 2, cy + 1); c.quadraticCurveTo(r - 1, T + 3, 3, T); c.moveTo(-6, cy - 4); c.quadraticCurveTo(-5, T + 1, 0, T - 2); c.stroke(); c.restore(); }
 }
 
 // skägg — ritas i ansiktet (bara framifrån), före munnen
