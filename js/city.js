@@ -162,6 +162,9 @@ drawGround = function (c) {
 const glow = () => darkness() > .25;
 // hur stor del av fönstren som är tända: många på kvällen, nästan inga mitt i natten
 const litShare = () => { const h = hourOf(); return h >= 17 && h < 22 ? .7 : h >= 22 && h < 23.5 ? .4 : h >= 23.5 || h < 5 ? .1 : h < 6.5 ? .3 : .55; };
+// grannarnas bil på uppfarten (null = borta) och tända fönster efter familjens dygnsrytm – byts ut i grannliv.js
+let carOff = () => 0, famLit = () => true;
+const famWin = (seed, k) => glow() && !famLit(seed) ? '#5a6488' : litWin(k);
 const litWin = (k) => glow() ? (hash(k, 7) < litShare() ? '#ffd98a' : '#5a6488') : '#bfe0ff';
 // snö på taken på vintern
 const roofCol = col => seasonOf()[0] === 'vinter' ? '#eef3f7' : col;
@@ -314,28 +317,28 @@ function drawHouse(c, q, h) {
     const zb = 7 + fl * 62;
     for (let wx = x + .6, i = 0; wx + .9 <= x + w - .4; wx += 1.55, i++) {
       if (fl === 0 && Math.abs(wx + .45 - q.door) < (f > 0 ? 1.1 : 1.6)) continue;
-      windowY(c, wx, wx + .9, y + d, zb + 20, zb + 46, litWin(seed * 31 + fl * 7 + i), { shut, box: fl === 0 ? box : null });
+      windowY(c, wx, wx + .9, y + d, zb + 20, zb + 46, famWin(seed, seed * 31 + fl * 7 + i), { shut, box: fl === 0 ? box : null });
     }
-    for (let wy = y + .7, i = 0; wy + .9 <= y + d - .3; wy += 1.8, i++) windowX(c, x + w, wy, wy + .9, zb + 20, zb + 46, litWin(seed * 17 + fl * 5 + i + 50));
+    for (let wy = y + .7, i = 0; wy + .9 <= y + d - .3; wy += 1.8, i++) windowX(c, x + w, wy, wy + .9, zb + 20, zb + 46, famWin(seed, seed * 17 + fl * 5 + i + 50));
   }
   // dörr eller altandörr
   if (f > 0) {
     winY(c, q.door - .45, q.door + .45, y + d, 7, 56, '#fff'); winY(c, q.door - .38, q.door + .38, y + d, 7, 52, ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][seed % 5]);
     const [kx, ky] = iso(q.door + .25, y + d, 30); c.beginPath(); c.arc(kx, ky, 1.6, 0, 7); c.fillStyle = GOLD; c.fill();
-    windowY(c, q.door - .2, q.door + .2, y + d, 38, 48, litWin(seed));
+    windowY(c, q.door - .2, q.door + .2, y + d, 38, 48, famWin(seed, seed));
     drawBox(c, q.door - .9, y + d, 0, q.door + .9, y + d + .7, 7, '#cfc6b8');
     drawBox(c, q.door - .95, y + d, 60, q.door + .95, y + d + .9, 64, roofCol(S.roof));
     for (const px of [q.door - .85, q.door + .75]) drawBox(c, px, y + d + .75, 7, px + .1, y + d + .85, 60, '#fff');
     if (glow()) { const [lx, ly] = iso(q.door + .7, y + d, 50); c.save(); c.globalAlpha = .5; c.beginPath(); c.arc(lx, ly, 8, 0, 7); c.fillStyle = '#ffe9a8'; c.fill(); c.restore(); }
   } else {
-    winY(c, q.door - 1.1, q.door + 1.1, y + d, 7, 58, '#fff'); winY(c, q.door - 1, q.door + 1, y + d, 7, 56, litWin(seed + 3));
+    winY(c, q.door - 1.1, q.door + 1.1, y + d, 7, 58, '#fff'); winY(c, q.door - 1, q.door + 1, y + d, 7, 56, famWin(seed, seed + 3));
     const a = iso(q.door, y + d, 7), b = iso(q.door, y + d, 56); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
   }
   const rise = roof(c, x, y, w, d, H1, S.roofType, roofCol(S.roof));
   if (S.roofType === 'flat') { drawBox(c, x + w - 2.4, y + .6, H1 + 6, x + w - 1, y + 1.8, H1 + 18, '#c9ced6'); }
   if (S.tower) {
     const tx = x + w - 1.6, ty = y + .3;
-    drawBox(c, tx, ty, H1, tx + 1.4, ty + 1.4, H1 + 46, shade(wall, -.05)); windowY(c, tx + .4, tx + 1, ty + 1.4, H1 + 16, H1 + 34, litWin(seed + 9));
+    drawBox(c, tx, ty, H1, tx + 1.4, ty + 1.4, H1 + 46, shade(wall, -.05)); windowY(c, tx + .4, tx + 1, ty + 1.4, H1 + 16, H1 + 34, famWin(seed, seed + 9));
     const [ax, ay] = iso(tx + .7, ty + .7, H1 + 46); c.beginPath(); c.moveTo(ax - 26, ay + 8); c.lineTo(ax, ay - 26); c.lineTo(ax + 26, ay + 8); c.lineTo(ax, ay + 20); c.closePath(); c.fillStyle = shade(S.roof, -.1); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke();
   }
   if (S.dish) { const [dx, dy] = iso(x + 1.2, y + d * .5, H1 + rise * .55 + 8); c.beginPath(); c.ellipse(dx, dy, 9, 6, -.5, 0, 7); c.fillStyle = '#e8e8ee'; c.fill(); c.strokeStyle = OUT; c.stroke(); }
@@ -386,7 +389,7 @@ function homePrims(list) {
     for (const [tx, ty, s, k] of trees) P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 80, c => tree(c, tx, ty, s, k));
     const mb = f > 0 ? [q.drive[0] - .5, L.y1 - .3] : [q.drive[0] - .5, L.y0 + .4];
     P1(list, ref, mb[0] - .15, mb[1] - .15, mb[0] + .15, mb[1] + .15, 30, c => { drawBox(c, mb[0] - .04, mb[1] - .04, 0, mb[0] + .04, mb[1] + .04, 18, '#5a3a20'); drawBox(c, mb[0] - .15, mb[1] - .12, 18, mb[0] + .15, mb[1] + .12, 26, ['#3fa7d6', '#e2553f', '#5fbf6f', '#f6d04d'][S.seed % 4]); sign(c, mb[0], mb[1], 40, h.sur, OUT, '#fff', 9); });
-    if (f > 0 && S.seed % 3 !== 0) { const cx = q.gx + q.gw / 2, cy = q.gy + q.gd + 1.9; P1(list, ref, cx - .7, cy - 1.6, cx + .7, cy + 1.6, 52, c => carDraw(c, cx, cy, true, ['#e2553f', '#3fa7d6', '#f2a541', '#f4f1ea', '#3b3b48', '#5fbf6f', '#a05bd6', '#f6d02a'][S.seed % 8])); }
+    if (f > 0 && S.seed % 3 !== 0) { const cx = q.gx + q.gw / 2, cy = q.gy + q.gd + 1.9; P1(list, ref, cx - .7, cy - 1.6, cx + .7, cy + 1.6, 52, c => { const o = carOff(h, q); if (o == null) return; carDraw(c, cx, cy + o, true, ['#e2553f', '#3fa7d6', '#f2a541', '#f4f1ea', '#3b3b48', '#5fbf6f', '#a05bd6', '#f6d02a'][S.seed % 8]); }); }
   }
 }
 
@@ -565,7 +568,7 @@ function placePrims(list) {
   }
   // Skolan (dekor)
   {
-    const { x, y, w, d } = SKOLHUS, ref = { k: 'deco' }, Hh = 128;
+    const { x, y, w, d } = SKOLHUS, ref = { k: 'place', id: 'skola' }, Hh = 128;
     P1(list, ref, x, y, x + w, y + d + .6, Hh + 80, c => {
       drawBox(c, x, y, 0, x + w, y + d, Hh, '#b8573f');
       c.strokeStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 1; c.beginPath(); for (let z = 8; z < Hh; z += 6) { const a = iso(x, y + d, z), b = iso(x + w, y + d, z), e = iso(x + w, y, z); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(e[0], e[1]); } c.stroke();
