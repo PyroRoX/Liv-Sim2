@@ -12,12 +12,12 @@ const FIT_OUTFITS = {
   bad: ['baddrakt', 'bikini', 'tankini', 'badbyxor', 'surfshorts']
 };
 const SHORT_SLEEVE = new Set(['tshirt', 'klanning', 'kjol', 'nattlinne', 'polo', 'tryck', 'blommig', 'cykeltroja']);
-const NO_SLEEVE = new Set(['linne', 'trana', 'baddrakt', 'bikini', 'badbyxor', 'festklanning', 'paljett', 'yogaset', 'surfshorts', 'tankini']);
-const SKIN_LEGS = new Set(['klanning', 'kjol', 'nattlinne', 'baddrakt', 'bikini', 'badbyxor', 'trana', 'festklanning', 'blommig', 'paljett', 'tankini', 'surfshorts']);
+const NO_SLEEVE = new Set(['naken', 'linne', 'trana', 'baddrakt', 'bikini', 'badbyxor', 'festklanning', 'paljett', 'yogaset', 'surfshorts', 'tankini']);
+const SKIN_LEGS = new Set(['naken', 'klanning', 'kjol', 'nattlinne', 'baddrakt', 'bikini', 'badbyxor', 'trana', 'festklanning', 'blommig', 'paljett', 'tankini', 'surfshorts']);
 // fler regler för hur plaggen ritas
 const DRESSY = new Set(['klanning', 'nattlinne', 'blommig', 'paljett', 'morgonrock']);
-const SWIMWEAR = new Set(['baddrakt', 'bikini', 'badbyxor', 'surfshorts', 'tankini']);
-const BARE_TORSO = new Set(['badbyxor', 'bikini', 'surfshorts']);
+const SWIMWEAR = new Set(['naken', 'baddrakt', 'bikini', 'badbyxor', 'surfshorts', 'tankini']);
+const BARE_TORSO = new Set(['naken', 'badbyxor', 'bikini', 'surfshorts']);
 const SHORTS_OF = new Set(['trana', 'badbyxor', 'surfshorts', 'cykeltroja']);
 const CLOTH_LEGS = new Set(['overall', 'pyjamas', 'onesie']);
 const CUFFS = { skjorta: 1, stickad: 1, pyjamas: 1, smoking: 1, flanell: 1, kostym: 1, fluga: 1, vast: 1, cardigan: 1, morgonrock: 1, onesie: 1, dunjacka: 1, jeansjacka: 1 };
@@ -39,6 +39,8 @@ const isOutdoors = s => !s._ui && (s._out || (s.state !== 'away' && roomAt(s.x, 
 function wornLook(s) {
   const L = s.look; if (!L || s.stage === 'bebis') return L;
   if (L.hair === 'sjal') L.hair = 'lang'; // sjalen är borttagen ur frisyrerna
+  // i duschen och badet har man inga kläder – ångan döljer kroppen
+  if (s.anim === 'shower' || s.pose === 'bath') return { ...L, outfit: 'naken', coat: 0, scarf: 0, shorts: 0, hat: '', glasses: 0, jewel: '' };
   if (!L.fits) L.fits = genFits(s.g, s.stage, L);
   if (L.cc == null) L.cc = (L.oc + 5) % CLOTHC.length;
   const cat = s._fit || (s.wear && s.wear !== 'vardag' ? s.wear : null);
@@ -379,4 +381,21 @@ function outfitDecoMore(c, L, OF, cloth, pants, skin, bodyW, bTop, bH, hipY, sit
       if (!back) neckU(5, 4);
       break;
   }
+}
+
+// ångmoln som täcker kroppen i duschen och badet
+function steamVeil(c, bodyW, bTop, hipY, t, low) {
+  const W2 = bodyW / 2, y0 = bTop + 3, y1 = hipY + (low ? 6 : 12);
+  c.save();
+  c.fillStyle = 'rgba(255,255,255,.35)';
+  for (let i = 0; i < 6; i++) { const a = t * .7 + i * 1.1; c.beginPath(); c.arc(Math.sin(a) * (W2 + 4), y0 + (y1 - y0) * (i / 5) + Math.cos(a * 1.3) * 2, 9, 0, 7); c.fill(); }
+  c.fillStyle = 'rgba(248,250,255,.9)';
+  for (let i = 0; i < 9; i++) {
+    const row = i % 3, col = Math.floor(i / 3), a = t * 1.1 + i * 1.7;
+    const x = (col - 1) * (W2 * .75) + Math.sin(a) * 1.4, y = y0 + 4 + row * ((y1 - y0 - 6) / 2) + Math.cos(a) * 1.2;
+    c.beginPath(); c.arc(x, y, 5.6 + Math.sin(a * .8) * .8, 0, 7); c.fill();
+  }
+  c.strokeStyle = 'rgba(190,205,225,.55)'; c.lineWidth = .8;
+  for (let i = 0; i < 3; i++) { const y = y0 + 5 + i * ((y1 - y0 - 6) / 2); c.beginPath(); c.arc(-W2 * .4, y + 2, 3, .3, 2.6); c.arc(W2 * .45, y + 1, 3.4, .4, 2.7); c.stroke(); }
+  c.restore();
 }

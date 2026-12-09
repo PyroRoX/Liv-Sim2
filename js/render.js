@@ -925,15 +925,18 @@ function drawSim(c, s, x, y, S) {
     } else if (sit) {
       // sittande: låren pekar framåt (åt +x efter spegling), underbenen hänger ner mot golvet
       const floor0 = Math.min(20 / S - 1, hipY + 21), knee = bodyW / 2 + 5, dy0 = back ? -3 : 3;
+      // på toa: byxorna nere vid knäna (under kjol och klänning syns trosorna)
+      const toa = !!(s.cur && s.cur.it === 'toa'), bandC = !toa ? null : shorts ? shC : SKIN_LEGS.has(OF) ? '#f4f1ea' : pants, tcS = toa ? skin : tc;
       for (const [k, ox] of [[0, -3.5], [1, 3.5]]) {
         const ped = anim === 'bike' ? Math.sin(t * 8 + k * Math.PI) * 3 : 0, dy = dy0 - Math.max(0, ped), floor = floor0 - ped;
-        const lc = k === 0 ? shade(tc, -.12) : tc, lcb = k === 0 ? shade(legC, -.12) : legC, sx0 = ox * .35, yo = (k === 0 ? -1.5 : 1.5) * (back ? -1 : 1);
+        const lc = k === 0 ? shade(tcS, -.12) : tcS, lcb = k === 0 ? shade(toa ? skin : legC, -.12) : toa ? skin : legC, sx0 = ox * .35, yo = (k === 0 ? -1.5 : 1.5) * (back ? -1 : 1);
         c.save(); c.translate(sx0, yo);
         // lår
         c.beginPath(); c.moveTo(-4, hipY - 3.2); c.lineTo(knee, hipY - 3.2 + dy); c.lineTo(knee, hipY + 3.4 + dy); c.lineTo(-4, hipY + 3.4); c.closePath(); c.fillStyle = lc; c.fill(); out();
         c.beginPath(); c.arc(knee, hipY + dy + .1, 3.4, -Math.PI / 2, Math.PI / 2); c.fillStyle = lc; c.fill(); out();
         // underben och sko
-        rr(knee - 3.6, hipY + dy, 6.4, floor - hipY - dy - 3, 3, lcb); if (shorts) { c.beginPath(); c.arc(knee, hipY + dy + .1, 3.4, -Math.PI / 2, Math.PI / 2); c.fillStyle = lc; c.fill(); out(); }
+        rr(knee - 3.6, hipY + dy, 6.4, floor - hipY - dy - 3, 3, lcb); if (shorts && !toa) { c.beginPath(); c.arc(knee, hipY + dy + .1, 3.4, -Math.PI / 2, Math.PI / 2); c.fillStyle = lc; c.fill(); out(); }
+        if (toa) { const bc = k === 0 ? shade(bandC, -.12) : bandC; rr(knee - 4.6, hipY + dy + 1, 8.6, 6.4, 2.6, bc); c.strokeStyle = shade(bandC, -.3); c.lineWidth = .8; c.beginPath(); c.moveTo(knee - 3.4, hipY + dy + 3.4); c.lineTo(knee + 2.6, hipY + dy + 4.2); c.stroke(); }
         rr(knee - 4, floor - 4.5, 9.5, 4.5, 2.2, shoeC);
         c.restore();
       }
@@ -1007,6 +1010,7 @@ function drawSim(c, s, x, y, S) {
   if (anim === 'armkrok') { aR = -.75; aL = .12; }
   if (anim === 'splash') { aL = -1.6 + Math.sin(t * 7) * .9; aR = -1.6 - Math.sin(t * 7) * .9; }
   arm(-1, aL); arm(1, aR);
+  if (OF === 'naken') steamVeil(c, bodyW, bTop, hipY, t, sit || pose === 'bath');
   if (L.scarf) scarfDraw(c, L, bodyW, bTop, back, S);
   necklaceDraw(c, L, bTop, back);
   // föremål i händerna
