@@ -220,7 +220,9 @@ function person(c, x, y, k, t = 0, opt = {}) {
 }
 // bilmodeller (Quaternius, CC0) förrenderade till spriteark av tools/carsprites.js
 const CAR_IMG = typeof Image !== 'undefined' && typeof CAR_SPRITES !== 'undefined' ? Object.assign(new Image(), { src: 'img/cars.png' }) : null;
-const CAR_IDS = typeof CAR_SPRITES !== 'undefined' ? Object.keys(CAR_SPRITES) : [];
+// vanliga bilar; taxi, polis och ambulans (CAR_SPECIAL) väljs bara uttryckligen med sitt id
+const CAR_IDS = typeof CAR_SPRITES !== 'undefined' ? Object.keys(CAR_SPRITES).filter(k => !(typeof CAR_SPECIAL !== 'undefined' && CAR_SPECIAL.includes(k))) : [];
+const CAR_FALLBACK = { taxi: '#f6c02a', polis: '#3b3b48', ambulans: '#f4f1ea' };
 const CAR_COLMAP = { '#e2553f': 'kombi_rod', '#3fa7d6': 'kombi_bla', '#f2a541': 'sport_orange', '#5fbf6f': 'liten_gron', '#a05bd6': 'sport_lila', '#f4f1ea': 'sport_vit', '#3b3b48': 'liten_ljusbla', '#f6d02a': 'sport_gul' };
 function carSprite(c, x, y, vert, col, flip) {
   if (!CAR_IMG || !CAR_IMG.complete || !CAR_IMG.naturalWidth) return false;
@@ -237,6 +239,7 @@ function carSprite(c, x, y, vert, col, flip) {
 }
 function carDraw(c, x, y, vert, col, flip) {
   if (carSprite(c, x, y, vert, col, flip)) return;
+  col = CAR_FALLBACK[col] || col;
   // bilarna är i figurernas skala: ca 3 rutor långa och 1,3 breda
   const L = 1.5, Wd = .62, f = flip ? -1 : 1;
   const [a0, a1, b0, b1] = vert ? [x - Wd, x + Wd, y - L, y + L] : [x - L, x + L, y - Wd, y + Wd];
@@ -577,6 +580,7 @@ function streetPrims(list) {
 }
 // trafik som rör sig genom stan
 const TRAFFIC = Array.from({ length: 14 }, (_, i) => ({ road: i % 7, sp: .9 + hash(i, 4) * .8, off: hash(4, i) * 200, dir: i % 2 ? 1 : -1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48', '#f6d02a'][(i * 3) % 8] }));
+TRAFFIC[3].c = 'taxi'; TRAFFIC[12].c = 'taxi';   // några taxibilar kör runt i stan
 let cityT = 0, cityLastT = 0;
 function movers(list) {
   const dt = R.time - cityLastT; cityLastT = R.time; if (gameRate() > 0 && dt > 0 && dt < .5) cityT += dt * Math.min(3, Math.sqrt(gameRate()));

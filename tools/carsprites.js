@@ -20,15 +20,57 @@ const CARS = [
   { id: 'sport_gul', file: 'quaternius_cc0-sports-car-1370.glb', body: { Orange: [0.85, 0.62, 0.06], 'DarkOrange.001': [0.72, 0.50, 0.05] } },
   { id: 'sport_vit', file: 'quaternius_cc0-sports-car-1371.glb' },
   { id: 'sport_lila', file: 'quaternius_cc0-sports-car-1371.glb', body: { 'White.001': [0.38, 0.16, 0.62] } },
+  // texturerade modeller: skalas om till rätt längd (fit) och vänds vid behov (yaw i grader)
+  { id: 'taxi', file: 'arunangshubanerjee-taxi-2087.glb', fit: 4.5, yaw: 0, special: true },
+  { id: 'polis', file: 'arunangshubanerjee-police-car-2064.glb', fit: 4.6, yaw: 0, special: true },
+  { id: 'ambulans', file: 'waqas-hader-110-ambulance-5477.glb', fit: 4.8, yaw: 180, special: true },
 ];
 // riktningar: framåt i spelvärlden
 const DIRS = { px: [1, 0], nx: [-1, 0], py: [0, 1], ny: [0, -1] };
 
+// ---- PNG-läsare (för texturer) --------------------------------------------------------------------------
+function readPNG(buf, rawOut) {
+  let p = 8, w, h, ct, idat = [];
+  while (p < buf.length) {
+    const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), d = buf.slice(p + 8, p + 8 + len);
+    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; if (d[8] !== 8 || d[12]) throw new Error('PNG-format stöds inte'); }
+    if (type === 'IDAT') idat.push(d);
+    p += 12 + len;
+  }
+  const bpp = { 0: 1, 2: 3, 4: 2, 6: 4 }[ct], raw = zlib.inflateSync(Buffer.concat(idat)), st = w * bpp, out = Buffer.alloc(w * h * bpp);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (st + 1)], src = y * (st + 1) + 1, o = y * st;
+    for (let x = 0; x < st; x++) {
+      const a = x >= bpp ? out[o + x - bpp] : 0, b = y ? out[o - st + x] : 0, c = x >= bpp && y ? out[o - st + x - bpp] : 0, v = raw[src + x];
+      let r = v;
+      if (f === 1) r = v + a; else if (f === 2) r = v + b; else if (f === 3) r = v + ((a + b) >> 1);
+      else if (f === 4) { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); r = v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
+      out[o + x] = r & 255;
+    }
+  }
+  if (rawOut) { if (bpp !== 4) throw new Error('väntade RGBA'); return { w, h, raw: new Uint8ClampedArray(out.buffer, out.byteOffset, out.length) }; }
+  const s2l = (v) => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  const lut = Array.from({ length: 256 }, (_, v) => s2l(v));
+  return { w, h, sample(u, v) {
+    const x = Math.min(w - 1, Math.max(0, Math.floor((u - Math.floor(u)) * w))), y = Math.min(h - 1, Math.max(0, Math.floor((v - Math.floor(v)) * h))), k = (y * w + x) * bpp;
+    return bpp >= 3 ? [lut[out[k]], lut[out[k + 1]], lut[out[k + 2]]] : [lut[out[k]], lut[out[k]], lut[out[k]]];
+  } };
+}
+
 // ---- GLB ----------------------------------------------------------------------------------------------
-function loadGLB(file, body = {}) {
+const mmul = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+function trs(nd) {
+  if (nd.matrix) return nd.matrix;
+  const [x, y, z, w] = nd.rotation || [0, 0, 0, 1], [sx, sy, sz] = nd.scale || [1, 1, 1], [tx, ty, tz] = nd.translation || [0, 0, 0];
+  return [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0,
+    2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
+    2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1];
+}
+function loadGLB(file, body = {}, opt = {}) {
   const b = fs.readFileSync(path.join(__dirname, 'models', file));
   const jl = b.readUInt32LE(12), j = JSON.parse(b.slice(20, 20 + jl).toString());
   const binStart = 20 + jl + 8, bin = b.slice(binStart);
+  const view = (bv) => { const v = j.bufferViews[bv]; return bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); };
   const acc = (i) => {
     const a = j.accessors[i], v = j.bufferViews[a.bufferView], off = (v.byteOffset || 0) + (a.byteOffset || 0);
     const n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], T = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array }[a.componentType];
@@ -37,21 +79,31 @@ function loadGLB(file, body = {}) {
     for (let k = 0; k < a.count; k++) out.push(n === 1 ? arr[k * stride] : Array.from(arr.slice(k * stride, k * stride + n)));
     return out;
   };
+  const texCache = {};
+  const tex = (ti) => { if (ti == null) return null; const src = j.textures[ti].source; return texCache[src] || (texCache[src] = readPNG(view(j.images[src].bufferView))); };
   const tris = [];
-  for (const nd of j.nodes) {
-    if (nd.mesh == null) continue;
-    const [qx, qy, qz, qw] = nd.rotation || [0, 0, 0, 1], s = nd.scale || [1, 1, 1], t = nd.translation || [0, 0, 0];
-    const rot = ([x, y, z]) => { // q * v * q^-1
-      const ix = qw * x + qy * z - qz * y, iy = qw * y + qz * x - qx * z, iz = qw * z + qx * y - qy * x, iw = -qx * x - qy * y - qz * z;
-      return [ix * qw + iw * -qx + iy * -qz - iz * -qy, iy * qw + iw * -qy + iz * -qx - ix * -qz, iz * qw + iw * -qz + ix * -qy - iy * -qx];
-    };
-    const tf = (p) => { const r = rot([p[0] * s[0], p[1] * s[1], p[2] * s[2]]); return [r[0] + t[0], r[1] + t[1], r[2] + t[2]]; };
-    for (const pr of j.meshes[nd.mesh].primitives) {
-      const m = j.materials[pr.material], name = m.name;
-      const col = body[name] || (m.pbrMetallicRoughness.baseColorFactor || [.8, .8, .8]).slice(0, 3);
+  const visit = (ni, M) => {
+    const nd = j.nodes[ni], W = mmul(M, trs(nd));
+    if (nd.mesh != null) for (const pr of j.meshes[nd.mesh].primitives) {
+      const m = j.materials[pr.material] || { name: '', pbrMetallicRoughness: {} }, name = m.name, pbr = m.pbrMetallicRoughness || {};
+      const col = body[name] || (pbr.baseColorFactor || [1, 1, 1]).slice(0, 3);
+      const T = tex(pbr.baseColorTexture && pbr.baseColorTexture.index);
+      const tf = ([x, y, z]) => [W[0] * x + W[4] * y + W[8] * z + W[12], W[1] * x + W[5] * y + W[9] * z + W[13], W[2] * x + W[6] * y + W[10] * z + W[14]];
       const P = acc(pr.attributes.POSITION).map(tf), I = pr.indices != null ? acc(pr.indices) : P.map((_, i) => i);
-      for (let k = 0; k < I.length; k += 3) tris.push({ p: [P[I[k]], P[I[k + 1]], P[I[k + 2]]], col, mat: name });
+      const UV = T && pr.attributes.TEXCOORD_0 != null ? acc(pr.attributes.TEXCOORD_0) : null;
+      for (let k = 0; k < I.length; k += 3) tris.push({ p: [P[I[k]], P[I[k + 1]], P[I[k + 2]]], col, mat: name, tex: UV ? T : null, uv: UV ? [UV[I[k]], UV[I[k + 1]], UV[I[k + 2]]] : null });
     }
+    for (const c of nd.children || []) visit(c, W);
+  };
+  const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  for (const ni of (j.scenes[j.scene || 0] || { nodes: j.nodes.map((_, i) => i) }).nodes) visit(ni, I4);
+  if (opt.fit) { // centrera, ställ på marken, längsta axeln framåt (Z), skala till fit meter
+    const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (const t of tris) for (const q of t.p) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], q[a]); mx[a] = Math.max(mx[a], q[a]); }
+    const swap = mx[0] - mn[0] > mx[2] - mn[2], len = Math.max(mx[0] - mn[0], mx[2] - mn[2]), k = opt.fit / len;
+    const cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2, yaw = (opt.yaw || 0) * Math.PI / 180, cy = Math.cos(yaw), sy = Math.sin(yaw);
+    for (const t of tris) t.p = t.p.map(([x, y, z]) => { let X = (x - cx) * k, Z = (z - cz) * k; if (swap) [X, Z] = [-Z, X]; return [X * cy + Z * sy, (y - mn[1]) * k, -X * sy + Z * cy]; });
+    console.log(file, 'storlek', (mx[0] - mn[0]).toFixed(2), (mx[1] - mn[1]).toFixed(2), (mx[2] - mn[2]).toFixed(2), 'skala', k.toFixed(3));
   }
   return tris;
 }
@@ -78,10 +130,10 @@ function render(tris, dir) {
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(q => q / nl);
     if (n[0] * VIEW[0] + n[1] * VIEW[1] + n[2] * VIEW[2] < 0) n = n.map(q => -q);
     const lit = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-    const glowMat = /Headlights|TailLights/.test(t.mat), win = /Windows/.test(t.mat);
+    const glowMat = /Headlights|TailLights|^light/.test(t.mat), win = /^windows?\b/i.test(t.mat);
     let col = t.col.map(q => q * (glowMat ? 1.15 : .5 + .62 * lit));
     if (win) col = [.14 + .25 * lit, .22 + .3 * lit, .36 + .35 * lit]; // tecknade blåaktiga rutor
-    const rgb = col.map(lin2s);
+    const rgb = col.map(lin2s), shadeK = glowMat ? 1.15 : .5 + .62 * lit, T = t.tex, UV = t.uv;
     const P = t.s.map(([sx, sy, d]) => [sx - ox, sy - oy, d]);
     const minx = Math.max(0, Math.floor(Math.min(P[0][0], P[1][0], P[2][0]))), maxx = Math.min(w - 1, Math.ceil(Math.max(P[0][0], P[1][0], P[2][0])));
     const miny = Math.max(0, Math.floor(Math.min(P[0][1], P[1][1], P[2][1]))), maxy = Math.min(h - 1, Math.ceil(Math.max(P[0][1], P[1][1], P[2][1])));
@@ -94,7 +146,11 @@ function render(tris, dir) {
       const w2 = 1 - w0 - w1;
       if (w0 < 0 || w1 < 0 || w2 < 0) continue;
       const d = w0 * P[0][2] + w1 * P[1][2] + w2 * P[2][2], k = y * w + x;
-      if (d > zb[k]) { zb[k] = d; cb[k * 3] = rgb[0]; cb[k * 3 + 1] = rgb[1]; cb[k * 3 + 2] = rgb[2]; id[k] = ti; }
+      if (d > zb[k]) {
+        zb[k] = d; id[k] = ti;
+        if (T) { const tc = T.sample(w0 * UV[0][0] + w1 * UV[1][0] + w2 * UV[2][0], w0 * UV[0][1] + w1 * UV[1][1] + w2 * UV[2][1]); cb[k * 3] = lin2s(tc[0] * t.col[0] * shadeK); cb[k * 3 + 1] = lin2s(tc[1] * t.col[1] * shadeK); cb[k * 3 + 2] = lin2s(tc[2] * t.col[2] * shadeK); }
+        else { cb[k * 3] = rgb[0]; cb[k * 3 + 1] = rgb[1]; cb[k * 3 + 2] = rgb[2]; }
+      }
     }
   });
   // kontur: silhuett (tjock) + djupsprång inuti (tunn)
@@ -142,7 +198,24 @@ function png(w, h, data) {
 
 // ---- spriteark -----------------------------------------------------------------------------------------
 const sprites = [];
-for (const car of CARS) { const tris = loadGLB(car.file, car.body); for (const d of Object.keys(DIRS)) sprites.push({ car: car.id, d, ...render(tris, d) }); }
+// Modeller vars licens inte tillåter att filen delas (t.ex. Pixabay) finns inte i projektet.
+// Saknas en modellfil återanvänds bilens färdiga bilder från nuvarande img/cars.png.
+let OLD = null;
+const oldSprites = () => {
+  if (OLD) return OLD;
+  const src = fs.readFileSync(path.join(ROOT, 'js', 'carsprites.js'), 'utf8'), m = src.match(/const CAR_SPRITES = (\{.*\});/);
+  return (OLD = { meta: JSON.parse(m[1]), img: readPNG(fs.readFileSync(path.join(ROOT, 'img', 'cars.png')), true) });
+};
+for (const car of CARS) {
+  if (fs.existsSync(path.join(__dirname, 'models', car.file))) { const tris = loadGLB(car.file, car.body, car); for (const d of Object.keys(DIRS)) sprites.push({ car: car.id, d, ...render(tris, d) }); continue; }
+  const O = oldSprites(); if (!O.meta[car.id]) { console.warn('saknar både modell och gammal bild för', car.id); continue; }
+  console.log(car.id, ': modellfilen saknas, återanvänder befintliga bilder');
+  for (const d of Object.keys(DIRS)) {
+    const [x0, y0, w, h, ax, ay] = O.meta[car.id][d], data = new Uint8ClampedArray(w * h * 4);
+    for (let r = 0; r < h; r++) data.set(O.img.raw.subarray(((y0 + r) * O.img.w + x0) * 4, ((y0 + r) * O.img.w + x0 + w) * 4), r * w * 4);
+    sprites.push({ car: car.id, d, w, h, data, ax, ay });
+  }
+}
 const SHEET_W = 1024; let x = 0, y = 0, rowH = 0;
 for (const s of sprites) { if (x + s.w > SHEET_W) { x = 0; y += rowH + 2; rowH = 0; } s.x = x; s.y = y; x += s.w + 2; rowH = Math.max(rowH, s.h); }
 const SH = y + rowH, sheet = new Uint8ClampedArray(SHEET_W * SH * 4);
@@ -151,5 +224,6 @@ fs.writeFileSync(path.join(ROOT, 'img', 'cars.png'), png(SHEET_W, SH, sheet));
 const meta = {}; for (const s of sprites) (meta[s.car] = meta[s.car] || {})[s.d] = [s.x, s.y, s.w, s.h, +s.ax.toFixed(1), +s.ay.toFixed(1)];
 fs.writeFileSync(path.join(ROOT, 'js', 'carsprites.js'),
   `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0). Ändra inte för hand.\n` +
-  `const CAR_SPRITE_RES = ${RES};\nconst CAR_SPRITES = ${JSON.stringify(meta)};\n`);
+  `const CAR_SPRITE_RES = ${RES};\nconst CAR_SPRITES = ${JSON.stringify(meta)};\n` +
+  `// specialfordon som inte kör i vanliga trafiken av sig själva\nconst CAR_SPECIAL = ${JSON.stringify(CARS.filter(c => c.special).map(c => c.id))};\n`);
 console.log('sheet', SHEET_W, 'x', SH, sprites.length, 'sprites', sprites.map(s => s.w + 'x' + s.h).slice(0, 4).join(' '));

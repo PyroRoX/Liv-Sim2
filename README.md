@@ -40,4 +40,4 @@ Appen sparar till molnet ungefär en gång i minuten och när du lämnar den. Sy
 
 ## Tack
 
-Bilarna i trafiken bygger på lågpolymodeller av Quaternius (CC0). Modellerna ligger i `tools/models` och renderas till `img/cars.png` med `node tools/carsprites.js`.
+Bilarna i trafiken bygger på lågpolymodeller av Quaternius (CC0). Taxin och polisbilen (arunangshubanerjee) och ambulansen (Waqas Hader) kommer från Pixabay och används enligt Pixabays innehållslicens. Pixabay-modellerna får inte delas som filer och finns därför inte i projektet; deras färdiga bilder ligger i `img/cars.png` och återanvänds när bilderna byggs om. Modellerna ligger i `tools/models` och renderas till `img/cars.png` med `node tools/carsprites.js`.
