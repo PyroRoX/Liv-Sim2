@@ -143,9 +143,13 @@ function rewardShop(s) {
 function showMenu(sx, sy, title, items) {
   const m = $('#pie'); m.innerHTML = `<div class="ph">${esc(title)}</div>` + items.map((it, i) => it.sep ? `<div class="psep">${esc(it.sep)}</div>` : `<button data-i="${i}" ${it.dis ? 'disabled' : ''} title="${esc(it.tip || '')}"><span>${it.e || ''}</span>${esc(it.n)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('');
   m.hidden = false;
-  const r = m.getBoundingClientRect(), W0 = innerWidth, H0 = innerHeight;
-  m.style.left = clamp(sx - r.width / 2, 8, W0 - r.width - 8) + 'px';
-  m.style.top = clamp(sy - r.height - 14, 60, H0 - r.height - 8) + 'px';
+  const W0 = innerWidth, H0 = innerHeight, mw = m.offsetWidth; // offset* påverkas inte av inzoomningsanimationen
+  m.style.left = clamp(sx - mw / 2, 8, W0 - mw - 8) + 'px';
+  const mh = m.offsetHeight; // höjden efter radbrytning
+  let top = sy - mh - 14;
+  // får menyn inte plats ovanför trycket läggs den under, så att den inte täcker det man tryckte på
+  if (top < 60) top = sy + 18 + mh <= H0 - 8 ? sy + 18 : 60;
+  m.style.top = clamp(top, 60, H0 - mh - 8) + 'px';
   $$('#pie button[data-i]').forEach(b => b.onclick = e => { e.stopPropagation(); const it = items[+b.dataset.i]; hideMenu(); sfx('pop'); it.fn(); });
 }
 function hideMenu() { const m = $('#pie'); if (m) m.hidden = true; }

@@ -548,9 +548,8 @@ function streetPrims(list) {
     P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 90, c => tree(c, tx, ty, 1 + hash(x, y * 2) * .4, hash(y, x * 2) > .45 ? 1 : 0));
   }
 }
-// trafik och fotgängare som rör sig genom stan
+// trafik som rör sig genom stan
 const TRAFFIC = Array.from({ length: 14 }, (_, i) => ({ road: i % 7, sp: .9 + hash(i, 4) * .8, off: hash(4, i) * 200, dir: i % 2 ? 1 : -1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48'][i % 7] }));
-const WALKERS = Array.from({ length: 18 }, (_, i) => ({ road: i % 7, sp: .35 + hash(i, 8) * .25, off: hash(8, i) * 300, dir: i % 3 ? 1 : -1, side: i % 2, k: i + 3 }));
 let cityT = 0, cityLastT = 0;
 function movers(list) {
   const dt = R.time - cityLastT; cityLastT = R.time; if (gameRate() > 0 && dt > 0 && dt < .5) cityT += dt * Math.min(3, Math.sqrt(gameRate()));
@@ -562,13 +561,6 @@ function movers(list) {
     const lane = R0.r + (car.dir > 0 ? 1.5 : .5), x = R0.v ? lane : p, y = R0.v ? p : lane;
     if (!R0.v && x > -3 && x < W + 3 && Math.abs(y - 13.5) < 2) continue;
     P1(list, ref, x - (R0.v ? .4 : 1), y - (R0.v ? 1 : .4), x + (R0.v ? .4 : 1), y + (R0.v ? 1 : .4), 34, c => carDraw(c, x, y, !!R0.v, car.c));
-  }
-  for (const w of WALKERS) {
-    const R0 = roads[w.road], [a, b] = span(R0.v), L = b - a; let p = ((cityT * w.sp + w.off) % L + L) % L; p = w.dir > 0 ? a + p : b - p;
-    const lane = w.side ? R0.r + 2.5 : R0.r - .5, x = R0.v ? lane : p, y = R0.v ? p : lane;
-    if (x > -1.5 && x < W + .5 && y > -1.5 && y < 12.5) continue;
-    if (darkness() > .4 && w.k % 3) continue;
-    P1(list, ref, x - .2, y - .2, x + .2, y + .2, 30, c => person(c, x, y, w.k, R.time, { walk: true }));
   }
 }
 neighborPrims = function (list) {
@@ -908,9 +900,13 @@ function venueDraw() {
 }
 
 // ---- menyer: tryck på en byggnad i staden ------------------------------------------------------------
-function placeMenu(id, sx, sy) {
-  let s = selSim(); const items = [];
+function cityWalker() {
+  let s = selSim();
   if (!s || s.state === 'away' || s.stage === 'bebis') s = hh().find(o => o.state !== 'away' && o.stage !== 'bebis') || s;
+  return s;
+}
+function placeMenu(id, sx, sy) {
+  const s = cityWalker(), items = [];
   if (id.startsWith('hus:')) {
     const f = famOf(id.slice(4)); if (!f) return;
     const words = traitWords(f);
@@ -918,8 +914,7 @@ function placeMenu(id, sx, sy) {
     const here = hh().find(o => o.awayKind === 'stad' && o.trip && o.trip.p === id);
     if (here) items.push({ n: `Visa ${here.name} där`, e: '👀', fn: () => venueOpen(here.id) });
     const why = canGo(s, id);
-    items.push({ n: s ? `Hälsa på (${s.name})` : 'Hälsa på', e: '🚶', dis: !!why, fn: () => goCity(s, id) });
-    if (why) items.push({ n: why, e: 'ℹ️', dis: true, fn: () => { } });
+    items.push({ n: why || `Dubbeltryck på huset för att hälsa på${s ? ' (' + s.name + ')' : ''}`, e: why ? 'ℹ️' : '👆', dis: true, fn: () => { } });
     showMenu(sx, sy, `🏡 Familjen ${f.sur}${words ? ' · ' + words : ''}`, items); return;
   }
   const P = PLACES[id]; if (!P) return;
@@ -927,8 +922,7 @@ function placeMenu(id, sx, sy) {
   items.push({ n: `${P.desc} Öppet ${String(P.open[0]).padStart(2, '0')}–${String(P.open[1]).padStart(2, '0')}${P.fee ? ' · inträde ' + P.fee + ' kr' : ''}.`, e: isOpen(P) ? '🟢' : '🔴', dis: true, fn: () => { } });
   if (here) items.push({ n: `Visa ${here.name} där`, e: '👀', fn: () => venueOpen(here.id) });
   const why = canGo(s, id);
-  items.push({ n: s ? `Gå hit (${s.name})` : 'Gå hit', e: P.e, dis: !!why, fn: () => goCity(s, id) });
-  if (why) items.push({ n: why, e: 'ℹ️', dis: true, fn: () => { } });
+  items.push({ n: why || `Dubbeltryck på platsen för att gå hit${s ? ' (' + s.name + ')' : ''}`, e: why ? 'ℹ️' : '👆', dis: true, fn: () => { } });
   showMenu(sx, sy, `${P.e} ${P.n}`, items);
 }
 function goCity(s, p) {
@@ -957,7 +951,17 @@ function cityModal(sid) {
 {
   const _tap = tapAt;
   tapAt = function (sx, sy, pt) {
-    if (G && UI.mode === 'live') { const h = hitTest(sx, sy); if (h && h.k === 'place') { placeMenu(h.id, sx, sy); return; } }
+    if (G && UI.mode === 'live') {
+      const h = hitTest(sx, sy);
+      if (h && h.k === 'place') {
+        // dubbeltryck på samma plats = gå dit direkt, ett tryck = visa info
+        const now = performance.now(), L = UI.placeTap;
+        if (L && L.id === h.id && now - L.t < 450) { clearTimeout(L.timer); UI.placeTap = null; hideMenu(); const s = cityWalker(); if (s) goCity(s, h.id); return; }
+        if (L) clearTimeout(L.timer);
+        // vänta en kort stund med menyn så att ett andra tryck hinner komma fram
+        UI.placeTap = { id: h.id, t: now, timer: setTimeout(() => { if (UI.placeTap && UI.placeTap.id === h.id) placeMenu(h.id, sx, sy); }, 280) }; return;
+      }
+    }
     return _tap.apply(this, arguments);
   };
   const _sel = selectSim;
