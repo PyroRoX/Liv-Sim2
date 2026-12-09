@@ -433,15 +433,16 @@ function findSeat(s, near, maxD, faceTarget) {
 function specialPhases(s, a, o, I) {
   const id = a.it;
   if (I.special === 'cook') {
-    const f = o; // kyl eller grill
-    if (!I.grill && !nearestObj(s, 'laga') ) return null;
+    // man kan börja vid kylen, grillen eller direkt vid spisen (då hämtas råvaror från närmaste kyl om det finns en)
+    const atStove = !I.grill && OBJ[o.t].stove;
+    const f = atStove ? nearestObj(s, 'laga', x => !OBJ[x.t].stove) : o;
     let stove = null;
-    if (I.grill) stove = o; else { stove = G.objs.filter(x => OBJ[x.t].stove).sort((p, q) => Math.hypot(...objCenter(p).map((v, i) => v - [s.x, s.y][i])) - Math.hypot(...objCenter(q).map((v, i) => v - [s.x, s.y][i])))[0]; }
+    if (I.grill || atStove) stove = o; else { stove = G.objs.filter(x => OBJ[x.t].stove).sort((p, q) => Math.hypot(...objCenter(p).map((v, i) => v - [s.x, s.y][i])) - Math.hypot(...objCenter(q).map((v, i) => v - [s.x, s.y][i])))[0]; }
     if (!stove) { a.failMsg = '🔥?'; toast('Du behöver en spis för att laga mat.', '🍳'); return null; }
     if (!G.power && !I.grill) { a.failMsg = '🔌'; return null; }
     const cost = I.group ? 45 : 18;
     const ph = [];
-    if (!I.grill) { const i = chooseSlot(s, f); if (i == null) return null; ph.push(...walkUse(s, f, i, { dur: 3, e: '🥕', anim: 'use', start: () => { spend(cost, false); f.on = 1; }, end: () => { f.on = 0; release(s); } })); }
+    if (!I.grill && f) { const i = chooseSlot(s, f); if (i == null) return null; ph.push(...walkUse(s, f, i, { dur: 3, e: '🥕', anim: 'use', start: () => { spend(cost, false); f.on = 1; }, end: () => { f.on = 0; release(s); } })); }
     else spend(cost, false);
     ph.push({ k: 'fn', fn: () => { s.carry = { k: 'ingred' }; } });
     const si = 0; ph.push({ k: 'walk', goals: () => { reserve(stove, si, s); return slotAccess(stove, OBJ[stove.t].use[si]); } });
@@ -451,7 +452,7 @@ function specialPhases(s, a, o, I) {
       tick: (s2, a2) => { if (hasTrait(s2, 'klantig') && !a2.oops && chance(.0015 * (10 - s2.skills.matlagning))) { a2.oops = 1; bubble(s2, '💥', 3); toast(`${s2.name} brände vid maten lite…`, '🔥', s2); } },
       end: (s2, a2) => {
         stove.on = 0;
-        let q = clamp(25 + s2.skills.matlagning * 7 + (hasTrait(s2, 'matalskare') ? 12 : 0) + rnd(20) - (a2.oops ? 30 : 0) + (s2.emo === 'inspirerad' ? 8 : 0) + (lvOf(stove.t) - 1) * 8 + (I.grill ? 0 : (lvOf(f.t) - 1) * 4), 5, 100);
+        let q = clamp(25 + s2.skills.matlagning * 7 + (hasTrait(s2, 'matalskare') ? 12 : 0) + rnd(20) - (a2.oops ? 30 : 0) + (s2.emo === 'inspirerad' ? 8 : 0) + (lvOf(stove.t) - 1) * 8 + (I.grill || !f ? 0 : (lvOf(f.t) - 1) * 4), 5, 100);
         emit(s2, 'meal', {}); if (I.grill) emit(s2, 'it', { id: 'grilla' });
         const dish = I.grill ? 'Grillkorv' : pick(q > 75 ? ['Lax med dillpotatis', 'Hemlagad lasagne', 'Köttbullar med lingon', 'Thaicurry'] : q > 40 ? ['Pannkakor', 'Pasta med köttfärssås', 'Fiskpinnar', 'Tacos'] : ['Grötig gröt', 'Bränd toast', 'Blaskig soppa']);
         if (I.group) {

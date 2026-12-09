@@ -146,9 +146,9 @@ const OBJ = {
 
   kyl: { n: 'Kylskåp Isbjörn', cat: 'kok', pr: 600, w: 1, d: 1, b: 0, draw: 'fridge', cols: ['#f4f1ea', '#e2553f', '#7fd3c9', '#3b3b48'], use: STAND_FRONT, it: ['laga', 'grupp', 'snack'], el: 1 },
   kyl2: { n: 'Kylskåp Frostkungen', cat: 'kok', lv: 3, pr: 2300, w: 1, d: 1, b: 2, draw: 'fridge', cols: ['#c9ced6', '#2e2e36', '#e8dcc8'], use: STAND_FRONT, it: ['laga', 'grupp', 'snack'], el: 1, d2: 'Rostfritt med isbitsmaskin. Godare mat.' },
-  spis: { n: 'Spis Stekhet', cat: 'kok', stove: 1, pr: 520, w: 1, d: 1, b: 0, draw: 'stove', cols: ['#f4f1ea', '#3b3b48', '#f2a541'], use: STAND_FRONT, el: 1, surf: 24 },
-  spis2: { n: 'Spis Gourmet', cat: 'kok', stove: 1, lv: 3, pr: 2600, w: 1, d: 1, b: 2, draw: 'stove', cols: ['#c9ced6', '#2e2e36', '#8f2f2f'], use: STAND_FRONT, el: 1, surf: 24, d2: 'Restaurangspis med fläkt. Maten blir mycket godare.' },
-  spis3: { n: 'Spis Mästerkock', cat: 'kok', stove: 1, lv: 4, pr: 5200, w: 1, d: 1, b: 4, draw: 'stove', cols: ['#1f2a44', '#7a1f2a', '#efe6d6'], use: STAND_FRONT, el: 1, surf: 24, d2: 'Emaljerad mästarspis med guldknoppar.' },
+  spis: { n: 'Spis Stekhet', cat: 'kok', stove: 1, pr: 520, w: 1, d: 1, b: 0, draw: 'stove', cols: ['#f4f1ea', '#3b3b48', '#f2a541'], use: STAND_FRONT, it: ['laga', 'grupp'], el: 1, surf: 24 },
+  spis2: { n: 'Spis Gourmet', cat: 'kok', stove: 1, lv: 3, pr: 2600, w: 1, d: 1, b: 2, draw: 'stove', cols: ['#c9ced6', '#2e2e36', '#8f2f2f'], use: STAND_FRONT, it: ['laga', 'grupp'], el: 1, surf: 24, d2: 'Restaurangspis med fläkt. Maten blir mycket godare.' },
+  spis3: { n: 'Spis Mästerkock', cat: 'kok', stove: 1, lv: 4, pr: 5200, w: 1, d: 1, b: 4, draw: 'stove', cols: ['#1f2a44', '#7a1f2a', '#efe6d6'], use: STAND_FRONT, it: ['laga', 'grupp'], el: 1, surf: 24, d2: 'Emaljerad mästarspis med guldknoppar.' },
   bank: { n: 'Köksbänk', cat: 'kok', pr: 160, w: 1, d: 1, b: 0, draw: 'counter', cols: ['#f4f1ea', '#c98d5a', '#7fd3c9', '#3b3b48'], surf: 24 },
   bank2: { n: 'Köksbänk Marmor', cat: 'kok', lv: 3, pr: 560, w: 1, d: 1, b: 2, draw: 'counter', cols: ['#2e3a4a', '#efe6d6', '#6b3f26', '#3f5a4a'], surf: 24 },
   diskho: { n: 'Diskbänk Plask', cat: 'kok', pr: 260, w: 1, d: 1, b: 0, draw: 'sink', cols: ['#f4f1ea', '#c98d5a', '#7fd3c9'], use: STAND_FRONT, it: ['tvatta_hander'], surf: 24 },
