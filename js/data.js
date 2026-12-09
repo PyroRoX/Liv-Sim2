@@ -433,6 +433,6 @@ const REWARDS = [
 ];
 
 // ---- namn -----------------------------------------------------------------------
-const NAMES_A = ['Alva', 'Elsa', 'Maja', 'Saga', 'Wilma', 'Ebba', 'Freja', 'Signe', 'Astrid', 'Nora', 'Ines', 'Vera', 'Tyra', 'Siri', 'Juni', 'Märta', 'Amina', 'Leila', 'Mio', 'Kim'];
-const NAMES_B = ['Elias', 'Liam', 'Hugo', 'Noah', 'Alfred', 'Ludvig', 'Sixten', 'Malte', 'Frans', 'Otto', 'Vidar', 'Theo', 'Isak', 'Omar', 'Arvid', 'Melker', 'Juno', 'Sam', 'Love', 'Charlie'];
+const NAMES_A = ['Alva', 'Elsa', 'Maja', 'Saga', 'Wilma', 'Ebba', 'Freja', 'Signe', 'Astrid', 'Nora', 'Ines', 'Vera', 'Tyra', 'Siri', 'Juni', 'Märta', 'Ella', 'Stina', 'Mio', 'Kim'];
+const NAMES_B = ['Elias', 'Liam', 'Hugo', 'Noah', 'Alfred', 'Ludvig', 'Sixten', 'Malte', 'Frans', 'Otto', 'Vidar', 'Theo', 'Isak', 'Erik', 'Arvid', 'Melker', 'Juno', 'Sam', 'Love', 'Charlie'];
 const SURNAMES = ['Lingonberg', 'Snickare', 'Sockerbit', 'Klöverhult', 'Bullström', 'Granlund', 'Myrberg', 'Pepparkvist', 'Fjällrot', 'Solberg', 'Ekorrsson', 'Kanelius', 'Hallonqvist', 'Mossberg', 'Vindfjäll'];
