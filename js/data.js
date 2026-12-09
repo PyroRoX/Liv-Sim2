@@ -27,12 +27,15 @@ const STAGES = {
 const STAGE_ORDER = ['bebis', 'barn', 'tonaring', 'ung', 'vuxen', 'aldre'];
 const isAdult = s => ['ung', 'vuxen', 'aldre'].includes(s.stage);
 
-const SKINS = ['#ffe0c7', '#f6cfa9', '#e7b088', '#c98d62', '#9a6442', '#6b4330', '#d9c8ff', '#bfe8c8'];
-const HAIRC = ['#2b1d16', '#5a3420', '#9c5b2e', '#e0b25a', '#f1dfa4', '#c7442f', '#8d8d99', '#f4f1ea', '#5b6cff', '#ff6fae', '#38b28a', '#8a4fd1'];
+const SKINS = ['#ffe0c7', '#f6cfa9', '#e7b088', '#c98d62', '#9a6442', '#6b4330', '#d9c8ff', '#bfe8c8', '#fbe9dc', '#dba37a', '#b47650', '#4a2e22'];
+const HAIRC = ['#2b1d16', '#5a3420', '#9c5b2e', '#e0b25a', '#f1dfa4', '#c7442f', '#8d8d99', '#f4f1ea', '#5b6cff', '#ff6fae', '#38b28a', '#8a4fd1', '#7a2e1f', '#d9875a', '#cbb68a', '#1d2433', '#b9a3e8', '#7fd3e8'];
 const CLOTHC = ['#e2553f', '#f2a541', '#f6d04d', '#5fbf6f', '#3fa7d6', '#5b6cff', '#a05bd6', '#ff7eb6', '#3b3b48', '#f4f1ea', '#2f8f83', '#b5734a'];
-const EYEC = ['#3b2a1e', '#2f6fd1', '#2f9a5a', '#7a5a2a', '#6b6b7a', '#8a4fd1'];
-const HAIRS = [['kort', 'Kort'], ['lugg', 'Lugg'], ['lockar', 'Lockar'], ['lang', 'Långt'], ['hast', 'Hästsvans'], ['knut', 'Knut'], ['spikar', 'Taggigt'], ['tofsar', 'Tofsar'], ['afro', 'Afro'], ['flint', 'Flint']];
-const OUTFITS = [['tshirt', 'T-shirt'], ['hoodie', 'Huvtröja'], ['klanning', 'Klänning'], ['kavaj', 'Kavaj'], ['overall', 'Hängselbyxor'], ['randig', 'Randig tröja']];
+const EYEC = ['#3b2a1e', '#2f6fd1', '#2f9a5a', '#7a5a2a', '#6b6b7a', '#8a4fd1', '#4fb6c9', '#b5651d'];
+const HAIRS = [['flint', 'Flint'], ['tunt', 'Tunnhårigt'], ['snagg', 'Snaggat'], ['kort', 'Kort'], ['sidbena', 'Sidbena'], ['tupe', 'Tupé'], ['undercut', 'Undercut'], ['spikar', 'Taggigt'], ['tuppkam', 'Tuppkam'], ['lockar', 'Korta lockar'], ['pixie', 'Pixie'],
+  ['lugg', 'Lugg'], ['page', 'Page'], ['vagigt', 'Vågigt'], ['afro', 'Afro'], ['dreads', 'Dreads'], ['manknut', 'Mansknut'],
+  ['lang', 'Långt'], ['lockigt', 'Långt lockigt'], ['hast', 'Hästsvans'], ['hogsvans', 'Hög tofs'], ['flata', 'Fläta'], ['flator', 'Två flätor'], ['tofsar', 'Tofsar'],
+  ['knut', 'Knut'], ['bullar', 'Två knutar'], ['sjal', 'Sjal']];
+const OUTFITS = [['tshirt', 'T-shirt'], ['hoodie', 'Huvtröja'], ['klanning', 'Klänning'], ['kavaj', 'Kavaj'], ['overall', 'Hängselbyxor'], ['randig', 'Randig tröja'], ['linne', 'Linne'], ['skjorta', 'Skjorta'], ['stickad', 'Stickad tröja'], ['jacka', 'Jacka'], ['kjol', 'Topp & kjol']];
 const BODIES = [['smal', 'Smal'], ['mellan', 'Mellan'], ['rund', 'Rund']];
 
 const TRAITS = {

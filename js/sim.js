@@ -25,12 +25,16 @@ const pron = s => s.g === 'k' ? 'hon' : 'han';
 
 // ---- figurer -------------------------------------------------------------------
 function randomLook(g, stage) {
-  const hairPool = g === 'm' ? ['kort', 'lugg', 'spikar', 'lockar', 'afro', 'flint', 'knut'] : g === 'k' ? ['lang', 'hast', 'knut', 'tofsar', 'lockar', 'lugg', 'afro'] : HAIRS.map(h => h[0]);
-  const old = stage === 'aldre';
+  const old = stage === 'aldre', kid = stage === 'barn' || stage === 'bebis';
+  const hairPool = g === 'm' ? (old ? ['tunt', 'tunt', 'flint', 'kort', 'sidbena', 'snagg'] : ['kort', 'kort', 'sidbena', 'tupe', 'undercut', 'spikar', 'lockar', 'snagg', 'afro', 'dreads', 'manknut', 'lugg', 'tuppkam', 'flint'])
+    : g === 'k' ? (kid ? ['tofsar', 'flator', 'hast', 'page', 'lang', 'bullar', 'lugg', 'lockigt'] : old ? ['page', 'knut', 'kort', 'pixie', 'vagigt', 'lockar'] : ['lang', 'lang', 'lockigt', 'hast', 'hogsvans', 'flata', 'page', 'vagigt', 'pixie', 'knut', 'bullar', 'afro', 'lugg', 'dreads', 'sjal'])
+    : HAIRS.map(h => h[0]).filter(h => h !== 'tunt' && h !== 'flint');
+  const skins = [0, 1, 2, 3, 4, 5, 8, 9, 10, 11];
   return {
-    skin: rnd(6), hair: pick(hairPool), hc: old ? (chance(.5) ? 6 : 7) : rnd(6), eye: rnd(EYEC.length),
-    outfit: pick(g === 'k' ? ['tshirt', 'klanning', 'hoodie', 'randig', 'overall'] : ['tshirt', 'hoodie', 'kavaj', 'randig', 'overall']),
-    oc: rnd(CLOTHC.length), pc: rnd(CLOTHC.length), body: pick(['smal', 'mellan', 'mellan', 'rund']), glasses: chance(old ? .5 : .15) ? 1 : 0, lash: g === 'k' ? 1 : 0
+    skin: pick(skins), hair: pick(hairPool), hc: old ? (chance(.5) ? 6 : 7) : (chance(.08) ? 8 + rnd(4) : pick([0, 0, 1, 1, 2, 3, 4, 5, 12, 13, 14, 15])), eye: rnd(EYEC.length),
+    outfit: pick(g === 'k' ? ['tshirt', 'klanning', 'hoodie', 'randig', 'overall', 'linne', 'stickad', 'kjol', 'jacka', 'skjorta'] : ['tshirt', 'hoodie', 'kavaj', 'randig', 'overall', 'skjorta', 'stickad', 'jacka', 'linne']),
+    oc: rnd(CLOTHC.length), pc: rnd(CLOTHC.length), body: pick(['smal', 'mellan', 'mellan', 'rund']), glasses: chance(old ? .5 : .15) ? 1 : 0, lash: g === 'k' ? 1 : 0,
+    beard: g === 'm' && !kid && stage !== 'tonaring' && chance(old ? .5 : .4) ? pick(['stubb', 'stubb', 'mustasch', 'bocka', 'kort', 'hel']) : ''
   };
 }
 function randomTraits(n = 3) {
@@ -1146,7 +1150,8 @@ function growUp(s) {
   if (next === 'tonaring') { s.traits.push(...randomTraits(3).filter(t => !s.traits.includes(t)).slice(0, 1)); s.school = { perf: s.school?.perf ?? 60 }; }
   if (next === 'ung' && was === 'tonaring' && typeof evFire === 'function') evFire('examen', s);
   if (next === 'ung') { s.school = null; if (s.traits.length < 3) s.traits.push(...randomTraits(4).filter(t => !s.traits.includes(t) && !TRAIT_CLASH.some(([a, b]) => (a === t && s.traits.includes(b)) || (b === t && s.traits.includes(a)))).slice(0, 3 - s.traits.length)); }
-  if (next === 'aldre') { s.look.hc = chance(.5) ? 6 : 7; }
+  if (next === 'ung' && s.g === 'm' && !s.look.beard && chance(.3)) s.look.beard = pick(['stubb', 'mustasch', 'bocka', 'kort']);
+  if (next === 'aldre') { s.look.hc = chance(.5) ? 6 : 7; if (s.g === 'm' && ['kort', 'spikar', 'tuppkam', 'undercut', 'tupe'].includes(s.look.hair) && chance(.4)) s.look.hair = 'tunt'; }
   addMood(s, 'fodelsedag'); confetti(s); sfx('wish');
   toast(`Grattis! ${s.name} har blivit ${STAGES[next].n.toLowerCase()}.`, '🎂', s); logEv(`${s.name} fyllde år och blev ${STAGES[next].n.toLowerCase()}.`);
   notify(`${s.name} har blivit ${STAGES[next].n.toLowerCase()}!`);

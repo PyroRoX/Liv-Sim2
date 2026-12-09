@@ -240,7 +240,7 @@ function openDressPicker(s) {
 function swatches(name, cols, cur) { return `<div class="sw" data-k="${name}">${cols.map((c, i) => `<button style="--c:${c}" data-v="${i}" class="${i === cur ? 'on' : ''}"></button>`).join('')}</div>`; }
 function chips(name, opts, cur) { return `<div class="chips" data-k="${name}">${opts.map(([v, n]) => `<button data-v="${v}" class="${v === cur ? 'on' : ''}">${n}</button>`).join('')}</div>`; }
 function lookControls(L, full = true) {
-  return `<label>Hudton</label>${swatches('skin', SKINS, L.skin)}<label>Frisyr</label>${chips('hair', HAIRS, L.hair)}<label>Hårfärg</label>${swatches('hc', HAIRC, L.hc)}<label>Ögon</label>${swatches('eye', EYEC, L.eye)}
+  return `<label>Hudton</label>${swatches('skin', SKINS, L.skin)}<label>Frisyr</label>${HAIR_GROUPS.map(([g, ks]) => `<div class="hgrp">${g}</div>${chips('hair', ks.map(k => HAIRS.find(h => h[0] === k)).filter(Boolean), L.hair)}`).join('')}<label>Hårfärg</label>${swatches('hc', HAIRC, L.hc)}<label>Ögon</label>${swatches('eye', EYEC, L.eye)}<label>Skägg</label>${chips('beard', BEARDS, L.beard || '')}
   ${full ? `<label>Kläder</label>${chips('outfit', OUTFITS, L.outfit)}<label>Överdel</label>${swatches('oc', CLOTHC, L.oc)}<label>Byxor</label>${swatches('pc', CLOTHC, L.pc ?? 8)}<label>Kroppsform</label>${chips('body', BODIES, L.body)}` : ''}
   <label>Detaljer</label><div class="chips" data-k="x"><button data-t="glasses" class="${L.glasses ? 'on' : ''}">👓 Glasögon</button><button data-t="lash" class="${L.lash ? 'on' : ''}">✨ Fransar</button></div>`;
 }
@@ -249,8 +249,8 @@ function wireLook(L, draw) {
   $$('.chips[data-k] button').forEach(b => b.onclick = () => {
     const k = b.parentNode.dataset.k;
     if (k === 'x') { const t = b.dataset.t; L[t] = L[t] ? 0 : 1; b.classList.toggle('on', !!L[t]); draw(); return; }
-    if (!(k in L) && !['hair', 'outfit', 'body'].includes(k)) return;
-    L[k] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw();
+    if (!(k in L) && !['hair', 'outfit', 'body', 'beard'].includes(k)) return;
+    L[k] = b.dataset.v; (k === 'hair' ? document.querySelectorAll('.chips[data-k="hair"] button') : b.parentNode.querySelectorAll('button')).forEach(x => x.classList.toggle('on', x === b)); draw();
   });
 }
 function nameBaby(b) {
