@@ -137,6 +137,7 @@ function tapAt(sx, sy, pointerType) {
     const now = performance.now(), L = UI.groundTap;
     if (!(L && Math.abs(L.tx - tx) <= 1 && Math.abs(L.ty - ty) <= 1 && now - L.t < 500)) {
       UI.groundTap = { tx, ty, t: now };
+      if (typeof gardenMenu === 'function' && gardenMenu(s, sx, sy, tx, ty)) return;
       if (!UI.dblHint) { UI.dblHint = 1; toast('Dubbeltryck utomhus för att gå dit.', '👆'); }
       return;
     }

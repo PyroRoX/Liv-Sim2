@@ -206,6 +206,8 @@ function cancelCur(s, requeue) {
 function clearQueue(s) { s.q = []; cancelCur(s); }
 
 // handlingskonstruktörer
+// fler handlingstyper som andra filer kan lägga till
+const EXTRA_PH = {};
 const A = {
   use: (o, id, extra = {}) => ({ k: 'use', obj: o.id, it: id, n: IT[id].n, e: IT[id].e, ...extra }),
   social: (t, id) => { const D = SOCIAL.find(x => x.id === id); return { k: 'social', target: t.id, it: id, n: D.n + ' (' + t.name + ')', e: D.e }; },
@@ -343,6 +345,7 @@ function buildPhases(s, a) {
   if (a.k === 'trip') return typeof tripPhases === 'function' ? tripPhases(s, a) : null;
   if (a.k === 'akut') return typeof akutPhases === 'function' ? akutPhases(s, a) : null;
   if (a.k === 'brott') return typeof brottPhases === 'function' ? brottPhases(s, a) : null;
+  if (EXTRA_PH[a.k]) return EXTRA_PH[a.k](s, a);
   if (a.k === 'pet') return typeof petPhases === 'function' ? petPhases(s, a) : null;
   if (a.k === 'call') return typeof callPhases === 'function' ? callPhases(s, a) : null;
   if (a.k === 'doorwait') return typeof doorPhases === 'function' ? doorPhases(s, a) : null;

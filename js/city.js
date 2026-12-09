@@ -29,16 +29,19 @@ function isOpen(P, h = hourOf()) { const [a, b] = P.open; return a < b ? h >= a 
 function city() { if (!G.city) G.city = { homes: {}, where: {}, visits: {} }; return G.city; }
 
 // ---- grannhushåll ------------------------------------------------------------------------------
+// tomter som inte kan säljas: butiksgatan och tomten där det byggs
+const SHOP_SLOT = 8;
+const slotLocked = i => i === SHOP_SLOT || !!(G.city && G.city.build && G.city.build.slot === i);
 function households() {
   const fams = {};
   for (const n of G.npcs) { if (!n.sur) continue; (fams[n.sur] = fams[n.sur] || []).push(n); }
   const C = city();
   // släpp tomter för familjer som inte finns kvar, ge nya familjer en ledig tomt
-  for (const sur of Object.keys(C.homes)) if (!fams[sur]) delete C.homes[sur];
+  for (const sur of Object.keys(C.homes)) if (!fams[sur] || C.homes[sur] === SHOP_SLOT || !HOME_SLOTS[C.homes[sur]]) delete C.homes[sur];
   const used = new Set(Object.values(C.homes));
   for (const sur of Object.keys(fams).sort((a, b) => fams[b].length - fams[a].length)) {
     if (C.homes[sur] != null) continue;
-    const free = HOME_SLOTS.findIndex((_, i) => !used.has(i)); if (free < 0) break;
+    const free = HOME_SLOTS.findIndex((_, i) => !used.has(i) && !slotLocked(i)); if (free < 0) break;
     C.homes[sur] = free; used.add(free);
   }
   return Object.entries(C.homes).map(([sur, i]) => ({ sur, slot: i, members: fams[sur] || [] })).filter(h => h.members.length);
@@ -1086,7 +1089,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && venueSim) 
 function emptyLots(list) {
   const used = new Set(households().map(h => h.slot)), ref = { k: 'deco' };
   HOME_SLOTS.forEach((L, i) => {
-    if (used.has(i)) return;
+    if (used.has(i) || slotLocked(i)) return;
     const sx = (L.x0 + L.x1) / 2, sy = L.face > 0 ? L.y1 - 1.2 : L.y0 + 1.2;
     P1(list, ref, sx - .5, sy - .2, sx + .5, sy + .2, 60, c => {
       for (const px of [sx - .4, sx + .4]) drawBox(c, px - .04, sy - .04, 0, px + .04, sy + .04, 34, '#8a5a3b');

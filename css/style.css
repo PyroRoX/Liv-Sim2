@@ -403,3 +403,18 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
   .vbody{width:55%;height:calc(100dvh - 70px)}
   #venue{padding:4px}
 }
+/* Lokalbladet */
+.lb{background:#fbf8f1;border:1px solid #d7d0c0;border-radius:10px;padding:10px 12px;max-height:68vh;overflow:auto;font-family:Georgia,serif;color:#2a2a33}
+.lb-mast{text-align:center;border-bottom:3px double #2a2a33;padding-bottom:6px;margin-bottom:8px}
+.lb-mast b{display:block;font-size:30px;letter-spacing:4px;font-family:Georgia,serif}
+.lb-mast small{opacity:.7}
+.lb-top{display:flex;gap:10px;align-items:center;border-bottom:1px solid #d7d0c0;padding:4px 0 8px}
+.lb-top span{font-size:38px}.lb-top h3{margin:0;font-size:19px;line-height:1.25}
+.lb-cols{columns:2 260px;column-gap:16px;margin-top:6px}
+.lb-sec{break-inside:avoid;margin-bottom:8px}
+.lb-sec h4{margin:6px 0 4px;border-bottom:1px solid #2a2a33;font-family:Nunito,sans-serif}
+.lb-sec p{margin:3px 0;font-size:14px;line-height:1.3}.lb-sec p span{margin-right:5px}.lb-sec small{opacity:.55}
+.lb-adh{margin:8px 0 4px;font-family:Nunito,sans-serif}
+.lb-ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.lb-ad{border:2px dashed var(--c);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-family:Nunito,sans-serif}
+.lb-ad b{color:var(--c)}
