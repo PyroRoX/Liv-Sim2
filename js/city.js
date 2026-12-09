@@ -218,7 +218,25 @@ function person(c, x, y, k, t = 0, opt = {}) {
   c.beginPath(); c.arc(sx, sy - 24 * sc, 4.6 * sc, 0, 7); c.fillStyle = skin; c.fill(); c.stroke();
   c.beginPath(); c.arc(sx, sy - 25.5 * sc, 4.6 * sc, Math.PI, 0); c.fillStyle = hair; c.fill();
 }
+// bilmodeller (Quaternius, CC0) förrenderade till spriteark av tools/carsprites.js
+const CAR_IMG = typeof Image !== 'undefined' && typeof CAR_SPRITES !== 'undefined' ? Object.assign(new Image(), { src: 'img/cars.png' }) : null;
+const CAR_IDS = typeof CAR_SPRITES !== 'undefined' ? Object.keys(CAR_SPRITES) : [];
+const CAR_COLMAP = { '#e2553f': 'kombi_rod', '#3fa7d6': 'kombi_bla', '#f2a541': 'sport_orange', '#5fbf6f': 'liten_gron', '#a05bd6': 'sport_lila', '#f4f1ea': 'sport_vit', '#3b3b48': 'liten_ljusbla', '#f6d02a': 'sport_gul' };
+function carSprite(c, x, y, vert, col, flip) {
+  if (!CAR_IMG || !CAR_IMG.complete || !CAR_IMG.naturalWidth) return false;
+  const id = CAR_SPRITES[col] ? col : CAR_COLMAP[col] || CAR_IDS[Math.floor(hash(col.length, col.charCodeAt(1) || 0) * CAR_IDS.length)];
+  const S = CAR_SPRITES[id] && CAR_SPRITES[id][(flip ? 'n' : 'p') + (vert ? 'y' : 'x')]; if (!S) return false;
+  const [sx, sy, w, h, ax, ay] = S, k = CAR_SPRITE_RES, [px, py] = iso(x, y, 0);
+  // mjuk skugga under bilen
+  c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath();
+  const q = vert ? [[x - .7, y - 1.55], [x + .7, y - 1.55], [x + .7, y + 1.55], [x - .7, y + 1.55]] : [[x - 1.55, y - .7], [x + 1.55, y - .7], [x + 1.55, y + .7], [x - 1.55, y + .7]];
+  q.forEach(([a, b], i) => { const [u, v] = iso(a, b, 0); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); c.fill(); c.restore();
+  c.drawImage(CAR_IMG, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
+  if (glow()) { const f = flip ? -1 : 1, [hx, hy] = vert ? iso(x, y + 2.3 * f, 4) : iso(x + 2.3 * f, y, 4); c.save(); c.globalAlpha = .3; c.beginPath(); c.ellipse(hx, hy, 24, 12, 0, 0, 7); c.fillStyle = '#fff3b0'; c.fill(); c.restore(); }
+  return true;
+}
 function carDraw(c, x, y, vert, col, flip) {
+  if (carSprite(c, x, y, vert, col, flip)) return;
   // bilarna är i figurernas skala: ca 3 rutor långa och 1,3 breda
   const L = 1.5, Wd = .62, f = flip ? -1 : 1;
   const [a0, a1, b0, b1] = vert ? [x - Wd, x + Wd, y - L, y + L] : [x - L, x + L, y - Wd, y + Wd];
@@ -352,7 +370,7 @@ function homePrims(list) {
     for (const [tx, ty, s, k] of trees) P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 80, c => tree(c, tx, ty, s, k));
     const mb = f > 0 ? [q.drive[0] - .5, L.y1 - .3] : [q.drive[0] - .5, L.y0 + .4];
     P1(list, ref, mb[0] - .15, mb[1] - .15, mb[0] + .15, mb[1] + .15, 30, c => { drawBox(c, mb[0] - .04, mb[1] - .04, 0, mb[0] + .04, mb[1] + .04, 18, '#5a3a20'); drawBox(c, mb[0] - .15, mb[1] - .12, 18, mb[0] + .15, mb[1] + .12, 26, ['#3fa7d6', '#e2553f', '#5fbf6f', '#f6d04d'][S.seed % 4]); sign(c, mb[0], mb[1], 40, h.sur, OUT, '#fff', 9); });
-    if (f > 0 && S.seed % 3 !== 0) { const cx = q.gx + q.gw / 2, cy = q.gy + q.gd + 1.9; P1(list, ref, cx - .7, cy - 1.6, cx + .7, cy + 1.6, 52, c => carDraw(c, cx, cy, true, ['#e2553f', '#3fa7d6', '#f2a541', '#f4f1ea', '#3b3b48', '#5fbf6f'][S.seed % 6])); }
+    if (f > 0 && S.seed % 3 !== 0) { const cx = q.gx + q.gw / 2, cy = q.gy + q.gd + 1.9; P1(list, ref, cx - .7, cy - 1.6, cx + .7, cy + 1.6, 52, c => carDraw(c, cx, cy, true, ['#e2553f', '#3fa7d6', '#f2a541', '#f4f1ea', '#3b3b48', '#5fbf6f', '#a05bd6', '#f6d02a'][S.seed % 8])); }
   }
 }
 
@@ -558,7 +576,7 @@ function streetPrims(list) {
   }
 }
 // trafik som rör sig genom stan
-const TRAFFIC = Array.from({ length: 14 }, (_, i) => ({ road: i % 7, sp: .9 + hash(i, 4) * .8, off: hash(4, i) * 200, dir: i % 2 ? 1 : -1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48'][i % 7] }));
+const TRAFFIC = Array.from({ length: 14 }, (_, i) => ({ road: i % 7, sp: .9 + hash(i, 4) * .8, off: hash(4, i) * 200, dir: i % 2 ? 1 : -1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48', '#f6d02a'][(i * 3) % 8] }));
 let cityT = 0, cityLastT = 0;
 function movers(list) {
   const dt = R.time - cityLastT; cityLastT = R.time; if (gameRate() > 0 && dt > 0 && dt < .5) cityT += dt * Math.min(3, Math.sqrt(gameRate()));
@@ -567,8 +585,8 @@ function movers(list) {
   for (const car of TRAFFIC) {
     const R0 = roads[car.road]; if (!R0.v && R0.r === 13) continue; const [a, b] = span(R0.v), L = b - a;
     let p = ((cityT * car.sp * 2 + car.off) % L + L) % L; p = car.dir > 0 ? a + p : b - p;
-    const lane = R0.r + (car.dir > 0 ? 3 : 1), x = R0.v ? lane : p, y = R0.v ? p : lane;
-    P1(list, ref, x - (R0.v ? .7 : 1.6), y - (R0.v ? 1.6 : .7), x + (R0.v ? .7 : 1.6), y + (R0.v ? 1.6 : .7), 52, c => carDraw(c, x, y, !!R0.v, car.c, car.dir < 0));
+    const lane = R0.r + ((car.dir > 0) === !R0.v ? 3 : 1), x = R0.v ? lane : p, y = R0.v ? p : lane;
+    P1(list, ref, x - (R0.v ? .75 : 1.7), y - (R0.v ? 1.7 : .75), x + (R0.v ? .75 : 1.7), y + (R0.v ? 1.7 : .75), 56, c => carDraw(c, x, y, !!R0.v, car.c, car.dir < 0));
   }
 }
 neighborPrims = function (list) {

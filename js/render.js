@@ -643,8 +643,8 @@ function neighborPrims(list) {
 }
 function carPrims(list) {
   for (const car of CARS) {
-    const y = 14, x = car.x, bus = car.kind === 'bus';
-    list.push({ x0: x - (bus ? 2.6 : 1.6), x1: x + (bus ? 2.6 : 1.6), y0: y - .75, y1: y + .75, z0: 0, z1: bus ? 70 : 52, ref: { k: 'deco' }, draw: c => {
+    const y = 16, x = car.x, bus = car.kind === 'bus';   // högertrafik: österut i bortre körfältet
+    list.push({ x0: x - (bus ? 2.6 : 1.7), x1: x + (bus ? 2.6 : 1.7), y0: y - .75, y1: y + .75, z0: 0, z1: bus ? 70 : 56, ref: { k: 'deco' }, draw: c => {
       if (!bus && typeof carDraw === 'function') { carDraw(c, x, y, false, car.c); return; }
       const col = bus ? '#f6c02a' : car.c, len = 2.5;
       drawBox(c, x - len, y - .7, 7, x + len, y + .7, 60, col);

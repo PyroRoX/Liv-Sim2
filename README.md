@@ -37,3 +37,7 @@ Appen sparar till molnet ungefär en gång i minuten och när du lämnar den. Sy
 - **Notiser** skickas när din människa blir hungrig, trött eller ensam, när ett barn gråter och när ett val väntar. De fungerar medan appen är igång i bakgrunden. När telefonen stänger ner appen helt kommer inga notiser, men allt som hänt räknas ut och visas när du öppnar den igen. Notiser som kommer även när appen är helt stängd kräver en push-server.
 - **Sparning** sker på enheten. Vill du flytta din människa mellan dator och mobil: tryck **Flytta sparning** längst ner, kopiera koden och klistra in den på den andra enheten.
 - **Uppdatera spelet:** ladda upp en ny `index.html` på samma sätt. Ändra gärna `livet2-v1` till `livet2-v2` i `sw.js` samtidigt, så hämtar alla den nya versionen direkt.
+
+## Tack
+
+Bilarna i trafiken bygger på lågpolymodeller av Quaternius (CC0). Modellerna ligger i `tools/models` och renderas till `img/cars.png` med `node tools/carsprites.js`.
