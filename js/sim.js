@@ -341,6 +341,7 @@ function buildPhases(s, a) {
   if (a.k === 'passout') return [{ k: 'do', pose: 'lie', anim: 'sleep', dur: 180, eff: { energi: .2 }, e: '💤' }];
   if (a.k === 'social') return socialPhases(s, a);
   if (a.k === 'trip') return typeof tripPhases === 'function' ? tripPhases(s, a) : null;
+  if (a.k === 'akut') return typeof akutPhases === 'function' ? akutPhases(s, a) : null;
   if (a.k === 'pet') return typeof petPhases === 'function' ? petPhases(s, a) : null;
   if (a.k === 'call') return typeof callPhases === 'function' ? callPhases(s, a) : null;
   if (a.k === 'doorwait') return typeof doorPhases === 'function' ? doorPhases(s, a) : null;
@@ -704,7 +705,7 @@ function commutePhases(s, a) {
   const gx = 9 + rnd(2);
   return [
     { k: 'walk', goals: [[gx, SIDEWALK], [gx - 1, SIDEWALK], [gx + 1, SIDEWALK]] },
-    { k: 'do', dur: 2, anim: 'wave', e: a.k === 'work' ? '🚗' : '🚌', start: () => spawnCar(a.k === 'work' ? 'car' : 'bus', s) },
+    { k: 'do', dur: 2, anim: 'wave', e: a.k === 'work' ? '🚗' : '🚌', start: () => spawnCar(a.k === 'work' ? 'car' : 'bus', s, a.k === 'work' ? carColFor(s, 'work') : null) },
     { k: 'fn', fn: (s2) => {
       const J = jobToday(s2) || { start: hourOf(), hrs: 6 }; const end = dayOf() * 1440 + (J.start + J.hrs) * 60;
       s2.state = 'away'; s2.awayKind = a.k; s2.awayUntil = Math.max(end, G.t + 60); s2.awayStart = G.t; s2.q = []; s2.carry = null;
@@ -716,7 +717,7 @@ function commutePhases(s, a) {
 function returnHome(s) {
   s.state = 'here'; s.x = 9.5 + rnd(2); s.y = SIDEWALK + .5; s.pose = 'stand';
   const hrs = (G.t - (s.awayStart || G.t)) / 60, m = s.mood;
-  if (s.awayKind === 'work' || s.awayKind === 'school' || (typeof TRIPS !== 'undefined' && TRIPS[s.awayKind] && TRIPS[s.awayKind].car)) spawnCar(s.awayKind === 'work' ? 'car' : 'bus', null);
+  if (s.awayKind === 'work' || s.awayKind === 'school' || (typeof TRIPS !== 'undefined' && TRIPS[s.awayKind] && TRIPS[s.awayKind].car)) { const col = carColFor(s, s.awayKind); spawnCar(s.awayKind === 'work' || col ? 'car' : 'bus', null, col); }
   if (s.awayKind === 'work' && s.job) {
     const C = CAREERS[s.job.c], eff = s.job.effort || 'normal';
     const pay = Math.round(C.pay[s.job.lvl] * hrs * (1 + s.job.perf / 400) * (1 + (s.job.raise || 0)));
@@ -770,11 +771,16 @@ function quitJob(s) { if (!s.job) return; logEv(`${s.name} sa upp sig från jobb
 
 // ---- fordon (bara för syns skull) ---------------------------------------------------------------
 const CARS = [];
-function spawnCar(kind, s) { CARS.push({ kind, x: -3, stop: 9.5, wait: s ? 1.4 : .8, t: 0, sim: s ? s.id : null, c: pick(['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6']) }); }
+// polisen hämtas av en polisbil, taxichauffören av en taxi och den som kommer hem från sjukhuset åker taxi
+function carColFor(s, kind) {
+  if (kind === 'work') return s && s.job && CAREERS[s.job.c] && CAREERS[s.job.c].car || null;
+  const T = typeof TRIPS !== 'undefined' && TRIPS[kind]; return T && T.carC || null;
+}
+function spawnCar(kind, s, col) { const c = { kind, x: -3, stop: 9.5, wait: s ? 1.4 : .8, t: 0, sim: s ? s.id : null, c: col || pick(['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6']) }; CARS.push(c); return c; }
 function tickCars(rdt) {
   for (const c of CARS) {
     if (c.x < c.stop - .05 && !c.left) { c.x = Math.min(c.stop, c.x + rdt * 7); }
-    else if (!c.left) { c.t += rdt; if (c.t > c.wait) c.left = 1; }
+    else if (!c.left) { c.t += rdt; if (c.t > c.wait && !c.hold) c.left = 1; }
     else c.x += rdt * 9;
   }
   for (let i = CARS.length - 1; i >= 0; i--) if (CARS[i].x > W + 6) CARS.splice(i, 1);
@@ -972,7 +978,7 @@ function tickSim(s, dt) {
     if (s.role === 'guest') queue(s, A.leave());
   }
   if (s.needs.energi <= 0 && !(s.pose === 'lie') && s.role === 'hh') {
-    clearQueue(s); addMood(s, 'svimmade'); toast(`${s.name} somnade på golvet av ren utmattning.`, '😵', s); s.cur = null; queue(s, A.passout(), true);
+    clearQueue(s); addMood(s, 'svimmade'); toast(`${s.name} somnade på golvet av ren utmattning.`, '😵', s); s.cur = null; queue(s, A.passout(), true); if (typeof onPassout === 'function') onPassout(s);
   }
   if (s.needs.hunger <= 0 && s.role === 'hh' && !s.starveWarn) {
     s.starveWarn = 1; s.needs.hunger = 30; toast(`${s.name}s mage kurrade så högt att grannen kom över med en macka.`, '🥪', s); notify(`${s.name} är vrålhungrig!`);

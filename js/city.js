@@ -385,7 +385,9 @@ function homePrims(list) {
 
 // ---- stadens byggnader ---------------------------------------------------------------------------------------
 function closedSign(c, P) { if (!isOpen(P)) sign(c, P.x + P.w / 2, P.y + P.d + .2, 30, 'Stängt', '#fff', '#8d8d99', 9); }
-function hereMark(c, k, x, y, z) { if (hh().some(s => s.awayKind === 'stad' && s.trip && s.trip.p === k)) { const [bx, by] = iso(x, y, z + Math.sin(R.time * 3) * 4); c.font = '24px sans-serif'; c.textAlign = 'center'; c.fillText('📍', bx, by); } }
+// är någon i familjen på platsen: på besök, på jobbet eller inlagd på sjukhuset?
+function atPlace(s, k) { return (s.awayKind === 'stad' && s.trip && s.trip.p === k) || (s.state === 'away' && s.awayKind === 'work' && s.job && CAREERS[s.job.c].place === k) || (k === 'sjukhus' && s.state === 'away' && s.awayKind === 'akuten'); }
+function hereMark(c, k, x, y, z) { if (hh().some(s => atPlace(s, k))) { const [bx, by] = iso(x, y, z + Math.sin(R.time * 3) * 4); c.font = '24px sans-serif'; c.textAlign = 'center'; c.fillText('📍', bx, by); } }
 function placePrims(list) {
   const t = () => R.time;
   // Klubben Nova
@@ -961,6 +963,7 @@ function placeMenu(id, sx, sy) {
   const here = hh().find(o => o.awayKind === 'stad' && o.trip && o.trip.p === id);
   items.push({ n: `${P.desc} Öppet ${String(P.open[0]).padStart(2, '0')}–${String(P.open[1]).padStart(2, '0')}${P.fee ? ' · inträde ' + P.fee + ' kr' : ''}.`, e: isOpen(P) ? '🟢' : '🔴', dis: true, fn: () => { } });
   if (here) items.push({ n: `Visa ${here.name} där`, e: '👀', fn: () => venueOpen(here.id) });
+  for (const o of hh().filter(o => o.awayKind !== 'stad' && atPlace(o, id))) items.push({ n: o.awayKind === 'akuten' ? `${o.name} är inlagd här` : `${o.name} jobbar här just nu`, e: o.awayKind === 'akuten' ? '🛏️' : CAREERS[o.job.c].e, dis: true, fn: () => { } });
   const why = canGo(s, id);
   items.push({ n: why || `Dubbeltryck på platsen för att gå hit${s ? ' (' + s.name + ')' : ''}`, e: why ? 'ℹ️' : '👆', dis: true, fn: () => { } });
   showMenu(sx, sy, `${P.e} ${P.n}`, items);

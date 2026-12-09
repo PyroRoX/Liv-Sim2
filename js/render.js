@@ -643,9 +643,9 @@ function neighborPrims(list) {
 }
 function carPrims(list) {
   for (const car of CARS) {
-    const y = 16, x = car.x, bus = car.kind === 'bus';   // högertrafik: österut i bortre körfältet
-    list.push({ x0: x - (bus ? 2.6 : 1.7), x1: x + (bus ? 2.6 : 1.7), y0: y - .75, y1: y + .75, z0: 0, z1: bus ? 70 : 56, ref: { k: 'deco' }, draw: c => {
-      if (!bus && typeof carDraw === 'function') { carDraw(c, x, y, false, car.c); return; }
+    const y = 16, x = car.x, bus = car.kind === 'bus', amb = car.c === 'ambulans';   // högertrafik: österut i bortre körfältet
+    list.push({ x0: x - (bus ? 2.6 : amb ? 2.4 : 1.7), x1: x + (bus ? 2.6 : amb ? 2.4 : 1.7), y0: y - .75, y1: y + .75, z0: 0, z1: bus ? 70 : amb ? 90 : 56, ref: { k: 'deco' }, draw: c => {
+      if (!bus && typeof carDraw === 'function') { carDraw(c, x, y, false, car.c, false, car.siren); return; }
       const col = bus ? '#f6c02a' : car.c, len = 2.5;
       drawBox(c, x - len, y - .7, 7, x + len, y + .7, 60, col);
       for (let i = 0; i < 5; i++) { const wx = x - len + .5 + i * .9; poly(c, [iso(wx, y + .7, 34), iso(wx + .65, y + .7, 34), iso(wx + .65, y + .7, 52), iso(wx, y + .7, 52)], '#bfe0ff'); }
