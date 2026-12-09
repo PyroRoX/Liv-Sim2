@@ -100,12 +100,12 @@ function shopDay() {
   const d = dayOf(), S = shops();
   S.forEach((u, i) => {
     const T = SHOP_TYPES[u.type];
-    if (u.phase === 'open' && d >= u.until - 2) { u.phase = 'rea'; news('🏷️', `${T.n} har slutrea! Butiken på Butiksgatan stänger om två dagar – allt till halva priset.`, 'stad'); }
-    else if (u.phase === 'rea' && d >= u.until) { u.phase = 'ledig'; u.until = d + 1 + rnd(2); news('🔒', `${T.n} har stängt för gott. Lokalen på Butiksgatan står tom.`, 'stad'); }
+    if (u.phase === 'open' && d >= u.until - 2) { u.phase = 'rea'; news('🏷️', nvar('rea', [`${T.n} har slutrea! Butiken på Butiksgatan stänger om två dagar – allt till halva priset.`, `Allt ska bort hos ${T.n}! Butiken stänger snart och reapriserna är vilda.`, `Sista chansen: ${T.n} på Butiksgatan har utförsäljning innan de stänger.`, `Långa köer till ${T.n}, som säljer ut allt till halva priset inför stängningen.`]), 'stad'); }
+    else if (u.phase === 'rea' && d >= u.until) { u.phase = 'ledig'; u.until = d + 1 + rnd(2); news('🔒', nvar('stangt', [`${T.n} har stängt för gott. Lokalen på Butiksgatan står tom.`, `Tack och hej från ${T.n} – butiken har slagit igen och lokalen söker ny hyresgäst.`, `Tomt i skyltfönstret där ${T.n} låg. Vad kommer härnäst?`]), 'stad'); }
     else if (u.phase === 'ledig' && d >= u.until) {
       const taken = S.map(x => x.type), pool = Object.keys(SHOP_TYPES).filter(k => !taken.includes(k));
       u.type = pick(pool); u.phase = 'open'; u.since = d; u.until = d + 8 + rnd(11);
-      const N = SHOP_TYPES[u.type]; news('🎈', `Nyöppning på Butiksgatan: ${N.n} slår upp dörrarna idag! ${N.desc}`, 'stad');
+      const N = SHOP_TYPES[u.type]; news('🎈', nvar('oppning', [`Nyöppning på Butiksgatan: ${N.n} slår upp dörrarna idag! ${N.desc}`, `Ballonger och bandklippning när ${N.n} öppnade på Butiksgatan. ${N.desc}`, `${N.n} har öppnat på Butiksgatan och bjuder de första kunderna på kaffe. ${N.desc}`]), 'stad');
     }
   });
 }
@@ -122,12 +122,12 @@ function buildDay() {
     const b = newSim({ stage: pick(['ung', 'vuxen']), role: 'npc', sur, g: a.g === 'k' ? 'm' : 'k' }); delete b.x; G.npcs.push(b); const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 70; r.met = 1; fam.push(b);
     if (chance(.6)) { const k = newSim({ stage: pick(['barn', 'tonaring']), role: 'npc', sur, parents: [a.id, b.id] }); delete k.x; G.npcs.push(k); fam.push(k); }
     C.homes[sur] = slot; moveTruck(slot, 'in');
-    news('🏡', `Det nya huset är färdigbyggt! Familjen ${sur} flyttar in idag: ${fam.map(n => n.name).join(', ')}.`, 'stad');
+    news('🏡', nvar('husklart', [`Det nya huset är färdigbyggt! Familjen ${sur} flyttar in idag: ${fam.map(n => n.name).join(', ')}.`, `Byggställningarna är borta och familjen ${sur} har fått nycklarna till sitt nya hus.`, `Inflyttningsfest i det nybyggda huset – familjen ${sur} (${fam.map(n => n.name).join(', ')}) är på plats.`]), 'stad');
     stadDirty();
   } else if (!C.build && d - (C.lastBuild || -9) >= 4 && chance(.3)) {
     const free = freeSlots(); if (!free.length) return;
     C.build = { slot: pick(free), day: d }; C.lastBuild = d;
-    news('🏗️', `Nu byggs det! Ett nytt hus ska stå klart på en av de tomma tomterna om ${BUILD_DAYS} dagar.`, 'stad');
+    news('🏗️', nvar('bygge', [`Nu byggs det! Ett nytt hus ska stå klart på en av de tomma tomterna om ${BUILD_DAYS} dagar.`, `Grävskopor på en tom tomt: ett nytt hus ska vara klart om ${BUILD_DAYS} dagar.`, `Bygget har startat – om ${BUILD_DAYS} dagar flyttar en ny familj in i kvarteret.`, `Hammarslag och betongbilar: ännu ett hus växer fram och står klart om ${BUILD_DAYS} dagar.`]), 'stad');
     stadDirty();
   }
 }
@@ -146,12 +146,12 @@ function renoDay() {
     const h = famOf(C.reno.sur); C.reno = null;
     if (h) {
       const cur = homeStyle(h).wall, [col, nm] = pick(HOUSE_PAINTS.filter(p => p[0] !== cur));
-      C.paint[h.sur] = col; news('🎨', `Familjen ${h.sur} har renoverat klart – huset är nu målat i ${nm}!`, 'grannar'); stadDirty();
+      C.paint[h.sur] = col; news('🎨', nvar('renklar', [`Familjen ${h.sur} har renoverat klart – huset är nu målat i ${nm}!`, `Nu syns det på långt håll: familjen ${h.sur}s hus har blivit ${nm}.`, `Ställningarna är nedplockade hos familjen ${h.sur}. Det nya ${nm} väcker beundran.`]), 'grannar'); stadDirty();
     }
   } else if (!C.reno && chance(.2)) {
     const h = pick(households()); if (!h) return;
     C.reno = { sur: h.sur, until: d + 2 };
-    news('🪜', `Familjen ${h.sur} renoverar huset. Ställningar har satts upp och målarna är på plats.`, 'grannar');
+    news('🪜', nvar('renstart', [`Familjen ${h.sur} renoverar huset. Ställningar har satts upp och målarna är på plats.`, `Det skrapas och målas hos familjen ${h.sur} – huset ska få ny färg.`, `Byggställningar runt familjen ${h.sur}s hus. Grannarna gissar redan på färgen.`]), 'grannar');
   }
 }
 
@@ -416,7 +416,7 @@ const catOf = e => Object.keys(NEWS_CAT).find(k => NEWS_CAT[k].includes(e)) || '
   sceneEnd = function () {
     const S = crime().scene; _se.apply(this, arguments); if (!S) return;
     const K = SCENE_KINDS[S.k], P = PLACES[S.p]; if (!K || !P) return;
-    news(S.caught ? '👮' : '🚓', S.caught ? `Polisen grep en misstänkt efter ${K.n} vid ${P.n}.` : `${K.n[0].toUpperCase() + K.n.slice(1)} vid ${P.n} – gärningspersonen är fortfarande på fri fot.`, 'blaljus');
+    { const Kn = K.n[0].toUpperCase() + K.n.slice(1); news(S.caught ? '👮' : '🚓', S.caught ? nvar('gripen', [`Polisen grep en misstänkt efter ${K.n} vid ${P.n}.`, `${Kn} vid ${P.n} – polisen var snabbt på plats och grep en person.`, `En person greps efter ${K.n} vid ${P.n}. Vittnen hjälpte polisen.`, `Snabbt ingripande: polisen grep en misstänkt efter ${K.n} vid ${P.n}.`]) : nvar('flydde', [`${Kn} vid ${P.n} – gärningspersonen är fortfarande på fri fot.`, `${Kn} vid ${P.n}. Polisen söker vittnen.`, `Gärningspersonen kom undan efter ${K.n} vid ${P.n}. Tips tas emot av polisen.`, `${Kn} vid ${P.n} – polisen spanar efter en person som sprang därifrån.`]), 'blaljus'); }
   };
   const _ba = brottArrest;
   brottArrest = function () { const had = !!HB; _ba.apply(this, arguments); if (had) news('👮', `Inbrottstjuv gripen på bar gärning hemma hos familjen ${G.name}!`, 'blaljus'); };

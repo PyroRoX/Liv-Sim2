@@ -226,7 +226,7 @@ function cityFireMinute() {
     if (home) { toast(`🚒 Sirener! Brandkåren rycker ut till familjen ${C.sur}.`, '🚒'); const car = spawnCar('brand', null, 'brand'); car.siren = 1; car.x = -9; car.wait = 0; car.stop = -9; car.left = 1; }
     logEv(`🚒 Brand hos familjen ${C.sur}.`);
   }
-  if (G.t >= C.until) { F.burnt[C.sur] = dayOf(); news('🚒', `Brand i villa hos familjen ${C.sur} – brandkåren fick snabbt kontroll. Ingen skadades.`); F.cfire = null; }
+  if (G.t >= C.until) { F.burnt[C.sur] = dayOf(); news('🚒', nvar('stadsbrand', [`Brand i villa hos familjen ${C.sur} – brandkåren fick snabbt kontroll. Ingen skadades.`, `Rökutveckling hos familjen ${C.sur}. Brandkåren släckte branden innan den spred sig.`, `Brandkåren ryckte ut till familjen ${C.sur}, där ${pick(['en brödrost', 'ett levande ljus', 'en grill', 'en bastu', 'en elfilt'])} orsakat brand. Ingen kom till skada.`, `Dramatik hos familjen ${C.sur}: lågor syntes från huset, men brandkåren var på plats på några minuter.`])); F.cfire = null; }
 }
 function cityFirePrims(list) {
   const F = G.ford; if (!F) return; const T = R.time, hs = typeof households === 'function' ? households() : [];

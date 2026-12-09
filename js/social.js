@@ -8,6 +8,13 @@ const npcName = id => { const n = npcById(id); return n ? n.name : 'grannen'; };
 const visible = n => n.stage !== 'bebis';
 const atHouse = n => G.sims.some(s => s.id === n.id);
 function news(e, t) { const H = hood(); H.news.unshift({ d: dayOf(), e, t }); if (H.news.length > 40) H.news.length = 40; }
+// välj en variant men undvik de senast använda för samma slags nyhet
+function nvar(key, opts) {
+  const H = hood(), used = (H.nv = H.nv || {})[key] = H.nv[key] || [], keep = Math.min(used.length, Math.max(0, opts.length - 1), 4);
+  const free = opts.map((_, i) => i).filter(i => !used.slice(-keep).includes(i)), i = pick(free.length ? free : opts.map((_, i) => i));
+  used.push(i); if (used.length > 8) used.shift(); return opts[i];
+}
+const NKR = n => n.toLocaleString('sv');
 function bestRel(n) { let b = null; for (const s of hh()) { const r = G.rels[relKey(s.id, n.id)]; if (r && r.met && (!b || r.f > b.f)) b = r; } return b; }
 function npcPartner(n) { for (const m of G.npcs) if (m !== n) { const r = G.rels[relKey(n.id, m.id)]; if (r && (r.st === 'partner' || r.st === 'gift')) return [m, r.st]; } return null; }
 
@@ -216,7 +223,7 @@ function hoodDay() {
     const S = STAGES[n.stage];
     if (n.stage === 'aldre') {
       if (n.age > S.days && chance(.3)) {
-        G.npcs = G.npcs.filter(x => x !== n); news('🕊️', `${n.name} ${n.sur} har somnat in, omgiven av sin familj.`);
+        G.npcs = G.npcs.filter(x => x !== n); { const nm = `${n.name} ${n.sur}`; news('🕊️', nvar('dod', [`${nm} har somnat in, omgiven av sin familj.`, `${nm} har gått bort. Kvarteret har förlorat en av sina mest omtyckta grannar.`, `Minnesstund i parken för ${nm}, som somnade in stilla i går.`, `${nm} har lämnat oss. Hen blir saknad – särskilt av fåglarna som hen matade varje morgon.`, `Kvarteret sörjer ${nm}. Blommor och ljus har lagts vid brevlådan.`])); }
         const close = hh().filter(s => (G.rels[relKey(s.id, n.id)] || {}).f >= 35);
         for (const s of close) addMood(s, 'sorg_granne');
         if (close.length) toast(`${n.name} har gått bort. ${close.map(s => s.name).join(' och ')} sörjer en god vän.`, '🕊️');
@@ -227,25 +234,26 @@ function hoodDay() {
     if (n.age >= S.days) {
       const next = STAGE_ORDER[STAGE_ORDER.indexOf(n.stage) + 1]; n.stage = next; n.age = 0;
       if (next === 'barn') { n.school = { perf: 50 }; n.look = randomLook(n.g, 'barn'); }
-      if (next === 'tonaring') news('🎒', `${n.name} ${n.sur} har börjat högstadiet.`);
-      if (next === 'ung') { n.school = null; news('🎓', `${n.name} ${n.sur} har tagit studenten! Grattis!`); }
-      if (next === 'aldre') { news('🌅', `${n.name} ${n.sur} har gått i pension.`); if (n.look && n.look.hc != null && chance(.7)) n.look.hc = 6; }
+      const nm = `${n.name} ${n.sur}`;
+      if (next === 'tonaring') news('🎒', nvar('hogstadiet', [`${nm} har börjat högstadiet.`, `${nm} har börjat högstadiet och har redan valt musik som tillval.`, `Första dagen på högstadiet för ${nm} – nya skåp, nya lärare och nya kompisar.`, `${nm} har börjat högstadiet och cyklar numera själv till skolan.`]));
+      if (next === 'ung') { n.school = null; news('🎓', nvar('student', [`${nm} har tagit studenten! Grattis!`, `${nm} sprang ut med studentmössan och sjöng så det hördes över hela kvarteret.`, `Studentflak på gatan: ${nm} firade studenten med ballonger och tutande.`, `${nm} har tagit studenten med fina betyg och funderar på att plugga vidare.`, `Grattis till ${nm} som tagit studenten – mottagningen bjöd på tårta i trädgården.`])); }
+      if (next === 'aldre') { news('🌅', nvar('pension', [`${nm} har gått i pension.`, `${nm} har gått i pension och tänker ägna sig åt trädgården på heltid.`, `Tårta och tal när ${nm} gick i pension efter ett långt arbetsliv.`, `${nm} har gått i pension och har redan bokat en resa till ${pick(['Gotland', 'Italien', 'fjällen', 'Kanarieöarna'])}.`, `Nu är det slutjobbat för ${nm}, som gått i pension. Arbetskamraterna gav en fiskespö i present.`])); if (n.look && n.look.hc != null && chance(.7)) n.look.hc = 6; }
     }
   }
   // kärlek
   const single = G.npcs.filter(n => isAdult(n) && !npcPartner(n) && !atHouse(n));
   if (single.length >= 2 && chance(.12)) {
     const a = pick(single), b = pick(single.filter(x => x !== a && Math.abs(stageIdx(x) - stageIdx(a)) <= 1));
-    if (b) { const r = rel(a, b); r.met = 1; r.f = 60; r.r = 60; r.st = 'partner'; news('💕', `${a.name} ${a.sur} och ${b.name} ${b.sur} har blivit ett par!`); }
+    if (b) { const r = rel(a, b); r.met = 1; r.f = 60; r.r = 60; r.st = 'partner'; { const A = `${a.name} ${a.sur}`, B = `${b.name} ${b.sur}`; news('💕', nvar('par', [`${A} och ${B} har blivit ett par!`, `Kärlek i kvarteret: ${A} och ${B} har setts hand i hand i parken.`, `${A} och ${B} är tillsammans – de träffades ${pick(['på torget', 'i kön på kaféet', 'på gymmet', 'på biblioteket', 'på en grannfest'])}.`, `Det sägs att ${A} och ${B} har blivit kära. Grannarna har märkt det länge.`])); } }
   }
   for (const a of G.npcs) {
     const p = npcPartner(a); if (!p || p[0].id < a.id) continue;
     const b = p[0], r = rel(a, b);
-    if (r.st === 'partner' && chance(.05)) { r.st = 'gift'; b.sur = a.sur; news('💒', `${a.name} och ${b.name} ${a.sur} har gift sig! Bröllopet hölls i kvarterets park.`);
+    if (r.st === 'partner' && chance(.05)) { r.st = 'gift'; b.sur = a.sur; news('💒', nvar('gift', [`${a.name} och ${b.name} ${a.sur} har gift sig! Bröllopet hölls i kvarterets park.`, `Ris och jubel när ${a.name} och ${b.name} ${a.sur} gifte sig i stadens kyrka.`, `${a.name} och ${b.name} ${a.sur} sa ja till varandra en solig eftermiddag – festen pågick till midnatt.`, `Bröllop i kvarteret! ${a.name} och ${b.name} ${a.sur} är nu gifta och åker på smekmånad till ${pick(['Paris', 'Rom', 'Skagen', 'Lofoten'])}.`]));
       const s = hh().find(m => present(m) && (G.rels[relKey(m.id, a.id)] || {}).f >= 20); if (s) evFire('grannfest_inb', s, { nid: a.id }); }
     else if (r.st === 'gift' && a.stage !== 'aldre' && b.stage !== 'aldre' && chance(.04) && G.npcs.length < 22) {
       const kid = newSim({ stage: 'bebis', role: 'npc', sur: a.sur, parents: [a.id, b.id] }); delete kid.x; kid.age = 0; G.npcs.push(kid);
-      news('🍼', `${a.name} och ${b.name} ${a.sur} har fått en liten ${kid.g === 'k' ? 'dotter' : 'son'}, ${kid.name}!`);
+      { const k = kid.g === 'k' ? 'dotter' : 'son', g = 2800 + rnd(18) * 100; news('🍼', nvar('bebis', [`${a.name} och ${b.name} ${a.sur} har fått en liten ${k}, ${kid.name}!`, `Välkommen ${kid.name}! ${a.name} och ${b.name} ${a.sur} har fått en ${k} som vägde ${NKR(g)} gram.`, `Det har blivit en ${k} hos familjen ${a.sur}. Lilla ${kid.name} sover gott i vagnen.`, `${a.name} och ${b.name} ${a.sur} är föräldrar till ${kid.name}, kvarterets nyaste invånare.`])); }
     }
   }
   // inflytt och utflytt
@@ -255,18 +263,33 @@ function hoodDay() {
     const fam = [a];
     if (chance(.6)) { const b = newSim({ stage: st === 'aldre' ? 'aldre' : pick(['ung', 'vuxen']), role: 'npc', sur, g: a.g === 'k' ? 'm' : 'k' }); delete b.x; G.npcs.push(b); const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 70; r.met = 1; fam.push(b);
       if (st !== 'aldre' && chance(.6)) { const c = newSim({ stage: pick(['barn', 'tonaring']), role: 'npc', sur, parents: [a.id, b.id] }); delete c.x; G.npcs.push(c); fam.push(c); } }
-    news('📦', `Familjen ${sur} har flyttat in i kvarteret: ${fam.map(n => n.name).join(', ')}. Hälsa gärna!`);
+    { const nn = fam.map(n => n.name).join(', '); news('📦', nvar('inflytt', [`Familjen ${sur} har flyttat in i kvarteret: ${nn}. Hälsa gärna!`, `Flyttbilen har varit här: ${nn} ${sur} är nya grannar i kvarteret.`, `Nya ansikten på gatan! Familjen ${sur} (${nn}) kommer från ${pick(['Göteborg', 'Umeå', 'Malmö', 'landet', 'Norrland', 'Stockholm'])}.`, `Välkomna ${nn} ${sur}! Familjen har flyttat in och lovar att bjuda på fika.`])); }
   } else if (vis.length > 15 && chance(.15)) {
     const away = pick(G.npcs.filter(n => visible(n) && !atHouse(n) && !hh().some(s => (G.rels[relKey(s.id, n.id)] || {}).f >= 20)));
     if (away) { const famIds = [away.id, ...G.npcs.filter(m => (m.parents || []).includes(away.id) || ['gift', 'partner'].includes((G.rels[relKey(m.id, away.id)] || {}).st)).map(m => m.id)];
-      G.npcs = G.npcs.filter(n => !famIds.includes(n.id) || atHouse(n)); news('🚚', `${away.name} ${away.sur}${famIds.length > 1 ? ' med familj' : ''} har flyttat från kvarteret.`); }
+      G.npcs = G.npcs.filter(n => !famIds.includes(n.id) || atHouse(n)); { const nm = `${away.name} ${away.sur}${famIds.length > 1 ? ' med familj' : ''}`; news('🚚', nvar('utflytt', [`${nm} har flyttat från kvarteret.`, `${nm} har flyttat till ${pick(['stan', 'landet', 'kusten', 'en lägenhet i centrum', 'Norge'])}. Lycka till!`, `Hejdå ${nm}! Flyttlasset gick i morse.`, `${nm} har sålt huset och flyttat. Grannarna vinkade av dem.`])); } }
   }
   // småprat
   if (chance(.5) && vis.length) {
-    const n = pick(G.npcs.filter(n => visible(n) && stageIdx(n) >= 2)); if (n) { const nm = `${n.name} ${n.sur}`; const [e, t] = pick([
-      ['🎃', `${nm} vann kvarterets pumpatävling.`], ['🚗', `${nm} har köpt en ny bil. Den är knallröd!`], ['🏃', `${nm} sprang ett halvmaraton på rekordtid.`],
-      ['🌻', `${nm}s solrosor är nu över två meter höga.`], ['🐕', `${nm} har skaffat en valp som heter Kanelbulle.`], ['🎨', `${nm} ställer ut sina tavlor på biblioteket.`],
-      ['🎣', `${nm} fick en gädda på fem kilo i sjön.`], ['🍰', `${nm} bakade 200 kanelbullar till skolans loppis.`]]); news(e, t); }
+    const n = pick(G.npcs.filter(n => visible(n) && stageIdx(n) >= 2)); if (n) { const nm = `${n.name} ${n.sur}`, se = seasonOf()[0], r = (a, b) => a + rnd(b - a + 1);
+      const fish = pick(['en gädda', 'en abborre', 'en gös', 'en lax', 'en öring']), kg = fish === 'en abborre' ? (r(8, 19) / 10).toString().replace('.', ',') : r(2, 9);
+      const P = [
+        ['🎣', `${nm} fick ${fish} på ${kg} kilo i sjön.`, ['var', 'sommar', 'host']], ['🎣', `${nm} pimplade upp ${r(5, 30)} abborrar genom isen.`, ['vinter']],
+        ['🎃', `${nm} vann kvarterets pumpatävling med en pumpa på ${r(18, 60)} kilo.`, ['host']], ['🍎', `${nm} har plockat ${r(20, 90)} kilo äpplen och bjuder alla grannar på must.`, ['host']],
+        ['🌻', `${nm}s solrosor är nu över ${r(2, 3)} meter höga.`, ['sommar']], ['🍓', `${nm} har haft rekordskörd av jordgubbar i år.`, ['sommar']], ['🌷', `${nm}s tulpanrabatt lockar fotografer från hela stan.`, ['var']],
+        ['⛄', `${nm} byggde en snögubbe som är ${r(2, 4)} meter hög.`, ['vinter']], ['⛸️', `${nm} har spolat en isbana på tomten – alla barn är välkomna.`, ['vinter']], ['🎿', `${nm} åkte ${r(20, 90)} kilometer skidor förra helgen.`, ['vinter']],
+        ['🚗', `${nm} har köpt en ny bil. Den är ${pick(['knallröd', 'citrongul', 'mintgrön', 'blank svart', 'himmelsblå'])}!`], ['🚲', `${nm} cyklade ${r(30, 200)} mil i somras och har slitit ut två däck.`],
+        ['🏃', `${nm} sprang ${pick(['ett halvmaraton', 'ett maraton', 'Stadsloppet', 'tio kilometer'])} på rekordtid.`], ['🏊', `${nm} simmade ${r(1, 5)} kilometer i sjön utan att stanna.`, ['sommar']],
+        ['🐕', `${nm} har skaffat en ${pick(['valp', 'kattunge', 'kanin', 'papegoja', 'marsvin'])} som heter ${pick(['Kanelbulle', 'Sigge', 'Doris', 'Pelle', 'Smulan', 'Bamse', 'Kexet'])}.`],
+        ['🎨', `${nm} ställer ut sina ${pick(['tavlor', 'skulpturer', 'fotografier', 'akvareller'])} på biblioteket.`], ['🎸', `${nm} har startat ett band som repar i garaget varje torsdag.`],
+        ['🍰', `${nm} bakade ${r(80, 300)} kanelbullar till skolans loppis.`], ['🥧', `${nm}s ${pick(['rabarberpaj', 'kladdkaka', 'prinsesstårta', 'äppelkaka'])} vann bakdysten på torget.`],
+        ['📚', `${nm} har läst ${r(40, 120)} böcker i år och toppar bibliotekets lästävling.`], ['♟️', `${nm} vann stadens schackturnering efter en nervkittlande final.`],
+        ['🧶', `${nm} har stickat ${r(10, 40)} par vantar till stadens hemlösa.`], ['🔭', `${nm} tror sig ha sett ett UFO över parken. Polisen utreder inte saken.`],
+        ['🦔', `${nm} har byggt ett igelkottshotell i trädgården. Tre gäster har redan checkat in.`, ['sommar', 'host']], ['🐝', `${nm} har skaffat bikupor och säljer egen honung.`, ['var', 'sommar']],
+        ['🎤', `${nm} sjöng i ${pick(['kyrkokören', 'allsången i parken', 'talangjakten'])} och fick stående ovationer.`], ['🏆', `${nm} vann ${pick(['boulemästerskapet', 'frågesporten på kaféet', 'dartturneringen', 'kubbturneringen'])}.`],
+        ['🪴', `${nm} har en krukväxt som blommat för första gången på ${r(5, 20)} år.`], ['🔑', `${nm} låste in sig på balkongen och fick hjälp av brandkåren att komma in.`],
+      ].filter(x => !x[2] || x[2].includes(se));
+      const [e, t] = nvar('smaprat', P); news(e, t); }
   }
 }
 
