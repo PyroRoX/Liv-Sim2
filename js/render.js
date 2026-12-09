@@ -767,7 +767,7 @@ function render(rdt) {
       if (M.key !== mk) {
         M.key = mk;
         const m = M.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = dark; m.fillRect(0, 0, mw, mh);
-        m.setTransform(sc, 0, 0, sc, 0, 0); m.fillStyle = mix(dark, '#fff3dc', .8 * lit); m.beginPath();
+        m.setTransform(sc, 0, 0, sc, 0, 0); m.fillStyle = mix(dark, '#fff0d8', .72 * lit); m.beginPath();
         const Hh = WALL_H * .95;
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
           if (!roomAt(x, y)) continue;
@@ -781,11 +781,11 @@ function render(rdt) {
     c.restore();
     c.save(); c.globalCompositeOperation = 'lighter';
     for (const o of G.objs) {
-      const D = OBJ[o.t]; let lr = 0, lc = '255,210,130', zz = 60;
-      if (D.light && G.power) lr = 190; else if (D.draw === 'nightstand' && G.power) { lr = 70; zz = 36; } else if ((D.draw === 'tv' || D.draw === 'desk') && o.on && G.power) { lr = 80; lc = '120,180,255'; zz = 40; } else if (o.t === 'stove' && o.on) { lr = 40; lc = '255,120,60'; }
+      const D = OBJ[o.t]; let lr = 0, lc = '255,205,140', zz = 60, k = .3; // k = styrka, mjukt så det inte bränner ut
+      if (D.light && G.power) lr = 170; else if (D.draw === 'nightstand' && G.power) { lr = 65; zz = 36; k = .28; } else if ((D.draw === 'tv' || D.draw === 'desk') && o.on && G.power) { lr = 70; lc = '140,180,240'; zz = 40; k = .16; } else if (o.t === 'stove' && o.on) { lr = 40; lc = '255,120,60'; k = .35; }
       if (!lr) continue;
       const [cx, cy] = objCenter(o), [sx, sy] = worldToScreen(cx, cy, zz), rr = lr * z;
-      const g = c.createRadialGradient(sx, sy, 0, sx, sy, rr); g.addColorStop(0, `rgba(${lc},${.5 * d / .55})`); g.addColorStop(1, `rgba(${lc},0)`);
+      const g = c.createRadialGradient(sx, sy, 0, sx, sy, rr); g.addColorStop(0, `rgba(${lc},${k * d / .55})`); g.addColorStop(.45, `rgba(${lc},${k * .4 * d / .55})`); g.addColorStop(1, `rgba(${lc},0)`);
       c.fillStyle = g; c.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
     }
     // gatlampor
