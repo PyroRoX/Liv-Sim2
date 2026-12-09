@@ -175,8 +175,8 @@ const EVENTS = {
     t: 'Bröllop!', img: 'brollop', big: 1, who: () => false,
     text: (s, x) => `${s.name} och ${x.pname} ska gifta sig! Hur ska bröllopet bli?`,
     opts: [
-      { n: 'Stort bröllop med alla vänner', hint: '8 000 kr', ok: () => G.money >= 8000, w: s => 1 + T(s, 'social', 'romantisk') * 2 + (G.money > 30000 ? 2 : 0), fn: (s, x) => { spend(8000, false); weddingMood(s, x, 2); inviteGuests(6, true); logEv(`${s.name} och ${x.pname} firade ett stort bröllop.`); return 'Kyrkklockor, tårta och dans till långt in på natten! Gästerna är på väg.'; } },
-      { n: 'Litet bröllop i trädgården', hint: '1 500 kr', ok: () => G.money >= 1500, w: s => 3, fn: (s, x) => { spend(1500, false); weddingMood(s, x, 1.3); inviteGuests(2, true); logEv(`${s.name} och ${x.pname} gifte sig i trädgården.`); return 'En båge av blommor och de närmaste vännerna. Precis lagom.'; } },
+      { n: 'Stort bröllop med alla vänner', hint: '8 000 kr', ok: () => G.money >= 8000, w: s => 1 + T(s, 'social', 'romantisk') * 2 + (G.money > 30000 ? 2 : 0), fn: (s, x) => { spend(8000, false); weddingMood(s, x, 2); feteStart('brollop', s, { pid: x.pid, g: 6 }); logEv(`${s.name} och ${x.pname} firade ett stort bröllop.`); return 'Kyrkklockor, blombåge, tårta och dans till långt in på natten!'; } },
+      { n: 'Litet bröllop i trädgården', hint: '1 500 kr', ok: () => G.money >= 1500, w: s => 3, fn: (s, x) => { spend(1500, false); weddingMood(s, x, 1.3); feteStart('brollop', s, { pid: x.pid, g: 2, small: 1 }); logEv(`${s.name} och ${x.pname} gifte sig i trädgården.`); return 'En båge av blommor och de närmaste vännerna. Precis lagom.'; } },
       { n: 'Gifta sig i hemlighet', hint: 'gratis', w: s => 1 + T(s, 'enstoring') * 3, fn: (s, x) => { weddingMood(s, x, 1); logEv(`${s.name} och ${x.pname} gifte sig i hemlighet.`); return 'Bara de två och en vigselförrättare. Romantiskt!'; } }
     ]
   },
@@ -184,7 +184,7 @@ const EVENTS = {
     t: 'Studenten!', img: 'examen', big: 1, who: () => false,
     text: s => `${s.name} har tagit studenten! Hur ska det firas?`,
     opts: [
-      { n: 'Stor studentfest', hint: '1 500 kr', ok: () => G.money >= 1500, w: s => 2 + T(s, 'social') * 2, fn: s => { spend(1500, false); addMood(s, 'studenten', 1.5); inviteGuests(5, true); return 'Studentmössa, plakat och fest! Gästerna kommer snart.'; } },
+      { n: 'Stor studentfest', hint: '1 500 kr', ok: () => G.money >= 1500, w: s => 2 + T(s, 'social') * 2, fn: s => { spend(1500, false); addMood(s, 'studenten', 1.5); feteStart('studenten', s, {}); return 'Studentmössa, plakat, ballonger och fest!'; } },
       { n: 'Middag med familjen', hint: '300 kr', ok: () => G.money >= 300, w: () => 3, fn: s => { spend(300, false); addMood(s, 'studenten'); for (const o of hh()) if (o !== s) addMood(o, 'stolt'); return 'Tårta och tal vid matbordet. Alla är så stolta.'; } },
       { n: 'Ta ett sabbatsår', hint: 'vilar upp sig', w: s => 1 + T(s, 'lat') * 3, fn: s => { addMood(s, 'avslappnad', 3); needAdd(s, 'energi', 100); needAdd(s, 'noje', 50); return `${s.name} tar det lugnt ett tag innan vuxenlivet börjar.`; } }
     ]
@@ -193,7 +193,7 @@ const EVENTS = {
     t: 'Dags för pension?', img: 'pension', big: 1, who: () => false,
     text: s => `${s.name} har fyllt pensionsålder. Kollegorna undrar om det är dags att sluta jobba.`,
     opts: [
-      { n: 'Gå i pension', hint: 'pension varje dag', w: s => 3 + T(s, 'lat') * 2, fn: s => { const C = CAREERS[s.job.c], p = Math.round(C.pay[s.job.lvl] * .5); s.pension = p; s.job = null; addMood(s, 'pensionar'); logEv(`${s.name} gick i pension.`); return `Tårta på jobbet och en guldklocka! ${s.name} får ${kr(p)} i pension varje dag.`; } },
+      { n: 'Gå i pension', hint: 'pension varje dag', w: s => 3 + T(s, 'lat') * 2, fn: s => { const C = CAREERS[s.job.c], p = Math.round(C.pay[s.job.lvl] * .5); s.pension = p; s.job = null; addMood(s, 'pensionar'); logEv(`${s.name} gick i pension.`); if (typeof feteStart === 'function') feteStart('pension', s, {}); return `Tårta på jobbet och en guldklocka! ${s.name} får ${kr(p)} i pension varje dag.`; } },
       { n: 'Jobba några år till', w: s => 1 + T(s, 'ambitios') * 3, fn: s => { addMood(s, 'stolt'); return `${s.name} vägrar sitta still. Jobbet fortsätter!`; } }
     ]
   },
@@ -201,8 +201,8 @@ const EVENTS = {
     t: 'Ett sista farväl', img: 'avsked', big: 1, who: () => false,
     text: (s, x) => `${x.dname} har somnat in. Familjen samlas för att ta farväl.`,
     opts: [
-      { n: 'En vacker begravning', hint: '3 000 kr', ok: () => G.money >= 3000, w: () => 2, fn: (s, x) => { spend(3000, false); for (const o of hh()) addMood(o, 'farval'); return `Psalmer, blommor och fina minnen. ${x.dname} skulle ha tyckt om det.`; } },
-      { n: 'En enkel minnesstund', hint: '500 kr', ok: () => G.money >= 500, w: () => 2, fn: (s, x) => { spend(500, false); for (const o of hh()) addMood(o, 'farval'); return `Familjen tände ljus och berättade historier om ${x.dname}.`; } }
+      { n: 'En vacker begravning', hint: '3 000 kr', ok: () => G.money >= 3000, w: () => 2, fn: (s, x) => { spend(3000, false); for (const o of hh()) addMood(o, 'farval'); feteStart('begravning', s, { dead: x.dname, did: x.did, g: 5 }); return `Psalmer, blommor och fina minnen. ${x.dname} skulle ha tyckt om det.`; } },
+      { n: 'En enkel minnesstund', hint: '500 kr', ok: () => G.money >= 500, w: () => 2, fn: (s, x) => { spend(500, false); for (const o of hh()) addMood(o, 'farval'); feteStart('begravning', s, { dead: x.dname, did: x.did, g: 0, small: 1 }); return `Familjen tände ljus och berättade historier om ${x.dname}.`; } }
     ]
   }
 };

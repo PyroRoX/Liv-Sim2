@@ -918,6 +918,7 @@ function autoChoose(s) {
   if (typeof healthOptions === 'function' && !isGuest) healthOptions(s, opts);
   if (typeof socialOptions === 'function' && !isGuest) socialOptions(s, opts);
   if (typeof hobbyOptions === 'function' && !isGuest) hobbyOptions(s, opts);
+  if (typeof lmOptions === 'function' && !isGuest) lmOptions(s, opts);
   // städa
   if (!isGuest && stageIdx(s) >= 2) {
     for (const p of G.puddles) opts.push({ sc: hasTrait(s, 'prydlig') ? 30 : hasTrait(s, 'slarvig') ? 2 : 10, a: A.mop(p) });
@@ -1158,7 +1159,7 @@ function passAway(s) {
   for (let tries = 0; tries < 80; tries++) { const x = 1 + rnd(W - 2), y = 1 + rnd(LOT_H - 2); if (roomAt(x, y) === 0 && canPlace('stenhog', x, y, 0).ok) { const g = addObj('stenhog', x, y, 0, 0, { who: s.name + ' ' + s.sur }); if (blocksOthers(g) || doorBlocked()) { removeObj(g); rebuildWorld(); continue; } break; } }
   clearQueue(s); despawn(s);
   G.graves = (G.graves || 0) + 1;
-  { const heir = hh().find(o => isAdult(o)) || hh()[0]; if (heir && typeof evFire === 'function') evFire('avsked', heir, { dname: s.name }); }
+  { const heir = hh().find(o => isAdult(o)) || hh()[0]; if (heir && typeof evFire === 'function') evFire('avsked', heir, { dname: s.name, did: s.id }); }
   if (!hh().length) setTimeout(() => showGameOver(), 400);
   else if (!simById(G.sel)) G.sel = hh()[0].id;
 }

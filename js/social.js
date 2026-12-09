@@ -16,7 +16,7 @@ function nvar(key, opts) {
 }
 const NKR = n => n.toLocaleString('sv');
 function bestRel(n) { let b = null; for (const s of hh()) { const r = G.rels[relKey(s.id, n.id)]; if (r && r.met && (!b || r.f > b.f)) b = r; } return b; }
-function npcPartner(n) { for (const m of G.npcs) if (m !== n) { const r = G.rels[relKey(n.id, m.id)]; if (r && (r.st === 'partner' || r.st === 'gift')) return [m, r.st]; } return null; }
+function npcPartner(n) { for (const m of [...G.npcs, ...G.sims.filter(x => x.role === 'hh')]) if (m !== n) { const r = G.rels[relKey(n.id, m.id)]; if (r && (r.st === 'partner' || r.st === 'gift')) return [m, r.st]; } return null; }
 
 Object.assign(MOODLETS, {
   bra_samtal_tel: { n: 'Bra telefonsamtal', v: 10, emo: 'glad', dur: 240 },
@@ -93,7 +93,7 @@ function partyModal() {
   if (!st.g) st.g = cand.filter(([, r]) => r && r.f >= 0).slice(0, P.g).map(([n]) => n.id);
   st.g = st.g.filter(id => cand.some(([n]) => n.id === id)).slice(0, P.g);
   modal(`<h2>🎉 Planera en fest</h2>
-    <div class="ptypes">${Object.entries(PARTIES).map(([k, p]) => `<button data-p="${k}" class="${st.k === k ? 'on' : ''}" ${p.ok && !p.ok() ? 'disabled' : ''}><span>${p.e}</span><b>${p.n}</b><small>${kr(p.pr)} · ${p.g} gäster</small></button>`).join('')}</div>
+    <div class="ptypes">${Object.entries(PARTIES).filter(([, p]) => !p.hide).map(([k, p]) => `<button data-p="${k}" class="${st.k === k ? 'on' : ''}" ${p.ok && !p.ok() ? 'disabled' : ''}><span>${p.e}</span><b>${p.n}</b><small>${kr(p.pr)} · ${p.g} gäster</small></button>`).join('')}</div>
     <p class="sub">${esc(P.d)}</p>
     <h3>Gäster <small>(${st.g.length} av ${P.g}${st.g.length < P.g ? ' – resten blir okända grannar' : ''})</small></h3>
     <div class="pguests">${cand.map(([n, r]) => `<button data-g="${n.id}" class="${st.g.includes(n.id) ? 'on' : ''}"><span class="rp" data-pid="${n.id}"></span><b>${esc(n.name)}</b><small>${r ? relLabel(r) : 'Okänd'}</small></button>`).join('')}</div>
@@ -247,7 +247,7 @@ function hoodDay() {
     if (b) { const r = rel(a, b); r.met = 1; r.f = 60; r.r = 60; r.st = 'partner'; { const A = `${a.name} ${a.sur}`, B = `${b.name} ${b.sur}`; news('💕', nvar('par', [`${A} och ${B} har blivit ett par!`, `Kärlek i kvarteret: ${A} och ${B} har setts hand i hand i parken.`, `${A} och ${B} är tillsammans – de träffades ${pick(['på torget', 'i kön på kaféet', 'på gymmet', 'på biblioteket', 'på en grannfest'])}.`, `Det sägs att ${A} och ${B} har blivit kära. Grannarna har märkt det länge.`])); } }
   }
   for (const a of G.npcs) {
-    const p = npcPartner(a); if (!p || p[0].id < a.id) continue;
+    const p = npcPartner(a); if (!p || p[0].id < a.id || p[0].role === 'hh') continue; // ihop med någon i familjen: det avgör familjen själv
     const b = p[0], r = rel(a, b);
     if (r.st === 'partner' && chance(.05)) { r.st = 'gift'; b.sur = a.sur; news('💒', nvar('gift', [`${a.name} och ${b.name} ${a.sur} har gift sig! Bröllopet hölls i kvarterets park.`, `Ris och jubel när ${a.name} och ${b.name} ${a.sur} gifte sig i stadens kyrka.`, `${a.name} och ${b.name} ${a.sur} sa ja till varandra en solig eftermiddag – festen pågick till midnatt.`, `Bröllop i kvarteret! ${a.name} och ${b.name} ${a.sur} är nu gifta och åker på smekmånad till ${pick(['Paris', 'Rom', 'Skagen', 'Lofoten'])}.`]));
       const s = hh().find(m => present(m) && (G.rels[relKey(m.id, a.id)] || {}).f >= 20); if (s) evFire('grannfest_inb', s, { nid: a.id }); }
@@ -265,7 +265,7 @@ function hoodDay() {
       if (st !== 'aldre' && chance(.6)) { const c = newSim({ stage: pick(['barn', 'tonaring']), role: 'npc', sur, parents: [a.id, b.id] }); delete c.x; G.npcs.push(c); fam.push(c); } }
     { const nn = fam.map(n => n.name).join(', '); news('📦', nvar('inflytt', [`Familjen ${sur} har flyttat in i kvarteret: ${nn}. Hälsa gärna!`, `Flyttbilen har varit här: ${nn} ${sur} är nya grannar i kvarteret.`, `Nya ansikten på gatan! Familjen ${sur} (${nn}) kommer från ${pick(['Göteborg', 'Umeå', 'Malmö', 'landet', 'Norrland', 'Stockholm'])}.`, `Välkomna ${nn} ${sur}! Familjen har flyttat in och lovar att bjuda på fika.`])); }
   } else if (vis.length > 15 && chance(.15)) {
-    const away = pick(G.npcs.filter(n => visible(n) && !atHouse(n) && !hh().some(s => (G.rels[relKey(s.id, n.id)] || {}).f >= 20)));
+    const away = pick(G.npcs.filter(n => visible(n) && !atHouse(n) && !hh().some(s => (G.rels[relKey(s.id, n.id)] || {}).f >= 20) && !(typeof npcKin === 'function' && npcKin(n))));
     if (away) { const famIds = [away.id, ...G.npcs.filter(m => (m.parents || []).includes(away.id) || ['gift', 'partner'].includes((G.rels[relKey(m.id, away.id)] || {}).st)).map(m => m.id)];
       G.npcs = G.npcs.filter(n => !famIds.includes(n.id) || atHouse(n)); { const nm = `${away.name} ${away.sur}${famIds.length > 1 ? ' med familj' : ''}`; news('🚚', nvar('utflytt', [`${nm} har flyttat från kvarteret.`, `${nm} har flyttat till ${pick(['stan', 'landet', 'kusten', 'en lägenhet i centrum', 'Norge'])}. Lycka till!`, `Hejdå ${nm}! Flyttlasset gick i morse.`, `${nm} har sålt huset och flyttat. Grannarna vinkade av dem.`])); } }
   }
@@ -304,14 +304,15 @@ function hoodModal(tab) {
   if (UI.hoodTab === 'grannar') {
     body = `<p class="sub">${s.name} känner ${list.filter(([, r]) => r && r.met).length} av ${list.length} grannar · ${friends} vänner${enemies ? ` · ${enemies} ovänner` : ''}</p>
     <div class="nbs">${list.map(([n, r]) => { const p = npcPartner(n), here = atHouse(n), f = r ? r.f : 0;
-      return `<div class="nb ${r && r.met ? '' : 'unk'}"><span class="rp" data-pid="${n.id}"></span><div class="nbi"><b>${esc(n.name)} ${esc(n.sur)}</b><small>${STAGES[n.stage].n}${r && r.met ? ' · ' + n.traits.map(t => TRAITS[t] ? TRAITS[t].e : '').join('') : ''}${p ? ` · ${p[1] === 'gift' ? 'gift med' : 'ihop med'} ${esc(p[0].name)}` : ''}</small>
+      return `<div class="nb ${r && r.met ? '' : 'unk'}"><span class="rp" data-pid="${n.id}"></span><div class="nbi"><b>${esc(n.name)} ${esc(n.sur)}</b><small>${STAGES[n.stage].n}${r && r.met ? ' · ' + n.traits.map(t => TRAITS[t] ? TRAITS[t].e : '').join('') : ''}${typeof npcInfo === 'function' ? npcInfo(n, r) : ''}${p ? ` · ${p[1] === 'gift' ? 'gift med' : 'ihop med'} ${esc(p[0].name)}` : ''}</small>
         <div class="fbar"><span style="${f >= 0 ? `left:50%;width:${f / 2}%` : `left:${50 + f / 2}%;width:${-f / 2}%`};background:${f >= 0 ? '#5fbf6f' : '#e2553f'}"></span></div><small class="rl">${relLabel(r)}${here ? ' · här just nu' : ''}</small></div>
         <div class="nba">${r && r.met ? `<button data-a="call" data-n="${n.id}" ${can ? '' : 'disabled'} title="Ring">📞</button><button data-a="inv" data-n="${n.id}" ${here ? 'disabled' : ''} title="Bjud hem">🏠</button><button data-a="visit" data-n="${n.id}" ${can && !here && f >= 15 ? '' : 'disabled'} title="Hälsa på">🚶</button>` : `<button data-a="inv" data-n="${n.id}" ${here ? 'disabled' : ''} title="Bjud hem och hälsa">👋</button>`}</div></div>`; }).join('')}</div>`;
-  } else {
+  } else if (UI.hoodTab === 'familjer' && typeof famTabHtml === 'function') body = famTabHtml(s);
+  else {
     body = H.news.length ? `<div class="news">${H.news.map(e => `<div><span>${e.e}</span><p>${esc(e.t)}</p><small>Dag ${e.d + 1}</small></div>`).join('')}</div>` : '<p class="sub">Inga nyheter än. Grannskapsbladet kommer ut varje morgon.</p>';
   }
-  modal(`<h2>🏘️ Grannskapet</h2><div class="chips tabs"><button data-t="grannar" class="${UI.hoodTab === 'grannar' ? 'on' : ''}">👥 Grannar</button><button data-t="blad" class="${UI.hoodTab === 'blad' ? 'on' : ''}">📰 Grannskapsbladet</button><button id="hparty">🎉 Ordna fest</button></div>${body}<div class="row end"><button id="ok" class="primary">Stäng</button></div>`);
-  $$('.nbs .rp').forEach(el => { const o = npcById(+el.dataset.pid); if (o) el.appendChild(portrait(o, 44)); });
+  modal(`<h2>🏘️ Grannskapet</h2><div class="chips tabs"><button data-t="grannar" class="${UI.hoodTab === 'grannar' ? 'on' : ''}">👥 Grannar</button><button data-t="familjer" class="${UI.hoodTab === 'familjer' ? 'on' : ''}">🌳 Familjer</button><button data-t="blad" class="${UI.hoodTab === 'blad' ? 'on' : ''}">📰 Grannskapsbladet</button><button id="hparty">🎉 Ordna fest</button></div>${body}<div class="row end"><button id="ok" class="primary">Stäng</button></div>`);
+  $$('.nbs .rp, .fams .rp').forEach(el => { const o = npcById(+el.dataset.pid); if (o) el.appendChild(portrait(o, 44)); });
   $$('[data-t]').forEach(b => b.onclick = () => hoodModal(b.dataset.t));
   $('#hparty').onclick = () => partyModal();
   $('#ok').onclick = closeModal;
