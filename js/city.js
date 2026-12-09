@@ -489,7 +489,7 @@ function placePrims(list) {
       if (isOpen(PLACES.kafe) && hash(Math.floor(tx), 2) > .3) person(c, tx - .6, ty + .05, Math.floor(tx * 3), R.time, { s: .9 });
       umbrella(c, tx, ty, col, 36);
     });
-    P1(list, ref, x + w - .8, y + d + 3.5, x + w - .3, y + d + 3.8, 20, c => { const [ax, ay] = iso(x + w - .55, y + d + 3.65, 0); c.beginPath(); c.moveTo(ax - 7, ay); c.lineTo(ax - 4, ay - 20); c.lineTo(ax + 4, ay - 20); c.lineTo(ax + 7, ay); c.closePath(); c.fillStyle = '#2e2e36'; c.fill(); c.strokeStyle = '#8a4a3b'; c.lineWidth = 2; c.stroke(); c.fillStyle = '#fff'; c.font = '700 5px sans-serif'; c.textAlign = 'center'; c.fillText('BULLAR', ax, ay - 13); c.fillText('25 kr', ax, ay - 7); });
+    P1(list, ref, x + w - .8, y + d + 3.5, x + w - .3, y + d + 3.8, 20, c => { const [ax, ay] = iso(x + w - .55, y + d + 3.65, 0); c.beginPath(); c.moveTo(ax - 7, ay); c.lineTo(ax - 4, ay - 20); c.lineTo(ax + 4, ay - 20); c.lineTo(ax + 7, ay); c.closePath(); c.fillStyle = '#2e2e36'; c.fill(); c.strokeStyle = '#8a4a3b'; c.lineWidth = 2; c.stroke(); c.fillStyle = '#fff'; c.font = '700 5px sans-serif'; c.textAlign = 'center'; const DB = typeof kafeDagens === 'function' ? kafeDagens() : null; c.font = '700 4px sans-serif'; c.fillText(DB ? 'DAGENS' : 'BULLAR', ax, ay - 15); c.font = '700 4.5px sans-serif'; c.fillText(DB ? DB.sh : '', ax, ay - 10.5); c.fillText('25 kr', ax, ay - 5.5); });
   }
   // Gymmet Puls
   {
@@ -973,7 +973,7 @@ function venueDraw() {
   figs.sort((a, b) => a.x + a.y - b.x - b.y);
   for (const f of figs) {
     const S = STAGES[f.s.stage] ? STAGES[f.s.stage].s : 1;
-    const fake = { ...f.s, pose: 'stand', anim: f.anim, dir: f.face, carry: null, bub: null, crying: false, sleepUntil: 0, emo: f.me ? s.emo : 'glad', look: f.s.look };
+    const fake = { ...f.s, pose: 'stand', anim: f.anim, dir: f.face, carry: null, bub: null, crying: false, sleepUntil: 0, emo: f.me ? s.emo : 'glad', look: f.s.look, _ui: Sc.wall ? 1 : 0, _out: Sc.wall ? 0 : 1 };
     const [sx, sy] = iso(f.x, f.y, f.anim === 'dance' ? Math.abs(Math.sin(t * 6 + f.s.id)) * 4 : 0);
     if (f.me) { c.beginPath(); c.ellipse(sx, sy, 17, 8.5, 0, 0, 7); c.fillStyle = 'rgba(246,208,77,.55)'; c.fill(); }
     try { drawSim(c, fake, sx, sy, S); } catch (e) { }

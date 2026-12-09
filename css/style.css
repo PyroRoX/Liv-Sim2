@@ -378,6 +378,12 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 #v-cv{width:100%;height:100%;display:block}
 .vnow{position:absolute;left:8px;bottom:8px;right:8px;background:rgba(255,253,247,.92);border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-weight:800;font-size:13px;text-align:center}
 .vnow small{color:var(--mute);margin-left:6px}
+.vinfo{background:#fffaf0;border:2px solid var(--ac,#c46a3b);border-left-width:6px;border-radius:12px;padding:6px 10px;font-size:12.5px;line-height:1.35;margin-bottom:8px}
+.vinfo em{font-style:normal;font-weight:800;color:var(--ac,#c46a3b)}
+.vweek{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.vweek span{background:#f1ebe0;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:700;color:var(--mute)}
+.vweek span.on{background:var(--ac,#c46a3b);color:#fff}
+.vweek span.past{opacity:.45;text-decoration:line-through}
 .vbody{overflow:auto;padding:8px 12px 0}
 .vbody h4{margin:8px 0 5px;font-size:13px}
 .vneeds{display:flex;gap:8px;flex-wrap:wrap}

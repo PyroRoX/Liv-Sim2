@@ -994,6 +994,7 @@ function drawSim(c, s, x, y, S) {
   if (anim === 'lift') { const k = Math.sin(t * 3); aL = -2.2 + k * .8; aR = -2.2 + k * .8; }
   if (anim === 'box') { aL = -.75 - Math.max(0, Math.sin(t * 9)) * .9; aR = -.75 - Math.max(0, -Math.sin(t * 9)) * .9; }
   if (anim === 'jump') { aL = -2.5 + Math.sin(t * 5) * .4; aR = -2.5 + Math.sin(t * 5) * .4; }
+  if (anim === 'yoga') { const k = Math.sin(t * 1.1); aL = -2.75 + k * .2; aR = -2.75 - k * .2; }
   if (anim === 'bike') { aL = -1.1; aR = -1.1; }
   if (anim === 'drum') { aL = -.9 + Math.sin(t * 16) * .35; aR = -.9 - Math.sin(t * 16) * .35; }
   if (anim === 'sing') { aR = -2.3; aL = -.4 + Math.sin(t * 3) * .5; }
