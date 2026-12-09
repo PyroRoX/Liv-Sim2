@@ -32,7 +32,7 @@ function randomLook(g, stage) {
   const skins = [0, 1, 2, 3, 4, 5, 8, 9, 10, 11];
   const look = {
     skin: pick(skins), hair: pick(hairPool), hc: old ? (chance(.5) ? 6 : 7) : (chance(.08) ? 8 + rnd(4) : pick([0, 0, 1, 1, 2, 3, 4, 5, 12, 13, 14, 15])), eye: rnd(EYEC.length),
-    outfit: pick(g === 'k' ? ['tshirt', 'klanning', 'hoodie', 'randig', 'overall', 'linne', 'stickad', 'kjol', 'jacka', 'skjorta'] : ['tshirt', 'hoodie', 'kavaj', 'randig', 'overall', 'skjorta', 'stickad', 'jacka', 'linne']),
+    outfit: pick(g === 'k' ? ['tshirt', 'klanning', 'hoodie', 'randig', 'overall', 'linne', 'stickad', 'kjol', 'jacka', 'skjorta', 'blommig', 'cardigan', 'tryck', 'jeansjacka', 'polo', 'dunjacka'] : ['tshirt', 'hoodie', 'kavaj', 'randig', 'overall', 'skjorta', 'stickad', 'jacka', 'linne', 'polo', 'flanell', 'tryck', 'jeansjacka', 'vast', 'cardigan', 'dunjacka']),
     oc: rnd(CLOTHC.length), pc: rnd(CLOTHC.length), body: pick(['smal', 'mellan', 'mellan', 'rund']), glasses: chance(old ? .5 : .15) ? 1 : 0, lash: g === 'k' ? 1 : 0,
     beard: g === 'm' && !kid && stage !== 'tonaring' && chance(old ? .5 : .4) ? pick(['stubb', 'stubb', 'mustasch', 'bocka', 'kort', 'hel']) : ''
   };

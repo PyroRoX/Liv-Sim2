@@ -876,10 +876,10 @@ function drawWeather(c, rdt) {
 // ---- trä- och sjukvårdsfritt: figurritning ------------------------------------------------------------
 function drawSim(c, s, x, y, S) {
   const L = wornLook(s), skin = SKINS[L.skin % SKINS.length], hair = HAIRC[L.hc % HAIRC.length], cloth = CLOTHC[L.oc % CLOTHC.length], pants = CLOTHC[(L.pc ?? 8) % CLOTHC.length];
-  const OF = L.outfit, coatC = CLOTHC[(L.cc ?? 5) % CLOTHC.length], swimwear = OF === 'baddrakt' || OF === 'bikini' || OF === 'badbyxor';
-  const shorts = !!L.shorts || OF === 'trana' || OF === 'badbyxor', shC = OF === 'badbyxor' ? cloth : pants;
-  const shoeC = swimwear ? skin : OF === 'trana' || OF === 'overall_tr' ? '#f4f1ea' : OF === 'pyjamas' || OF === 'nattlinne' ? shade(cloth, .3) : OF === 'smoking' || OF === 'festklanning' ? '#1d1d24' : '#3b3b48';
-  const sleeve = L.coat ? 'long' : NO_SLEEVE.has(OF) ? 'none' : SHORT_SLEEVE.has(OF) ? 'short' : 'long', slC = L.coat ? coatC : cloth;
+  const OF = L.outfit, coatC = CLOTHC[(L.cc ?? 5) % CLOTHC.length], swimwear = SWIMWEAR.has(OF);
+  const shorts = !!L.shorts || SHORTS_OF.has(OF), shC = OF === 'badbyxor' || OF === 'surfshorts' ? cloth : pants;
+  const shoeC = shoeOf(OF, cloth, skin);
+  const sleeve = L.coat ? 'long' : NO_SLEEVE.has(OF) ? 'none' : SHORT_SLEEVE.has(OF) ? 'short' : 'long', slC = L.coat ? coatC : SLEEVE_COL[OF] || cloth;
   const LH = L.hat && HAT_FLAT[L.hair] ? { ...L, hair: HAT_FLAT[L.hair] } : L;
   const t = R.time + s.id * .37;
   // riktning på skärmen
@@ -917,7 +917,7 @@ function drawSim(c, s, x, y, S) {
   hairDraw(c, LH, hy, hr, hair, back, 'bak', S, 1.6 / S, sway);
   // ben
   if (pose !== 'bath') {
-    const legC = OF === 'overall' || OF === 'pyjamas' ? cloth : SKIN_LEGS.has(OF) || shorts ? skin : pants, tc = shorts ? shC : legC;
+    const legC = CLOTH_LEGS.has(OF) ? cloth : SKIN_LEGS.has(OF) || shorts ? skin : pants, tc = shorts ? shC : legC;
     if (sit && pose === 'swing') {
       rr(-bodyW / 2 + 1, hipY - 3, 7, 8, 3, tc); rr(bodyW / 2 - 8, hipY - 3, 7, 8, 3, tc);
       rr(-bodyW / 2 + 1, hipY + 2, 6.5, 10, 3, legC); rr(bodyW / 2 - 7.5, hipY + 2, 6.5, 10, 3, legC);
@@ -948,12 +948,12 @@ function drawSim(c, s, x, y, S) {
     }
   }
   // kropp
-  const dressy = OF === 'klanning' || OF === 'nattlinne', bTop = shoulderY, bH = hipY - shoulderY + (dressy && !sit ? 8 : 3);
+  const dressy = DRESSY.has(OF), bTop = shoulderY, bH = hipY - shoulderY + (dressy && !sit ? 8 : 3);
   c.beginPath();
   if (OF === 'festklanning') { const gb = sit ? hipY + 8 : -2.5; c.moveTo(-bodyW / 2 + 2, bTop); c.lineTo(bodyW / 2 - 2, bTop); c.quadraticCurveTo(bodyW / 2 - 1, hipY - 3, bodyW / 2 + 6, gb); c.quadraticCurveTo(0, gb + 2.5, -bodyW / 2 - 6, gb); c.quadraticCurveTo(-bodyW / 2 + 1, hipY - 3, -bodyW / 2 + 2, bTop); c.closePath(); }
   else if (dressy) { c.moveTo(-bodyW / 2 + 2, bTop); c.lineTo(bodyW / 2 - 2, bTop); c.lineTo(bodyW / 2 + 4, bTop + bH); c.lineTo(-bodyW / 2 - 4, bTop + bH); c.closePath(); }
   else c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6);
-  c.fillStyle = OF === 'badbyxor' || OF === 'bikini' ? skin : cloth; c.fill(); out();
+  c.fillStyle = BARE_TORSO.has(OF) ? skin : cloth; c.fill(); out();
   // ränderna syns även bakifrån (annars ser tröjan ut som bar hud)
   if (L.outfit === 'randig') { c.save(); c.beginPath(); c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6); c.clip(); c.fillStyle = 'rgba(255,255,255,.6)'; for (let yy = bTop + 3; yy < hipY + 3; yy += 5) c.fillRect(-bodyW, yy, bodyW * 2, 2.2); c.restore(); }
   if (L.outfit === 'kjol') { c.beginPath(); c.moveTo(-bodyW / 2 + .5, hipY - 4); c.lineTo(bodyW / 2 - .5, hipY - 4); c.lineTo(bodyW / 2 + 4, hipY + (sit ? 4 : 7)); c.quadraticCurveTo(0, hipY + (sit ? 6 : 9), -bodyW / 2 - 4, hipY + (sit ? 4 : 7)); c.closePath(); c.fillStyle = pants; c.fill(); out(); c.strokeStyle = shade(pants, -.2); c.lineWidth = .9; c.beginPath(); for (const xx of [-4, 0, 4]) { c.moveTo(xx * .8, hipY - 3); c.lineTo(xx * 1.3, hipY + 6); } c.stroke(); }
@@ -977,7 +977,7 @@ function drawSim(c, s, x, y, S) {
     if (sleeve === 'short') rr(-3.2, -2.5, 6.4, 6, 3, cloth);
     if (sleeve !== 'long' && side === 1) tattooDraw(c, L, len);
     if (L.coat) { c.fillStyle = shade(coatC, -.18); c.fillRect(-3, len - 5.5, 6, 2.2); }
-    else if (OF === 'skjorta' || OF === 'stickad' || OF === 'pyjamas' || OF === 'smoking') { c.fillStyle = OF === 'smoking' ? '#fff' : shade(cloth, OF === 'skjorta' ? .3 : -.15); c.fillRect(-3, len - 5.5, 6, 2); }
+    else if (CUFFS[OF]) { c.fillStyle = OF === 'smoking' || OF === 'kostym' || OF === 'vast' ? '#fff' : shade(cloth, OF === 'skjorta' || OF === 'fluga' ? .3 : -.15); c.fillRect(-3, len - 5.5, 6, 2); }
     else if (OF === 'overall_tr') { c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(1, -1, 1.2, len - 4); }
     c.beginPath(); c.arc(0, len - 1, 3.4, 0, 7); c.fillStyle = skin; c.fill(); out();
     c.restore();

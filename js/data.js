@@ -36,7 +36,9 @@ const HAIRS = [['flint', 'Flint'], ['tunt', 'Tunnhårigt'], ['snagg', 'Snaggat']
   ['lang', 'Långt'], ['lockigt', 'Långt lockigt'], ['hast', 'Hästsvans'], ['hogsvans', 'Hög tofs'], ['flata', 'Fläta'], ['flator', 'Två flätor'], ['tofsar', 'Tofsar'],
   ['knut', 'Knut'], ['bullar', 'Två knutar']];
 const OUTFITS = [['tshirt', 'T-shirt'], ['hoodie', 'Huvtröja'], ['klanning', 'Klänning'], ['kavaj', 'Kavaj'], ['overall', 'Hängselbyxor'], ['randig', 'Randig tröja'], ['linne', 'Linne'], ['skjorta', 'Skjorta'], ['stickad', 'Stickad tröja'], ['jacka', 'Jacka'], ['kjol', 'Topp & kjol'],
-  ['pyjamas', 'Pyjamas'], ['nattlinne', 'Nattlinne'], ['trana', 'Träningslinne & shorts'], ['overall_tr', 'Träningsoverall'], ['smoking', 'Smoking'], ['festklanning', 'Balklänning'], ['baddrakt', 'Baddräkt'], ['bikini', 'Bikini'], ['badbyxor', 'Badbyxor']];
+  ['pyjamas', 'Pyjamas'], ['nattlinne', 'Nattlinne'], ['trana', 'Träningslinne & shorts'], ['overall_tr', 'Träningsoverall'], ['smoking', 'Smoking'], ['festklanning', 'Balklänning'], ['baddrakt', 'Baddräkt'], ['bikini', 'Bikini'], ['badbyxor', 'Badbyxor'],
+  ['polo', 'Pikétröja'], ['flanell', 'Rutig skjorta'], ['cardigan', 'Kofta'], ['blommig', 'Blommig klänning'], ['jeansjacka', 'Jeansjacka'], ['tryck', 'Tröja med tryck'], ['dunjacka', 'Dunjacka'], ['vast', 'Väst & skjorta'],
+  ['kostym', 'Kostym & slips'], ['paljett', 'Paljettklänning'], ['fluga', 'Skjorta & fluga'], ['morgonrock', 'Morgonrock'], ['onesie', 'Onesie'], ['yogaset', 'Yogaset'], ['cykeltroja', 'Cykeltröja'], ['surfshorts', 'Surfshorts'], ['tankini', 'Tankini']];
 const BODIES = [['smal', 'Smal'], ['mellan', 'Mellan'], ['rund', 'Rund']];
 
 const TRAITS = {

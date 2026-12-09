@@ -5,24 +5,33 @@
 // ---- klädsatser ------------------------------------------------------------------------------------
 const FIT_CATS = [['vardag', 'Vardag', '👕'], ['sov', 'Sov', '🌙'], ['trana', 'Träning', '🏃'], ['fest', 'Fest', '🥂'], ['bad', 'Bad', '🩱']];
 const FIT_OUTFITS = {
-  vardag: ['tshirt', 'hoodie', 'klanning', 'kavaj', 'overall', 'randig', 'linne', 'skjorta', 'stickad', 'jacka', 'kjol'],
-  sov: ['pyjamas', 'nattlinne', 'tshirt'],
-  trana: ['trana', 'overall_tr', 'linne', 'hoodie'],
-  fest: ['smoking', 'festklanning', 'kavaj', 'klanning', 'skjorta', 'kjol'],
-  bad: ['baddrakt', 'bikini', 'badbyxor']
+  vardag: ['tshirt', 'tryck', 'polo', 'hoodie', 'randig', 'linne', 'skjorta', 'flanell', 'stickad', 'cardigan', 'vast', 'kavaj', 'jacka', 'jeansjacka', 'dunjacka', 'overall', 'klanning', 'blommig', 'kjol'],
+  sov: ['pyjamas', 'nattlinne', 'morgonrock', 'onesie', 'tshirt'],
+  trana: ['trana', 'overall_tr', 'yogaset', 'cykeltroja', 'linne', 'hoodie'],
+  fest: ['smoking', 'kostym', 'fluga', 'festklanning', 'paljett', 'kavaj', 'klanning', 'blommig', 'skjorta', 'kjol'],
+  bad: ['baddrakt', 'bikini', 'tankini', 'badbyxor', 'surfshorts']
 };
-const SHORT_SLEEVE = new Set(['tshirt', 'klanning', 'kjol', 'nattlinne']);
-const NO_SLEEVE = new Set(['linne', 'trana', 'baddrakt', 'bikini', 'badbyxor', 'festklanning']);
-const SKIN_LEGS = new Set(['klanning', 'kjol', 'nattlinne', 'baddrakt', 'bikini', 'badbyxor', 'trana', 'festklanning']);
+const SHORT_SLEEVE = new Set(['tshirt', 'klanning', 'kjol', 'nattlinne', 'polo', 'tryck', 'blommig', 'cykeltroja']);
+const NO_SLEEVE = new Set(['linne', 'trana', 'baddrakt', 'bikini', 'badbyxor', 'festklanning', 'paljett', 'yogaset', 'surfshorts', 'tankini']);
+const SKIN_LEGS = new Set(['klanning', 'kjol', 'nattlinne', 'baddrakt', 'bikini', 'badbyxor', 'trana', 'festklanning', 'blommig', 'paljett', 'tankini', 'surfshorts']);
+// fler regler för hur plaggen ritas
+const DRESSY = new Set(['klanning', 'nattlinne', 'blommig', 'paljett', 'morgonrock']);
+const SWIMWEAR = new Set(['baddrakt', 'bikini', 'badbyxor', 'surfshorts', 'tankini']);
+const BARE_TORSO = new Set(['badbyxor', 'bikini', 'surfshorts']);
+const SHORTS_OF = new Set(['trana', 'badbyxor', 'surfshorts', 'cykeltroja']);
+const CLOTH_LEGS = new Set(['overall', 'pyjamas', 'onesie']);
+const CUFFS = { skjorta: 1, stickad: 1, pyjamas: 1, smoking: 1, flanell: 1, kostym: 1, fluga: 1, vast: 1, cardigan: 1, morgonrock: 1, onesie: 1, dunjacka: 1, jeansjacka: 1 };
+const SLEEVE_COL = { vast: '#f4f1ea' };
+const shoeOf = (OF, cloth, skin) => SWIMWEAR.has(OF) ? skin : ['trana', 'overall_tr', 'yogaset', 'cykeltroja'].includes(OF) ? '#f4f1ea' : ['pyjamas', 'nattlinne', 'morgonrock', 'onesie'].includes(OF) ? shade(cloth, .3) : ['smoking', 'festklanning', 'kostym', 'paljett', 'fluga'].includes(OF) ? '#1d1d24' : '#3b3b48';
 
 function genFits(g, stage, L) {
   const kid = stage === 'barn', k = g === 'k', pastel = [7, 9, 4, 2, 3, 6];
   const po = pick(pastel);
   return {
-    sov: { outfit: k && !kid && chance(.5) ? 'nattlinne' : 'pyjamas', oc: po, pc: po },
-    trana: { outfit: chance(.55) ? 'trana' : 'overall_tr', oc: rnd(CLOTHC.length), pc: chance(.6) ? 8 : rnd(CLOTHC.length) },
-    fest: { outfit: k ? (kid ? 'klanning' : pick(['festklanning', 'festklanning', 'klanning', 'kjol'])) : (kid ? 'skjorta' : pick(['smoking', 'smoking', 'kavaj', 'skjorta'])), oc: pick([0, 5, 6, 8, 10, 7]), pc: 8 },
-    bad: { outfit: k ? (kid ? 'baddrakt' : pick(['baddrakt', 'bikini'])) : 'badbyxor', oc: rnd(CLOTHC.length), pc: 8 }
+    sov: { outfit: kid && chance(.3) ? 'onesie' : k && !kid && chance(.4) ? 'nattlinne' : !kid && chance(.2) ? 'morgonrock' : 'pyjamas', oc: po, pc: po },
+    trana: { outfit: pick(k ? ['trana', 'overall_tr', 'yogaset', 'cykeltroja'] : ['trana', 'overall_tr', 'trana', 'cykeltroja']), oc: rnd(CLOTHC.length), pc: chance(.6) ? 8 : rnd(CLOTHC.length) },
+    fest: { outfit: k ? (kid ? pick(['klanning', 'blommig']) : pick(['festklanning', 'festklanning', 'paljett', 'klanning', 'kjol'])) : (kid ? pick(['skjorta', 'fluga']) : pick(['smoking', 'kostym', 'kostym', 'fluga', 'kavaj'])), oc: pick([0, 5, 6, 8, 10, 7]), pc: 8 },
+    bad: { outfit: k ? (kid ? pick(['baddrakt', 'tankini']) : pick(['baddrakt', 'bikini', 'tankini'])) : pick(['badbyxor', 'surfshorts']), oc: rnd(CLOTHC.length), pc: 8 }
   };
 }
 const isOutdoors = s => !s._ui && (s._out || (s.state !== 'away' && roomAt(s.x, s.y) === 0));
@@ -222,6 +231,7 @@ function outfitDeco(c, L, OF, cloth, pants, skin, bodyW, bTop, bH, hipY, sit, ba
     if (!back) { neckU(5, 3.2); c.fillStyle = shade(cloth, -.2); c.fillRect(-bodyW / 2 + 1, hipY - 6, bodyW - 2, 2.2); }
     c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 9; i++) { const x = ((i * 37) % 17) - 8.5, y = hipY - 4 + ((i * 23) % 17), k = .5 + .5 * Math.sin(t * 3 + i); c.globalAlpha = k; c.beginPath(); c.arc(x * (1 + (y - hipY) / 30), y, .8, 0, 7); c.fill(); } c.globalAlpha = 1;
   }
+  outfitDecoMore(c, L, OF, cloth, pants, skin, bodyW, bTop, bH, hipY, sit, back, S, t);
   if (L.coat) {
     c.beginPath(); c.roundRect(-bodyW / 2 - 1.2, bTop - .8, bodyW + 2.4, hipY - bTop + (sit ? 5 : 9), 6); c.fillStyle = CLOTHC[(L.cc ?? 5) % CLOTHC.length]; c.fill(); O();
     const cc = CLOTHC[(L.cc ?? 5) % CLOTHC.length], dk = shade(cc, -.28);
@@ -239,4 +249,134 @@ function scarfDraw(c, L, bodyW, bTop, back, S) {
   c.beginPath(); c.roundRect(-bodyW / 2 + 1.2, bTop - 3.4, bodyW - 2.4, 5.2, 2.6); c.fillStyle = sc; c.fill(); c.strokeStyle = OUT; c.lineWidth = lw; c.stroke();
   c.fillStyle = 'rgba(255,255,255,.55)'; for (let x = -bodyW / 2 + 3; x < bodyW / 2 - 2; x += 3.4) c.fillRect(x, bTop - 3.2, 1.2, 4.8);
   if (!back) { c.beginPath(); c.roundRect(1.6, bTop - .5, 3.8, 10.5, 1.6); c.fillStyle = sc; c.fill(); c.stroke(); c.strokeStyle = shade(sc, -.25); c.lineWidth = .8; c.beginPath(); for (let x = 2.2; x < 5.2; x += 1) { c.moveTo(x, bTop + 10); c.lineTo(x, bTop + 11.6); } c.stroke(); }
+}
+
+// ---- fler plagg ------------------------------------------------------------------------------------------
+function outfitDecoMore(c, L, OF, cloth, pants, skin, bodyW, bTop, bH, hipY, sit, back, S, t) {
+  const lw = 1.6 / S, PI = Math.PI, W2 = bodyW / 2;
+  const O = (w = lw) => { c.strokeStyle = OUT; c.lineWidth = w; c.stroke(); };
+  const clipBody = () => { c.beginPath(); c.roundRect(-W2, bTop, bodyW, bH, 6); c.clip(); };
+  const clipDress = () => { c.beginPath(); c.moveTo(-W2 + 2, bTop); c.lineTo(W2 - 2, bTop); c.lineTo(W2 + 4, bTop + bH); c.lineTo(-W2 - 4, bTop + bH); c.closePath(); c.clip(); };
+  const neckU = (d, w = 3.5, col = skin) => { c.fillStyle = col; c.beginPath(); c.moveTo(-W2 + w, bTop - .5); c.quadraticCurveTo(0, bTop + d, W2 - w, bTop - .5); c.closePath(); c.fill(); c.strokeStyle = OUT; c.lineWidth = lw; c.stroke(); };
+  const collar = (col) => { c.fillStyle = col; for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, bTop + 4); c.lineTo(sd * 5.5, bTop - .5); c.lineTo(sd * 2.5, bTop + 5.5); c.closePath(); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); } };
+  const buttons = (x, y0, y1, col, step = 4) => { c.fillStyle = col; for (let yy = y0; yy < y1; yy += step) { c.beginPath(); c.arc(x, yy, .85, 0, 7); c.fill(); } };
+  const vshirt = (depth, col = '#f4f1ea') => { c.fillStyle = col; c.beginPath(); c.moveTo(-4.5, bTop); c.lineTo(0, bTop + depth); c.lineTo(4.5, bTop); c.closePath(); c.fill(); };
+  const flowers = (cols, step = 4.2) => { for (let yy = bTop + 3, r = 0; yy < bTop + bH + 2; yy += step, r++) for (let xx = -W2 - 4 + (r % 2) * 2.1; xx < W2 + 4; xx += step) { c.fillStyle = cols[Math.abs(r * 3 + Math.round(xx)) % cols.length]; c.beginPath(); c.arc(xx, yy, 1.1, 0, 7); c.fill(); c.fillStyle = '#f6d04d'; c.beginPath(); c.arc(xx, yy, .4, 0, 7); c.fill(); } };
+  switch (OF) {
+    case 'polo':
+      if (!back) { collar(shade(cloth, .3)); c.strokeStyle = shade(cloth, -.3); c.lineWidth = 1; c.beginPath(); c.moveTo(0, bTop + 4); c.lineTo(0, bTop + 10); c.stroke(); buttons(0, bTop + 6, bTop + 10.5, '#fff', 3); c.fillStyle = '#5fbf6f'; c.fillRect(-W2 + 3, bTop + 6, 2.6, 2); }
+      else { c.fillStyle = shade(cloth, .3); c.fillRect(-5, bTop, 10, 2.5); }
+      break;
+    case 'flanell': {
+      c.save(); clipBody(); c.fillStyle = 'rgba(0,0,0,.18)'; for (let xx = -W2 + 2; xx < W2; xx += 5) c.fillRect(xx, bTop, 2.2, bH); for (let yy = bTop + 2; yy < bTop + bH; yy += 5) c.fillRect(-W2, yy, bodyW, 2.2);
+      c.fillStyle = 'rgba(255,255,255,.18)'; for (let xx = -W2 + 4.5; xx < W2; xx += 5) c.fillRect(xx, bTop, .7, bH); c.restore();
+      if (!back) { collar(shade(cloth, -.15)); buttons(0, bTop + 8, hipY, shade(cloth, -.45)); }
+      break;
+    }
+    case 'cardigan':
+      if (!back) {
+        c.fillStyle = '#f4f1ea'; c.beginPath(); c.moveTo(-3.2, bTop); c.lineTo(3.2, bTop); c.lineTo(2.2, hipY + 2); c.lineTo(-2.2, hipY + 2); c.closePath(); c.fill();
+        c.strokeStyle = shade(cloth, -.3); c.lineWidth = 1.1; c.beginPath(); c.moveTo(-3.2, bTop); c.lineTo(-2.2, hipY + 2); c.moveTo(3.2, bTop); c.lineTo(2.2, hipY + 2); c.stroke();
+        buttons(-2.9, bTop + 6, hipY, shade(cloth, -.4), 3.5);
+        c.fillStyle = shade(cloth, -.12); for (const sd of [-1, 1]) { c.beginPath(); c.roundRect(sd * (W2 - 3.5) - 2.2, hipY - 7, 4.4, 4, 1); c.fill(); }
+      }
+      c.fillStyle = shade(cloth, -.15); c.fillRect(-W2 + 1, hipY, bodyW - 2, 2.2);
+      break;
+    case 'blommig':
+      c.save(); clipDress(); flowers(['#fff', '#ff7eb6', '#f6d04d', '#fff'], 4.4); c.restore();
+      if (!back) neckU(4.5, 3.5);
+      break;
+    case 'jeansjacka': {
+      const st = '#f2a541';
+      if (!back) {
+        c.fillStyle = '#f4f1ea'; c.beginPath(); c.moveTo(-3, bTop); c.lineTo(3, bTop); c.lineTo(2.5, hipY + 1); c.lineTo(-2.5, hipY + 1); c.closePath(); c.fill();
+        c.strokeStyle = shade(cloth, -.35); c.lineWidth = 1.1; c.beginPath(); c.moveTo(-3, bTop); c.lineTo(-2.5, hipY + 2); c.moveTo(3, bTop); c.lineTo(2.5, hipY + 2); c.stroke();
+        for (const sd of [-1, 1]) { c.beginPath(); c.roundRect(sd * 5.5 - 2.4, bTop + 5, 4.8, 4.2, 1); c.fillStyle = shade(cloth, -.1); c.fill(); c.strokeStyle = st; c.lineWidth = .7; c.stroke(); c.fillStyle = '#d8d8de'; c.beginPath(); c.arc(sd * 5.5, bTop + 7, .7, 0, 7); c.fill(); }
+        c.fillStyle = shade(cloth, .15); for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 3, bTop); c.lineTo(sd * 6.5, bTop - .5); c.lineTo(sd * 3, bTop + 6); c.closePath(); c.fill(); }
+      }
+      c.strokeStyle = st; c.lineWidth = .7; c.setLineDash([1.2, 1]); c.beginPath(); c.moveTo(-W2 + 1, hipY - 2); c.lineTo(W2 - 1, hipY - 2); c.stroke(); c.setLineDash([]);
+      c.fillStyle = shade(cloth, -.15); c.fillRect(-W2 + .5, hipY - 1, bodyW - 1, 3);
+      break;
+    }
+    case 'tryck':
+      if (!back) {
+        c.fillStyle = '#fff'; const k = (L.oc || 0) % 3, cx = 0, cy = bTop + 9;
+        c.beginPath();
+        if (k === 0) { for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, r = i % 2 ? 1.8 : 4.2; c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } c.closePath(); }
+        else if (k === 1) { c.moveTo(cx, cy + 3.5); c.bezierCurveTo(cx - 6, cy - 1, cx - 2.5, cy - 5, cx, cy - 2); c.bezierCurveTo(cx + 2.5, cy - 5, cx + 6, cy - 1, cx, cy + 3.5); }
+        else { c.arc(cx, cy, 3.6, 0, 7); }
+        c.fill(); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = .8; c.stroke();
+        if (k === 1) { c.fillStyle = '#e2553f'; c.beginPath(); c.arc(cx, cy, 1, 0, 7); c.fill(); }
+        if (k === 2) { c.fillStyle = cloth; c.beginPath(); c.arc(cx - 1.2, cy - .8, .6, 0, 7); c.arc(cx + 1.2, cy - .8, .6, 0, 7); c.fill(); c.strokeStyle = cloth; c.lineWidth = .8; c.beginPath(); c.arc(cx, cy + .3, 1.8, .3, PI - .3); c.stroke(); }
+      }
+      break;
+    case 'dunjacka':
+      c.save(); clipBody(); c.strokeStyle = shade(cloth, -.25); c.lineWidth = 1; for (let yy = bTop + 4; yy < bTop + bH; yy += 4.2) { c.beginPath(); c.moveTo(-W2, yy); c.quadraticCurveTo(0, yy + 1.4, W2, yy); c.stroke(); }
+      c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(-W2 + 2, bTop + 1, 2.2, bH - 2); c.restore();
+      c.beginPath(); c.roundRect(-W2 + 1.5, bTop - 2, bodyW - 3, 4, 2); c.fillStyle = shade(cloth, -.1); c.fill(); O(1);
+      if (!back) { c.strokeStyle = '#d8d8de'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, bTop + 1); c.lineTo(0, hipY + 2); c.stroke(); }
+      break;
+    case 'vast':
+      if (!back) {
+        vshirt(11); collar('#f4f1ea');
+        c.fillStyle = shade(cloth, -.1); c.beginPath(); c.moveTo(-4.5, bTop); c.lineTo(0, bTop + 11); c.lineTo(-1.5, bTop + 11); c.closePath(); c.fill();
+        buttons(.8, bTop + 13, hipY, shade(cloth, -.45), 3.2);
+        c.fillStyle = shade(cloth, -.15); for (const sd of [-1, 1]) c.fillRect(sd * 5 - 2, hipY - 6, 4, 1.2);
+      } else { c.fillStyle = shade(cloth, -.12); c.fillRect(-W2 + 3, hipY - 6, bodyW - 6, 2); }
+      break;
+    case 'kostym':
+      if (!back) {
+        vshirt(12); c.fillStyle = shade(cloth, -.2); for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 4.5, bTop); c.lineTo(sd * 7, bTop); c.lineTo(sd * 1, bTop + 12); c.closePath(); c.fill(); }
+        const tie = shade(CLOTHC[((L.pc ?? 8) + 4) % CLOTHC.length], -.05); c.fillStyle = tie; c.beginPath(); c.moveTo(-1.3, bTop + 1); c.lineTo(1.3, bTop + 1); c.lineTo(1.6, bTop + 10); c.lineTo(0, bTop + 12); c.lineTo(-1.6, bTop + 10); c.closePath(); c.fill(); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .7; c.stroke();
+        c.fillStyle = '#fff'; c.beginPath(); c.moveTo(W2 - 5.5, bTop + 7); c.lineTo(W2 - 2.5, bTop + 7); c.lineTo(W2 - 3.2, bTop + 5); c.lineTo(W2 - 4.2, bTop + 6); c.closePath(); c.fill();
+        buttons(.8, bTop + 14, hipY - 1, shade(cloth, -.45), 3.5);
+      }
+      break;
+    case 'fluga':
+      if (!back) { collar(shade(cloth, .3)); buttons(0, bTop + 8, hipY, shade(cloth, -.35)); c.fillStyle = '#1d1d24'; c.beginPath(); c.moveTo(0, bTop + 2.4); c.lineTo(-3.6, bTop + .4); c.lineTo(-3.6, bTop + 4.4); c.closePath(); c.moveTo(0, bTop + 2.4); c.lineTo(3.6, bTop + .4); c.lineTo(3.6, bTop + 4.4); c.closePath(); c.fill(); c.beginPath(); c.arc(0, bTop + 2.4, 1, 0, 7); c.fill(); }
+      break;
+    case 'paljett': {
+      if (!back) neckU(5, 3.5);
+      c.save(); clipDress();
+      for (let i = 0; i < 26; i++) { const x = ((i * 53) % 23) - 11.5, y = bTop + 2 + ((i * 31) % Math.max(4, Math.round(bH))), k = .4 + .6 * Math.abs(Math.sin(t * 3 + i * 1.7)); c.globalAlpha = k; c.fillStyle = i % 3 ? '#fff' : shade(cloth, .5); c.beginPath(); c.arc(x, y, .9, 0, 7); c.fill(); }
+      c.restore(); c.globalAlpha = 1;
+      break;
+    }
+    case 'morgonrock':
+      if (!back) {
+        c.fillStyle = shade(cloth, .3); c.beginPath(); c.moveTo(-4, bTop); c.lineTo(0, bTop + 9); c.lineTo(4, bTop); c.closePath(); c.fill();
+        c.strokeStyle = shade(cloth, .45); c.lineWidth = 2.2; c.beginPath(); c.moveTo(-5, bTop); c.lineTo(1, bTop + bH); c.stroke();
+        c.fillStyle = shade(cloth, .25); c.beginPath(); c.roundRect(-W2 - 1, hipY - 4, bodyW + 2, 3, 1.5); c.fill(); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = .8; c.stroke();
+        c.strokeStyle = shade(cloth, .25); c.lineWidth = 1.6; c.beginPath(); c.moveTo(2, hipY - 2.5); c.lineTo(3.5, hipY + 4); c.moveTo(2, hipY - 2.5); c.lineTo(.5, hipY + 4.5); c.stroke();
+      } else { c.fillStyle = shade(cloth, .25); c.fillRect(-W2 - 1, hipY - 4, bodyW + 2, 3); }
+      break;
+    case 'onesie':
+      if (!back) { c.strokeStyle = '#f4f1ea'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, bTop + 1); c.lineTo(0, hipY + 1); c.stroke(); c.beginPath(); c.roundRect(-4.5, hipY - 8, 9, 5, 2); c.fillStyle = shade(cloth, .2); c.fill(); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = .8; c.stroke(); }
+      c.fillStyle = shade(cloth, .2); for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(-W2 + 3 + i * (bodyW - 6) / 4, bTop + 4 + (i % 2) * 3, 1, 0, 7); c.fill(); }
+      break;
+    case 'yogaset':
+      c.fillStyle = skin; c.fillRect(-W2 + .8, hipY - 6.5, bodyW - 1.6, 3.2); c.strokeStyle = OUT; c.lineWidth = .8; c.beginPath(); c.moveTo(-W2 + .8, hipY - 6.5); c.lineTo(W2 - .8, hipY - 6.5); c.stroke();
+      c.fillStyle = pants; c.beginPath(); c.roundRect(-W2 + .2, hipY - 3.5, bodyW - .4, 6, 2.5); c.fill(); O(1);
+      if (!back) { neckU(5, 4.5); c.fillStyle = shade(pants, .3); c.fillRect(-W2 + 1, hipY - 3.3, bodyW - 2, 1.2); }
+      break;
+    case 'cykeltroja': {
+      c.save(); clipBody(); const st = CLOTHC[((L.oc || 0) + 3) % CLOTHC.length]; c.fillStyle = st; c.fillRect(-W2, bTop + 7, bodyW, 3); c.fillStyle = '#fff'; c.fillRect(-W2, bTop + 10, bodyW, 1.2); c.restore();
+      if (!back) { c.strokeStyle = shade(cloth, -.35); c.lineWidth = 1; c.beginPath(); c.moveTo(0, bTop); c.lineTo(0, bTop + 7); c.stroke(); c.fillStyle = '#d8d8de'; c.fillRect(-.8, bTop + 1, 1.6, 2.2); }
+      else { c.fillStyle = '#fff'; c.font = `800 ${6}px sans-serif`; c.textAlign = 'center'; c.fillText(String(((L.skin || 0) * 7 + 3) % 99), 0, hipY - 4); }
+      break;
+    }
+    case 'surfshorts': {
+      c.beginPath(); c.roundRect(-W2 - .5, hipY - 4, bodyW + 1, 8, 3); c.fillStyle = cloth; c.fill(); O();
+      c.save(); c.beginPath(); c.roundRect(-W2 - .5, hipY - 4, bodyW + 1, 8, 3); c.clip(); for (let i = 0; i < 6; i++) { const x = -W2 + 1 + i * (bodyW / 5), y = hipY - 2 + (i % 2) * 3; c.fillStyle = i % 2 ? '#fff' : '#f6d04d'; for (let p = 0; p < 4; p++) { c.beginPath(); c.ellipse(x + Math.cos(p * PI / 2) * 1.2, y + Math.sin(p * PI / 2) * 1.2, 1, .6, p * PI / 2, 0, 7); c.fill(); } } c.restore();
+      c.strokeStyle = '#fff'; c.lineWidth = .9; c.beginPath(); c.moveTo(-1, hipY - 3.5); c.lineTo(-2, hipY); c.moveTo(1, hipY - 3.5); c.lineTo(2, hipY); c.stroke();
+      if (!back) { c.fillStyle = shade(skin, -.3); c.beginPath(); c.arc(.8, hipY - 7, .7, 0, 7); c.fill(); }
+      break;
+    }
+    case 'tankini':
+      c.fillStyle = skin; c.fillRect(-W2 + .8, hipY - 5, bodyW - 1.6, 2.6);
+      c.fillStyle = shade(cloth, -.1); c.beginPath(); c.roundRect(-W2 + .2, hipY - 2.5, bodyW - .4, 5.6, 2.5); c.fill(); O(1);
+      c.save(); c.beginPath(); c.rect(-W2, bTop, bodyW, hipY - 5 - bTop); c.clip(); c.fillStyle = 'rgba(255,255,255,.45)'; for (let yy = bTop + 4; yy < hipY - 5; yy += 4) c.fillRect(-W2, yy, bodyW, 1.4); c.restore();
+      if (!back) neckU(5, 4);
+      break;
+  }
 }
