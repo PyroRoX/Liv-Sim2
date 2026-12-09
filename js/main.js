@@ -17,7 +17,19 @@ function frame(now) {
     // kamera glider mot mål
     if (R.camT) { R.cam.x += (R.camT.x - R.cam.x) * Math.min(1, rdt * 6); R.cam.y += (R.camT.y - R.cam.y) * Math.min(1, rdt * 6); if (Math.hypot(R.camT.x - R.cam.x, R.camT.y - R.cam.y) < 1) R.camT = null; }
     keyPan(rdt);
-    render(rdt);
+    // telefoner som inte hinner med: lägre upplösning, och i värsta fall ritas varannan bildruta
+    const P = frame.perf || (frame.perf = { ema: 12, acc: 0, n: 0, t: 0 });
+    if (P.skip && (P.n++ & 1)) P.acc += rdt;
+    else {
+      const t0 = performance.now(); render(rdt + P.acc); P.acc = 0;
+      P.ema = P.ema * .94 + (performance.now() - t0) * .06;
+    }
+    if ((P.t += rdt) > 2) {
+      P.t = 0; const m = R.dprMul || 1, base = Math.min(2, window.devicePixelRatio || 1);
+      if (P.ema > 22 && base * m > 1.01) { R.dprMul = Math.max(.5, m - .15); resize(); }
+      else if (P.ema < 9 && m < 1) { R.dprMul = Math.min(1, m + .15); resize(); }
+      P.skip = P.ema > 30 && base * (R.dprMul || 1) <= 1.01;
+    }
     hud(); simsBar(); if (UI.mode === 'live') panel();
     if ((frame.ev = (frame.ev || 0) + rdt) > 1) { frame.ev = 0; evPump(); }
   }

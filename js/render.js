@@ -696,7 +696,7 @@ function bgColor() { const d = darkness(); return mix(seasonOf()[0] === 'vinter'
 
 // ---- huvudritning -------------------------------------------------------------------------------
 function resize() {
-  const cv = R.cv; R.dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cv = R.cv, base = Math.min(2, window.devicePixelRatio || 1); R.dpr = Math.max(Math.min(1, base), base * (R.dprMul || 1));
   R.cw = cv.clientWidth; R.ch = cv.clientHeight; cv.width = Math.round(R.cw * R.dpr); cv.height = Math.round(R.ch * R.dpr);
 }
 function worldToScreen(wx, wy, z = 0) { const [px, py] = iso(wx, wy, z); return [(px - R.cam.x) * R.cam.z + R.cw / 2, (py - R.cam.y) * R.cam.z + R.ch / 2]; }
@@ -706,7 +706,7 @@ function screenToWorld(sx, sy) {
 }
 function render(rdt) {
   const c = R.c; R.time += rdt;
-  if (worldDirty) rebuildWorld();
+  if (worldDirty) { rebuildWorld(); R.roomVer = (R.roomVer || 0) + 1; }
   c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
   c.fillStyle = bgColor(); c.fillRect(0, 0, R.cw, R.ch);
   const z = R.cam.z;
@@ -762,15 +762,21 @@ function render(rdt) {
       // taklampor: rummen blir mindre mörka än resten (ritas i halv upplösning så kanterna blir mjuka)
       const M = R.nightCv || (R.nightCv = document.createElement('canvas')), sc = .5, mw = Math.ceil(R.cw * sc), mh = Math.ceil(R.ch * sc);
       if (M.width !== mw || M.height !== mh) { M.width = mw; M.height = mh; }
-      const m = M.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = dark; m.fillRect(0, 0, mw, mh);
-      m.setTransform(sc, 0, 0, sc, 0, 0); m.fillStyle = mix(dark, '#fff3dc', .8 * lit); m.beginPath();
-      const Hh = WALL_H * .95;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        if (!roomAt(x, y)) continue;
-        const P = [[x, y, Hh], [x + 1, y, Hh], [x + 1, y, 0], [x + 1, y + 1, 0], [x, y + 1, 0], [x, y + 1, Hh]].map(([a, b2, zz]) => worldToScreen(a, b2, zz));
-        m.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 6; i++) m.lineTo(P[i][0], P[i][1]); m.closePath();
+      // byggs bara om när kameran, mörkret eller rummen ändras
+      const mk = [mw, mh, R.cam.x.toFixed(1), R.cam.y.toFixed(1), R.cam.z.toFixed(3), dark, lit, R.roomVer || 0].join('|');
+      if (M.key !== mk) {
+        M.key = mk;
+        const m = M.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = dark; m.fillRect(0, 0, mw, mh);
+        m.setTransform(sc, 0, 0, sc, 0, 0); m.fillStyle = mix(dark, '#fff3dc', .8 * lit); m.beginPath();
+        const Hh = WALL_H * .95;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          if (!roomAt(x, y)) continue;
+          const P = [[x, y, Hh], [x + 1, y, Hh], [x + 1, y, 0], [x + 1, y + 1, 0], [x, y + 1, 0], [x, y + 1, Hh]].map(([a, b2, zz]) => worldToScreen(a, b2, zz));
+          m.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 6; i++) m.lineTo(P[i][0], P[i][1]); m.closePath();
+        }
+        m.fill();
       }
-      m.fill(); c.drawImage(M, 0, 0, R.cw, R.ch);
+      c.drawImage(M, 0, 0, R.cw, R.ch);
     } else { c.fillStyle = dark; c.fillRect(0, 0, R.cw, R.ch); }
     c.restore();
     c.save(); c.globalCompositeOperation = 'lighter';

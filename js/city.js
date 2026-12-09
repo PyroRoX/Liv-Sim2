@@ -142,18 +142,52 @@ function cityMarks(c) {
   const [cx, cy] = iso(9, 54); c.beginPath(); c.ellipse(cx, cy, 30, 15, 0, 0, 7); c.stroke();
   c.restore();
 }
+// marken i stan ritas i förväg i rutor (bilder) som sparas: gator, gräs, markeringar och övergångsställen
+const GCH = { key: '', s: 0, S: 256, map: new Map(), built: 0 };
+function groundChunk(i, j) {
+  const k = i + ',' + j, old = GCH.map.get(k);
+  if (old) { GCH.map.delete(k); GCH.map.set(k, old); return old; }   // senast använd sist
+  if (GCH.built >= 4) return null;   // högst fyra nya per bildruta, så panorering inte hackar
+  GCH.built++;
+  const s = GCH.s, S = GCH.S, pad = 1, n = Math.ceil(S * s) + pad * 2;
+  const cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const c = cv.getContext('2d'); c.setTransform(s, 0, 0, s, pad - i * S * s, pad - j * S * s); c.lineJoin = 'round'; c.lineCap = 'round';
+  // rutorna som syns i den här biten: px = (x - y)·HW, py = (x + y)·HHt
+  const px0 = i * S - 40, px1 = (i + 1) * S + 40, py0 = j * S - 40, py1 = (j + 1) * S + 40;
+  const wx = (px, py) => (px / HW + py / HHt) / 2, wy = (px, py) => (py / HHt - px / HW) / 2;
+  const x0 = Math.max(GX0, Math.floor(wx(px0, py0))), x1 = Math.min(GX1, Math.ceil(wx(px1, py1))), y0 = Math.max(GY0, Math.floor(wy(px1, py0))), y1 = Math.min(GY1, Math.ceil(wy(px0, py1)));
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const px = (x - y) * HW, py = (x + y) * HHt; if (px < px0 - HW || px > px1 + HW || py < py0 - 2 * HHt || py > py1) continue;
+    const col = cellCol(x, y); if (col) poly(c, tilePts(x, y), col, col, .8);
+  }
+  cityMarks(c);
+  const e = { cv, n, pad };
+  GCH.map.set(k, e); while (GCH.map.size > 48) GCH.map.delete(GCH.map.keys().next().value);
+  return e;
+}
+function drawCityGround(c) {
+  const z = R.cam.z, want = z * R.dpr, s = want > 1.05 ? 2 : want > .52 ? 1 : .5;
+  if (GCH.key !== cityC.key || GCH.s !== s) { GCH.key = cityC.key; GCH.s = s; GCH.S = Math.round(512 / s); GCH.map.clear(); }
+  GCH.built = 0;
+  const S = GCH.S, vx0 = R.cam.x - R.cw / 2 / z, vx1 = R.cam.x + R.cw / 2 / z, vy0 = R.cam.y - R.ch / 2 / z, vy1 = R.cam.y + R.ch / 2 / z;
+  let miss = false;
+  for (let j = Math.floor(vy0 / S); j <= Math.floor(vy1 / S); j++) for (let i = Math.floor(vx0 / S); i <= Math.floor(vx1 / S); i++) {
+    const e = groundChunk(i, j);
+    if (e) { const o = e.pad / s; c.drawImage(e.cv, i * S - o, j * S - o, e.n / s, e.n / s); }
+    else {
+      // inte färdig än: ta den grova bilden av hela stan för just den biten
+      if (!miss) { miss = true; }
+      const C = groundCache(), sc = C.cv.width / C.w; c.drawImage(C.cv, (i * S - C.px0) * sc, (j * S - C.py0) * sc, S * sc, S * sc, i * S, j * S, S, S);
+    }
+  }
+  return miss;
+}
 drawGround = function (c) {
   cityFresh();
-  const z = R.cam.z;
-  if (z < .7) { const C = groundCache(); c.drawImage(C.cv, C.px0, C.py0, C.w, C.h); }
-  else {
-    const pts = [[0, 0], [R.cw, 0], [0, R.ch], [R.cw, R.ch]].map(([a, b]) => screenToWorld(a, b));
-    const x0 = Math.max(GX0, Math.floor(Math.min(...pts.map(p => p[0]))) - 2), x1 = Math.min(GX1, Math.ceil(Math.max(...pts.map(p => p[0]))) + 2);
-    const y0 = Math.max(GY0, Math.floor(Math.min(...pts.map(p => p[1]))) - 2), y1 = Math.min(GY1, Math.ceil(Math.max(...pts.map(p => p[1]))) + 2);
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const col = cellCol(x, y); if (col) poly(c, tilePts(x, y), col, col, .8); }
-  }
+  drawCityGround(c);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) drawTile(c, x, y);
-  cityMarks(c);
+  // mittlinjen på hemgatan ligger precis i kanten av tomten
+  c.save(); c.strokeStyle = '#f4f1ea'; c.lineWidth = 2; c.setLineDash([10, 12]); c.beginPath(); const a1 = iso(RX[1] + 5, RY[1] + 2), b1 = iso(RX[2] - 1, RY[1] + 2); c.moveTo(a1[0], a1[1]); c.lineTo(b1[0], b1[1]); c.stroke(); c.restore();
   c.strokeStyle = 'rgba(255,255,255,.35)'; c.setLineDash([4, 6]);
   poly(c, [iso(0, 0), iso(W, 0), iso(W, LOT_H), iso(0, LOT_H)], null, 'rgba(255,255,255,.4)', 1.5); c.setLineDash([]);
 };
