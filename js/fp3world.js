@@ -1,0 +1,270 @@
+'use strict';
+// ============================================================================================
+// Kvarteret runt huset i 3D för förstapersonsvyn: gator, träd, lyktstolpar och bilar.
+// 2D-stadens ritkod "spelas in": medan dess ritfunktioner körs ersätts carDraw, truckDraw,
+// vehDraw, tree och lamp tillfälligt med inspelare som sparar position, färg och riktning.
+// Sedan byggs riktiga 3D-modeller på samma platser. Allt följer 2D-spelet automatiskt.
+// ============================================================================================
+const F3W = { key: '', stub: null, static: null, statSet: null, groundMesh: null, trees: [], lamps: null, lampHeads: null, pool: new Map(), tpl: new Map() };
+
+function f3WStub() { if (!F3W.stub) { const cv = document.createElement('canvas'); cv.width = cv.height = 2; F3W.stub = cv.getContext('2d'); } return F3W.stub; }
+// kör ritfunktioner men spela in anropen av de namngivna globala funktionerna
+const F3W_RET = { roof: (x, y, w, d, z, type) => type === 'flat' ? 0 : type === 'steep' ? Math.min(70, d * 11) : Math.min(48, d * 7.5) };
+function f3WRecord(prims, names, near) {
+  const rec = [], saved = {}, c = f3WStub();
+  for (const n of names) if (typeof window[n] === 'function') { saved[n] = window[n]; window[n] = function () { const a = Array.prototype.slice.call(arguments, 1); rec.push([n, ...a]); return F3W_RET[n] ? F3W_RET[n](...a) : undefined; }; }
+  try {
+    for (const p of prims) {
+      if (near && (p.x1 < near[0] || p.x0 > near[2] || p.y1 < near[1] || p.y0 > near[3])) continue;
+      try { c.save(); p.draw(c); c.restore(); } catch (e) { try { c.restore(); } catch (e2) { } }
+    }
+  } finally { for (const n in saved) window[n] = saved[n]; }
+  return rec;
+}
+
+// konturer även för instansierade modeller
+function f3WOlMat() {
+  if (F3W.olMat) return F3W.olMat;
+  F3W.olMat = new THREE.ShaderMaterial({
+    uniforms: { th: { value: .016 }, col: { value: new THREE.Color(OUT).convertSRGBToLinear() } },
+    vertexShader: 'uniform float th; void main(){ vec4 p = vec4(position, 1.0); vec3 n = normal;\n#ifdef USE_INSTANCING\n p = instanceMatrix * p; n = mat3(instanceMatrix) * n;\n#endif\n vec4 mv = modelViewMatrix * p; vec3 vn = normalize(mat3(modelViewMatrix) * n); mv.xyz += vn * th; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 col; void main(){ gl_FragColor = vec4(col, 1.0); }',
+    side: THREE.BackSide
+  });
+  return F3W.olMat;
+}
+
+// ---- marken: hela gatunätet som en textur ------------------------------------------------------
+function f3WGround() {
+  const PX = 8, nx = GX1 - GX0, ny = GY1 - GY0, cv = document.createElement('canvas'); cv.width = nx * PX; cv.height = ny * PX; const c = cv.getContext('2d');
+  for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) { const col = cellCol(x, y) || grassColor(x, y); c.fillStyle = col; c.fillRect((x - GX0) * PX, (y - GY0) * PX, PX + .5, PX + .5); }
+  // mittlinjer och kantsten
+  c.strokeStyle = '#f4f1ea'; c.lineWidth = 1.4; c.setLineDash([PX * 1.2, PX * 1.4]);
+  for (const r of RX) { const X = (r + 2 - GX0) * PX; c.beginPath(); c.moveTo(X, 0); c.lineTo(X, ny * PX); c.stroke(); }
+  for (const r of RY) { const Y = (r + 2 - GY0) * PX; c.beginPath(); c.moveTo(0, Y); c.lineTo(nx * PX, Y); c.stroke(); }
+  c.setLineDash([]); c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1.5;
+  for (const r of RX) for (const X of [r, r + 4]) { c.beginPath(); c.moveTo((X - GX0) * PX, 0); c.lineTo((X - GX0) * PX, ny * PX); c.stroke(); }
+  for (const r of RY) for (const Y of [r, r + 4]) { c.beginPath(); c.moveTo(0, (Y - GY0) * PX); c.lineTo(nx * PX, (Y - GY0) * PX); c.stroke(); }
+  // övergångsställen vid korsningarna
+  c.fillStyle = 'rgba(244,241,234,.85)';
+  for (const rx of RX) for (const ry of RY) for (const [ox, oy, vert] of [[rx, ry - .9, 0], [rx, ry + 4.1, 0], [rx - .9, ry, 1], [rx + 4.1, ry, 1]]) for (let i = 0; i < 6; i++) {
+    if (vert) c.fillRect((ox - GX0) * PX, (oy + .15 + i * .65 - GY0) * PX, .8 * PX, .35 * PX); else c.fillRect((ox + .15 + i * .65 - GX0) * PX, (oy - GY0) * PX, .35 * PX, .8 * PX);
+  }
+  const tex = f3Tex(cv); tex.anisotropy = 8;
+  const m = new THREE.MeshLambertMaterial({ map: tex }); m.userData.own = 1;
+  const g = new THREE.PlaneGeometry(nx, ny); g.rotateX(-Math.PI / 2); g.userData.own = 1;
+  const mesh = new THREE.Mesh(g, m); mesh.position.set(GX0 + nx / 2, -.006, GY0 + ny / 2);
+  return mesh;
+}
+
+// ---- träd och lyktstolpar (instansierade: hundratals för priset av några få) ---------------------
+function f3WTrees(list) {
+  for (const m of F3W.trees) { F3.scene.remove(m); }
+  F3W.trees = [];
+  const se = seasonOf()[0], ol = f3WOlMat(), D = new THREE.Object3D(), C = new THREE.Color();
+  const leafy = list.filter(t => t.k !== 1), pine = list.filter(t => t.k === 1);
+  const inst = (geo, n, colFn, setFn, outline = true) => {
+    if (!n) return;
+    const mat = new THREE.MeshLambertMaterial({ color: 0xffffff }); mat.userData.own = 1;
+    const m = new THREE.InstancedMesh(geo, mat, n); const o = outline ? new THREE.InstancedMesh(geo, ol, n) : null;
+    for (let i = 0; i < n; i++) { setFn(i, D); D.updateMatrix(); m.setMatrixAt(i, D.matrix); if (o) o.setMatrixAt(i, D.matrix); m.setColorAt(i, C.setStyle(colFn(i)).convertSRGBToLinear()); }
+    m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    F3.scene.add(m); F3W.trees.push(m); if (o) { F3.scene.add(o); F3W.trees.push(o); }
+  };
+  const trunkG = f3SGeo('wtrunk', () => { const g = new THREE.CylinderGeometry(.06, .09, 1, 8); g.translate(0, .5, 0); return g; });
+  const ballG = f3SGeo('wball', () => new THREE.IcosahedronGeometry(1, 2));
+  const coneG = f3SGeo('wcone', () => { const g = new THREE.ConeGeometry(1, 1, 10); g.translate(0, .5, 0); return g; });
+  const leafCol = t => se === 'host' ? ['#d98b3a', '#e2b33a', '#c9562f'][Math.floor(hash(t.x * 3, t.y * 5) * 3)] : se === 'vinter' ? '#e9f1f4' : shade('#5fbf6f', (hash(t.x, t.y) - .5) * .2);
+  // lövträd: stam och tre-fyra bollar i en klunga
+  inst(trunkG, leafy.length, () => '#8a5a3b', (i, D) => { const t = leafy[i]; D.position.set(t.x, 0, t.y); D.scale.set(t.s, 30 * t.s / TZ, t.s); D.rotation.set(0, 0, 0); });
+  const puffs = [[0, 34, 0, .42], [-.24, 29, .1, .3], [.24, 29, -.08, .3], [.05, 44, -.05, .28]];
+  puffs.forEach(([dx, z, dz, r], k) => inst(ballG, leafy.length, i => shade(leafCol(leafy[i]), k === 3 ? .1 : k === 1 ? -.06 : 0), (i, D) => { const t = leafy[i], a = hash(t.x, t.y) * 6.3, ca = Math.cos(a), sa = Math.sin(a); D.position.set(t.x + (dx * ca - dz * sa) * t.s, z * t.s / TZ, t.y + (dx * sa + dz * ca) * t.s); D.scale.setScalar(r * t.s); D.rotation.set(a, a, 0); }));
+  // granar: stam och tre koner
+  inst(trunkG, pine.length, () => '#8a5a3b', (i, D) => { const t = pine[i]; D.position.set(t.x, 0, t.y); D.scale.set(t.s * .8, 12 * t.s / TZ, t.s * .8); D.rotation.set(0, 0, 0); });
+  for (let k = 0; k < 3; k++) inst(coneG, pine.length, () => se === 'vinter' && k === 2 ? '#e9f1f4' : shade('#2f8f63', k * .05), (i, D) => { const t = pine[i], r = (17 - k * 4.5) / 32 * t.s; D.position.set(t.x, (10 + k * 13) * t.s / TZ, t.y); D.scale.set(r, 26 * t.s / TZ, r); D.rotation.set(0, 0, 0); });
+}
+function f3WLamps(list) {
+  for (const m of [F3W.lamps, F3W.lampHeads, F3W.lampOl]) if (m) F3.scene.remove(m);
+  F3W.lamps = F3W.lampHeads = F3W.lampOl = null; if (!list.length) return;
+  const D = new THREE.Object3D(), n = list.length;
+  const poleG = f3SGeo('wpole', () => { const g = new THREE.CylinderGeometry(.035, .05, 1, 8); g.translate(0, .5, 0); return g; });
+  const pm = new THREE.MeshLambertMaterial({ color: new THREE.Color('#3b3b48').convertSRGBToLinear() }); pm.userData.own = 1;
+  const hm = new THREE.MeshBasicMaterial({ color: 0xf4f1ea }); hm.userData.own = 1; F3W.lampMat = hm;
+  const poles = new THREE.InstancedMesh(poleG, pm, n), ol = new THREE.InstancedMesh(poleG, f3WOlMat(), n), heads = new THREE.InstancedMesh(f3SGeo('wlh', () => new THREE.SphereGeometry(1, 12, 8)), hm, n);
+  list.forEach((l, i) => {
+    D.position.set(l.x, 0, l.y); D.scale.set(1, 56 / TZ, 1); D.updateMatrix(); poles.setMatrixAt(i, D.matrix); ol.setMatrixAt(i, D.matrix);
+    D.position.set(l.x, 58 / TZ, l.y); D.scale.setScalar(.12); D.updateMatrix(); heads.setMatrixAt(i, D.matrix);
+  });
+  for (const m of [poles, ol, heads]) F3.scene.add(m);
+  F3W.lamps = poles; F3W.lampOl = ol; F3W.lampHeads = heads;
+}
+
+// ---- hus och andra lådor från 2D-stan (en enda sammanslagen geometri med färg per hörn) ------------
+function f3WBoxes(list, roofs = []) {
+  if (F3W.boxes) { F3.scene.remove(F3W.boxes); f3Dispose(F3W.boxes); F3W.boxes = null; }
+  const pos = [], col = [], C = new THREE.Color(), base = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), bp = base.attributes.position, bn = base.attributes.normal;
+  let n = 0;
+  for (const r of list) {
+    let [, x0, y0, z0, x1, y1, z1, c0, opt] = r; if (!(x1 > x0 && y1 > y0 && z1 > z0) || typeof c0 !== 'string') continue;
+    if (x0 > -1.2 && x1 < W + 1.2 && y0 > -1.2 && y1 < H + .5) continue;       // inget inne på den egna tomten
+    if ((x1 - x0) * (y1 - y0) < .02 && z1 - z0 < 30) continue;
+    const top = opt && opt.top, alpha = opt && opt.alpha;
+    if (alpha && alpha < .5) continue;
+    for (let i = 0; i < bp.count; i++) {
+      const nx = bn.getX(i), ny = bn.getY(i), nz = bn.getZ(i), up = ny > .5;
+      pos.push(x0 + (bp.getX(i) + .5) * (x1 - x0), (z0 + (bp.getY(i) + .5) * (z1 - z0)) / TZ, y0 + (bp.getZ(i) + .5) * (y1 - y0));
+      C.setStyle(f3Col(up && top ? top : c0).c);
+      C.convertSRGBToLinear(); const k = up ? 1 : ny < -.5 ? .6 : nx !== 0 ? .82 : .92; col.push(C.r * k, C.g * k, C.b * k);
+    }
+    n++;
+  }
+  // tak: sadeltak, valmat tak, brant tak och platt tak
+  const tri = (a, b, cc, colr) => { C.setStyle(colr).convertSRGBToLinear(); for (const p of [a, b, cc]) { pos.push(p[0], p[2] / TZ, p[1]); col.push(C.r, C.g, C.b); } };
+  const quad = (a, b, cc, d, colr) => { tri(a, b, cc, colr); tri(a, cc, d, colr); };
+  for (const [, x, y, w, d, z, type, rc] of roofs) {
+    if (!(w > 0 && d > 0) || typeof rc !== 'string') continue;
+    const o = .25, rise = F3W_RET.roof(x, y, w, d, z, type), mid = y + d / 2, s1 = shade(rc, -.02), s2 = shade(rc, -.25), s3 = shade(rc, -.12);
+    if (type === 'flat') { const x0 = x - .1, x1 = x + w + .1, y0 = y - .1, y1 = y + d + .1, z1 = z + 6; quad([x0, y0, z1], [x0, y1, z1], [x1, y1, z1], [x1, y0, z1], shade(rc, -.1)); for (const [a, b] of [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]]) quad([a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], z1], [a[0], a[1], z1], s2); n++; continue; }
+    const xa = x - o, xb = x + w + o, ya = y - o, yb = y + d + o, zr = z + rise;
+    if (type === 'hip') {
+      const r0 = x + d / 2, r1 = x + w - d / 2;
+      quad([xa, yb, z], [xb, yb, z], [r1, mid, zr], [r0, mid, zr], s1); quad([xb, ya, z], [xa, ya, z], [r0, mid, zr], [r1, mid, zr], s3);
+      tri([xb, yb, z], [xb, ya, z], [r1, mid, zr], s2); tri([xa, ya, z], [xa, yb, z], [r0, mid, zr], s2);
+    } else {
+      quad([xa, yb, z], [xb, yb, z], [xb, mid, zr], [xa, mid, zr], s1); quad([xb, ya, z], [xa, ya, z], [xa, mid, zr], [xb, mid, zr], s3);
+      tri([xb, yb, z], [xb, ya, z], [xb, mid, zr], s2); tri([xa, ya, z], [xa, yb, z], [xa, mid, zr], s2);
+    }
+    n++;
+  }
+  if (!n) return;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); g.userData.own = 1;
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); m.userData.own = 1;
+  F3W.boxes = new THREE.Mesh(g, m); F3.scene.add(F3W.boxes);
+}
+
+// ---- fordon -------------------------------------------------------------------------------------
+const F3W_SUFFIX = { gron: '#5fbf6f', ljusbla: '#8fc8f0', rod: '#e2553f', bla: '#3fa7d6', vit: '#f4f1ea', lila: '#a05bd6', orange: '#f2a541', gul: '#f6d02a' };
+function f3WCarSpec(col) {
+  if (col === 'taxi') return { shape: 'kombi', c: '#f6c02a', taxi: 1 };
+  if (col === 'polis') return { shape: 'kombi', c: '#3b3b48', police: 1 };
+  if (col === 'ambulans') return { shape: 'van', c: '#f4f1ea', amb: 1 };
+  let m = typeof col === 'string' && col.includes('_') ? col : (typeof CAR_COLMAP !== 'undefined' && CAR_COLMAP[col]) || null;
+  if (m) { const [shape, suf] = m.split('_'); return { shape, c: F3W_SUFFIX[suf] || (col.startsWith('#') ? col : '#3fa7d6') }; }
+  return { shape: 'kombi', c: typeof col === 'string' && col.startsWith('#') ? col : '#3fa7d6' };
+}
+const F3W_VEH = {
+  buss: { c: '#f6c02a', L: 2.8, h: 64, win: '#bfe0ff', stripe: '#3b3b48' }, skolbuss: { c: '#f6c02a', L: 2.6, h: 62, win: '#bfe0ff', stripe: '#2b1d16', sign: 1 },
+  sopbil: { c: '#5fbf6f', L: 2.4, h: 60, cab: '#f4f1ea' }, post: { c: '#f2a541', L: 1.8, h: 48, cab: '#f2a541', stripe: '#3fa7d6' }, plog: { c: '#f2a541', L: 2.4, h: 52, cab: '#f2a541', plow: 1 },
+  brand: { c: '#d8352a', L: 2.3, h: 70, cab: '#d8352a', ladder: 1, stripe: '#f6d04d' }, glass: { c: '#fdf8f2', L: 1.9, h: 72, cab: '#fdf8f2', stripe: '#ff7eb6', cone: 1 },
+  mat: { c: '#f2a541', L: 1.9, h: 70, cab: '#f2a541', stripe: '#fff' }, bargning: { c: '#f6c02a', L: 2.2, h: 42, cab: '#f6c02a', tow: 1 }
+};
+function f3WWheel(g, x, z, r) {
+  const geo = f3SGeo('wwheel', () => { const q = new THREE.CylinderGeometry(1, 1, .5, 16); q.rotateZ(Math.PI / 2); return q; });
+  const w = f3SMesh(geo, f3Mat('#2a2a33'), x, r, z, r, r, r); g.add(w);
+  const hub = f3SMesh(geo, f3Mat('#b9c0cc'), x + Math.sign(x) * .02, r, z, r * .45, r * .45, r * 1.05); hub.userData.noOl = true; g.add(hub);
+}
+function f3WGlow(col) { const k = 'glow' + col; let m = F3.mats.get(k); if (!m) { m = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).convertSRGBToLinear() }); F3.mats.set(k, m); } return m; }
+// personbil: kaross, kupé med rutor, hjul och lyktor (lokalt: +z framåt, mått i rutor)
+function f3WCar(col) {
+  const S = f3WCarSpec(col), g = new THREE.Group(), Z = v => v / TZ, M = c => f3Mat(c);
+  const sh = { liten: { L: 1.25, w: .6, b0: 7, b1: 27, k0: -.6, k1: .45, kt: 48 }, kombi: { L: 1.5, w: .62, b0: 7, b1: 27, k0: -.85, k1: .35, kt: 46 }, sport: { L: 1.55, w: .64, b0: 6, b1: 21, k0: -.45, k1: .25, kt: 36 }, van: { L: 1.7, w: .66, b0: 7, b1: 30, k0: -1, k1: .5, kt: 64 } }[S.shape] || { L: 1.5, w: .62, b0: 7, b1: 27, k0: -.85, k1: .35, kt: 46 };
+  const { L, w } = sh, body = S.c;
+  const box = (x, y0, y1, z0, z1, ww, mat) => { const m = new THREE.Mesh(f3Box(ww * 2, Z(y1 - y0), z1 - z0), mat); m.position.set(x, Z((y0 + y1) / 2), (z0 + z1) / 2); g.add(m); return m; };
+  box(0, sh.b0, sh.b1, -L, L, w, M(body));
+  // kupé: rutor runt om, tak i bilens färg
+  const glass = M('#7fb0d8'), roof = M(shade(body, .08));
+  const cab = new THREE.Mesh(f3Box((w - .06) * 2, Z(sh.kt - sh.b1), (sh.k1 - sh.k0) * L), [glass, glass, roof, roof, glass, glass]);
+  cab.position.set(0, Z((sh.b1 + sh.kt) / 2), (sh.k0 + sh.k1) / 2 * L); g.add(cab);
+  // dörrstolpar
+  for (const sd of [-1, 1]) { const pl = new THREE.Mesh(f3Box(.04, Z(sh.kt - sh.b1), .08), roof); pl.position.set(sd * (w - .05), cab.position.y, cab.position.z + (S.shape === 'kombi' || S.shape === 'van' ? -.1 : 0)); pl.userData.noOl = true; g.add(pl); }
+  if (S.shape === 'sport') { const sp = new THREE.Mesh(f3Box(w * 1.9, .03, .2), M('#3b3b48')); sp.position.set(0, Z(sh.b1 + 6), -L + .1); g.add(sp); for (const sd of [-.5, .5]) { const st = new THREE.Mesh(f3Box(.04, Z(6), .04), M('#3b3b48')); st.position.set(sd * w, Z(sh.b1 + 3), -L + .1); g.add(st); } }
+  // stötfångare, lyktor och nummerplåt
+  box(0, sh.b0, sh.b0 + 5, L - .02, L + .06, w + .02, M('#3b3b48')); box(0, sh.b0, sh.b0 + 5, -L - .06, -L + .02, w + .02, M('#3b3b48'));
+  for (const sd of [-1, 1]) {
+    const hl = new THREE.Mesh(f3Box(.18, Z(5), .04), f3WGlow('#fff6c4')); hl.position.set(sd * w * .62, Z(sh.b1 - 7), L + .01); hl.userData.noOl = true; hl.userData.head = 1; g.add(hl);
+    const tl = new THREE.Mesh(f3Box(.16, Z(5), .04), f3WGlow('#e2553f')); tl.position.set(sd * w * .62, Z(sh.b1 - 7), -L - .01); tl.userData.noOl = true; g.add(tl);
+  }
+  const plate = new THREE.Mesh(f3Box(.3, Z(4), .03), M('#ffffff')); plate.position.set(0, Z(sh.b0 + 8), -L - .02); plate.userData.noOl = true; g.add(plate);
+  for (const sd of [-1, 1]) for (const zz of [L * .62, -L * .62]) f3WWheel(g, sd * (w - .05), zz, Z(8));
+  if (S.taxi) { const sg = new THREE.Mesh(f3Box(.4, Z(6), .18), M('#ffffff')); sg.position.set(0, Z(sh.kt + 3), cab.position.z); g.add(sg); const t2 = new THREE.Mesh(f3Box(.42, Z(1.6), .2), M('#3b3b48')); t2.position.set(0, Z(sh.kt + 3), cab.position.z); t2.userData.noOl = true; g.add(t2); }
+  if (S.police) { for (const sd of [-1, 1]) { const d = new THREE.Mesh(f3Box(.02, Z(10), L * .9), M('#f4f1ea')); d.position.set(sd * (w + .01), Z(sh.b0 + 9), .1); d.userData.noOl = true; g.add(d); } f3WSiren(g, Z(sh.kt), cab.position.z); }
+  if (S.amb) { for (const sd of [-1, 1]) { const d = new THREE.Mesh(f3Box(.02, Z(4), L * 1.9), M('#e2553f')); d.position.set(sd * (w + .01), Z(sh.b1 - 2), 0); d.userData.noOl = true; g.add(d); } f3WSiren(g, Z(sh.kt), cab.position.z); }
+  f3SOutline(g, 1);
+  return g;
+}
+function f3WSiren(g, y, z) { const bar = new THREE.Group(); bar.name = 'siren'; bar.position.set(0, y + .03, z); g.add(bar); for (const [sd, c] of [[-1, '#3fa7d6'], [1, '#e2553f']]) { const m = new THREE.Mesh(f3Box(.2, .07, .14), f3WGlow(c)); m.position.x = sd * .11; m.userData.siren = sd; bar.add(m); } }
+// lastbilar, bussar och arbetsfordon: hytt framtill och skåp/flak bakom
+function f3WTruck(kind) {
+  const V = F3W_VEH[kind] || F3W_VEH.sopbil, g = new THREE.Group(), Z = v => v / TZ, M = c => f3Mat(c), L = V.L, w = .7;
+  const bus = kind === 'buss' || kind === 'skolbuss';
+  const bx = (x, y0, y1, z0, z1, ww, mat) => { const m = new THREE.Mesh(f3Box(ww * 2, Z(y1 - y0), z1 - z0), mat); m.position.set(x, Z((y0 + y1) / 2), (z0 + z1) / 2); g.add(m); return m; };
+  if (bus) {
+    bx(0, 7, V.h, -L, L, w, M(V.c));
+    const glass = M('#a9d4f5');
+    for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(f3Box(.02, Z(18), L * .28), glass); m.position.set(sd * (w + .01), Z(V.h - 22), -L + .45 + i * L * .36); m.userData.noOl = true; g.add(m); }
+    const ws = new THREE.Mesh(f3Box(w * 1.8, Z(22), .02), glass); ws.position.set(0, Z(V.h - 20), L + .01); ws.userData.noOl = true; g.add(ws);
+    if (V.stripe) for (const sd of [-1, 1]) { const st = new THREE.Mesh(f3Box(.02, Z(3), L * 2), M(V.stripe)); st.position.set(sd * (w + .015), Z(24), 0); st.userData.noOl = true; g.add(st); }
+    if (V.sign) { const sg = new THREE.Mesh(f3Box(.7, Z(7), .04), M('#2b1d16')); sg.position.set(0, Z(V.h + 3), L - .2); g.add(sg); }
+  } else {
+    const cab = .95, cabC = V.cab || V.c;
+    bx(0, 7, 42, L - cab, L, w, M(cabC));
+    const ws = new THREE.Mesh(f3Box(w * 1.7, Z(13), .02), M('#a9d4f5')); ws.position.set(0, Z(33), L + .01); ws.userData.noOl = true; g.add(ws);
+    for (const sd of [-1, 1]) { const sw = new THREE.Mesh(f3Box(.02, Z(12), cab * .6), M('#a9d4f5')); sw.position.set(sd * (w + .01), Z(33), L - cab * .45); sw.userData.noOl = true; g.add(sw); }
+    if (V.tow) { bx(0, 7, 18, -L, L - cab, w, M('#3b3b48')); const arm = new THREE.Mesh(f3Box(.12, .12, 1.3), M('#3b3b48')); arm.position.set(0, Z(32), -L * .45); arm.rotation.x = .55; g.add(arm); }
+    else {
+      bx(0, 7, V.h, -L, L - cab - .04, w + .02, M(V.c));
+      if (V.stripe) for (const sd of [-1, 1]) { const st = new THREE.Mesh(f3Box(.02, Z(6), (2 * L - cab) * .9), M(V.stripe)); st.position.set(sd * (w + .03), Z(V.h * .55), -cab / 2); st.userData.noOl = true; g.add(st); }
+      if (V.ladder) { for (const sd of [-1, 1]) { const r = new THREE.Mesh(f3Box(.04, .04, 2 * L * .9), M('#c9ced6')); r.position.set(sd * .22, Z(V.h + 4), -cab / 2); g.add(r); } for (let i = 0; i < 8; i++) { const r = new THREE.Mesh(f3Box(.44, .03, .03), M('#c9ced6')); r.position.set(0, Z(V.h + 4), -L + .2 + i * (2 * L - cab - .4) / 7); r.userData.noOl = true; g.add(r); } f3WSiren(g, Z(42), L - cab / 2); }
+      if (V.cone) { const cone = new THREE.Mesh(f3HCone(.16, .32), M('#e9c08a')); cone.position.set(0, Z(V.h), -L * .3); cone.rotation.x = Math.PI; cone.position.y += .32; g.add(cone); const sc = new THREE.Mesh(f3SBall(), M('#ff7eb6')); sc.position.set(0, Z(V.h) + .36, -L * .3); sc.scale.setScalar(.15); g.add(sc); }
+      if (kind === 'mat' || kind === 'glass') { const win = new THREE.Mesh(f3Box(.02, Z(16), L * .8), M('#2b1d16')); win.position.set(w + .03, Z(V.h * .6), -L * .25); win.userData.noOl = true; g.add(win); }
+    }
+    if (V.plow) { const pl = new THREE.Mesh(f3Box(w * 2.6, Z(16), .1), M('#c9ced6')); pl.position.set(0, Z(12), L + .3); pl.rotation.y = .25; g.add(pl); }
+  }
+  for (const sd of [-1, 1]) for (const zz of [L * .65, -L * .65]) f3WWheel(g, sd * (w - .05), zz, Z(9));
+  for (const sd of [-1, 1]) { const hl = new THREE.Mesh(f3Box(.16, Z(5), .04), f3WGlow('#fff6c4')); hl.position.set(sd * w * .7, Z(14), L + .01); hl.userData.noOl = true; hl.userData.head = 1; g.add(hl); }
+  f3SOutline(g, 1);
+  return g;
+}
+function f3WVehicle(key) {
+  let t = F3W.tpl.get(key); if (!t) { t = key.startsWith('T:') ? f3WTruck(key.slice(2)) : f3WCar(key.slice(2)); F3W.tpl.set(key, t); }
+  const arr = F3W.pool.get(key) || []; F3W.pool.set(key, arr);
+  let m = arr.find(x => !x.userData.used); if (!m) { m = t.clone(); arr.push(m); F3.scene.add(m); }
+  m.userData.used = true; m.visible = true; return m;
+}
+
+// ---- varje bild ------------------------------------------------------------------------------------
+function f3World(px, py) {
+  if (typeof cityFresh !== 'function' || typeof neighborPrims !== 'function') return;
+  cityFresh();
+  // stadens fasta delar: mark, träd och lyktor (görs om när stan eller årstiden ändras)
+  const key = cityC.key + '|' + seasonOf()[0];
+  const tmp = []; try { neighborPrims(tmp); } catch (e) { }
+  if (F3W.key !== key || F3W.static !== cityC.prims) {
+    F3W.key = key; F3W.static = cityC.prims; F3W.statSet = new Set(cityC.prims || []);
+    if (F3W.groundMesh) { F3.scene.remove(F3W.groundMesh); f3Dispose(F3W.groundMesh); }
+    F3W.groundMesh = f3WGround(); F3.scene.add(F3W.groundMesh);
+    const rec = f3WRecord(cityC.prims || [], ['tree', 'lamp', 'carDraw', 'drawBox', 'roof']);
+    f3WBoxes(rec.filter(r => r[0] === 'drawBox'), rec.filter(r => r[0] === 'roof'));
+    f3WTrees(rec.filter(r => r[0] === 'tree').map(r => ({ x: r[1], y: r[2], s: r[3] ?? 1, k: r[4] || 0 })));
+    f3WLamps(rec.filter(r => r[0] === 'lamp').map(r => ({ x: r[1], y: r[2] })));
+    F3W.parked = rec.filter(r => r[0] === 'carDraw');
+  }
+  // lyktorna lyser när det är mörkt
+  if (F3W.lampMat) F3W.lampMat.color.set(darkness() > .2 ? 0xffe9a8 : 0xf4f1ea);
+  // fordon: trafiken i stan, bilar framför huset och familjens bil
+  const near = [px - 40, py - 40, px + 40, py + 40], dyn = tmp.filter(p => !F3W.statSet.has(p));
+  try { carPrims(dyn); } catch (e) { }
+  const rec = f3WRecord(dyn, ['carDraw', 'truckDraw', 'vehDraw'], near).concat(F3W.parked || []);
+  for (const car of (typeof CARS !== 'undefined' ? CARS : [])) if (car.kind === 'bus') rec.push(['vehDraw', car.x, 16, false, 1, 'skolbuss']);
+  for (const arr of F3W.pool.values()) for (const m of arr) { m.userData.used = false; m.visible = false; }
+  const night = darkness() > .2;
+  for (const r of rec) {
+    let key, x = r[1], y = r[2], dir;
+    if (r[0] === 'carDraw') { key = 'C:' + r[4]; const f = r[5] ? -1 : 1; dir = r[3] ? [0, f] : [f, 0]; }
+    else if (r[0] === 'truckDraw') { key = 'T:' + r[3]; dir = [r[4] ? -1 : 1, 0]; }
+    else { key = 'T:' + r[5]; const d = r[4] < 0 ? -1 : 1; dir = r[3] ? [0, d] : [d, 0]; }
+    if (Math.abs(x - px) > 40 || Math.abs(y - py) > 40) continue;
+    const m = f3WVehicle(key); m.position.set(x, 0, y); m.rotation.set(0, Math.atan2(dir[0], dir[1]), 0);
+    const sb = m.userData.hasSiren === false ? null : m.getObjectByName('siren'); m.userData.hasSiren = !!sb; if (sb) sb.children.forEach(ch => { ch.visible = (Math.floor(R.time * 4) % 2 === 0) === (ch.userData.siren > 0); });
+  }
+}

@@ -252,6 +252,7 @@ function f3Render(rdt) {
   // figurer
   for (const e of F3.sims.values()) { e.used = false; e.root.visible = e.blob.visible = false; }
   for (const t of G.sims) if (t !== s && present(t) && Math.hypot(t.x - px, t.y - py) < 26) f3Sim(t, px, py);
+  if (typeof f3World === 'function') try { f3World(px, py); } catch (e) { console.warn('f3World', e); }
   if (typeof f3Pet === 'function') { for (const e of (F3.pets || new Map()).values()) e.root.visible = e.blob.visible = false; for (const q of G.pets || []) if (q.state === 'here' && Math.hypot(q.x - px, q.y - py) < 26) f3Pet(q, px, py); }
 
   // ljus efter tid på dygnet
