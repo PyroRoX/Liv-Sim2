@@ -207,7 +207,9 @@ const litShare = () => { const h = hourOf(); return h >= 17 && h < 22 ? .7 : h >
 // grannarnas bil på uppfarten (null = borta) och tända fönster efter familjens dygnsrytm – byts ut i grannliv.js
 let carOff = () => 0, famLit = () => true;
 const famWin = (seed, k) => glow() && !famLit(seed) ? '#5a6488' : litWin(k);
-const litWin = (k) => glow() ? (hash(k, 7) < litShare() ? '#ffd98a' : '#5a6488') : '#bfe0ff';
+// varje fönster har sin egen läggdags (21–01) och morgon (5–7.5), så ljusen släcks och tänds ett i taget; några nattugglor har tänt hela natten
+const litOn = (k, h = hourOf()) => { const r = hash(k, 7); if (r > .94) return true; const bed = 21 + hash(7, k) * 3.8, up = 5.2 + hash(k, 8) * 2.4; return h >= 12 ? r < .82 && h < bed : (r < .82 && h + 24 < bed) || (r < .6 && h >= up); };
+const litWin = (k) => glow() ? (litOn(k) ? '#ffd98a' : '#5a6488') : '#bfe0ff';
 // snö på taken på vintern
 const roofCol = col => seasonOf()[0] === 'vinter' ? '#eef3f7' : col;
 function sign(c, x, y, z, txt, col = '#fff', bg = OUT, size = 10) {

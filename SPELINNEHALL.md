@@ -153,6 +153,12 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Hundar** springer före och drar i kopplet. Ibland stannar de och nosar, och då hänger kopplet slakt
 - **Grannar som pratar** vänder sig mot varandra och gestikulerar i tur och ordning (`grannliv.js`)
 - **Hage:** efter skolan och på helgen hoppar barn hage på trottoaren, på rosa kritrutor 1–9, medan ett annat barn väntar på sin tur (tryck: "Hoppar hage")
+- **Kvällsliv (`kvallsliv.js`):**
+  - **Hem från klubben:** fredag och lördag efter kl 22 vinglar små gäng hem längs trottoaren, med armen om varandra, och någon sjunger
+  - **Par på kvällspromenad:** grannpar går hand i hand under gatlyktorna på vår-, sommar- och höstkvällar, och ibland syns ett hjärta
+  - **Kvällens sista hundpromenad** framför huset, med ett reflexhalsband som lyser i mörkret
+  - **Trappan i sommarnatten:** grannar sitter på trappan med en kopp te och ett värmeljus och pratar
+  - **Eldflugor** blinkar över parkens gräs sommarnätter
 - **Årstiderna på gatan (`arstider.js`):** vad folk gör ute beror på årstiden
   - **Vinter:** pulkabacke i parken där barnen åker ner och drar pulkan upp igen, snöbollskrig mellan två snöborgar, och grannar som skottar uppfarten på morgonen. Fotbollsplanens linjer snöas över
   - **Sommar:** picknickfiltar i parken med korg och termos, där någon solar och någon läser eller äter. Vattenspridare i trädgårdarna som barnen springer igenom
@@ -200,7 +206,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Högtider (5):** midsommar, Lucia, julafton, valborg och Kanelbullens dag
 - Väder: sol, moln, regn, snö, åska, storm, dimma och norrsken, plus pölar, höstlöv och vårblommor (`natur.js`, `tid.js`)
 - Djurliv efter årstid och en ljudkuliss
-- Nattljus i fönster och gatlyktor
+- Nattljus i fönster och gatlyktor. Varje fönster har en egen läggdags mellan kl 21 och 01, så ljusen släcks ett i taget, och tänds igen ett i taget på morgonen. Några nattugglor har ljuset tänt hela natten (`city.js`)
 
 ## 15. Förstapersonsvy i 3D (three.js)
 - Se världen genom figurens ögon. Overview-läget är 2D som vanligt (`fp.js`, `fp3d.js`).
@@ -216,6 +222,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Kvällsliv: gäng på väg hem från klubben, par som promenerar hand i hand, kvällens sista hundpromenad, grannar på trappan i sommarnatten, eldflugor i parken, och fönsterljus som släcks ett i taget.
 - **2026-12-10** – Grannuppdragen syns ute: hundpromenad på trottoaren, snöskottning på uppfarten och lövkrattning i grannens trädgård.
 - **2026-12-10** – Fler barnfamiljer: stan börjar med riktiga familjer med barn, och när barnen blir få flyttar barnfamiljer in och grannpar får barn oftare.
 - **2026-12-10** – Grannuppdrag: grannarna ringer och ber om hjälp (10 sorters uppdrag), man går dit och gör jobbet före tidsgränsen och får pengar, bättre relationer, rykte och tackgåvor.
