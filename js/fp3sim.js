@@ -138,7 +138,7 @@ function f3SBent(hx, y0, y1, rHead, rBody, yShoulder, near) {
 }
 
 // bygg simmens 3D-modell (görs om när utseendet eller poseringen ändras)
-function f3SBuild(s, A, sit) {
+function f3SBuild(s, A, sit, seatZ = 20) {
   const St = (STAGES[s.stage] || {}).s || 1;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const e = { root, body, legs: [], arms: [], A, sit };
@@ -187,7 +187,14 @@ function f3SBuild(s, A, sit) {
     const leg = new THREE.Group(); leg.position.set(sd * 4.2, -hipY, 0); body.add(leg);
     const legCol = A.legC, topCol = A.shorts ? A.shC : A.legC;
     if (sit) {
-      const knee = bw + 5, floor = 20 / St - hipY;      // låren framåt, underbenen ned till golvet (lokalt y=0 är sitsen)
+      const knee = bw + 5, floor = seatZ / St - hipY;      // låren framåt, underbenen ned till golvet (lokalt y=0 är sitsen)
+      if (floor < 12) {
+        // sitter på golvet (eller nästan): benen rakt fram
+        const thigh = f3SMesh(f3SCyl(3.3, knee + 14), M(toa ? A.skin : topCol), 0, 0, -2); thigh.rotation.x = -Math.PI / 2; leg.add(thigh);
+        if (A.shorts) { const sh = f3SMesh(f3SCyl(3.6, 9), M(A.shC), 0, 0, -2); sh.rotation.x = -Math.PI / 2; leg.add(sh); }
+        leg.add(f3SMesh(f3Box(6.4, 9, 4.5), M(A.shoeC), 0, 2.5, knee + 13));
+        e.legs.push(leg); continue;
+      }
       const thigh = f3SMesh(f3SCyl(3.3, knee + 2), M(toa ? A.skin : topCol), 0, 0, -2); thigh.rotation.x = -Math.PI / 2; leg.add(thigh);
       const shin = f3SMesh(f3SCyl(3.1, floor - 2), M(toa ? A.skin : legCol), 0, 0, knee - 1); leg.add(shin);
       leg.add(f3SMesh(f3SBall(), M(toa ? A.skin : topCol), 0, 0, knee - 1, 3.4, 3.4, 3.4));
@@ -260,14 +267,36 @@ function f3SProps(e, s) {
   if (s.anim === 'guitar') { const g = new THREE.Group(); g.position.set(2, y - 3, z - 2); g.rotation.z = -.5; g.add(f3SMesh(f3SBall(), M('#e2553f'), 0, 0, 0, 8, 6.5, 3)); g.add(f3SMesh(f3Box(18, 3.5, 2), M('#5a3a20'), 14, 0, 0)); P.add(g); }
 }
 
+// verklig sitt-/ligghöjd: en stråle nedåt mot 3D-möbeln där simmen sitter (i z-enheter)
+function f3SeatZ(s) {
+  const def = s.pose === 'sit' || s.pose === 'swing' ? 20 : s.pose === 'lie' ? (s.stage === 'bebis' ? 13 : 16) : 0;
+  if (!def) return 0;
+  const id = s.cur && s.cur.obj, oe = id != null ? F3.objs.get(id) : null;
+  const d = s.dir || [0, 1], fwd = s.pose === 'lie' ? 0 : .12, x = s.x + (s.gx || 0) + d[0] * fwd, y = s.y + (s.gy || 0) + d[1] * fwd;
+  const key = [id, oe ? oe.key : '', x.toFixed(2), y.toFixed(2), s.pose].join('|');
+  F3.seatZ = F3.seatZ || new Map(); const c = F3.seatZ.get(s.id); if (c && c.k === key) return c.z;
+  let targets = oe ? [oe.g] : [];
+  if (!targets.length && s.pose === 'lie') { F3.seatZ.set(s.id, { k: key, z: 3 }); return 3; }
+  if (!targets.length) for (const [oid, e] of F3.objs) { const o = objById(oid); if (o && Math.hypot(o.x + .5 - x, o.y + .5 - y) < 2.5) targets.push(e.g); }
+  let z = s.pose === 'lie' ? def : 0;
+  if (targets.length) {
+    const rc = F3.ray || (F3.ray = new THREE.Raycaster()); rc.camera = F3.cam;
+    const top = (s.pose === 'lie' ? 40 : 50) / TZ; rc.set(new THREE.Vector3(x, top, y), new THREE.Vector3(0, -1, 0)); rc.far = top + .1;
+    targets.forEach(g => g.updateMatrixWorld(true));
+    const hit = rc.intersectObjects(targets, true).find(h => !h.object.isSprite && !h.object.isLineSegments);
+    if (hit) z = hit.point.y * TZ; else if (oe) z = def;
+  }
+  F3.seatZ.set(s.id, { k: key, z }); return z;
+}
+
 function f3Sim(s, camX, camY) {
   try {
-    const A = f3SLook(s), sit = s.pose === 'sit' || s.pose === 'swing';
-    const key = [JSON.stringify(A.L), s.stage, s.pose, s.g, s.cur && s.cur.it === 'toa' ? 1 : 0, s.pose === 'lie' && s.cur ? s.cur.obj : ''].join('|');
+    const A = f3SLook(s), sit = s.pose === 'sit' || s.pose === 'swing', seatZ = f3SeatZ(s);
+    const key = [Math.round(seatZ / 2), JSON.stringify(A.L), s.stage, s.pose, s.g, s.cur && s.cur.it === 'toa' ? 1 : 0, s.pose === 'lie' && s.cur ? s.cur.obj : ''].join('|');
     let e = F3.sims.get(s.id);
     if (!e || e.key !== key) {
       if (e) { F3.scene.remove(e.root); F3.scene.remove(e.blob); f3Dispose(e.root); }
-      e = f3SBuild(s, A, sit); e.key = key; e.headT = -1; e.torsoT = R.time;
+      e = f3SBuild(s, A, sit, seatZ); e.key = key; e.headT = -1; e.torsoT = R.time;
       e.blob = new THREE.Mesh(F3.blobGeo, F3.blobMat); e.blob.scale.set(.55, 1, .55);
       F3.sims.set(s.id, e); F3.scene.add(e.root); F3.scene.add(e.blob);
     }
@@ -280,7 +309,7 @@ function f3Sim(s, camX, camY) {
     // riktning (mjuk vridning)
     const d = s.dir || [0, 1], tgt = Math.atan2(d[0], d[1]);
     e.yaw = e.yaw == null ? tgt : angLerp(e.yaw, tgt, .25);
-    const z0 = s.pose === 'sit' ? 20 : s.pose === 'lie' ? 16 : s.pose === 'bath' ? 6 : 0;
+    const z0 = s.pose === 'sit' || s.pose === 'lie' || s.pose === 'swing' ? seatZ : s.pose === 'bath' ? 6 : 0;
     const R0 = e.root; R0.scale.setScalar(St / TZ); R0.rotation.order = 'YXZ';
     if (s.pose === 'lie' && !e.baby) {
       // ligger på rygg med huvudet åt det håll simmen är vänd

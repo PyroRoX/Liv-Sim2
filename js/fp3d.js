@@ -210,7 +210,7 @@ function f3Render(rdt) {
   if (!FPV.drag && R.time - FPV.lookT > 2.5) FPV.look *= Math.max(0, 1 - rdt * 2);
   const yaw = FPV.yaw + FPV.look, fx = Math.cos(yaw), fy = Math.sin(yaw);
   const walk = s.anim === 'walk' || s.pose === 'run';
-  let eye = s.pose === 'sit' ? (20 + 38 * St) / TZ : s.pose === 'lie' ? .55 : s.pose === 'bath' ? .5 : (58 * St) / TZ;
+  let eye = s.pose === 'sit' ? ((typeof f3SeatZ === 'function' ? f3SeatZ(s) : 20) + 38 * St) / TZ : s.pose === 'lie' ? .55 : s.pose === 'bath' ? .5 : (58 * St) / TZ;
   if (s.stage === 'bebis') eye = .45;
   if (walk) eye += Math.sin(R.time * 10) * .022;
   const sx0 = s.x + (s.gx || 0), sy0 = s.y + (s.gy || 0);
