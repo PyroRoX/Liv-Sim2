@@ -14,7 +14,7 @@ const F3W_RET = { roof: (x, y, w, d, z, type) => type === 'flat' ? 0 : type === 
 const F3W_TF = {};
 function f3WRecord(prims, names, near) {
   const rec = [], saved = {}, c = f3WStub();
-  for (const n of names) if (typeof window[n] === 'function') { saved[n] = window[n]; window[n] = function () { const a = Array.prototype.slice.call(arguments, 1), r = [n, ...a]; if (F3W_TF[n]) { const m = c.getTransform(); r.tf = [m.a, m.f]; } rec.push(r); return F3W_RET[n] ? F3W_RET[n](...a) : undefined; }; }
+  for (const n of names) if (typeof window[n] === 'function') { saved[n] = window[n]; window[n] = function () { const a = Array.prototype.slice.call(arguments, 1), r = [n, ...a]; if (F3W_TF[n]) { const m = c.getTransform(); r.tf = [m.a, m.d, m.e, m.f]; } rec.push(r); return F3W_RET[n] ? F3W_RET[n](...a) : undefined; }; }
   try {
     for (const p of prims) {
       if (near && (p.x1 < near[0] || p.x0 > near[2] || p.y1 < near[1] || p.y0 > near[3])) continue;

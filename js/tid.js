@@ -112,6 +112,7 @@ function tidPrims(list) {
   if (G.weather === 'regn' || (G.wetUntil || 0) > G.t) {
     const fade = G.weather === 'regn' ? 1 : clamp(((G.wetUntil || 0) - G.t) / 120, 0, 1);
     for (const [x, y, r] of PUDDLES) P1(list, ref, x - r, y - r * .6, x + r, y + r * .6, 1, c => {
+      f3Mark(c, 'pol', x, y, r * .9 * Math.min(1, fade * 1.5), r * .55 * Math.min(1, fade * 1.5));
       const [sx, sy] = iso(x, y, 0); c.save(); c.globalAlpha = .55 * fade;
       c.beginPath(); c.ellipse(sx, sy, r * 40, r * 18, 0, 0, 7); c.fillStyle = '#7f95b5'; c.fill();
       c.globalAlpha = .5 * fade; c.beginPath(); c.ellipse(sx - r * 8, sy - r * 3, r * 14, r * 4, 0, 0, 7); c.fillStyle = '#c9d8ee'; c.fill();

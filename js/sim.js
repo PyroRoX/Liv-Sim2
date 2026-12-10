@@ -366,6 +366,7 @@ function buildPhases(s, a) {
   if (EXTRA_PH[a.k]) return EXTRA_PH[a.k](s, a);
   if (a.k === 'pet') return typeof petPhases === 'function' ? petPhases(s, a) : null;
   if (a.k === 'call') return typeof callPhases === 'function' ? callPhases(s, a) : null;
+  if (a.k === 'gp') return typeof gpPhases === 'function' ? gpPhases(s, a) : null;
   if (a.k === 'doorwait') return typeof doorPhases === 'function' ? doorPhases(s, a) : null;
   if (a.k === 'eat') return eatPhases(s, a);
   if (a.k === 'serving') return servingPhases(s, a);

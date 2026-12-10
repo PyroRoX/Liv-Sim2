@@ -175,6 +175,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Grannarna minns:** var tredje gång kommer en tackgåva (bröd och sylt, tårta, blommor eller praliner). Efter fem gånger kallas man kvarterets bästa granne och får ett minne. I grannöversikten visar 🤝 hur många gånger ni hjälpt varje familj
   - **Syns i stan:** den som rastar grannens hund går fram och tillbaka på trottoaren med hunden i koppel. Den som skottar syns på grannens uppfart, och den som krattar syns i trädgården med en lövhög som växer
 - Skolan är en riktig plats som barnen går till
+- **Prata med folk på gatan (`gatuprat.js`):** tryck på någon som går förbi för att vinka (eller heja på en joggare), gå ut och säga hej eller prata, klappa hunden eller titta på bebisen i vagnen. Grannen stannar på trottoaren framför huset, med hunden eller vagnen bredvid sig. Ger relation, socialt och humör ("Fick klappa en gullig hund", "Hälsade på en ny granne")
+- **Grannarnas vardag (`vardag.js`):** på vardagsmorgnar går de vuxna ut till bilen eller mot bussen med portföljen, och på eftermiddagen kommer de hem igen, ibland med matkassar. Pensionärerna hämtar posten på förmiddagen och tar en promenad med rollatorn
+- **Kvarterets händelser (`kvarter.js`):**
+  - 🎉 **Grannfest i parken** sista sommardagen kl 16–23: långbord, grill, ljusslinga och grannar som äter och pratar. Familjen kan gå dit och "Äta och mingla på grannfesten"
+  - 🧹 **Städdag i kvarteret** andra vårdagen kl 10–13: grannar plockar skräp längs gatorna, och en container står i parken. Hjälper man till ökar ryktet
+  - 🎃 **Bus eller godis** sista höstdagen kl 17–20.30: utklädda barn (spöke, pumpa, häxa, skelett, vampyr) går mellan husen. De ringer på hos familjen också: ge godis (30 kr) eller släck lamporna, och då kan det hänga toapapper i trädet nästa dag
+  - 🕯️ **Luciatåg i kvarteret** på Lucia kl 17: lucia med ljuskrona, tärnor med ljus, stjärngossar och en tomte som går längs trottoaren och sjunger
+  - 🛝 **Nya lekparken:** första våren byggs en lekpark i Stadsparken, med staket, byggarbetare och skylten "Ny lekpark byggs!". Efter fem dagar är den klar, med rutschkana i ett torn, klätterställning, gungbräda och sandlåda, och barnen kan "Leka i nya lekparken"
 
 ## 9. Jobb och ekonomi
 - **Karriärer (9):** kontor, restaurang, konst, tech, musik, sport, vård, polis och taxi (`data.js`, `akut.js`)
@@ -205,6 +213,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Dygnsrytm och fyra årstider, med säsongspynt och evenemang i staden (`tid.js`)
 - **Högtider (5):** midsommar, Lucia, julafton, valborg och Kanelbullens dag
 - Väder: sol, moln, regn, snö, åska, storm, dimma och norrsken, plus pölar, höstlöv och vårblommor (`natur.js`, `tid.js`)
+- **Vädret på gatan (`gatuvader.js`):** barn i gula regnställ som hoppar i vattenpölen framför huset, fotspår i snön längs trottoarerna hela vintern, någon som halkar på isgatan, löv eller papper som yr över skärmen i stormen, och tjockare dimma i förstapersonsvyn
 - Djurliv efter årstid och en ljudkuliss
 - Nattljus i fönster och gatlyktor. Varje fönster har en egen läggdags mellan kl 21 och 01, så ljusen släcks ett i taget, och tänds igen ett i taget på morgonen. Några nattugglor har ljuset tänt hela natten (`city.js`)
 
@@ -217,12 +226,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Inne på platserna i 3D:** när den valda figuren är på en plats i stan visar förstapersonsvyn platsen inifrån. Kameran går med figuren, och familjen och folket på platsen syns som 3D-figurer som sitter (på rätt höjd, även på barstolar), står, dansar och går runt. Taklamporna lyser på kvällen, och platsens meny ligger kvar bredvid (`inne3d.js`)
 - **Våningar i 3D:** alla våningar i huset byggs staplade på varandra, med golv, väggar, möbler och figurer på rätt höjd. Hissen syns på varje våning, trapporna går upp genom ett hål i golvet och figurerna och husdjuren går i dem. Balkonger har räcken.
 - **Gatulivet i 3D:** fotgängare, joggare, hundar i koppel, barnvagnar, cyklister, lekande barn, kvällsflanörer och grannar i trädgården syns som 3D-figurer ute i stan. De har samma kläder, färger, riktning och gång som i 2D (`fp3folk.js`)
+- **Gatans saker i 3D:** pulkor och pulkabacken, snöborgar, snöbollar, snögubbar, picknickfiltar med korg, drakar med snöre, lövhögar och snöhögar, tvättlinor med tvätt, grillar, studsmattor, vattenpölar, lekparken och grannfesten syns också i förstapersonsvyn. Den som solar ligger på filten och den som åker pulka sitter i pulkan (`fp3folk.js`, `f3Mark` och `drawBox3` i `folkliv.js`)
 
 ---
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Kvarteret lever: gatans saker i 3D (pulkor, backe, filtar, drakar, högar, tvättlinor, grillar, studsmattor och pölar), prata med folk på gatan (vinka, säga hej, klappa hunden), grannarnas vardag (till bilen och bussen, matkassar, posten och rollatorpromenader), vädret på gatan (regnställ i vattenpölar, fotspår i snön, halka och stormlöv) och kvarterets händelser (grannfest, städdag, bus eller godis, luciatåg och en ny lekpark som byggs).
 - **2026-12-10** – Gatulivet i 3D: folket ute i stan (fotgängare, joggare, hundar i koppel, barnvagnar, cyklister, barn som leker, grannar och kvällsfolk) syns nu som 3D-figurer i förstapersonsvyn.
 - **2026-12-10** – Kvällsliv: gäng på väg hem från klubben, par som promenerar hand i hand, kvällens sista hundpromenad, grannar på trappan i sommarnatten, eldflugor i parken, och fönsterljus som släcks ett i taget.
 - **2026-12-10** – Grannuppdragen syns ute: hundpromenad på trottoaren, snöskottning på uppfarten och lövkrattning i grannens trädgård.

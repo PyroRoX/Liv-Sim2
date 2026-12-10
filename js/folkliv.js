@@ -4,6 +4,10 @@
    Allt ritas per bildruta och styrs av klockan, vädret och årstiden. */
 'use strict';
 
+// markering för 3D-vyn (fp3folk.js spelar in anropet och bygger saken i 3D); gör inget i 2D
+function f3Mark() { }
+// låda som också byggs i 3D-vyn (vanliga drawBox i stan ritas bara i 2D)
+function drawBox3(c, x0, y0, z0, x1, y1, z1, col, o = {}) { return drawBox(c, x0, y0, z0, x1, y1, z1, col, { ...o, f3: 1 }); }
 const FL = { peds: [] };   // skärmpositioner för att kunna trycka på folk
 // hur mycket folk som är ute en viss timme (0–1)
 function crowd(h = hourOf()) {
@@ -367,8 +371,10 @@ function birdsDraw() {
       if (best) {
         const n = best.n, s = selSim(), r = s ? G.rels[relKey(s.id, n.id)] : null;
         const what = { cykel: 'Cyklar förbi', fotboll: 'Spelar fotboll i parken' }[best.kind] || pedWhat(n, best.kind);
-        showMenu(sx, sy, `${n.name} ${n.sur}`, [{ n: what, e: { hund: '🐕', jogg: '🏃', cykel: '🚲', fotboll: '⚽', vagn: '👶', hage: '🧒' }[best.kind] || '🚶', dis: 1, fn: () => {} },
-          { n: s ? `${relLabel(r)} till ${s.name}` : 'Granne', e: '💬', dis: 1, fn: () => {} }]);
+        const items = [{ n: what, e: { hund: '🐕', jogg: '🏃', cykel: '🚲', fotboll: '⚽', vagn: '👶', hage: '🧒' }[best.kind] || '🚶', dis: 1, fn: () => {} },
+          { n: s ? `${relLabel(r)} till ${s.name}` : 'Granne', e: '💬', dis: 1, fn: () => {} }];
+        if (typeof gpItems === 'function') items.push(...gpItems(best, s));
+        showMenu(sx, sy, `${n.name} ${n.sur}`, items);
         return;
       }
     }

@@ -193,7 +193,7 @@ function gqStreetPrims(list) {
       });
     } else if (k === 'skotta') {
       const [d0, , d1] = g.drive, yy = f > 0 ? L.y1 - 1 : L.y0 + 1, sw = (Math.sin(T * .8) + 1) / 2, x = d0 + .35 + sw * (d1 - d0 - .7), toss = (T * 1.2) % 1, pile = [d1 + .35, yy - .2], fwd = f > 0 ? 1 : -1;
-      P1(list, ref, pile[0] - .3, pile[1] - .5, pile[0] + .3, pile[1] + .5, 14, c => { for (const [ox, oy, r] of [[0, -.3, 8], [0, .1, 10]]) { const [px, py] = iso(pile[0] + ox, pile[1] + oy, 2); c.beginPath(); c.ellipse(px, py, r * 1.3, r * .8, 0, Math.PI, 0); c.lineTo(px + r * 1.3, py); c.fillStyle = '#fbfdff'; c.fill(); c.strokeStyle = '#a9bccb'; c.lineWidth = 1; c.stroke(); } });
+      P1(list, ref, pile[0] - .3, pile[1] - .5, pile[0] + .3, pile[1] + .5, 14, c => { f3Mark(c, 'hog', pile[0], pile[1], .3, .45, 12, '#f4f8fc'); for (const [ox, oy, r] of [[0, -.3, 8], [0, .1, 10]]) { const [px, py] = iso(pile[0] + ox, pile[1] + oy, 2); c.beginPath(); c.ellipse(px, py, r * 1.3, r * .8, 0, Math.PI, 0); c.lineTo(px + r * 1.3, py); c.fillStyle = '#fbfdff'; c.fill(); c.strokeStyle = '#a9bccb'; c.lineWidth = 1; c.stroke(); } });
       P1(list, ref, x - .2, yy - .2, x + .2, yy + .5, 42, c => {
         const blade = iso(x + .05, yy + .42 * fwd, 1), hand = iso(x + .02, yy + .12 * fwd, 15);
         person(c, x, yy, s.id, T, { s: sc, dir: [0, fwd], hand, both: 1, walk: 1, ...col });
@@ -205,7 +205,7 @@ function gqStreetPrims(list) {
       // krattar mot en lövhög som växer medan jobbet pågår
       const x0 = g.hx + 1.2, y0 = f > 0 ? g.hy + g.hd + 1.5 : g.hy + g.hd + 2.2, D = CACTS[V.act], prog = Math.max(0, Math.min(1, 1 - (V.actEnd - G.t) / D.dur));
       const x = x0 + .4 + Math.sin(T * .9) * .5, y = y0 + .6, px = x0 + 1.6, py = y0 + .3;
-      P1(list, ref, px - .5, py - .4, px + .5, py + .4, 10, c => { const [sx, sy] = iso(px, py, 0), n = 8 + Math.round(prog * 32), R0 = 8 + prog * 16; for (let m = 0; m < n; m++) { const a2 = hash(m, 3) * 7, r = Math.sqrt(hash(3, m)) * R0; c.beginPath(); c.ellipse(sx + Math.cos(a2) * r, sy - 4 + Math.sin(a2) * r * .45 - (R0 - r) * .5, 3.6, 2.1, a2, 0, 7); c.fillStyle = ['#e98a3f', '#d9583a', '#f2b632', '#b5651d'][m % 4]; c.fill(); } });
+      P1(list, ref, px - .5, py - .4, px + .5, py + .4, 10, c => { f3Mark(c, 'hog', px, py, .2 + prog * .35, .15 + prog * .25, 4 + prog * 10, '#d9822b'); const [sx, sy] = iso(px, py, 0), n = 8 + Math.round(prog * 32), R0 = 8 + prog * 16; for (let m = 0; m < n; m++) { const a2 = hash(m, 3) * 7, r = Math.sqrt(hash(3, m)) * R0; c.beginPath(); c.ellipse(sx + Math.cos(a2) * r, sy - 4 + Math.sin(a2) * r * .45 - (R0 - r) * .5, 3.6, 2.1, a2, 0, 7); c.fillStyle = ['#e98a3f', '#d9583a', '#f2b632', '#b5651d'][m % 4]; c.fill(); } });
       P1(list, ref, x - .2, y - .2, x + .2, y + .2, 42, c => {
         const rake = iso(x + .55, y - .15, 1), hand = iso(x + .15, y - .05, 14);
         person(c, x, y, s.id, T, { s: sc, dir: [1, -.2], hand, both: 1, ...col });
