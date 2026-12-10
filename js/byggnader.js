@@ -473,9 +473,9 @@ function bldPrims(B, list0) {
     const D = OBJ[o.t]; if (!D) continue;
     const [w, d] = objDims(o), cx = o.x + w / 2, cy = o.y + d / 2;
     if (D.glow && typeof cityC !== 'undefined' && cityC.glow) cityC.glow.push([cx, cy, ...D.glow]);
-    if (D.fast) { const r = Math.min(.3, w / 2, d / 2); list0.push({ x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r, z0: 0, z1: D.fz || 90, ref, draw: c => D.fast(c, o) }); continue; }
+    if (D.fast) { const r = Math.min(.3, w / 2, d / 2); list0.push({ x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r, z0: 0, z1: D.fz || 90, ref, bob: o, draw: c => D.fast(c, o) }); continue; }
     const Bd = Builder(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { continue; }
-    for (const p of Bd.prims) { p.ref = ref; always.push(p); }
+    for (const p of Bd.prims) { p.ref = ref; p.bob = o; always.push(p); }
   }
   for (const wl of bldWalls(B)) {
     if (wl.fl) continue;                                   // bara bottenvåningen syns uppskuren
@@ -520,7 +520,7 @@ function bldPrims(B, list0) {
     const D = OBJ[o.t]; if (!D || D.draw === 'rug') continue;
     const Bd = Builder(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { continue; }
     const outside = o.x >= B.x + B.w || o.y >= B.y + B.d || o.x + .5 < B.x || o.y + .5 < B.y;   // t.ex. basketkorgen på uppfarten syns alltid
-    for (const p of Bd.prims) { p.ref = ref; p.lod = 1; (outside ? always : list).push(p); }
+    for (const p of Bd.prims) { p.ref = ref; p.lod = 1; p.bob = o; (outside ? always : list).push(p); }
   }
   // skylt på en stolpe framför entrén
   if (B.sign) {
