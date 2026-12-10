@@ -16,7 +16,8 @@ let LV = 0, LV0 = null;
 const LVC = [];                   // per våning: { OCC, ROOM, ROOMINFO }
 const levelsN = () => 1 + ((G && G.lot && G.lot.up) ? G.lot.up.length : 0);
 const objLv = o => (o && o.lv) | 0;
-const onLv = (o, l) => !!OBJ[o.t] && (OBJ[o.t].lift ? true : objLv(o) === l);
+// trappor står på sin våning och tar upp hålet i golvet på våningen ovanför
+const onLv = (o, l) => { const D = OBJ[o.t]; if (!D) return false; if (D.lift) return true; const ol = objLv(o); return ol === l || (!!D.stair && ol + 1 === l); };
 function setLvRaw(l) {
   const L = G.lot;
   if (LV === 0) LV0 = { hw: L.hw, vw: L.vw, floor: L.floor };
@@ -56,6 +57,19 @@ const lifts = () => G.objs.filter(o => OBJ[o.t] && OBJ[o.t].lift && !o.hidden);
 function liftDoor(o) { return slotAccess(o, OBJ[o.t].use[0])[0]; }
 // vilka våningar hissen stannar på (golv framför dörren)
 function liftStops(o) { const [x, y] = liftDoor(o), out = []; for (let l = 0; l < levelsN(); l++) if (walkOnLv(l, x, y)) out.push(l); return out; }
+// hissar och trappor: var man kliver på/av på våning l, och vilka våningar de når
+const transports = () => G.objs.filter(o => OBJ[o.t] && (OBJ[o.t].lift || OBJ[o.t].stair) && !o.hidden);
+function stairTop(o) { const [x, y] = tf(o, .5, -.5); return [Math.floor(x), Math.floor(y)]; }
+function tDoor(o, l) {
+  const D = OBJ[o.t]; if (D.lift) return liftDoor(o);
+  const L = objLv(o); if (l === L) { const d = slotAccess(o, D.use[0])[0]; return [d[0], d[1]]; } if (l === L + 1) return stairTop(o);
+  return null;
+}
+function tStops(o) {
+  if (OBJ[o.t].lift) return liftStops(o);
+  const out = []; for (const l of [objLv(o), objLv(o) + 1]) { const d = l < levelsN() && tDoor(o, l); if (d && walkOnLv(l, d[0], d[1])) out.push(l); }
+  return out;
+}
 
 const grid = (v) => Array.from({ length: H }, () => Array(W).fill(v));
 const inLot = (x, y) => x >= 0 && y >= 0 && x < W && y < LOT_H;
@@ -239,6 +253,19 @@ function canPlace(t, x, y, r, ignoreId) {
       if (bad) return { ok: false, why: l === LV ? 'Upptaget' : `Upptaget på våning ${l + 1}` };
     }
   }
+  if (D.stair) { // trappan går upp genom golvet: hålet ovanför måste vara fritt och toppen landa på golv
+    if (LV + 1 >= levelsN()) return { ok: false, why: 'Bygg golv på våningen ovanför först' };
+    const [qx, qy] = stairTop(tmp);
+    const why = withLv(LV + 1, () => {
+      if (worldDirty) rebuildWorld();
+      for (const [tx, ty] of tiles) { const v = OCC[ty][tx]; if (v > 0 && v !== ignoreId) return 'Något står i vägen på våningen ovanför'; }
+      for (const [tx, ty] of tiles) for (const [ax, ay] of tiles) if (Math.abs(ax - tx) + Math.abs(ay - ty) === 1 && edgeWall(tx, ty, ax, ay)) return 'En vägg är i vägen på våningen ovanför';
+      if (!inLot(qx, qy) || G.lot.floor[qy][qx] < 0) return 'Trappans topp måste landa på golv på våningen ovanför';
+      const v = OCC[qy][qx]; if (v > 0 && v !== ignoreId) return 'Det står något där trappan slutar uppe';
+      return null;
+    });
+    if (why) return { ok: false, why };
+  }
   if (D.wall) { // väggtavla: kräver vägg bakom
     const [bx, by] = tf(tmp, .5, -.3), [cx, cy] = tf(tmp, .5, .5);
     if (!edgeWall(Math.floor(cx), Math.floor(cy), Math.floor(bx), Math.floor(by))) return { ok: false, why: 'Behöver en vägg bakom' };
@@ -340,7 +367,7 @@ function reachMap() {
   if (worldDirty) rebuildWorld();
   const N = W * (SIDEWALK + 1), seen = new Uint8Array(N);
   const st = []; for (let x = 0; x < W; x++) st.push([x, SIDEWALK]); // trottoaren nås alltid
-  if (LV > 0) { st.length = 0; for (const o of lifts()) st.push(liftDoor(o)); } // uppe: från hissarna
+  if (LV > 0) { st.length = 0; for (const o of transports()) { const d = tDoor(o, LV); if (d) st.push(d); } } // uppe: från hissar och trappor
   const q = [];
   for (const [x, y] of st) if (inWalk(x, y) && !OCC[y][x]) { seen[y * W + x] = 1; q.push([x, y]); }
   while (q.length) {
@@ -375,6 +402,7 @@ function doorBlocked() {
 }
 // syns föremålet på våningen man tittar på? Uppifrån syns också träd och annat ute på marken bredvid huset.
 function objShown(o) {
+  if (OBJ[o.t] && OBJ[o.t].stair) return objLv(o) === LV;
   if (onLv(o, LV)) return true;
   if (!LV || objLv(o) || !LVC[0]) return false;
   const [cx, cy] = objCenter(o), x = Math.floor(cx), y = Math.floor(cy);

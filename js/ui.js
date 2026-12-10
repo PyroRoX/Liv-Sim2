@@ -386,7 +386,7 @@ function newSimDraft(g, stage) {
 // ---- meny och inställningar ----------------------------------------------------------------------------
 function mainMenu() {
   const st = G.set;
-  const AG = { av: 'Av', kort: 'Snabbt', normal: 'Normalt', lang: 'Långsamt' }, WM = { kap: 'Genomskurna', upp: 'Uppe', ned: 'Nere' };
+  const AG = { av: 'Av', kort: 'Snabbt', normal: 'Normalt', lang: 'Långsamt' }, WM = { kap: 'Genomskurna', upp: 'Uppe', ned: 'Nere', tak: 'Tak på' };
   modal(`<h2>☰ Meny</h2>
   <div class="menu">
     <button id="m-save">💾 Spara nu</button><button id="m-slots">🗂️ Sparplatser och sparfiler</button><button id="m-log">📖 Familjens dagbok</button><button id="m-tree">🌳 Släktträd och krönika</button><button id="m-hood">🏘️ Grannskapet</button><button id="m-mem">📸 Familjens minnesalbum</button><button id="m-cal">📅 Kalender och statistik</button><button id="m-tro">🏆 Troféer och hobbyer</button><button id="m-help">❓ Så spelar du</button>
@@ -423,7 +423,7 @@ function mainMenu() {
   $('#m-help').onclick = helpModal;
   $('#s-fw').onclick = () => { st.fw = !st.fw; mainMenu(); };
   $('#s-age').onclick = () => { const L = ['normal', 'lang', 'kort', 'av']; st.aging = L[(L.indexOf(st.aging) + 1) % 4]; mainMenu(); };
-  $('#s-wall').onclick = () => { const L = ['kap', 'upp', 'ned']; R.wallMode = st.walls = L[(L.indexOf(R.wallMode) + 1) % 3]; mainMenu(); };
+  $('#s-wall').onclick = () => { const L = ['kap', 'upp', 'ned', 'tak']; R.wallMode = st.walls = L[(L.indexOf(R.wallMode) + 1) % 4]; mainMenu(); };
   $('#s-ev').onclick = () => { st.evAuto = st.evAuto === 'alltid' ? 'borta' : 'alltid'; mainMenu(); };
   $('#s-bg').onclick = () => { const L = ['lever', 'snabb', 'aktiv']; st.bg = L[(L.indexOf(st.bg) + 1) % L.length]; mainMenu(); };
   $('#s-sfx').onclick = () => { AU.sfx = !AU.sfx; saveAU(); ac(); sfx('click'); mainMenu(); };

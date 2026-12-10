@@ -300,7 +300,7 @@ function f3Sim(s, camX, camY) {
     // riktning (mjuk vridning)
     const d = s.dir || [0, 1], tgt = Math.atan2(d[0], d[1]);
     e.yaw = e.yaw == null ? tgt : angLerp(e.yaw, tgt, .25);
-    const z0 = (s.pose === 'sit' || s.pose === 'lie' || s.pose === 'swing' ? seatZ : s.pose === 'bath' ? 6 : 0) + (typeof simLv === 'function' ? simLv(s) * WALL_H : 0);
+    const z0 = (s.pose === 'sit' || s.pose === 'lie' || s.pose === 'swing' ? seatZ : s.pose === 'bath' ? 6 : 0) + (typeof simLv === 'function' ? simLv(s) * WALL_H + (s.ride && s.ride.stair ? s.rideZ || 0 : 0) : 0);
     const R0 = e.root; R0.scale.setScalar(St / TZ); R0.rotation.order = 'YXZ';
     if (s.pose === 'lie' && !e.baby) {
       // ligger på rygg med huvudet åt det håll simmen är vänd

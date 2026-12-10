@@ -2,7 +2,8 @@
 'use strict';
 
 const HW = 32, HHt = 16, WALL_H = 80, WALL_CUT = 16;
-const iso = (x, y, z = 0) => [(x - y) * HW, (x + y) * HHt - z];
+let ZOFF = 0;   // höjd i bildpunkter som allt ritas upplyft (övervåningar)
+const iso = (x, y, z = 0) => [(x - y) * HW, (x + y) * HHt - z - ZOFF];
 const R = { cam: { x: 0, y: 140, z: 1.25 }, cv: null, c: null, dpr: 1, cw: 0, ch: 0, drawn: [], fx: [], wallMode: 'kap', overlay: null, hover: null, time: 0 };
 
 // ---- färghjälp ------------------------------------------------------------------
@@ -598,9 +599,12 @@ function wallPrims(list) {
 // sitthöjd: möbler kan ha egen höjd (sz), annars 20 (vanlig stol)
 function sitZ(s) { const o = s.cur && s.cur.obj != null && typeof objById === 'function' ? objById(s.cur.obj) : null; return (o && OBJ[o.t] && OBJ[o.t].sz) || 20; }
 function simPrim(s, list) {
-  if (!present(s) || s.ride || simLv(s) !== LV) return;
+  if (!present(s)) return;
+  const stair = s.ride && s.ride.stair;
+  if (s.ride && !stair) return;
+  const dl = simLv(s) - LV; if (dl && !(stair && dl === 1)) return;   // i trappan syns figuren även från våningen under
   const S = STAGES[s.stage].s;
-  let z0 = 0;
+  let z0 = stair ? (s.rideZ || 0) + dl * WALL_H : 0;
   if (s.pose === 'sit') z0 = sitZ(s); else if (s.pose === 'lie') z0 = s.stage === 'bebis' ? 13 : 16; else if (s.pose === 'bath') z0 = 6; else if (s.pose === 'run') z0 = 7; else if (s.pose === 'tramp') z0 = 12;
   const r = .15, [sx, sy] = iso(s.x + (s.gx || 0), s.y + (s.gy || 0), z0);
   const hgt = s.pose === 'lie' ? 16 : 64 * S;
@@ -663,7 +667,7 @@ function carPrims(list) {
 // ---- sortering (målarens algoritm med topologisk ordning) ---------------------------------------
 function screenBox(p) {
   if (p.sb) return p.sb;
-  const a = iso(p.x0, p.y1, 0)[0], b = iso(p.x1, p.y0, 0)[0], top = (p.x0 + p.y0) * HHt - p.z1, bot = (p.x1 + p.y1) * HHt - p.z0;
+  const a = iso(p.x0, p.y1, 0)[0], b = iso(p.x1, p.y0, 0)[0], top = (p.x0 + p.y0) * HHt - p.z1 - ZOFF, bot = (p.x1 + p.y1) * HHt - p.z0 - ZOFF;
   return (p.sb = [a - 4, top - 4, b + 4, bot + 4]);
 }
 function before(a, b) {
@@ -719,7 +723,7 @@ function render(rdt) {
   drawRugs(c);
   // markeringsring under vald figur
   const sel = selSim();
-  if (sel && present(sel) && UI.mode === 'live' && !sel.ride && simLv(sel) === LV) { const [sx, sy] = iso(sel.x, sel.y, sel.pose === 'sit' ? 0 : 0); const p = 1 + Math.sin(R.time * 4) * .06; c.beginPath(); c.ellipse(sx, sy, 17 * p, 8.5 * p, 0, 0, 7); c.fillStyle = moodColor(sel.mood) + '66'; c.fill(); c.strokeStyle = moodColor(sel.mood); c.lineWidth = 2.5; c.stroke(); }
+  if (sel && present(sel) && UI.mode === 'live' && !sel.ride && simLv(sel) === LV && !R.lvShow) { const [sx, sy] = iso(sel.x, sel.y, sel.pose === 'sit' ? 0 : 0); const p = 1 + Math.sin(R.time * 4) * .06; c.beginPath(); c.ellipse(sx, sy, 17 * p, 8.5 * p, 0, 0, 7); c.fillStyle = moodColor(sel.mood) + '66'; c.fill(); c.strokeStyle = moodColor(sel.mood); c.lineWidth = 2.5; c.stroke(); }
   if (R.overlayFloor) R.overlayFloor(c);
   // primitiver
   const list = [];
@@ -741,6 +745,7 @@ function render(rdt) {
   const sorted = sortPrims(vis);
   for (const p of sorted) p.draw(c);
   R.drawn = sorted;
+  if (R.afterPrims) R.afterPrims(c);
   // gnistror kring lyxmöbler
   if (UI.mode !== 'build') for (const o of G.objs) {
     if (lvOf(o.t) < 4 || o.hidden || !onLv(o, LV)) continue;
@@ -784,13 +789,14 @@ function render(rdt) {
     c.restore();
     c.save(); c.globalCompositeOperation = 'lighter';
     for (const o of G.objs) {
-      const D = OBJ[o.t]; if (!onLv(o, LV)) continue; let lr = 0, lc = '255,205,140', zz = 60, k = .3; // k = styrka, mjukt så det inte bränner ut
+      const D = OBJ[o.t]; if (R.lvShow ? objLv(o) > R.lvShow : !onLv(o, LV)) continue; ZOFF = R.lvShow ? objLv(o) * WALL_H : 0; let lr = 0, lc = '255,205,140', zz = 60, k = .3; // k = styrka, mjukt så det inte bränner ut
       if (D.light && G.power) lr = 170; else if (D.draw === 'nightstand' && G.power) { lr = 65; zz = 36; k = .28; } else if ((D.draw === 'tv' || D.draw === 'desk') && o.on && G.power) { lr = 70; lc = '140,180,240'; zz = 40; k = .16; } else if (o.t === 'stove' && o.on) { lr = 40; lc = '255,120,60'; k = .35; }
       if (!lr) continue;
       const [cx, cy] = objCenter(o), [sx, sy] = worldToScreen(cx, cy, zz), rr = lr * z;
       const g = c.createRadialGradient(sx, sy, 0, sx, sy, rr); g.addColorStop(0, `rgba(${lc},${k * d / .55})`); g.addColorStop(.45, `rgba(${lc},${k * .4 * d / .55})`); g.addColorStop(1, `rgba(${lc},0)`);
       c.fillStyle = g; c.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
     }
+    ZOFF = 0;
     // gatlampor
     for (const lx of [2, 9, 16]) { const [sx, sy] = worldToScreen(lx, 12.2, 70), rr = 120 * z; const g = c.createRadialGradient(sx, sy + 40 * z, 0, sx, sy + 40 * z, rr); g.addColorStop(0, `rgba(255,220,150,${.35 * d / .55})`); g.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = g; c.fillRect(sx - rr, sy - rr + 40 * z, rr * 2, rr * 2); }
     if (typeof cityGlow === 'function') cityGlow(c, z, d);
@@ -799,7 +805,8 @@ function render(rdt) {
   drawWeather(c, rdt);
   // bubblor och markör ovanpå
   c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
-  for (const s of G.sims) if (!s.ride && simLv(s) === LV) drawOverlay(c, s, sel);
+  for (const s of G.sims) if (!s.ride && (R.lvShow ? simLv(s) <= R.lvShow : simLv(s) === LV)) { ZOFF = R.lvShow ? simLv(s) * WALL_H : 0; drawOverlay(c, s, sel); }
+  ZOFF = 0;
   if (typeof petOverlay === 'function') petOverlay(c);
   if (R.overlayTop) R.overlayTop(c);
 }

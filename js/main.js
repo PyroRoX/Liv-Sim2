@@ -241,7 +241,7 @@ function bindHud() {
   $$('#ptabs button').forEach(b => b.onclick = () => { UI.tab = b.dataset.tab; if (!UI.panel) { UI.panel = true; $('#panel').classList.add('open'); } panel(true); sfx('click'); });
   $('#pport').onclick = () => { const s = selSim(); if (s) selectSim(s.id, true); };
   $('#zin').onclick = () => zoomAt(1.25, R.cw / 2, R.ch / 2); $('#zout').onclick = () => zoomAt(.8, R.cw / 2, R.ch / 2);
-  $('#walls').onclick = () => { const L = ['kap', 'upp', 'ned']; R.wallMode = G.set.walls = L[(L.indexOf(R.wallMode) + 1) % 3]; $('#walls').textContent = { kap: '🏠', upp: '🧱', ned: '⬜' }[R.wallMode]; toast({ kap: 'Väggar: genomskurna', upp: 'Väggar: uppe', ned: 'Väggar: nere' }[R.wallMode], '🧱'); };
+  $('#walls').onclick = () => { const L = ['kap', 'upp', 'ned', 'tak']; R.wallMode = G.set.walls = L[(L.indexOf(R.wallMode) + 1) % 4]; $('#walls').textContent = { kap: '🏠', upp: '🧱', ned: '⬜', tak: '🏘️' }[R.wallMode]; toast({ kap: 'Väggar: genomskurna', upp: 'Väggar: uppe', ned: 'Väggar: nere', tak: 'Tak på: huset syns utifrån' }[R.wallMode], '🧱'); };
   $('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal' && G && G.sims.length && !$('#mbox').querySelector('.cas') && !$('#mbox').querySelector('#bname') && !G.over) closeModal(); });
   addEventListener('pointerdown', function f() { ac(); if (AU.music) music(true); removeEventListener('pointerdown', f); }, { once: true });
 }

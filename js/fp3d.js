@@ -134,9 +134,10 @@ function f3BuildLot() {
 function f3BuildLevel(L, lv) {
   // golvet som en enda textur (golvmönster, plankor och kakelfogar)
   const PX = 64, cv = document.createElement('canvas'); cv.width = W * PX; cv.height = H * PX; const c = cv.getContext('2d');
+  const hole = lv && typeof stairHoles === 'function' ? stairHoles(lv) : null;   // hål där trappor kommer upp
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const f = y < LOT_H ? G.lot.floor[y][x] : -9;
-    if (lv && f < 0) continue;            // övervåning: bara där det finns golv
+    if (lv && (f < 0 || hole.has(y * W + x))) continue;            // övervåning: bara där det finns golv
     const col = floorCol(x, y) || '#8fcf6a'; c.fillStyle = col; c.fillRect(x * PX, y * PX, PX, PX);
     const F = f >= 0 ? FLOORS[f] || FLOORS[0] : null;
     if (F && F.p === 'plank') { c.strokeStyle = shade(F.c[1], -.12); c.lineWidth = 2; for (const t of [.33, .66]) { c.beginPath(); c.moveTo(x * PX, (y + t) * PX); c.lineTo((x + 1) * PX, (y + t) * PX); c.stroke(); } const off = hash(x, y) * .8 + .1; c.beginPath(); c.moveTo((x + off) * PX, y * PX); c.lineTo((x + off) * PX, (y + .33) * PX); c.stroke(); }
@@ -236,7 +237,7 @@ function f3Render(rdt) {
   const walk = s.anim === 'walk' || s.pose === 'run';
   let eye = s.pose === 'sit' ? ((typeof f3SeatZ === 'function' ? f3SeatZ(s) : 20) + 38 * St) / TZ : s.pose === 'lie' ? .55 : s.pose === 'bath' ? .5 : (58 * St) / TZ;
   if (s.stage === 'bebis') eye = .45;
-  if (!F3.inne && typeof simLv === 'function') eye += simLv(s) * WALL_H / TZ;
+  if (!F3.inne && typeof simLv === 'function') eye += (simLv(s) * WALL_H + (s.ride && s.ride.stair ? s.rideZ || 0 : 0)) / TZ;
   if (walk) eye += Math.sin(R.time * 10) * .022;
   const sx0 = s.x + (s.gx || 0), sy0 = s.y + (s.gy || 0);
   let back = s.cur && s.cur.obj != null ? .7 : .22;
@@ -250,7 +251,7 @@ function f3Render(rdt) {
   if (walk) F3.cam.rotateZ(Math.sin(R.time * 5) * .006);
 
   // bygg om huset när det ändras
-  const lk = (R.roomVer || 0) + '|' + G.lot.ext + '|' + G.objs.filter(o => OBJ[o.t] && OBJ[o.t].draw === 'rug').map(o => o.id + ',' + o.x + ',' + o.y + ',' + o.c).join(';');
+  const lk = (R.roomVer || 0) + '|' + G.lot.ext + '|' + G.objs.filter(o => OBJ[o.t] && (OBJ[o.t].draw === 'rug' || OBJ[o.t].stair)).map(o => o.id + ',' + o.x + ',' + o.y + ',' + o.c + ',' + o.r + ',' + (o.lv | 0)).join(';');
   if (F3.lotKey !== lk || F3.lot !== G.lot) { F3.lotKey = lk; F3.lot = G.lot; f3BuildLot(); }
   for (const d of F3.doors) { const open = withLv(d.lv | 0, () => doorOpen(d.k, d.x, d.y)); for (const p of d.parts) p.visible = !open; }
   // möbler
@@ -260,7 +261,7 @@ function f3Render(rdt) {
   for (const [id, e] of F3.objs) if (!e.used) { F3.scene.remove(e.g); f3Dispose(e.g); if (e.blob) F3.scene.remove(e.blob); F3.objs.delete(id); }
   // figurer
   for (const e of F3.sims.values()) { e.used = false; e.root.visible = e.blob.visible = false; }
-  for (const t of G.sims) if (t !== s && present(t) && !t.ride && Math.hypot(t.x - px, t.y - py) < 26) f3Sim(t, px, py);
+  for (const t of G.sims) if (t !== s && present(t) && (!t.ride || t.ride.stair) && Math.hypot(t.x - px, t.y - py) < 26) f3Sim(t, px, py);
   if (F3.inne) F3.inne.sims(px, py);     // familjen och folket inne i en byggnad i stan (inne3d.js)
   if (typeof f3World === 'function') try { f3World(px, py); } catch (e) { console.warn('f3World', e); }
   if (typeof f3Pet === 'function') { for (const e of (F3.pets || new Map()).values()) e.root.visible = e.blob.visible = false; for (const q of G.pets || []) if (q.state === 'here' && Math.hypot(q.x - px, q.y - py) < 26) f3Pet(q, px, py); }
