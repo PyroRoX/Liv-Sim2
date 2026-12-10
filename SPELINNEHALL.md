@@ -153,6 +153,12 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Hundar** springer före och drar i kopplet. Ibland stannar de och nosar, och då hänger kopplet slakt
 - **Grannar som pratar** vänder sig mot varandra och gestikulerar i tur och ordning (`grannliv.js`)
 - **Hage:** efter skolan och på helgen hoppar barn hage på trottoaren, på rosa kritrutor 1–9, medan ett annat barn väntar på sin tur (tryck: "Hoppar hage")
+- **Årstiderna på gatan (`arstider.js`):** vad folk gör ute beror på årstiden
+  - **Vinter:** pulkabacke i parken där barnen åker ner och drar pulkan upp igen, snöbollskrig mellan två snöborgar, och grannar som skottar uppfarten på morgonen. Fotbollsplanens linjer snöas över
+  - **Sommar:** picknickfiltar i parken med korg och termos, där någon solar och någon läser eller äter. Vattenspridare i trädgårdarna som barnen springer igenom
+  - **Höst:** barn som flyger drake vid fotbollsplanen, och barn som springer och hoppar i lövhögar så att löven yr
+  - **Vår:** grannar som planterar och vattnar rabatten framför huset, och barn som blåser såpbubblor
+  - Tryck på en figur för att se vad den gör, till exempel "Åker pulka" eller "Flyger drake"
 - Grannarna lever egna liv med dygnsrytm, är ute på tomterna och pratar med varandra (`grannar.js`, `grannliv.js`)
 - **Grannskap:** grannöversikt, telefonsamtal, besök, festplanering med betyg, grannhändelser och grannskapsbladet (`social.js`)
 - Skolan är en riktig plats som barnen går till
@@ -203,6 +209,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Årstiderna på gatan: pulkabacke, snöbollskrig och snöskottning på vintern, picknick och vattenspridare på sommaren, drakflygning och lövhögar på hösten, plantering och såpbubblor på våren.
 - **2026-12-10** – Mer liv på gatan: figurer med armar, ansikte och gångriktning, joggare, barnvagnar, hundar som drar och nosar, grannar som gestikulerar när de pratar, barn som hoppar hage, och barncyklar.
 - **2026-12-10** – Våningarna fullt ut: nattljus på övervåningen, husdjur i trappor och hissar, balkonger och terrasser med räcke, Spiraltrappa Smide, och trapphål utan tak i 3D.
 - **2026-12-10** – Cyklisterna ritade om: riktiga cyklar i färdriktningen och personer som sitter och trampar.

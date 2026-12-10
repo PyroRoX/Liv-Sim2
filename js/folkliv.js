@@ -246,8 +246,8 @@ function folkPrims(list) {
   // barn som spelar fotboll i parken (eller bygger snögubbe på vintern)
   {
     const P = PLACES.park, fx = P.x + 13.8, fy = P.y + 13;
-    // fotbollsplanens linjer
-    P1(list, ref, fx - 3.2, fy - 1.6, fx + 3.2, fy + 1.6, 1, c => { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5; poly(c, [iso(fx - 3, fy - 1.5, 0), iso(fx + 3, fy - 1.5, 0), iso(fx + 3, fy + 1.5, 0), iso(fx - 3, fy + 1.5, 0)], null, 'rgba(255,255,255,.75)', 1.5); const a = iso(fx, fy - 1.5, 0), b = iso(fx, fy + 1.5, 0); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); const [cx, cy] = iso(fx, fy, 0); c.beginPath(); c.ellipse(cx, cy, 16, 8, 0, 0, 7); c.stroke(); });
+    // fotbollsplanens linjer (snöas över på vintern)
+    if (se !== 'vinter') P1(list, ref, fx - 3.2, fy - 1.6, fx + 3.2, fy + 1.6, 1, c => { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5; poly(c, [iso(fx - 3, fy - 1.5, 0), iso(fx + 3, fy - 1.5, 0), iso(fx + 3, fy + 1.5, 0), iso(fx - 3, fy + 1.5, 0)], null, 'rgba(255,255,255,.75)', 1.5); const a = iso(fx, fy - 1.5, 0), b = iso(fx, fy + 1.5, 0); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); const [cx, cy] = iso(fx, fy, 0); c.beginPath(); c.ellipse(cx, cy, 16, 8, 0, 0, 7); c.stroke(); });
     const busyField = typeof evNow === 'function' && ['midsommar', 'valborg', 'tivoli'].some(evNow);
     if (h >= 9 && h < 20 && wx !== 'regn' && !busyField) {
       const kids = (G.npcs || []).filter(n => ['barn', 'tonaring'].includes(n.stage) && !atHouse(n)).slice(0, 4), school = h < 14 && weekday() < 5;
