@@ -813,8 +813,17 @@ function tickCars(rdt) {
 // ---- besökare och grannar ----------------------------------------------------------------------
 function makeNpcs() {
   G.npcs = [];
-  const stages = ['ung', 'ung', 'vuxen', 'vuxen', 'vuxen', 'aldre', 'tonaring', 'ung', 'vuxen', 'barn', 'aldre', 'ung'];
-  for (const st of stages) { const n = newSim({ stage: st, role: 'npc' }); n.age = rnd(STAGES[st].days); delete n.x; G.npcs.push(n); }
+  const add = (st, o = {}) => { const n = newSim({ stage: st, role: 'npc', ...o }); n.age = rnd(STAGES[st].days); delete n.x; G.npcs.push(n); return n; };
+  const used = new Set(), sur = () => { const x = pick(SURNAMES.filter(y => !used.has(y) && y !== G.name)) || pick(SURNAMES); used.add(x); return x; };
+  const pair = (st1, st2, S) => { const a = add(st1, { sur: S }), b = add(st2, { sur: S, g: a.g === 'k' ? 'm' : 'k' }), r = rel(a, b); r.st = 'gift'; r.f = 72; r.r = 70; r.met = 1; return [a, b]; };
+  // barnfamiljer: två föräldrar och ett eller två barn, så att det alltid finns barn i stan
+  for (const kids of [['barn', 'barn'], ['barn', 'tonaring'], ['bebis', 'barn']]) {
+    const S = sur(), [a, b] = pair(pick(['ung', 'vuxen', 'vuxen']), pick(['ung', 'vuxen']), S);
+    for (const k of kids) add(k, { sur: S, parents: [a.id, b.id] });
+  }
+  // ett pensionärspar och några ensamstående
+  pair('aldre', 'aldre', sur());
+  for (const st of ['ung', 'ung', 'vuxen', 'aldre']) add(st, { sur: sur() });
 }
 function npcSpawn(n, role) {
   if (G.sims.some(s => s.id === n.id)) return null;

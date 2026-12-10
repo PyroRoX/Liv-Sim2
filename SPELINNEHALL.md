@@ -160,6 +160,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Vår:** grannar som planterar och vattnar rabatten framför huset, och barn som blåser såpbubblor
   - Tryck på en figur för att se vad den gör, till exempel "Åker pulka" eller "Flyger drake"
 - Grannarna lever egna liv med dygnsrytm, är ute på tomterna och pratar med varandra (`grannar.js`, `grannliv.js`)
+- **Barnfamiljer i stan:** ett nytt spel börjar med tre barnfamiljer (föräldrar med ett eller två barn), ett pensionärspar och några ensamstående. Blir barnen få flyttar barnfamiljer in, grannpar får barn oftare och barnfamiljerna flyttar inte ut (`sim.js`, `social.js`, `stad.js`)
 - **Grannskap:** grannöversikt, telefonsamtal, besök, festplanering med betyg, grannhändelser och grannskapsbladet (`social.js`)
 - **Grannuppdrag (`grannhjalp.js`):** grannarna ringer och ber om hjälp ungefär en gång om dagen. Säg ja eller nej på händelsekortet.
   - **10 sorters uppdrag:** rasta hunden, vattna blommorna, passa barnen, bära in möbler, skotta uppfarten (vinter, äldre grannar), kratta löv (höst), läxhjälp, fixa datorn, handla mat på torget och lämna matkassen, och leta efter katten i parken och bära hem den
@@ -214,6 +215,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Fler barnfamiljer: stan börjar med riktiga familjer med barn, och när barnen blir få flyttar barnfamiljer in och grannpar får barn oftare.
 - **2026-12-10** – Grannuppdrag: grannarna ringer och ber om hjälp (10 sorters uppdrag), man går dit och gör jobbet före tidsgränsen och får pengar, bättre relationer, rykte och tackgåvor.
 - **2026-12-10** – Årstiderna på gatan: pulkabacke, snöbollskrig och snöskottning på vintern, picknick och vattenspridare på sommaren, drakflygning och lövhögar på hösten, plantering och såpbubblor på våren.
 - **2026-12-10** – Mer liv på gatan: figurer med armar, ansikte och gångriktning, joggare, barnvagnar, hundar som drar och nosar, grannar som gestikulerar när de pratar, barn som hoppar hage, och barncyklar.

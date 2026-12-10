@@ -120,7 +120,8 @@ function buildDay() {
     const sur = pick(SURNAMES.filter(x => !G.npcs.some(n => n.sur === x))) || pick(SURNAMES), st = pick(['ung', 'vuxen', 'vuxen']);
     const a = newSim({ stage: st, role: 'npc', sur }); delete a.x; a.age = rnd(STAGES[st].days); G.npcs.push(a); const fam = [a];
     const b = newSim({ stage: pick(['ung', 'vuxen']), role: 'npc', sur, g: a.g === 'k' ? 'm' : 'k' }); delete b.x; G.npcs.push(b); const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 70; r.met = 1; fam.push(b);
-    if (chance(.6)) { const k = newSim({ stage: pick(['barn', 'tonaring']), role: 'npc', sur, parents: [a.id, b.id] }); delete k.x; G.npcs.push(k); fam.push(k); }
+    const fewKids = G.npcs.filter(n => ['bebis', 'barn', 'tonaring'].includes(n.stage)).length < 4;
+    if (fewKids || chance(.6)) for (let i = 0; i < (fewKids ? 1 + rnd(2) : 1); i++) { const k = newSim({ stage: pick(['barn', 'barn', 'tonaring']), role: 'npc', sur, parents: [a.id, b.id] }); delete k.x; G.npcs.push(k); fam.push(k); }
     C.homes[sur] = slot; moveTruck(slot, 'in');
     news('🏡', nvar('husklart', [`Det nya huset är färdigbyggt! Familjen ${sur} flyttar in idag: ${fam.map(n => n.name).join(', ')}.`, `Byggställningarna är borta och familjen ${sur} har fått nycklarna till sitt nya hus.`, `Inflyttningsfest i det nybyggda huset – familjen ${sur} (${fam.map(n => n.name).join(', ')}) är på plats.`]), 'stad');
     stadDirty();
