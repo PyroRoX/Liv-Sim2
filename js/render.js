@@ -771,17 +771,24 @@ function render(rdt) {
       const M = R.nightCv || (R.nightCv = document.createElement('canvas')), sc = .5, mw = Math.ceil(R.cw * sc), mh = Math.ceil(R.ch * sc);
       if (M.width !== mw || M.height !== mh) { M.width = mw; M.height = mh; }
       // byggs bara om när kameran, mörkret eller rummen ändras
-      const mk = [mw, mh, R.cam.x.toFixed(1), R.cam.y.toFixed(1), R.cam.z.toFixed(3), dark, lit, R.roomVer || 0].join('|');
+      const mk = [mw, mh, R.cam.x.toFixed(1), R.cam.y.toFixed(1), R.cam.z.toFixed(3), dark, lit, R.roomVer || 0, R.lvShow || 0].join('|');
       if (M.key !== mk) {
         M.key = mk;
         const m = M.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = dark; m.fillRect(0, 0, mw, mh);
         m.setTransform(sc, 0, 0, sc, 0, 0); m.fillStyle = mix(dark, '#fff0d8', .72 * lit); m.beginPath();
         const Hh = WALL_H * .95;
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-          if (!roomAt(x, y)) continue;
-          const P = [[x, y, Hh], [x + 1, y, Hh], [x + 1, y, 0], [x + 1, y + 1, 0], [x, y + 1, 0], [x, y + 1, Hh]].map(([a, b2, zz]) => worldToScreen(a, b2, zz));
-          m.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 6; i++) m.lineTo(P[i][0], P[i][1]); m.closePath();
+        // rummen på varje synlig våning (uppifrån syns våningarna under också)
+        const lvs = R.lvShow && typeof LVC !== 'undefined' ? Array.from({ length: R.lvShow + 1 }, (_, i) => i) : [LV];
+        for (const l of lvs) {
+          const RM = (R.lvShow && LVC[l]) ? LVC[l].ROOM : ROOM, F = l ? (G.lot.up || [])[l - 1] : null; ZOFF = R.lvShow ? l * WALL_H : 0;
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            const rv = RM && RM[y] && RM[y][x]; if (!rv || rv < 0) continue;
+            if (R.lvShow && l && (!F || !F.floor[y] || F.floor[y][x] < 0)) continue;
+            const P = [[x, y, Hh], [x + 1, y, Hh], [x + 1, y, 0], [x + 1, y + 1, 0], [x, y + 1, 0], [x, y + 1, Hh]].map(([a, b2, zz]) => worldToScreen(a, b2, zz));
+            m.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 6; i++) m.lineTo(P[i][0], P[i][1]); m.closePath();
+          }
         }
+        ZOFF = 0;
         m.fill();
       }
       c.drawImage(M, 0, 0, R.cw, R.ch);

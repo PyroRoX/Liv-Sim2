@@ -103,7 +103,7 @@ function f3Pet(p, camX, camY) {
     }
     const S = PET_STAGES[p.stage].s * (p.size || 1) * (p.kind === 'katt' ? .95 : 1.12), t = R.time + p.id * .53, cat = p.kind === 'katt';
     const d = p.dir || [1, 0], tgt = Math.atan2(d[0], d[1]); e.yaw = e.yaw == null ? tgt : angLerp(e.yaw, tgt, .25);
-    const x = p.x, y = p.y, z0 = (p.z || 0) / TZ;
+    const x = p.x, y = p.y, z0 = ((p.z || 0) + (p.lv | 0) * WALL_H + (p.ride && p.ride.stair ? p.rideZ || 0 : 0)) / TZ;
     e.root.scale.setScalar(S / TZ); e.root.position.set(x, z0, y); e.root.rotation.set(0, e.yaw, 0);
     const anim = p.anim, walk = anim === 'walk', run = p.act && p.act.run, sp = run ? 22 : 13, happy = ['happy', 'play', 'beg'].includes(anim) || (walk && !cat);
     if (e.curl) { e.body.scale.y = 1 + (anim === 'sleep' ? Math.sin(t * 2) * .04 : 0); }

@@ -59,7 +59,7 @@ function liftDoor(o) { return slotAccess(o, OBJ[o.t].use[0])[0]; }
 function liftStops(o) { const [x, y] = liftDoor(o), out = []; for (let l = 0; l < levelsN(); l++) if (walkOnLv(l, x, y)) out.push(l); return out; }
 // hissar och trappor: var man kliver på/av på våning l, och vilka våningar de når
 const transports = () => G.objs.filter(o => OBJ[o.t] && (OBJ[o.t].lift || OBJ[o.t].stair) && !o.hidden);
-function stairTop(o) { const [x, y] = tf(o, .5, -.5); return [Math.floor(x), Math.floor(y)]; }
+function stairTop(o) { const t = OBJ[o.t].top || [.5, -.5], [x, y] = tf(o, t[0], t[1]); return [Math.floor(x), Math.floor(y)]; }
 function tDoor(o, l) {
   const D = OBJ[o.t]; if (D.lift) return liftDoor(o);
   const L = objLv(o); if (l === L) { const d = slotAccess(o, D.use[0])[0]; return [d[0], d[1]]; } if (l === L + 1) return stairTop(o);

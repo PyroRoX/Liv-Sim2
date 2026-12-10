@@ -13,7 +13,11 @@ Object.assign(OBJ, {
   trappa: { n: 'Trappa Furu', cat: 'hus', pr: 900, w: 1, d: 3, b: 0, draw: 'stairs', stair: 1, cols: ['#d9b27c', '#a8784a', '#f4f1ea', '#5c5c66'], use: [{ a: [.5, 3.5], p: [.5, 3.5], f: [0, -1], pose: 'stand' }],
     d2: 'Går upp en våning. Ställ den så att toppen (bakre änden) landar på golv på våningen ovanför. Billigare än hiss, men tar en våning i taget.' },
   trappa2: { n: 'Trappa Ek & Stål', cat: 'hus', lv: 3, pr: 2600, w: 1, d: 3, b: 2, draw: 'stairs', stair: 1, steel: 1, cols: ['#8a5a3b', '#2e2e36', '#f4f1ea'], use: [{ a: [.5, 3.5], p: [.5, 3.5], f: [0, -1], pose: 'stand' }],
-    d2: 'Svävande ekplan på en stålbalk med räcke. Går upp en våning.' }
+    d2: 'Svävande ekplan på en stålbalk med räcke. Går upp en våning.' },
+  spiraltrappa: { n: 'Spiraltrappa Smide', cat: 'hus', lv: 2, pr: 1900, w: 2, d: 2, b: 2, draw: 'spiral', stair: 1, cols: ['#2e2e36', '#8a5a3b', '#f4f1ea'],
+    use: [{ a: [.25, 2.5], p: [.25, 2.5], f: [0, -1], pose: 'stand' }], top: [-.5, 1.25], ride: 2.2,
+    via: [[.25, 1.75], [.75, 1.75], [1.25, 1.75], [1.75, 1.75], [1.75, 1.25], [1.75, .75], [1.75, .25], [1.25, .25], [.75, .25], [.25, .25], [.25, .75], [.25, 1.25]],
+    d2: 'Smidd spiraltrappa som tar liten plats (2×2 rutor). Man går på framifrån till vänster och kommer upp åt vänster.' }
 });
 Object.assign(DRAW, {
   lift(B, o, D, col) {
@@ -40,6 +44,13 @@ Object.assign(DRAW, {
       else B.box(.04, v, 0, .92, sd, z1, shade(col, -.12), [B.rect('front', .04, v + sd, .96, v + sd, z1 - rise + 1, z1 - 1, shade(col, -.25))], { top: col });
     }
     if (D.steel) B.box(.9, 0, WALL_H, .05, 3, 2, '#2e2e36');
+  },
+  // spiraltrappa: tolv steg runt en mittstolpe, varvet börjar framme till vänster
+  spiral(B, o, D, col) {
+    const n = D.via.length, tread = D.cols[1];
+    B.box(.9, .9, 0, .2, .2, WALL_H + 30, col);
+    D.via.forEach(([u, v], k) => { const z1 = (k + 1) * WALL_H / n; B.box(u - .25, v - .25, z1 - 4, .5, .5, 4, tread, [], { top: shade(tread, .12) }); B.box(u - .05, v - .05, 0, .1, .1, z1 - 4, col); });
+    B.box(.02, .02, WALL_H + 28, 1.96, .04, 2, col); B.box(1.94, .02, WALL_H + 28, .04, 1.96, 2, col);
   }
 });
 
@@ -84,15 +95,33 @@ function pathAnyLv(s, goals, ex, opt) {
   const sl = s.lv | 0; let gl = goalLv(s, goals, ex); if (gl >= levelsN()) gl = 0;
   return routeLv(s.x, s.y, sl, gl, goals, opt, MAX_LV - 1, []);
 }
+// trappan: banan från dörren nere/uppe, via trappans steg (spiraltrappor går runt), till andra änden
+function stairRide(q, e, from, to, T) {
+  const D = OBJ[e.t], a = tDoor(e, from), b = tDoor(e, to), up = to > from;
+  const via = (D.via || []).map(([u, v]) => tf(e, u, v)); if (!up) via.reverse();
+  const pts = [[a[0] + .5, a[1] + .5], ...via, [b[0] + .5, b[1] + .5]];
+  q.ride = { to, from, o: e.id, stair: 1, t0: G.t, until: G.t + (D.ride || T), pts };
+  if (up) q.lv = to; // på väg upp hör man till övervåningen (under golvhöjd tills man är uppe)
+  q.rideZ = up ? -WALL_H : 0; q.anim = 'walk';
+}
+function polyAt(pts, f) {
+  let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  let d = f * L;
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l || i === pts.length - 1) { const t = l ? Math.min(1, d / l) : 1; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, b[0] - a[0], b[1] - a[1]]; } d -= l; }
+  return [...pts[pts.length - 1], 1, 0];
+}
+// ett steg i trappan; sant när man är framme
+function stairStep(q) {
+  const r = q.ride, f = Math.max(0, Math.min(1, (G.t - r.t0) / (r.until - r.t0)));
+  if (!r.pts) { r.pts = [[r.ax, r.ay], [r.bx, r.by]]; }
+  const [x, y, dx, dy] = polyAt(r.pts, f); q.x = x; q.y = y; if (dx || dy) q.dir = [dx, dy];
+  q.rideZ = r.to > r.from ? (f - 1) * WALL_H : -f * WALL_H; q.anim = 'walk';
+  if (!objById(r.o)) r.until = G.t; // trappan såldes mitt i: hoppa fram
+}
+function stairEnd(q, r) { const e = r.pts[r.pts.length - 1]; q.x = e[0]; q.y = e[1]; }
 function startRide(s, m) {
   const e = objById(m.o), from = s.lv | 0;
-  if (e && OBJ[e.t].stair) { // trappan: figuren går upp/ner steg för steg och syns hela vägen
-    const a = tDoor(e, from), b = tDoor(e, m.lift), up = m.lift > from, T = 1.6;
-    s.ride = { to: m.lift, from, o: m.o, stair: 1, t0: G.t, until: G.t + T, ax: a[0] + .5, ay: a[1] + .5, bx: b[0] + .5, by: b[1] + .5 };
-    if (up) s.lv = m.lift; // på väg upp hör figuren till övervåningen (under golvhöjd tills hen är uppe)
-    s.rideZ = up ? -WALL_H : 0; s.anim = 'walk'; s.dir = [b[0] - a[0], b[1] - a[1]]; s.pose = 'stand';
-    return;
-  }
+  if (e && OBJ[e.t].stair) { stairRide(s, e, from, m.lift, 1.6); s.pose = 'stand'; return; }
   s.ride = { to: m.lift, from, o: m.o, until: G.t + .8 + .5 * Math.abs(m.lift - from) };
   s.anim = null; if (e) { const [cx, cy] = objCenter(e); s.dir = [cx - s.x, cy - s.y]; }
   bubble(s, m.lift > from ? '🛗⬆️' : '🛗⬇️', 1.5);
@@ -103,20 +132,45 @@ function tickSimLv(s, dt) {
   if (s.state === 'away' || (s.lv | 0) >= levelsN()) { s.lv = 0; s.ride = null; s.rideZ = 0; }
   if (s.ride) {
     const r = s.ride;
-    if (r.stair) {
-      const p = Math.max(0, Math.min(1, (G.t - r.t0) / (r.until - r.t0)));
-      s.x = r.ax + (r.bx - r.ax) * p; s.y = r.ay + (r.by - r.ay) * p; s.anim = 'walk';
-      s.rideZ = r.to > r.from ? (p - 1) * WALL_H : -p * WALL_H;
-      if (!objById(r.o)) r.until = G.t; // trappan såldes mitt i: hoppa fram
-    }
+    if (r.stair) stairStep(s);
     if (G.t < r.until) { if (s.stage !== 'bebis' && s.role !== 'walker') decaySim(s, dt); return; }
     s.lv = r.to; s.ride = null; s.rideZ = 0;
-    if (r.stair) { s.x = r.bx; s.y = r.by; }
+    if (r.stair) stairEnd(s, r);
   }
   withLv(simLv(s), () => tickSim(s, dt));
 }
-// husdjuren håller till på bottenvåningen
-{ const _tp = typeof tickPets === 'function' ? tickPets : null; if (_tp) tickPets = function () { return withLv(0, () => _tp.apply(this, arguments)); }; }
+// ---- husdjur: går också i trappor och åker hiss ---------------------------------------------------
+// samma vägsökning som figurerna; djuret följer med upp när det följer någon
+if (typeof petGo === 'function') petGo = function (p, goals, opt) {
+  if (worldDirty) rebuildWorld();
+  let ex = null; if (p.act && (p.act.k === 'follow' || p.act.k === 'beg')) { const s = simById(p.act.who); if (s) ex = simLv(s); }
+  let gl = goalLv(p, goals, ex); if (gl >= levelsN()) gl = 0;
+  const path = routeLv(p.x, p.y, (p.lv | 0) < levelsN() ? p.lv | 0 : 0, gl, goals, opt, MAX_LV - 1, []); if (!path) return false;
+  p.path = path.slice(1).map(q => q.lift != null ? q : [q[0] + .4 + Math.random() * .2, q[1] + .4 + Math.random() * .2]); p.z = 0;
+  return true;
+};
+if (typeof petMove === 'function') { const _pm = petMove; petMove = function (p, dt) {
+  if (p.ride) return;
+  if (p.path && p.path.length && p.path[0].lift != null) { petRide(p, p.path.shift()); return; }
+  const i = p.path ? p.path.findIndex(q => q.lift != null) : -1;
+  if (i < 0) return _pm.apply(this, arguments);
+  const rest = p.path.slice(i); p.path = p.path.slice(0, i); _pm.apply(this, arguments); p.path = p.path.concat(rest); p.anim = 'walk';
+}; }
+function petRide(p, m) {
+  const e = objById(m.o), from = p.lv | 0; if (!e) { p.path = null; return; }
+  if (OBJ[e.t].stair) stairRide(p, e, from, m.lift, 1.1);
+  else p.ride = { to: m.lift, from, o: m.o, until: G.t + .8 + .5 * Math.abs(m.lift - from) };
+}
+if (typeof tickPet === 'function') { const _tpt = tickPet; tickPet = function (p, dt) {
+  if (p.state !== 'here' || (p.lv | 0) >= levelsN()) { p.lv = 0; p.ride = null; p.rideZ = 0; }
+  if (p.ride) {
+    const r = p.ride;
+    if (r.stair) stairStep(p);
+    if (G.t < r.until) return;
+    p.lv = r.to; p.ride = null; p.rideZ = 0; if (r.stair) stairEnd(p, r);
+  }
+  const a = arguments, t = this; return withLv(p.lv | 0, () => _tpt.apply(t, a));
+}; }
 
 // ---- våningsväljare --------------------------------------------------------------------------------
 R.lv = 0;
@@ -217,7 +271,7 @@ function upperPass(c, V, keep) {
           if (keep.of) keep.of(c);
         }
         const list = [];
-        wallPrims(list);
+        wallPrims(list); railPrims(list, l);
         for (const o of G.objs) {
           const D = OBJ[o.t]; if (!D || D.draw === 'rug' || o.hidden) continue;
           const own = D.stair ? objLv(o) === l : onLv(o, l), below = !!D.stair && objLv(o) === l - 1;
@@ -225,6 +279,7 @@ function upperPass(c, V, keep) {
         }
         if (l === V && keep.ghost) list.push(...keep.ghost);
         for (const s of G.sims) simPrim(s, list);
+        if (typeof petPrims === 'function') petPrims(list);
         foodPrims(list);
         const sorted = sortPrims(list);
         for (const p of sorted) p.draw(c);
@@ -312,7 +367,37 @@ planCost = function () {
   return { cost, refund, net: cost - refund, n };
 };
 // golv uppe kräver golv på våningen under; väggar uppe kräver golv på minst ena sidan
-function floorSupported(x, y) { if (LV === 0) return true; const B = lvLot(LV - 1); return B.floor[y][x] >= 0; }
+// golv uppe bärs av golvet under, eller sticker ut högst en ruta från det (balkong)
+function floorSupported(x, y) {
+  if (LV === 0) return true;
+  const F = lvLot(LV - 1).floor, ok = (a, b) => b >= 0 && b < LOT_H && a >= 0 && a < W && F[b][a] >= 0;
+  return ok(x, y) || ok(x + 1, y) || ok(x - 1, y) || ok(x, y + 1) || ok(x, y - 1);
+}
+// räcken: kanter på en övervåning där golvet tar slut och det inte finns någon vägg (balkonger och terrasser)
+function railEdges(l) {
+  return withLv(l, () => {
+    const F = G.lot.floor, hole = stairHoles(l), out = [];
+    const has = (x, y) => x >= 0 && y >= 0 && x < W && y < LOT_H && F[y][x] >= 0;
+    const edge = (x, y, nx, ny) => !has(nx, ny) && !hole.has(ny * W + nx) && !edgeWall(x, y, nx, ny);
+    for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) {
+      if (!has(x, y) || hole.has(y * W + x)) continue;
+      if (edge(x, y, x, y - 1)) out.push(['h', x, y]); if (edge(x, y, x, y + 1)) out.push(['h', x, y + 1]);
+      if (edge(x, y, x - 1, y)) out.push(['v', x, y]); if (edge(x, y, x + 1, y)) out.push(['v', x + 1, y]);
+    }
+    return out;
+  });
+}
+const RAIL_H = 30;
+function railPrims(list, l) {
+  const col = '#f4f1ea', dark = '#5c5c66';
+  for (const [k, x, y] of railEdges(l)) {
+    const b = k === 'h' ? { x0: x, x1: x + 1, y0: y - .04, y1: y + .04 } : { x0: x - .04, x1: x + .04, y0: y, y1: y + 1 };
+    list.push({ ...b, z0: 0, z1: RAIL_H + 3, ref: { k: 'deco' }, draw: c => {
+      for (let i = 0; i <= 4; i++) { const a = i / 4, px = k === 'h' ? x + a : x, py = k === 'h' ? y : y + a; drawBox(c, px - .025, py - .025, 0, px + .025, py + .025, RAIL_H, i % 4 ? col : dark); }
+      drawBox(c, b.x0, b.y0, RAIL_H, b.x1, b.y1, RAIL_H + 3, dark);
+    } });
+  }
+}
 function upperWallOk(k, x, y) {
   if (LV === 0) return true;
   const F = G.lot.floor, a = k === 'h' ? [x, y - 1] : [x - 1, y], b = [x, y];
@@ -350,6 +435,11 @@ function lvRescue() {
     const x = Math.floor(s.x), y = Math.floor(s.y);
     const lift = transports().some(e => { const st = tStops(e); return st.includes(l) && st.length > 1; });
     if (l >= levelsN() || !lift || (!walkOnLv(l, x, y) && !(LVC[l] && LVC[l].OCC[y] && LVC[l].OCC[y][x] > 0))) { s.lv = 0; s.path = null; }
+  }
+  for (const p of G.pets || []) {
+    const l = p.lv | 0; if (!l || p.ride) continue;
+    const x = Math.floor(p.x), y = Math.floor(p.y), ok = transports().some(e => { const st = tStops(e); return st.includes(l) && st.length > 1; });
+    if (l >= levelsN() || !ok || (!walkOnLv(l, x, y) && !(LVC[l] && LVC[l].OCC[y] && LVC[l].OCC[y][x] > 0))) { p.lv = 0; p.path = null; p.act = null; }
   }
 }
 { const _mt = minuteTick; minuteTick = function () { _mt.apply(this, arguments); if (G && G.lot && G.lot.up && G.lot.up.length) lvRescue(); }; }

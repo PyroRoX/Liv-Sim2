@@ -151,10 +151,11 @@ function f3BuildLevel(L, lv) {
   const floor = new THREE.Mesh(fg, fm); floor.position.set(W / 2, lv ? .015 : 0, H / 2); L.add(floor);
   // tak över rummen (en enda geometri)
   const pos = [], ch = WALL_H / TZ;
-  for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (roomAt(x + .5, y + .5) > 0) pos.push(x, ch, y, x + 1, ch, y + 1, x + 1, ch, y, x, ch, y, x, ch, y + 1, x + 1, ch, y + 1);
+  const upHole = typeof stairHoles === 'function' && lv + 1 < levelsN() ? stairHoles(lv + 1) : null;   // inget tak där en trappa går upp
+  for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (roomAt(x + .5, y + .5) > 0 && !(upHole && upHole.has(y * W + x))) pos.push(x, ch, y, x + 1, ch, y + 1, x + 1, ch, y, x, ch, y, x, ch, y + 1, x + 1, ch, y + 1);
   if (pos.length) { const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.computeVertexNormals(); cg.userData.own = 1; const cm = new THREE.MeshLambertMaterial({ color: new THREE.Color('#fbf6ec').convertSRGBToLinear(), side: THREE.DoubleSide }); cm.userData.own = 1; L.add(new THREE.Mesh(cg, cm)); }
   // taklampa mitt i varje rum (sladd, skärm och glödlampa som lyser på kvällen)
-  const rooms = new Map(); for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { const r = roomAt(x + .5, y + .5); if (r > 0) { const e = rooms.get(r) || { n: 0, sx: 0, sy: 0, t: [] }; e.n++; e.sx += x + .5; e.sy += y + .5; e.t.push([x + .5, y + .5]); rooms.set(r, e); } }
+  const rooms = new Map(); for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { const r = roomAt(x + .5, y + .5); if (r > 0 && !(upHole && upHole.has(y * W + x))) { const e = rooms.get(r) || { n: 0, sx: 0, sy: 0, t: [] }; e.n++; e.sx += x + .5; e.sy += y + .5; e.t.push([x + .5, y + .5]); rooms.set(r, e); } }
   for (const [rid, e] of rooms) {
     if (e.n < 4) continue;
     const cx = e.sx / e.n, cy = e.sy / e.n, [lx, ly] = e.t.reduce((b, t) => Math.hypot(t[0] - cx, t[1] - cy) < Math.hypot(b[0] - cx, b[1] - cy) ? t : b, e.t[0]);
@@ -167,6 +168,12 @@ function f3BuildLevel(L, lv) {
     const bm = new THREE.MeshBasicMaterial({ color: 0xd8d2c4 }); bm.userData.own = 1;
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 8), bm); bulb.geometry.userData.own = 1; bulb.position.y = -.38; grp.add(bulb);
     F3.bulbs.push(bm);
+  }
+  // räcken på balkonger och terrasser
+  if (lv && typeof railEdges === 'function') for (const [k, x, y] of railEdges(lv)) {
+    const h = RAIL_H / TZ, top = new THREE.Mesh(k === 'h' ? f3Box(1, .04, .06) : f3Box(.06, .04, 1), f3Mat('#5c5c66'));
+    top.position.set(k === 'h' ? x + .5 : x, h, k === 'h' ? y : y + .5); L.add(top);
+    for (let i = 0; i <= 4; i++) { const pst = new THREE.Mesh(f3Box(.035, h, .035), f3Mat(i % 4 ? '#f4f1ea' : '#5c5c66')); pst.position.set(k === 'h' ? x + i / 4 : x, h / 2, k === 'h' ? y : y + i / 4); L.add(pst); }
   }
   // väggar
   const T = .06, ext = EXTERIOR[G.lot.ext % EXTERIOR.length], cream = '#f7f1e6';

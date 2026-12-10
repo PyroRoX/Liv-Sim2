@@ -43,9 +43,12 @@ Senast uppdaterad: 2026-12-10
 - Vägsökning, och dubbeltryck för att gå både inomhus och utomhus
 - **Våningar, hissar och trappor (`vaningar.js`, `world.js`):** huset kan ha upp till tre våningar (bottenvåning och två till).
   - **▲▼-knapparna** till höger byter våning. I Inreda skapar ▲ en ny våning ovanför den översta, och tomma våningar försvinner igen när man går tillbaka till Leva.
-  - **Bygga uppe:** golv på en övervåning måste ligga ovanpå golv på våningen under, och väggar byggs där det finns golv. Allt kostar som vanligt och godkänns innan det betalas.
+  - **Bygga uppe:** golv på en övervåning måste ligga ovanpå golv på våningen under, eller sticka ut högst en ruta från det (balkong). Väggar byggs där det finns golv.
+  - **Balkonger och terrasser:** golv uppe som ligger utomhus får automatiskt ett räcke där golvet tar slut, i 2D och 3D.
+  - **Husdjuren** går också i trappor och åker hiss. De följer med upp när de följer någon, och syns i trappan.
+  - **Natt:** rummen på övervåningen lyser upp på kvällen precis som nere. Allt kostar som vanligt och godkänns innan det betalas.
   - **Hissar** (ny flik 🛗 Våningar i Köpa) går genom alla våningar och stannar där det finns golv framför dörren. Hissrutan måste vara fri på varje våning.
-  - **Trappor** (Trappa Furu 900 kr, Trappa Ek & Stål 2 600 kr) är ett billigare alternativ till hissen. En trappa går upp en våning: den står på våningen under och toppen (bakre änden) måste landa på golv på våningen ovanför. Där trappan kommer upp blir det ett hål i golvet.
+  - **Trappor** (Trappa Furu 900 kr, Spiraltrappa Smide 1 900 kr, Trappa Ek & Stål 2 600 kr) är ett billigare alternativ till hissen. Spiraltrappan tar bara 2×2 rutor, och man går runt mittstolpen upp. En trappa går upp en våning: den står på våningen under och toppen (bakre änden) måste landa på golv på våningen ovanför. Där trappan kommer upp blir det ett hål i golvet.
   - Figurerna tar hiss eller trappa själva när det de ska göra finns på en annan våning, till exempel sängen uppe. De kan byta mellan trappor och hissar på vägen (upp till två våningar). I trappan går de steg för steg och syns hela vägen. Tryck på hissen eller trappan för att åka eller gå till en viss våning.
   - **Övervåningen ritas en våning upp:** bottenvåningen syns som vanligt under med låga väggar, och våningen man tittar på ritas ovanpå med golvbjälklag, väggar, möbler och figurer. Man trycker och bygger direkt på den upphöjda våningen, och kameran flyttas med när man byter våning så att huset står still.
   - När man väljer en figur visas våningen där figuren är, och vyn följer med när figuren åker hiss eller går i trappan.
@@ -68,7 +71,7 @@ Senast uppdaterad: 2026-12-10
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (221 totalt)
+## 5. Möbler (222 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
@@ -85,7 +88,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 | 🪧 Skyltar | 3 | skylt på stolpe, väggskylt och gatupratare. Tryck på skylten och välj "Skriv på skylten" för att ändra text och textfärg (`utomhus.js`) |
 | 🐾 Husdjur | 9 | (`pets.js`) |
 | 🏢 Företag | 41 | bensinpump, macktak, bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
-| 🛗 Våningar | 4 | hiss, glashiss och två trappor (`vaningar.js`) |
+| 🛗 Våningar | 5 | hiss, glashiss, två raka trappor och en spiraltrappa (`vaningar.js`) |
 | 🔧 Garage | 4 | cykel, förrådshylla, frysbox och basketkorg (`byggnader.js`) |
 
 ## 6. Staden
@@ -187,13 +190,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Husdjur i 3D** (`fp3pet.js`)
 - **Staden i 3D:** bilar, träd, gatlyktor och vägar, samt alla byggnader med fönster, rum, möbler, tak, skyltar och lampor som lyser på natten (`fp3world.js`)
 - **Inne på platserna i 3D:** när den valda figuren är på en plats i stan visar förstapersonsvyn platsen inifrån. Kameran går med figuren, och familjen och folket på platsen syns som 3D-figurer som sitter (på rätt höjd, även på barstolar), står, dansar och går runt. Taklamporna lyser på kvällen, och platsens meny ligger kvar bredvid (`inne3d.js`)
-- **Våningar i 3D:** alla våningar i huset byggs staplade på varandra, med golv, väggar, möbler och figurer på rätt höjd. Hissen syns på varje våning, trapporna går upp genom ett hål i golvet och figurerna går i dem.
+- **Våningar i 3D:** alla våningar i huset byggs staplade på varandra, med golv, väggar, möbler och figurer på rätt höjd. Hissen syns på varje våning, trapporna går upp genom ett hål i golvet och figurerna och husdjuren går i dem. Balkonger har räcken.
 
 ---
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Våningarna fullt ut: nattljus på övervåningen, husdjur i trappor och hissar, balkonger och terrasser med räcke, Spiraltrappa Smide, och trapphål utan tak i 3D.
 - **2026-12-10** – Cyklisterna ritade om: riktiga cyklar i färdriktningen och personer som sitter och trampar.
 - **2026-12-10** – Trappor och tak: två trappor som figurerna går i själva, övervåningen ritas en våning upp över bottenvåningen, och väggläget 🏘️ Tak på som visar familjens hus stängt med tak.
 - **2026-12-10** – Våningar och hissar: bygg upp till tre våningar, hissar som figurerna åker själva, ▲▼ för att byta våning, våningarna i 3D och i sparade hus, och Villa Höjden i två våningar.

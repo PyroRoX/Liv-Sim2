@@ -132,7 +132,7 @@ function tickPet(p, dt) {
   if (a.k === 'follow') {
     const s = simById(a.who);
     if (!s || !present(s) || G.t > a.until) { p.act = null; return; }
-    const d = Math.hypot(s.x - p.x, s.y - p.y);
+    const d = Math.hypot(s.x - p.x, s.y - p.y) + (typeof simLv === 'function' && simLv(s) !== (p.lv | 0) ? 99 : 0);
     if (d > 1.6 && (!p.path || !p.path.length || (a.re = (a.re || 0) + dt) > 2)) { a.re = 0; const tx = Math.floor(s.x), ty = Math.floor(s.y); petGo(p, [[tx, ty], [tx + 1, ty], [tx - 1, ty], [tx, ty + 1], [tx, ty - 1]]); }
     if (d <= 1.2) { p.path = null; p.anim = 'sit'; p.dir = [s.x - p.x, s.y - p.y]; } else petMove(p, dt);
     return;
@@ -305,7 +305,7 @@ function petItAllowed(s, id, p) {
   return true;
 }
 A.pet = (p, id) => ({ k: 'pet', pet: p.id, it: id, n: PET_IT[id].n + ' (' + p.name + ')', e: PET_IT[id].e });
-function petAround(p) { const tx = Math.floor(p.x), ty = Math.floor(p.y), g = []; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) g.push([tx + dx, ty + dy]); return g; }
+function petAround(p) { const tx = Math.floor(p.x), ty = Math.floor(p.y), g = []; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const t = [tx + dx, ty + dy]; t.lv = p.lv | 0; g.push(t); } return g; }
 function petPhases(s, a) {
   const p = petById(a.pet); if (!p || p.state !== 'here') return null;
   const I = PET_IT[a.it]; if (!petItAllowed(s, a.it, p)) return null;
@@ -353,8 +353,10 @@ function bowlScore(s, o) { // poäng för att fylla matskålen
 // ---- utseende -------------------------------------------------------------------------------------
 function petPrims(list) {
   for (const p of G.pets || []) {
-    if (p.state !== 'here' || (p.lv | 0) !== LV) continue;
-    const S = PET_STAGES[p.stage].s * (p.size || 1) * (p.kind === 'katt' ? .95 : 1.12), z0 = p.z || 0, r = .2;
+    if (p.state !== 'here') continue;
+    // i trappan syns djuret även från våningen under; i hissen inte alls
+    const st = p.ride && p.ride.stair, dl = (p.lv | 0) - LV; if ((p.ride && !st) || (dl && !(st && dl === 1))) continue;
+    const S = PET_STAGES[p.stage].s * (p.size || 1) * (p.kind === 'katt' ? .95 : 1.12), z0 = (p.z || 0) + (st ? (p.rideZ || 0) + dl * WALL_H : 0), r = .2;
     const [sx, sy] = iso(p.x, p.y, z0);
     list.push({ x0: p.x - r, x1: p.x + r, y0: p.y - r, y1: p.y + r, z0, z1: z0 + 30 * S, pet: p, ref: { k: 'pet', id: p.id },
       sb: [sx - 26 * S, sy - 40 * S, sx + 26 * S, sy + 6], draw: c => drawPet(c, p, sx, sy, S) });
@@ -433,7 +435,8 @@ function drawPet(c, p, x, y, S, still) {
 function petOverlay(c) {
   const z = R.cam.z;
   for (const p of G.pets || []) {
-    if (p.state !== 'here' || (p.lv | 0) !== LV) continue;
+    if (p.state !== 'here' || p.ride || (R.lvShow ? (p.lv | 0) > R.lvShow : (p.lv | 0) !== LV)) continue;
+    ZOFF = R.lvShow ? (p.lv | 0) * WALL_H : 0;
     const S = PET_STAGES[p.stage].s * (p.size || 1);
     const [sx, sy] = worldToScreen(p.x, p.y, (p.z || 0) + 34 * S);
     if (p.bub && performance.now() < p.bub.real) {
@@ -449,6 +452,7 @@ function petOverlay(c) {
     }
     if (R.hover === 'p' + p.id && UI.mode === 'live') tag(c, p.name, sx, sy - 6 * z);
   }
+  ZOFF = 0;
 }
 function petPortrait(p, size = 50) {
   const cv = document.createElement('canvas'), d = 2; cv.width = cv.height = size * d; cv.style.width = cv.style.height = size + 'px';
