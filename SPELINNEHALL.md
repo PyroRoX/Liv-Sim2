@@ -25,7 +25,7 @@ Senast uppdaterad: 2026-12-10
 - **Färdigheter (6):** matlagning, fitness, logik, kreativitet, charm och musik
 - **Livsdrömmar (6):** stor familj, förmögenhet, toppkarriär, mästare, populär och konstnärssjäl
 - **Livsmål:** fyra steg med tre delmål var för tonåringar och vuxna. De styr också den fria viljan (`livsmal.js`).
-- **Fri vilja och handlingar:** cirka 85 handlingar, relationer, romantik och att skaffa barn (`sim.js`)
+- **Fri vilja och handlingar:** cirka 86 handlingar (bland annat att kasta basket), relationer, romantik och att skaffa barn (`sim.js`)
 - Figurerna sitter på riktigt på stolar, soffor och toalett, och pratar inte med den som sover
 - Inga kläder i duschen och badet, och byxorna åker ner till knäna på toa
 
@@ -47,7 +47,7 @@ Senast uppdaterad: 2026-12-10
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (190 totalt)
+## 5. Möbler (194 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
@@ -62,6 +62,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 | 🌳 Utomhus | 19 | |
 | 🐾 Husdjur | 9 | (`pets.js`) |
 | 🏢 Företag | 39 | bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
+| 🔧 Garage | 4 | cykel, förrådshylla, frysbox och basketkorg (`byggnader.js`) |
 
 ## 6. Staden
 - **Kvarter** med breda gator i två körfält, trottoarer, övergångsställen och gatlyktor (`city.js`)
@@ -76,8 +77,10 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ### Gemensamt byggnadssystem (`byggnader.js`)
 - Alla hus och företag beskrivs som data (rum, väggar, dörrar, möbler och skylt) och ritas av samma motor i 2D och 3D
 - **Ny byggnad = en ny layout i `BLD_LAYOUTS`.** Väggar, fönster, tak och möbler kommer automatiskt.
-- Ombyggt: alla grannhus, klubben, kaféet, gymmet, biblioteket, skolan (2 våningar), polisen, sjukhuset, taxistationen med verkstad och butikerna
-- Inte med än: garagen och den lilla scenen som öppnas vid besök på en plats (`venueDraw`)
+- Ombyggt: alla grannhus och deras garage, klubben, kaféet, gymmet, biblioteket, skolan (2 våningar), polisen, sjukhuset, taxistationen med verkstad och butikerna
+- **Garage:** varje grannhus har ett eget garage med garageport (i 2D och 3D), fönster, betonggolv, arbetsbänk, förrådshylla, däck och en cykel eller frysbox. Familjer som gillar basket har en basketkorg på uppfarten. Porten vetter alltid mot uppfarten och planlösningen speglas automatiskt.
+- Dörrtyper: vanlig dörr, glasdörr och garageport (`port: 1`)
+- Inte med än: den lilla scenen som öppnas vid besök på en plats (`venueDraw`)
 
 ## 7. Trafik och fordon
 - **Trafikmotor** med egen fart per fordon, avstånd, köer, trafikljus, vänstersvängar och fotgängare vid övergångsställen (`trafik.js`)
@@ -135,6 +138,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Garagen ingår i byggnadssystemet, med garageport i 2D och 3D. Ny möbelkategori Garage (4 möbler) och ny handling: kasta basket.
 - **2026-12-10** – Den här listan skapades.
 - **2026-12-10** – Gemensamt byggnadssystem för alla hus och företag i 2D och 3D. Ny möbelkategori Företag (39 möbler).
 - Grannhusen i 3D med fönster, rum och möbler

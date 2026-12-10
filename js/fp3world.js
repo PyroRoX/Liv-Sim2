@@ -262,6 +262,12 @@ function f3WBuilding(B) {
         const Bx = (b0, b1, cc0, cc1, zz0, zz1, col) => wl.ax === 'x' ? so.box(b0, cc0, zz0, b1, cc1, zz1, col) : so.box(cc0, b0, zz0, cc1, b1, zz1, col);
         const P = (b0, b1, cc, zz0, zz1) => wl.ax === 'x' ? gl.face([[b0, cc, zz0], [b1, cc, zz0], [b1, cc, zz1], [b0, cc, zz1]], [0, out, 0], '#ffffff') : gl.face([[cc, b0, zz0], [cc, b1, zz0], [cc, b1, zz1], [cc, b0, zz1]], [out, 0, 0], '#ffffff');
         const fr = .035, mm = (a0 + a1) / 2;
+        if (kind === 'port') {
+          Bx(a0, a1, c - .02, c + .02, z0, z1, '#e8e4dc');
+          for (let z = z0 + 6; z < z1; z += 6) Bx(a0 + .02, a1 - .02, c + out * .02, c + out * .035, z - .4, z + .4, '#b9b2a6');
+          Bx(a0 - .05, a1 + .05, c - fr, c + fr, z1, z1 + 2, white); Bx(a0 - .05, a0, c - fr, c + fr, z0, z1, white); Bx(a1, a1 + .05, c - fr, c + fr, z0, z1, white);
+          continue;
+        }
         if (kind === 'door') {
           const lc = S ? ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][S.seed % 5] : '#c98d5a';
           Bx(a0, a1, c - .02, c + .02, z0, z1 - 1, a1 - a0 > 2 ? '#c9ced6' : lc);

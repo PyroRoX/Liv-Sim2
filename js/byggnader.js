@@ -231,6 +231,55 @@ Object.assign(OBJ, {
   dackstapel: { n: 'Däckstapel', cat: 'foretag', pr: 200, w: 1, d: 1, b: 0, draw: 'tires', cols: ['#2a2a33'], d2: 'Fyra däck på hög.' }
 });
 
+// ---- garagemöbler (kategori "Garage") ---------------------------------------------------------------
+CAT.push(['garage', 'Garage', '🔧']);
+// en ring av små lådor: hjul och korgar blir riktiga i både 2D och 3D
+function bldRing(B, uc, vc, zc, r, col, n, vert) {
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, cu = uc + Math.cos(a) * r;
+    if (vert) B.box(cu - .025, vc - .025, zc + Math.sin(a) * r * 45 - 1.2, .05, .05, 2.4, col, [], { noStroke: 1 });
+    else B.box(cu - .025, vc + Math.sin(a) * r - .025, zc, .05, .05, 1.4, col, [], { noStroke: 1 });
+  }
+}
+Object.assign(DRAW, {
+  bike(B, o, D, col) {
+    const v = .47, K = '#2a2a33';
+    bldRing(B, .25, v, 9, .19, K, 26, 1); bldRing(B, .77, v, 9, .19, K, 26, 1);
+    B.box(.23, v - .02, 8, .06, .06, 2, '#9aa3b0'); B.box(.75, v - .02, 8, .06, .06, 2, '#9aa3b0');
+    B.box(.25, v - .02, 9, .2, .04, 2, col); B.box(.4, v - .02, 9, .05, .04, 17, col);
+    B.box(.4, v - .025, 24, .34, .05, 3, col); B.box(.45, v - .02, 11, .27, .04, 2.5, col, [], { top: col });
+    B.box(.72, v - .02, 9, .05, .04, 22, col); B.box(.7, v - .2, 30, .06, .4, 2, K);
+    B.box(.33, v - .05, 27, .16, .1, 2.5, K); B.box(.5, v - .02, 0, .03, .03, 9, '#9aa3b0');
+  },
+  storeshelf(B, o, D, col) {
+    for (const [u, v] of [[.05, .1], [1.9, .1], [.05, .82], [1.9, .82]]) B.box(u, v, 0, .05, .05, 62, col);
+    for (const z of [4, 24, 44]) B.box(.05, .1, z, 1.9, .77, 2, shade(col, -.1));
+    const BX = ['#c98d5a', '#b5734a', '#e0b25a', '#5fbf6f', '#3fa7d6', '#d8cfc0'];
+    [4, 24, 44].forEach((z, row) => { let u = .12; for (let i = 0; i < 4 && u < 1.8; i++) { const w = .3 + hash(o.id + row, i) * .25, h = 9 + hash(i, row + 3) * 8; B.box(u, .2, z + 2, Math.min(w, 1.88 - u), .55, h, BX[(row * 3 + i + (o.id & 3)) % BX.length]); u += w + .06; } });
+  },
+  chestfreezer(B, o, D, col) {
+    B.box(.08, .15, 0, 1.84, .72, 3, '#3b3b48');
+    B.box(.08, .15, 3, 1.84, .72, 27, col, [B.rect('front', .3, .87, .5, .87, 22, 25, '#5fbf6f', { s: 0 })], { top: shade(col, .04) });
+    B.box(.7, .84, 26, .6, .06, 2, '#9aa3b0');
+  },
+  hoop(B, o, D, col) {
+    B.box(.45, .08, 0, .1, .1, 82, '#3b3b48'); B.box(.47, .14, 70, .06, .2, 2, '#3b3b48');
+    B.box(.1, .3, 64, .8, .05, 28, '#f4f1ea', [B.rect('front', .35, .35, .65, .35, 70, 82, '#f4f1ea', { s: col, lw: 2 })]);
+    bldRing(B, .5, .53, 68, .16, col, 18, 0);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; B.box(.5 + Math.cos(a) * .12 - .01, .53 + Math.sin(a) * .12 - .01, 58, .02, .02, 10, '#f4f1ea', [], { noStroke: 1 }); }
+    B.ball(.7, .85, 0, .1, '#f2a541');
+  }
+});
+Object.assign(OBJ, {
+  cykel: { n: 'Cykel Trampa', cat: 'garage', pr: 900, w: 1, d: 1, b: 1, draw: 'bike', cols: ['#e2553f', '#3fa7d6', '#5fbf6f', '#f6d04d', '#3b3b48'], d2: 'En pigg cykel med pakethållare.' },
+  forradshylla: { n: 'Förrådshylla Lagret', cat: 'garage', pr: 350, w: 2, d: 1, b: 0, draw: 'storeshelf', cols: ['#9aa3b0', '#3b3b48', '#f4f1ea'], d2: 'Metallhylla full med kartonger.' },
+  frysbox: { n: 'Frysbox Polar', cat: 'garage', pr: 750, w: 2, d: 1, b: 0, draw: 'chestfreezer', cols: ['#f4f1ea', '#cfd6e0'], el: 1, surf: 30, use: STAND_FRONT, it: ['snack'], d2: 'Plats för glass och mammas köttbullar.' },
+  basketkorg: { n: 'Basketkorg Swish', cat: 'garage', pr: 450, w: 1, d: 1, b: 1, draw: 'hoop', cols: ['#e2553f', '#f2a541', '#3fa7d6'], use: [{ a: [.5, 1.6], p: [.5, 1.5], f: [0, -1], pose: 'stand' }], it: ['kasta_basket'], d2: 'Korg på stolpe. Perfekt på uppfarten.' }
+});
+Object.assign(IT, {
+  kasta_basket: { n: 'Kasta basket', e: '🏀', eff: { noje: .9, energi: -.1, hygien: -.06 }, skill: 'fitness', sk: .6, dur: 30, auto: 1, anim: 'jump', minStage: 'barn', traits: [['aktiv', 2], ['lat', .5]] }
+});
+
 // ============================================================================================
 // 2. Byggnaderna som data
 // ============================================================================================
@@ -253,7 +302,7 @@ function bldWalls(B) {
   const sides = { n: ['x', y, x, x + w, w], s: ['x', y + d, x, x + w, w], w: ['y', x, y, y + d, d], e: ['y', x + w, y, y + d, d] };
   for (const [side, [ax, c, a0, a1, L]] of Object.entries(sides)) {
     const holes = [], drs = B.doors.filter(q => q.side === side), js = joints(side);
-    for (const q of drs) holes.push([a0 + q.at - q.hw, a0 + q.at + q.hw, 0, q.glass ? 66 : 62, q.glass ? 'glass' : 'door']);
+    for (const q of drs) holes.push([a0 + q.at - q.hw, a0 + q.at + q.hw, 0, q.port ? (q.z1 || 46) : q.glass ? 66 : 62, q.port ? 'port' : q.glass ? 'glass' : 'door']);
     if (!(B.noWin || []).includes(side)) for (let fl = 0; fl < B.floors; fl++) {
       const n = Math.max(1, Math.floor((L - .6) / win.step)), off = (L - (n - 1) * win.step - win.w) / 2;
       for (let i = 0; i < n; i++) {
@@ -372,11 +421,22 @@ function bldHome(h) {
     doors: [{ side: 's', at: q.door - x, hw: f > 0 ? .4 : 1.05, glass: f < 0 }], win: { w: .9, step: 1.55, z0: 26, z1: 60 }, objs: o1, objs2: o2,
     lit: () => !(typeof glow === 'function' && glow()) || (typeof famLit === 'function' ? famLit(seed) : true) });
 }
+// grannarnas garage: egen liten byggnad bredvid huset, porten mot uppfarten
+function bldGarage(h) {
+  const q = homeGeo(h), { S, f, gx: x, gy: y, gw: w, gd: d } = q, seed = S.seed + 7919;
+  const port = f > 0 ? 's' : 'n', o = [['arbetsbank', .15, .15], ['forradshylla', .15, 1.3, 1], S.seed % 2 ? ['cykel', w - 1.15, 1.4, 3] : ['frysbox', w - 1.1, 1.3, 3], ['dackstapel', w - 1.03, .15]];
+  // porten mot norr: spegla planlösningen
+  const objs = f > 0 ? o : o.map(([t, u, v, r = 0]) => { const D = OBJ[t], fd = r % 2 ? D.w : D.d; return [t, u, d - v - fd, r % 2 ? r : (r + 2) % 4]; });
+  if (S.hoop) objs.push(f > 0 ? ['basketkorg', w - 1.05, d + .05, 0] : ['basketkorg', w - 1.05, -1.05, 2]);
+  return bldMake({ id: 'garage:' + h.sur, ref: { k: 'place', id: 'hus:' + h.sur }, x, y, w, d, H: 74, ext: shade(S.wall, -.06), paint: '#e8e4dc', floor: '#a3a3ad', seed,
+    roof: ['flat', roofCol(shade(S.roof, -.05))], doors: [{ side: port, at: w / 2, hw: 1.25, port: 1, z1: 54 }], noWin: [port], win: { w: .8, step: 1.6, z0: 28, z1: 52 }, objs,
+    lit: () => !(typeof glow === 'function' && glow()) || (typeof famLit === 'function' ? famLit(S.seed + 70) : true) });
+}
 // alla byggnader i stan just nu
 function bldAll() {
   if (BLD.list && BLD.key === cityC.key + '|' + BLD.shopSig) return BLD.list;
   const L = [];
-  try { for (const h of households()) L.push(bldHome(h)); } catch (e) { console.warn('bldHome', e); }
+  try { for (const h of households()) { L.push(bldHome(h)); L.push(bldGarage(h)); } } catch (e) { console.warn('bldHome', e); }
   for (const k in BLD_LAYOUTS) { try { const B = BLD_LAYOUTS[k](); B.id = B.id || k; B.ref = { k: 'place', id: k === 'verkstad' ? 'taxi' : k }; L.push(B); } catch (e) { console.warn('bld', k, e); } }
   if (typeof SHOP_UNITS !== 'undefined') SHOP_UNITS.forEach((_, i) => { try { L.push(bldShop(i)); } catch (e) { } });
   for (const B of L) { B.ref = B.ref || { k: 'place', id: B.id }; B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); }
@@ -389,7 +449,7 @@ const BLD = { list: null, key: '', shopSig: '', ver: 0 };
 // 3. Ritning i 2D – som familjens eget hus (uppskuret)
 // ============================================================================================
 function bldPrims(B, list0) {
-  const T = .06, ref = B.ref, H = WALL_H, list = { push: (...a) => { for (const p of a) { p.bld = 1; list0.push(p); } } };
+  const T = .06, ref = B.ref, H = B.H || WALL_H, list = { push: (...a) => { for (const p of a) { p.bld = 1; list0.push(p); } } };
   for (const wl of bldWalls(B)) {
     if (wl.fl) continue;                                   // bara bottenvåningen syns uppskuren
     const full = wl.side === 'n' || wl.side === 'w', h = full ? H : WALL_CUT;
@@ -420,8 +480,12 @@ function bldPrims(B, list0) {
     // dörrar i höga väggar: ett dörrblad; i låga väggar syns bara öppningen
     if (full) for (const [g0, g1, , z1, kind] of gaps) {
       const box = wl.ax === 'x' ? { x0: g0, x1: g1, y0: wl.c - .03, y1: wl.c + .03 } : { x0: wl.c - .03, x1: wl.c + .03, y0: g0, y1: g1 };
-      list.push({ ...box, z0: 0, z1, ref, draw: c => drawBox(c, box.x0, box.y0, 0, box.x1, box.y1, Math.min(z1, 62), kind === 'glass' ? '#bfe0ff' : '#c98d5a', { alpha: kind === 'glass' ? .6 : 1 }) });
-      if (H > 62) list.push({ ...(wl.ax === 'x' ? { x0: g0, x1: g1, y0: wl.c - T, y1: wl.c + T } : { x0: wl.c - T, x1: wl.c + T, y0: g0, y1: g1 }), z0: 62, z1: H, ref, draw: c => { const b2 = wl.ax === 'x' ? [g0, wl.c - T, g1, wl.c + T] : [wl.c - T, g0, wl.c + T, g1]; drawBox(c, b2[0], b2[1], 62, b2[2], b2[3], H, colAt((g0 + g1) / 2), { top: '#f7f1e6' }); } });
+      const zt = kind === 'port' ? z1 : Math.min(z1, 62);
+      list.push({ ...box, z0: 0, z1: zt, ref, draw: c => {
+        drawBox(c, box.x0, box.y0, 0, box.x1, box.y1, zt, kind === 'glass' ? '#bfe0ff' : kind === 'port' ? '#e8e4dc' : '#c98d5a', { alpha: kind === 'glass' ? .6 : 1 });
+        if (kind === 'port') { c.strokeStyle = '#b9b2a6'; c.lineWidth = 1; c.beginPath(); for (let z = 6; z < zt; z += 6) { const a = wl.ax === 'x' ? iso(g0, wl.c + .03, z) : iso(wl.c + .03, g0, z), b = wl.ax === 'x' ? iso(g1, wl.c + .03, z) : iso(wl.c + .03, g1, z); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } c.stroke(); }
+      } });
+      if (H > zt) list.push({ ...(wl.ax === 'x' ? { x0: g0, x1: g1, y0: wl.c - T, y1: wl.c + T } : { x0: wl.c - T, x1: wl.c + T, y0: g0, y1: g1 }), z0: zt, z1: H, ref, draw: c => { const b2 = wl.ax === 'x' ? [g0, wl.c - T, g1, wl.c + T] : [wl.c - T, g0, wl.c + T, g1]; drawBox(c, b2[0], b2[1], zt, b2[2], b2[3], H, colAt((g0 + g1) / 2), { top: '#f7f1e6' }); } });
     }
   }
   // möblerna
