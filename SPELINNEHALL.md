@@ -58,7 +58,7 @@ Senast uppdaterad: 2026-12-10
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (215 totalt)
+## 5. Möbler (217 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
@@ -74,7 +74,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 | 🌲 Natur | 13 | lövträd, gran, björk, stor ek, buske, blomrabatt, häck, sten, stenblock, stubbe, damm, ormbunke och vass (`utomhus.js`) |
 | 🪧 Skyltar | 3 | skylt på stolpe, väggskylt och gatupratare. Tryck på skylten och välj "Skriv på skylten" för att ändra text och textfärg (`utomhus.js`) |
 | 🐾 Husdjur | 9 | (`pets.js`) |
-| 🏢 Företag | 39 | bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
+| 🏢 Företag | 41 | bensinpump, macktak, bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
 | 🔧 Garage | 4 | cykel, förrådshylla, frysbox och basketkorg (`byggnader.js`) |
 
 ## 6. Staden
@@ -92,6 +92,15 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **I 3D:** samma sak syns i förstapersonsvyn (se avsnitt 15).
   - **Sitthöjd per möbel:** höga möbler som barstolen har en egen sitthöjd, så figuren sitter uppe på sitsen (både hemma och i stan).
   - **Kameran följer** figuren tills man själv drar i kartan.
+- **Nya företag norr om stan (`nyaforetag.js`):**
+  - **Restaurang Gaffeln** (öppen 11–23): middag på kvällen, lunch, efterrätt och vinbar (för vuxna)
+  - **Salong Saxen** (öppen 9–18): klippning, hårfärg (byter hårfärg), naglar och läsa tidningar
+  - **Macken** (öppen dygnet runt): tanka, korv, kaffe, godis och varuautomat. Bensinpumparna och taket står ute på gården.
+  - Alla tre lyser på natten och syns inne i 2D och 3D
+- **Bygga i stan (`stadsbygge.js`):** tryck på en tom tomt (TILL SALU) och välj "Bygga här…", eller tryck 🏗️ Bygga i stan. Välj ett hus att flytta till, ett sparat hus eller en sparad mall. Tomten kostar 3000 kr plus huset.
+  - Huset vänds automatiskt mot gatan
+  - Det egna bygget blir en plats i stan med TV, laga mat, toa, vila, bjuda hem vänner och strosa runt. Det är privat: inga främlingar går in.
+  - "Riv bygget" i platsens meny ger tillbaka 40 % av priset
 - **Rykte i stan och stadens historia** (`spar.js`)
 
 ### Gemensamt byggnadssystem (`byggnader.js`)
@@ -101,6 +110,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Ombyggt: alla grannhus och deras garage, klubben, kaféet, gymmet, biblioteket, skolan (2 våningar), polisen, sjukhuset, taxistationen med verkstad och butikerna
 - **Garage:** varje grannhus har ett eget garage med garageport (i 2D och 3D), fönster, betonggolv, arbetsbänk, förrådshylla, däck och en cykel eller frysbox. Familjer som gillar basket har en basketkorg på uppfarten. Porten vetter alltid mot uppfarten och planlösningen speglas automatiskt.
 - Dörrtyper: vanlig dörr, glasdörr och garageport (`port: 1`)
+- **Hus som inte är rektanglar:** en layout kan ha `cuts: [[u0, v0, u1, v1]]`, som skär bort hörn så att huset blir L-format eller liknande. Väggar, fönster, golv, grund och tak (ett tak per del) följer formen i 2D och 3D. Dörrar och fönster kan sättas på en inre vägg med `c`.
 - **Utomhus i byggsystemet (`utomhus.js`):** en layout kan ha `yard` (föremål ute som alltid syns, till exempel träd, bänkar och skyltar), `ground` (markytor: grus, sand, plattor, trall, asfalt, parkering, gräsmatta) och `walls: false` (ett område utan hus).
   - Stadsparken och Torget är nu områden i byggsystemet, byggda av vanliga föremål ur katalogen, och syns likadant i 2D och 3D
   - Gatuträd, gatlyktor och skogen runt stan är området `natur`, med samma träd och lyktor som i Natur-menyn
@@ -108,6 +118,9 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Familjens hus i samma system (`hemhus.js`):** familjens hus kan göras om till en layout (`bldFromLot`) och en layout kan byggas som familjens hus (`lotFromBld`). Väggar, dörrar, fönster, golv, väggfärger och möbler följer med, och huset blir exakt likadant tillbaka.
   - Explicita fönster i en layout: `wins: [{ side, at }]`
   - **Radhuset** är det första huset att flytta till som är skrivet som en layout (med möbler)
+  - **Villa Solgläntan:** stor villa på 16×9 med tre sovrum, ett plan (familjens tomt har inget övre plan ännu)
+  - **Vinkelhuset:** L-format hus med bakdörr i vinkeln
+  - Ett L-format hus kan sparas och byggas tillbaka med formen kvar
   - **🏠 Spara hela huset** (i Köpa, bredvid "Spara ett område som mall") sparar ditt hus. Det finns sedan att flytta till under 🚚 Flytta, i alla dina spel. "📋 Kod" kopierar huset som en layout till `BLD_LAYOUTS`, så att det kan bli ett grannhus eller ett företag.
 
 ## 7. Trafik och fordon
@@ -167,6 +180,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Staden byggs ut: Restaurang Gaffeln, Salong Saxen och Macken, nya hus att flytta till (Villa Solgläntan och L-formade Vinkelhuset), bygga egna hus på tomma tomter och stöd för hus som inte är rektanglar.
 - **2026-12-10** – Inne på platserna i stan i 3D: förstapersonsvyn följer med in i byggnaderna och visar familjen och folket där som 3D-figurer.
 - **2026-12-10** – Småfixar inne i byggnaderna: figurer sitter på rätt höjd på barstolar, och folket på platserna går runt och byter plats.
 - **2026-12-10** – Inne i stadens byggnader: tryck på möblerna för att göra saker, vägsökning runt möbler och väggar och en kamera som följer med.

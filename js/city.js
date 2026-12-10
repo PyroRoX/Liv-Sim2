@@ -31,7 +31,7 @@ function city() { if (!G.city) G.city = { homes: {}, where: {}, visits: {} }; re
 // ---- grannhushåll ------------------------------------------------------------------------------
 // tomter som inte kan säljas: butiksgatan och tomten där det byggs
 const SHOP_SLOT = 8;
-const slotLocked = i => i === SHOP_SLOT || !!(G.city && G.city.build && G.city.build.slot === i);
+const slotLocked = i => i === SHOP_SLOT || !!(G.city && G.city.build && G.city.build.slot === i) || !!(G.city && G.city.own && G.city.own[i]);   // own = det familjen byggt (stadsbygge.js)
 function households() {
   const fams = {};
   for (const n of G.npcs) { if (!n.sur) continue; (fams[n.sur] = fams[n.sur] || []).push(n); }
@@ -638,7 +638,7 @@ Object.assign(MOODLETS, {
   stangt: { n: 'Kom till en stängd dörr', v: -4, emo: 'arg', dur: 120 }
 });
 
-const placeKey = p => (p && p.startsWith('hus:') ? 'hus' : p);
+const placeKey = p => (p && p.startsWith('hus:') ? 'hus' : p && p.startsWith('eget:') ? 'eget' : p);
 const placeName = (p) => p && p.startsWith('hus:') ? `familjen ${p.slice(4)}` : PLACES[p] ? PLACES[p].n : 'stan';
 const placeIcon = p => p && p.startsWith('hus:') ? '🏡' : PLACES[p] ? PLACES[p].e : '🏙️';
 function canGo(s, p) {

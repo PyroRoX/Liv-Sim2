@@ -249,14 +249,17 @@ function f3WYard(B, grp) {
 function f3WBuilding(B) {
   if (B.walls === false) { const g = new THREE.Group(); f3WYard(B, g); return g; }
   const grp = new THREE.Group(), so = f3WSolid(), gl = f3WSolid(), H = B.H, top = H * B.floors, white = '#f4f1ea', T = .14;
-  const roomAt = (u, v) => bldRoom(B, u, v);
+  const roomAt = (u, v) => bldRoom(B, u, v), pcs = bldShape(B).pieces;
   // golv och tak i varje rum på varje våning
   for (let fl = 0; fl < B.floors; fl++) {
     B.rooms.forEach((r, i) => { const zf = fl * H + .3 + i * .06; so.face([[B.x + r.u0, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v0, zf], [B.x + r.u0, B.y + r.v0, zf]], [0, 0, 1], r.floor); });
-    if (fl > 0) so.box(B.x + T, B.y + T, fl * H - 3, B.x + B.w - T, B.y + B.d - T, fl * H, (nx, ny, nz) => nz < 0 ? '#fbf6ec' : B.rooms[0].floor);
+    if (fl > 0) for (const pc of pcs) so.box(B.x + pc.u0 + T, B.y + pc.v0 + T, fl * H - 3, B.x + pc.u1 - T, B.y + pc.v1 - T, fl * H, (nx, ny, nz) => nz < 0 ? '#fbf6ec' : B.rooms[0].floor);
   }
-  so.face([[B.x, B.y, top], [B.x + B.w, B.y, top], [B.x + B.w, B.y + B.d, top], [B.x, B.y + B.d, top]], [0, 0, -1], '#fbf6ec');
-  so.box(B.x - .06, B.y - .06, -2, B.x + B.w + .06, B.y + B.d + .06, .25, '#b9b2a6');
+  for (const pc of pcs) {     // innertak och grund för varje del av huset
+    const X0 = B.x + pc.u0, Y0 = B.y + pc.v0, X1 = B.x + pc.u1, Y1 = B.y + pc.v1;
+    so.face([[X0, Y0, top], [X1, Y0, top], [X1, Y1, top], [X0, Y1, top]], [0, 0, -1], '#fbf6ec');
+    so.box(X0 - .06, Y0 - .06, -2, X1 + .06, Y1 + .06, .25, '#b9b2a6');
+  }
   // väggar, delade där rummen byter färg
   const splitRun = (wl, fn) => {
     const cuts = new Set([wl.a0, wl.a1]);
@@ -308,10 +311,11 @@ function f3WBuilding(B) {
       });
     }
   }
-  for (let fl = 1; fl < B.floors; fl++) so.box(B.x - .03, B.y - .03, fl * H - 2, B.x + B.w + .03, B.y + B.d + .03, fl * H + 2, shade(B.ext, -.22));
-  so.box(B.x - .04, B.y - .04, top - 3, B.x + B.w + .04, B.y + B.d + .04, top, white);
+  for (let fl = 1; fl < B.floors; fl++) for (const pc of pcs) so.box(B.x + pc.u0 - .03, B.y + pc.v0 - .03, fl * H - 2, B.x + pc.u1 + .03, B.y + pc.v1 + .03, fl * H + 2, shade(B.ext, -.22));
+  for (const pc of pcs) so.box(B.x + pc.u0 - .04, B.y + pc.v0 - .04, top - 3, B.x + pc.u1 + .04, B.y + pc.v1 + .04, top, white);
   // tak och skorsten
-  if (B.roof) { f3WRoof(so, B.x, B.y, B.w, B.d, top, B.roof[0], B.roof[1]); if (S && B.roof[0] !== 'flat') so.box(B.x + B.w * .72, B.y + B.d * .2, top, B.x + B.w * .72 + .6, B.y + B.d * .2 + .6, top + 62, (nx, ny, nz) => nz > 0 ? '#3b3b48' : '#9a5a45'); }
+  if (B.roof && pcs.length > 1) for (const pc of pcs) f3WRoof(so, B.x + pc.u0, B.y + pc.v0, pc.u1 - pc.u0, pc.v1 - pc.v0, top, B.roof[0], B.roof[1]);
+  else if (B.roof) { f3WRoof(so, B.x, B.y, B.w, B.d, top, B.roof[0], B.roof[1]); if (S && B.roof[0] !== 'flat') so.box(B.x + B.w * .72, B.y + B.d * .2, top, B.x + B.w * .72 + .6, B.y + B.d * .2 + .6, top + 62, (nx, ny, nz) => nz > 0 ? '#3b3b48' : '#9a5a45'); }
   // tak över ytterdörren på villorna
   const dr = B.doors.find(q => q.side === 's');
   if (S && dr && !dr.glass) { const dx = B.x + dr.at, yd = B.y + B.d; so.box(dx - .9, yd, 0, dx + .9, yd + .7, 7, '#cfc6b8'); so.box(dx - .95, yd, 62, dx + .95, yd + .9, 66, roofCol(S.roof)); for (const px of [dx - .85, dx + .75]) so.box(px, yd + .75, 7, px + .1, yd + .85, 62, white); }

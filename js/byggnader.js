@@ -186,7 +186,18 @@ Object.assign(DRAW, {
     B.box(0, .02, 24, 2, .7, 4, col); B.box(1.5, .2, 28, .3, .2, 8, '#3b3b48');
     B.box(.04, .02, 28, 1.92, .06, 40, '#c9a27a', [{ f: 'front', fn: (c, P) => { c.strokeStyle = '#3b3b48'; c.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = P(.2 + i * .3, .08, 60), b = P(.2 + i * .3, .08, 44 + hash(i, 4) * 8); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } } }]);
   },
-  tires(B, o, D, col) { for (let i = 0; i < 4; i++) B.cyl(.5, .5, i * 9, .34, 9, '#2a2a33', { cap: i === 3 ? '#4a4a58' : '#2a2a33' }); }
+  tires(B, o, D, col) { for (let i = 0; i < 4; i++) B.cyl(.5, .5, i * 9, .34, 9, '#2a2a33', { cap: i === 3 ? '#4a4a58' : '#2a2a33' }); },
+  fuelpump(B, o, D, col) {
+    B.box(.1, .2, 0, .8, .6, 4, '#cfc6b8');
+    B.box(.22, .3, 4, .56, .4, 50, '#f4f1ea', [B.rect('front', .28, .7, .72, .7, 34, 46, '#2e3a32', { s: 0 }), B.rect('front', .3, .7, .7, .7, 40, 44, '#7fd0ff', { s: 0 }), B.rect('front', .3, .7, .7, .7, 10, 14, shade(col, -.1), { s: 0 })]);
+    B.box(.2, .28, 54, .6, .44, 6, col); B.box(.78, .42, 22, .08, .12, 12, '#3b3b48');
+    B.custom(.7, .4, .3, .4, 4, 30, (c, P) => { const a = P(.82, .5, 26), b = P(.9, .75, 8), d2 = P(.86, .82, 4); c.strokeStyle = '#2e2e36'; c.lineWidth = 2; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...b, ...d2); c.stroke(); });
+  },
+  canopy(B, o, D, col) {
+    for (const [u, v] of [[.4, .4], [4.4, .4], [.4, 3.4], [4.4, 3.4]]) B.box(u, v, 0, .22, .22, 70, '#e8e4dc');
+    B.box(-.1, -.1, 70, 5.2, 4.2, 8, '#f4f1ea', [B.rect('front', -.1, 4.1, 5.1, 4.1, 71, 77, col, { s: 0 }), B.rect('right', 5.1, -.1, 5.1, 4.1, 71, 77, col, { s: 0 })], { top: '#e8e4dc' });
+    for (const u of [1.2, 2.5, 3.8]) B.box(u, 1.8, 68, .5, .4, 2, '#fff6c8');
+  }
 });
 const BENCH3 = [{ a: [.5, 1.5], p: [.4, .5], f: [0, 1], pose: 'sit' }, { a: [1.5, 1.5], p: [1.6, .5], f: [0, 1], pose: 'sit' }];
 Object.assign(OBJ, {
@@ -228,7 +239,9 @@ Object.assign(OBJ, {
   blomsterhylla: { n: 'Blomstertrappa', cat: 'foretag', pr: 620, w: 2, d: 1, b: 3, draw: 'flowerstand', cols: ['#8a5a3b', '#f4f1ea', '#5fbf6f'], d2: 'Trappa med krukor och blommor.' },
   frisorstol: { n: 'Frisörstol', cat: 'foretag', pr: 1100, w: 1, d: 1, b: 2, draw: 'salonchair', cols: ['#2e2e36', '#e2553f', '#2f8f83'], use: [{ a: [.5, 1.5], p: [.5, .5], f: [0, -1], pose: 'sit' }], it: ['sitta'], seat: 1, d2: 'Snurrstol som hos frisören.' },
   arbetsbank: { n: 'Arbetsbänk', cat: 'foretag', pr: 800, w: 2, d: 1, b: 1, draw: 'workbench', cols: ['#c98d5a', '#a8703f', '#6b6b78'], surf: 28, d2: 'Bänk med verktygstavla och skruvstäd.' },
-  dackstapel: { n: 'Däckstapel', cat: 'foretag', pr: 200, w: 1, d: 1, b: 0, draw: 'tires', cols: ['#2a2a33'], d2: 'Fyra däck på hög.' }
+  dackstapel: { n: 'Däckstapel', cat: 'foretag', pr: 200, w: 1, d: 1, b: 0, draw: 'tires', cols: ['#2a2a33'], d2: 'Fyra däck på hög.' },
+  bensinpump: { n: 'Bensinpump', cat: 'foretag', pr: 2600, w: 1, d: 1, b: 2, draw: 'fuelpump', cols: ['#e2553f', '#3fa7d6', '#5fbf6f', '#f6d02a'], use: STAND_FRONT, d2: 'Pump med slang, display och kortläsare.' },
+  macktak: { n: 'Macktak', cat: 'foretag', pr: 5200, w: 5, d: 4, b: 3, draw: 'canopy', cols: ['#e2553f', '#3fa7d6', '#5fbf6f', '#2e2e36'], walk: 1, d2: 'Högt tak på pelare över pumparna, med lampor under.' }
 });
 
 // ---- garagemöbler (kategori "Garage") ---------------------------------------------------------------
@@ -295,25 +308,69 @@ function bldMake(o) {
   if (d.walls === false) { d.rooms = d.rooms || []; return d; }
   if (!d.rooms) d.rooms = [{ u0: 0, v0: 0, u1: d.w, v1: d.d, floor: d.floor || '#c99a6b', paint: d.paint || '#f4f1ea' }];
   for (const r of d.rooms) { r.floor = r.floor || d.floor || '#c99a6b'; r.paint = r.paint || d.paint || '#f4f1ea'; }
+  // urtagen är inte hus: klipp bort dem ur rummen (ett rum kan bli flera rektanglar)
+  for (const [a0, b0, a1, b1] of d.cuts || []) d.rooms = d.rooms.flatMap(r => {
+    if (r.u1 <= a0 || r.u0 >= a1 || r.v1 <= b0 || r.v0 >= b1) return [r];
+    const out = [], q = (u0, v0, u1, v1) => { if (u1 - u0 > 1e-6 && v1 - v0 > 1e-6) out.push({ ...r, u0, v0, u1, v1 }); };
+    q(r.u0, r.v0, r.u1, Math.max(r.v0, b0)); q(r.u0, Math.min(r.v1, b1), r.u1, r.v1);
+    const v0 = Math.max(r.v0, b0), v1 = Math.min(r.v1, b1); q(r.u0, v0, Math.max(r.u0, a0), v1); q(Math.min(r.u1, a1), v0, r.u1, v1);
+    return out;
+  });
   return d;
 }
 const bldRoom = (B, u, v) => { for (let i = B.rooms.length - 1; i >= 0; i--) { const r = B.rooms[i]; if (u >= r.u0 && u < r.u1 && v >= r.v0 && v < r.v1) return r; } return B.rooms[0]; };
+// husets form: rektangeln minus urtagen (cuts: [[u0,v0,u1,v1]] i lokala rutor). Ger delrektanglar (pieces, för tak och grund)
+// och ytterväggarnas sträckor med utåtriktning (n, s, w, e). Utan urtag: hela rektangeln och fyra sidor.
+function bldShape(B) {
+  if (B._shape) return B._shape;
+  const { w, d } = B, cuts = (B.cuts || []).map(([a, b, c2, e]) => [Math.max(0, a), Math.max(0, b), Math.min(w, c2), Math.min(d, e)]).filter(([a, b, c2, e]) => c2 > a && e > b);
+  if (!cuts.length) return (B._shape = { pieces: [{ u0: 0, v0: 0, u1: w, v1: d }], segs: [{ ax: 'x', c: 0, a0: 0, a1: w, side: 'n' }, { ax: 'x', c: d, a0: 0, a1: w, side: 's' }, { ax: 'y', c: 0, a0: 0, a1: d, side: 'w' }, { ax: 'y', c: w, a0: 0, a1: d, side: 'e' }] });
+  const xs = [...new Set([0, w, ...cuts.flatMap(q => [q[0], q[2]])])].sort((a, b) => a - b), ys = [...new Set([0, d, ...cuts.flatMap(q => [q[1], q[3]])])].sort((a, b) => a - b);
+  const nx = xs.length - 1, ny = ys.length - 1;
+  const ins = (i, j) => { if (i < 0 || j < 0 || i >= nx || j >= ny) return false; const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2; return !cuts.some(([a, b, c2, e]) => cx > a && cx < c2 && cy > b && cy < e); };
+  // kanterna mellan inne och ute, sammanslagna till sträckor
+  const raw = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (!ins(i, j)) continue;
+    if (!ins(i, j - 1)) raw.push({ ax: 'x', c: ys[j], a0: xs[i], a1: xs[i + 1], side: 'n' });
+    if (!ins(i, j + 1)) raw.push({ ax: 'x', c: ys[j + 1], a0: xs[i], a1: xs[i + 1], side: 's' });
+    if (!ins(i - 1, j)) raw.push({ ax: 'y', c: xs[i], a0: ys[j], a1: ys[j + 1], side: 'w' });
+    if (!ins(i + 1, j)) raw.push({ ax: 'y', c: xs[i + 1], a0: ys[j], a1: ys[j + 1], side: 'e' });
+  }
+  const segs = [];
+  for (const side of ['n', 's', 'w', 'e']) {
+    const L = raw.filter(r => r.side === side).sort((a, b) => a.c - b.c || a.a0 - b.a0);
+    for (const r of L) { const last = segs[segs.length - 1]; if (last && last.side === side && last.c === r.c && Math.abs(last.a1 - r.a0) < 1e-6) last.a1 = r.a1; else segs.push({ ...r }); }
+  }
+  // delrektanglar: rader av celler slås ihop på bredden och sedan nedåt
+  const used = new Set(), pieces = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (!ins(i, j) || used.has(i + ',' + j)) continue;
+    let i1 = i; while (ins(i1 + 1, j) && !used.has(i1 + 1 + ',' + j)) i1++;
+    let j1 = j; while (true) { let ok = true; for (let k = i; k <= i1; k++) if (!ins(k, j1 + 1) || used.has(k + ',' + (j1 + 1))) ok = false; if (!ok) break; j1++; }
+    for (let b = j; b <= j1; b++) for (let a = i; a <= i1; a++) used.add(a + ',' + b);
+    pieces.push({ u0: xs[i], v0: ys[j], u1: xs[i1 + 1], v1: ys[j1 + 1] });
+  }
+  return (B._shape = { pieces, segs, cuts });
+}
 // alla väggar i världskoordinater: { ax, c, a0, a1, side, holes:[[b0,b1,z0,z1,kind]] }
+// Dörrar och fönster: side + at (från husets hörn längs sidan) och, för hus med urtag, c (vilken vägg på den sidan; annars den yttersta).
 function bldWalls(B) {
   if (B._walls) return B._walls;
   if (B.walls === false) return (B._walls = []);
-  const { x, y, w, d } = B, out = [], win = B.win;
-  const joints = side => B.parts.filter(p => side === 'n' ? p.ax === 'y' && p.a0 <= .01 : side === 's' ? p.ax === 'y' && p.a1 >= d - .01 : side === 'w' ? p.ax === 'x' && p.a0 <= .01 : p.ax === 'x' && p.a1 >= w - .01).map(p => p.c);
-  const sides = { n: ['x', y, x, x + w, w], s: ['x', y + d, x, x + w, w], w: ['y', x, y, y + d, d], e: ['y', x + w, y, y + d, d] };
-  for (const [side, [ax, c, a0, a1, L]] of Object.entries(sides)) {
-    const holes = [], drs = B.doors.filter(q => q.side === side), js = joints(side);
-    for (const q of drs) holes.push([a0 + q.at - q.hw, a0 + q.at + q.hw, 0, q.port ? (q.z1 || 46) : q.glass ? 66 : 62, q.port ? 'port' : q.glass ? 'glass' : 'door']);
-    if (B.wins) { for (const q of B.wins) if (q.side === side) holes.push([a0 + q.at - (q.hw || .45), a0 + q.at + (q.hw || .45), win.z0, win.z1, 'win']); }   // fönster utplacerade ett och ett
+  const { x, y, w, d } = B, out = [], win = B.win, segs = bldShape(B).segs;
+  const onSeg = (q, sg) => q.side === sg.side && q.at > sg.a0 - 1e-6 && q.at < sg.a1 + 1e-6 && (q.c != null ? Math.abs(q.c - sg.c) < .01 : segs.filter(o => o.side === sg.side && q.at > o.a0 - 1e-6 && q.at < o.a1 + 1e-6).every(o => sg.side === 'n' || sg.side === 'w' ? o.c >= sg.c : o.c <= sg.c));
+  for (const sg of segs) {
+    const { ax, side } = sg, c = (ax === 'x' ? y : x) + sg.c, base = ax === 'x' ? x : y, a0 = base + sg.a0, a1 = base + sg.a1, L = sg.a1 - sg.a0;
+    const holes = [], drs = B.doors.filter(q => onSeg(q, sg));
+    const js = B.parts.filter(p => p.ax !== ax && p.c > sg.a0 + .01 && p.c < sg.a1 - .01 && (Math.abs(p.a0 - sg.c) < .01 || Math.abs(p.a1 - sg.c) < .01)).map(p => p.c - sg.a0);
+    for (const q of drs) holes.push([base + q.at - q.hw, base + q.at + q.hw, 0, q.port ? (q.z1 || 46) : q.glass ? 66 : 62, q.port ? 'port' : q.glass ? 'glass' : 'door']);
+    if (B.wins) { for (const q of B.wins) if (onSeg(q, sg)) holes.push([base + q.at - (q.hw || .45), base + q.at + (q.hw || .45), win.z0, win.z1, 'win']); }   // fönster utplacerade ett och ett
     else if (!(B.noWin || []).includes(side)) for (let fl = 0; fl < B.floors; fl++) {
       const n = Math.max(1, Math.floor((L - .6) / win.step)), off = (L - (n - 1) * win.step - win.w) / 2;
       for (let i = 0; i < n; i++) {
         const b0 = off + i * win.step, b1 = b0 + win.w; if (b0 < .25 || b1 > L - .25) continue;
-        if (fl === 0 && drs.some(q => b1 > q.at - q.hw - .25 && b0 < q.at + q.hw + .25)) continue;
+        if (fl === 0 && drs.some(q => b1 > q.at - sg.a0 - q.hw - .25 && b0 < q.at - sg.a0 + q.hw + .25)) continue;
         if (js.some(j => b1 > j - .3 && b0 < j + .3)) continue;
         holes.push([a0 + b0, a0 + b1, fl * B.H + win.z0, fl * B.H + win.z1, 'win']);
       }
@@ -396,6 +453,29 @@ const BLD_LAYOUTS = {
     parts: [{ ax: 'x', c: 3, a0: 0, a1: 9, doors: [[1.5, 2.5], [6.5, 7.5]] }, { ax: 'y', c: 4, a0: 0, a1: 3 }], doors: [{ side: 's', at: 6.2, hw: .8, glass: 1 }],
     objs: [['kontorsbord', .2, .2], ['arkivskap', 2.3, .2], ['tv', 3, .2], ['soffa', 4.4, .2], ['soffbord', 4.9, 1.4], ['kaffe', 6.8, .2], ['kyl', 7.8, .2],
       ['receptionsdisk', 3, 3.4], ['vantbank', .3, 4.8, 2], ['varuautomat', 8, 3.4, 3], ['vaxt', 8, 4.9]], lit: placeLit('taxi') }),
+  // nya företag norr om stan (platserna finns i nyaforetag.js)
+  salong: () => bldMake({ ...PS(PLACES.salong), ext: '#d4f0ee', paint: '#eaf7f5', floor: '#e8e4dc', sign: ['💇 SALONG SAXEN', '#fff', '#2f8f83'], roof: ['flat', '#2f8f83'], seed: 41,
+    rooms: [{ u0: 0, v0: 0, u1: 9, v1: 6 }, { u0: 7, v0: 0, u1: 9, v1: 2.4, floor: '#c9efe1', paint: '#bfe8f7' }],
+    parts: [{ ax: 'x', c: 2.4, a0: 7, a1: 9 }, { ax: 'y', c: 7, a0: 0, a1: 2.4, doors: [[1.2, 2.1]] }], doors: [{ side: 's', at: 4.5, hw: .5, glass: 1 }],
+    objs: [['spegel', .6, .2], ['spegel', 2.2, .2], ['spegel', 3.8, .2], ['frisorstol', .6, 1.25], ['frisorstol', 2.2, 1.25], ['frisorstol', 3.8, 1.25], ['handfat', 5.5, .2],
+      ['toa', 7.2, .15], ['handfat', 8.1, .15], ['vantbank', .3, 4.8, 2], ['soffbord', 2.5, 4.8], ['kassadisk', 7.6, 3.4, 3], ['vaxt', 8.2, 5], ['menytavla', 5.6, 4.9]],
+    yard: [['skylt_gata', 6.2, 6.6, 0, 0, { txt: 'Drop-in idag!' }], ['blommor', 1, 6.4], ['blommor', 2, 6.4], ['bank_ute', 1.2, 8], ['trad', -1.6, 1, 0, 0, { s: 1.1 }], ['trad', 9.8, 2, 0, 0, { s: 1 }], ['gatlykta', 9.4, 7.4]],
+    ground: [[-1, 6, 10, 9.5, 'plattor']], lit: placeLit('salong') }),
+  restaurang: () => bldMake({ ...PS(PLACES.restaurang), ext: '#f4e1c1', paint: '#f4e1c1', floor: '#b5865a', sign: ['🍽️ RESTAURANG GAFFELN', '#fff', '#8f2f2f'], roof: ['gable', '#8f2f2f'], seed: 42,
+    rooms: [{ u0: 0, v0: 0, u1: 12, v1: 8 }, { u0: 0, v0: 0, u1: 8, v1: 3, floor: '#e8e4dc', paint: '#f4f1ea' }, { u0: 8, v0: 0, u1: 12, v1: 3, floor: '#c9efe1', paint: '#bfe8f7' }],
+    parts: [{ ax: 'x', c: 3, a0: 0, a1: 12, doors: [[3.5, 4.5], [10.9, 11.8]] }, { ax: 'y', c: 8, a0: 0, a1: 3 }], doors: [{ side: 's', at: 6, hw: .6, glass: 1 }],
+    objs: [['spis', .2, .15], ['spis2', 1.2, .15], ['bank', 2.2, .15], ['diskho', 3.2, .15], ['bank', 4.6, .15], ['kyl', 5.6, .15], ['bakugn', 6.6, .15], ['toa', 8.2, .15], ['handfat', 9.2, .15], ['vaxt', 10.2, .2],
+      ...[.8, 4.2].flatMap(u => [['matbord2', u, 4.6], ['stol', u, 3.65, 0], ['stol', u + 1, 3.65, 0], ['stol', u, 5.55, 2], ['stol', u + 1, 5.55, 2]]),
+      ['bardisk', 8.6, 3.3], ['barstol', 8.8, 4.35, 2], ['barstol', 9.8, 4.35, 2], ['cafebord', 10.6, 5.8], ['stol', 9.65, 5.8, 1], ['kassadisk', 8.4, 6.8], ['vaxt', .2, 6.8], ['menytavla', 2.8, 7], ['vaxt2', 11, 6.9]],
+    yard: [...[1, 3.6, 8.2, 10.6].flatMap(u => [['cafebord', u, 8.9], ['stol', u - .95, 8.9, 1], ['stol', u + .95, 8.9, 3]]), ['parasoll', 2.3, 9.9], ['parasoll', 9.4, 9.9],
+      ['skylt_gata', 5.2, 10.2, 0, 0, { txt: 'Dagens lunch 119 kr' }], ['blommor', 5.3, 8.4], ['blommor', 6.6, 8.4], ['gatlykta', -1, 10.5], ['gatlykta', 12.4, 10.5], ['trad', -1.8, 2, 0, 0, { s: 1.1 }], ['trad', 13, 4, 0, 0, { s: 1 }]],
+    ground: [[-.5, 8, 12.5, 11, 'trall']], lit: placeLit('restaurang') }),
+  mack: () => bldMake({ ...PS(PLACES.mack), ext: '#f4f1ea', paint: '#f4f1ea', floor: '#e8e4dc', sign: ['⛽ MACKEN', '#fff', '#e2553f'], roof: ['flat', '#e2553f'], seed: 43, win: { w: 1.6, step: 2.1, z0: 10, z1: 62 },
+    doors: [{ side: 's', at: 2.5, hw: .5, glass: 1 }],
+    objs: [['varuhylla', .3, .2], ['varuhylla', 2.5, .2], ['kylmonter', 4.7, .2], ['varuhylla', .2, 2.2, 1], ['kaffe', 6, 1.4, 3], ['kassadisk', 5.8, 3.2, 3], ['cafebord', 3, 3.4], ['stol', 2.05, 3.4, 1], ['varuautomat', .2, 4.9], ['vaxt', 6, 5]],
+    yard: [['macktak', 8.5, 1.2, 0, 0], ['bensinpump', 9.6, 2.7], ['bensinpump', 12.2, 2.7], ['skylt', 14.6, 6.8, 0, 0, { txt: '⛽ 18,95 kr/l' }], ['dackstapel', 7.2, .2], ['dackstapel', 7.2, 1.2],
+      ['gatlykta', -1.2, 7.6], ['gatlykta', 15, .5], ['avsparrning', 9.5, 7.6], ['trad', -2, 1, 0, 0, { s: 1.1 }]],
+    ground: [[-2, 6, 16, 10, 'asfalt'], [7, -.5, 16, 6, 'asfalt']], lit: placeLit('mack') }),
   verkstad: () => bldMake({ id: 'verkstad', x: -64, y: 0, w: 6, d: 6, ext: '#c9ced8', paint: '#c9ced8', floor: '#8d8d99', roof: ['flat', '#6b6b78'], seed: 19, doors: [{ side: 's', at: 3, hw: 2 }], noWin: ['s'],
     objs: [['arbetsbank', .2, .2], ['arbetsbank', 2.4, .2], ['dackstapel', 4.8, .2], ['dackstapel', 4.8, 1.3], ['arkivskap', .2, 1.6, 1]], lit: placeLit('taxi') })
 };
@@ -543,28 +623,36 @@ function bldClosed(B, list0) {
   const dr = B.doors.find(q => q.side === 's');
   list0.push({ x0: x - .1, y0: y - .1, x1: x + w + .1, y1: y + d + (S && dr && !dr.glass ? .9 : .1), z0: 0, z1: Ht + hiRise + (S && rt !== 'flat' ? 62 : 0), ref: B.ref, bld: 1, bc: B.ref.id, draw: c => {
     if (S && rt !== 'flat') drawBox(c, x + w * .72, y + d * .2, Ht, x + w * .72 + .6, y + d * .2 + .6, Ht + 62, '#9a5a45', { top: '#3b3b48' });
-    drawBox(c, x - .06, y - .06, 0, x + w + .06, y + d + .06, 4, '#b9b2a6');
-    drawBox(c, x, y, 4, x + w, y + d, Ht, B.ext);
-    for (let fl = 1; fl < B.floors; fl++) { const z = fl * H, tr = shade(B.ext, -.22); winY(c, x, x + w, y + d, z - 2, z + 2, tr, null); winX(c, x + w, y, y + d, z - 2, z + 2, tr, null); }
+    // en del i taget (hus med urtag består av flera rektanglar), bakifrån och fram
+    const pcs = bldShape(B).pieces.slice().sort((a, b) => (a.u0 + a.u1 + a.v0 + a.v1) - (b.u0 + b.u1 + b.v0 + b.v1)), one = pcs.length === 1;
     let i = 0;
-    for (const wl of bldWalls(B)) {
-      if (!wl.ext || (wl.side !== 's' && wl.side !== 'e')) continue;
-      for (const [a0, a1, z0, z1, kind] of wl.holes) {
-        i++;
-        const along = wl.side === 's';
-        if (kind === 'win') { if (along) windowY(c, a0, a1, wl.c, z0, z1, winCol(seed * 31 + i), { shut, box: fbox && z0 < H ? fbox : null }); else windowX(c, wl.c, a0, a1, z0, z1, winCol(seed * 17 + i)); continue; }
-        const W2 = along ? winY : (c2, b0, b1, cc, zz0, zz1, col, st) => winX(c2, cc, b0, b1, zz0, zz1, col, st);
-        if (kind === 'glass') { W2(c, a0 - .06, a1 + .06, wl.c, 0, z1 + 2, '#fff'); W2(c, a0, a1, wl.c, 0, z1, B.lit && glow() && B.lit() ? '#ffd98a' : '#bfe0ff'); const m = (a0 + a1) / 2, p0 = along ? iso(m, wl.c, 0) : iso(wl.c, m, 0), p1 = along ? iso(m, wl.c, z1) : iso(wl.c, m, z1); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke(); }
-        else if (kind === 'port') { W2(c, a0 - .05, a1 + .05, wl.c, 0, z1 + 2, '#fff'); W2(c, a0, a1, wl.c, 0, z1, '#e8e4dc'); c.strokeStyle = '#b9b2a6'; c.lineWidth = 1; c.beginPath(); for (let z = 6; z < z1; z += 6) { const p0 = along ? iso(a0, wl.c, z) : iso(wl.c, a0, z), p1 = along ? iso(a1, wl.c, z) : iso(wl.c, a1, z); c.moveTo(...p0); c.lineTo(...p1); } c.stroke(); }
-        else {
-          W2(c, a0 - .05, a1 + .05, wl.c, 0, Math.min(z1, 62) + 2, '#fff'); W2(c, a0, a1, wl.c, 0, Math.min(z1, 62), S ? ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][S.seed % 5] : '#c98d5a');
-          const [kx, ky] = along ? iso(a1 - .15, wl.c, 30) : iso(wl.c, a1 - .15, 30); c.beginPath(); c.arc(kx, ky, 1.6, 0, 7); c.fillStyle = GOLD; c.fill();
+    for (const pc of pcs) {
+      const X0 = x + pc.u0, Y0 = y + pc.v0, X1 = x + pc.u1, Y1 = y + pc.v1;
+      drawBox(c, X0 - .06, Y0 - .06, 0, X1 + .06, Y1 + .06, 4, '#b9b2a6');
+      drawBox(c, X0, Y0, 4, X1, Y1, Ht, B.ext);
+      for (let fl = 1; fl < B.floors; fl++) { const z = fl * H, tr = shade(B.ext, -.22); winY(c, X0, X1, Y1, z - 2, z + 2, tr, null); winX(c, X1, Y0, Y1, z - 2, z + 2, tr, null); }
+      for (const wl of bldWalls(B)) {
+        if (!wl.ext || (wl.side !== 's' && wl.side !== 'e')) continue;
+        if (!one && Math.abs(wl.c - (wl.side === 's' ? Y1 : X1)) > .01) continue;
+        for (const [a0, a1, z0, z1, kind] of wl.holes) {
+          if (!one) { const m = (a0 + a1) / 2; if (wl.side === 's' ? m < X0 || m > X1 : m < Y0 || m > Y1) continue; }
+            i++;
+            const along = wl.side === 's';
+            if (kind === 'win') { if (along) windowY(c, a0, a1, wl.c, z0, z1, winCol(seed * 31 + i), { shut, box: fbox && z0 < H ? fbox : null }); else windowX(c, wl.c, a0, a1, z0, z1, winCol(seed * 17 + i)); continue; }
+            const W2 = along ? winY : (c2, b0, b1, cc, zz0, zz1, col, st) => winX(c2, cc, b0, b1, zz0, zz1, col, st);
+            if (kind === 'glass') { W2(c, a0 - .06, a1 + .06, wl.c, 0, z1 + 2, '#fff'); W2(c, a0, a1, wl.c, 0, z1, B.lit && glow() && B.lit() ? '#ffd98a' : '#bfe0ff'); const m = (a0 + a1) / 2, p0 = along ? iso(m, wl.c, 0) : iso(wl.c, m, 0), p1 = along ? iso(m, wl.c, z1) : iso(wl.c, m, z1); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke(); }
+            else if (kind === 'port') { W2(c, a0 - .05, a1 + .05, wl.c, 0, z1 + 2, '#fff'); W2(c, a0, a1, wl.c, 0, z1, '#e8e4dc'); c.strokeStyle = '#b9b2a6'; c.lineWidth = 1; c.beginPath(); for (let z = 6; z < z1; z += 6) { const p0 = along ? iso(a0, wl.c, z) : iso(wl.c, a0, z), p1 = along ? iso(a1, wl.c, z) : iso(wl.c, a1, z); c.moveTo(...p0); c.lineTo(...p1); } c.stroke(); }
+            else {
+              W2(c, a0 - .05, a1 + .05, wl.c, 0, Math.min(z1, 62) + 2, '#fff'); W2(c, a0, a1, wl.c, 0, Math.min(z1, 62), S ? ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][S.seed % 5] : '#c98d5a');
+              const [kx, ky] = along ? iso(a1 - .15, wl.c, 30) : iso(wl.c, a1 - .15, 30); c.beginPath(); c.arc(kx, ky, 1.6, 0, 7); c.fillStyle = GOLD; c.fill();
+            }
+          }
         }
-      }
+      if (!one) roof(c, X0, Y0, X1 - X0, Y1 - Y0, Ht, rt, rc);
     }
     // tak över ytterdörren på villorna
     if (S && dr && !dr.glass) { const dx = x + dr.at, yd = y + d; drawBox(c, dx - .9, yd, 0, dx + .9, yd + .7, 7, '#cfc6b8'); drawBox(c, dx - .95, yd, 60, dx + .95, yd + .9, 64, roofCol(S.roof)); for (const px of [dx - .85, dx + .75]) drawBox(c, px, yd + .75, 7, px + .1, yd + .85, 60, '#fff'); }
-    roof(c, x, y, w, d, Ht, rt, rc);
+    if (one) roof(c, x, y, w, d, Ht, rt, rc);
   } });
 }
 // vilka byggnader är öppna (någon i familjen är där eller på väg dit)

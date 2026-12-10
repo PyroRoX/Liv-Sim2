@@ -68,7 +68,8 @@ function inneTarget(s, B) {
   return inneFree(B, innePoint(B, s.id * 13 + Math.floor(G.t / 20)));   // går runt och tittar
 }
 function inneDoor(B) {
-  const dr = B.doors.find(q => q.side === 's');
+  const dr = B.doors.find(q => q.side === 's'), dn = !dr && B.doors.find(q => q.side === 'n');
+  if (dn) return { x: B.x + dn.at, y: B.y + .4, dir: [0, -1], pose: 'stand' };     // huset vänt mot norr
   return dr ? { x: B.x + dr.at, y: B.y + B.d - .4, dir: [0, 1], pose: 'stand' } : { x: B.x + B.w / 2, y: B.y + B.d - .4, dir: [0, 1], pose: 'stand' };
 }
 // folket på platsen: en egen plats var, nära möbler som passar platsen. Var 30:e spelminut (olika för var och en)
@@ -95,7 +96,10 @@ function inneStep(P, step) {
 const INNE_C = .25;
 function inneGrid(B) {
   const key = B.id + '|' + BLD.ver; INNE.grids = INNE.grids || new Map(); let g = INNE.grids.get(B.id); if (g && g.key === key) return g;
-  const x0 = B.x - 1, y0 = B.y - 1, nx = Math.ceil((B.w + 2) / INNE_C), ny = Math.ceil((B.d + 2) / INNE_C), bl = new Uint8Array(nx * ny);
+  // rutnätet täcker huset och allt som står på gården runt det
+  let ax = B.x, ay = B.y, bx = B.x + B.w, by = B.y + B.d;
+  for (const o of inneObjs(B)) { const [w, d] = objDims(o); ax = Math.min(ax, o.x); ay = Math.min(ay, o.y); bx = Math.max(bx, o.x + w); by = Math.max(by, o.y + d); }
+  const x0 = ax - 1, y0 = ay - 1, nx = Math.ceil((bx - ax + 2) / INNE_C), ny = Math.ceil((by - ay + 2) / INNE_C), bl = new Uint8Array(nx * ny);
   const cell = (i, j) => [x0 + (i + .5) * INNE_C, y0 + (j + .5) * INNE_C];
   for (const o of inneObjs(B)) {
     const D = OBJ[o.t]; if (!D || D.walk || D.wall) continue; const [w, d] = objDims(o);
@@ -157,7 +161,7 @@ function innePrims(list) {
     const V = s.trip, B = inneB(V.p); if (!B) continue;
     seen.add(s.id);
     let P = INNE.pos.get(s.id);
-    if (!P || P.p !== V.p) { const d = inneDoor(B); P = { p: V.p, x: d.x, y: d.y + .5 }; INNE.pos.set(s.id, P); }
+    if (!P || P.p !== V.p) { const d = inneDoor(B); P = { p: V.p, x: d.x, y: d.y + d.dir[1] * .5 }; INNE.pos.set(s.id, P); }
     const T = inneTarget(s, B), tk = T.x.toFixed(2) + ',' + T.y.toFixed(2);
     if (P.tk !== tk) { P.tk = tk; P.path = innePath(B, P.x, P.y, T); }
     const walking = inneStep(P, speed * dt);
