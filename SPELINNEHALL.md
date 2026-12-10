@@ -85,6 +85,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Staden förändras med byggen, renoveringar, flyttbilar och nyhetstidningen **Lokalbladet**
 - Pilar över byggnaderna, och dubbeltryck på en plats för att gå dit
 - Familjen syns ute i stan
+- **Inne i byggnaderna (`inne.js`):** den som är på en plats syns i den öppna byggnaden. Hen går in genom dörren och går till rätt möbel för det hen gör, till exempel dansgolvet och baren på klubben, kafébordet, gungan i parken eller köksstolen hos grannen. Folket på platsen står och sitter runt omkring.
+  - Platsens meny är en panel bredvid byggnaden (längst ner på mobilen), och kameran åker dit. 🎬 visar den gamla scenen i ett eget fönster.
 - **Rykte i stan och stadens historia** (`spar.js`)
 
 ### Gemensamt byggnadssystem (`byggnader.js`)
@@ -98,7 +100,10 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Stadsparken och Torget är nu områden i byggsystemet, byggda av vanliga föremål ur katalogen, och syns likadant i 2D och 3D
   - Gatuträd, gatlyktor och skogen runt stan är området `natur`, med samma träd och lyktor som i Natur-menyn
   - Träd och lyktor ritas snabbt som en enda bild ute i stan och blir riktiga 3D-träd och 3D-lyktor
-- Inte med än: den lilla scenen som öppnas vid besök på en plats (`venueDraw`)
+- **Familjens hus i samma system (`hemhus.js`):** familjens hus kan göras om till en layout (`bldFromLot`) och en layout kan byggas som familjens hus (`lotFromBld`). Väggar, dörrar, fönster, golv, väggfärger och möbler följer med, och huset blir exakt likadant tillbaka.
+  - Explicita fönster i en layout: `wins: [{ side, at }]`
+  - **Radhuset** är det första huset att flytta till som är skrivet som en layout (med möbler)
+  - **🏠 Spara hela huset** (i Köpa, bredvid "Spara ett område som mall") sparar ditt hus. Det finns sedan att flytta till under 🚚 Flytta, i alla dina spel. "📋 Kod" kopierar huset som en layout till `BLD_LAYOUTS`, så att det kan bli ett grannhus eller ett företag.
 
 ## 7. Trafik och fordon
 - **Trafikmotor** med egen fart per fordon, avstånd, köer, trafikljus, vänstersvängar och fotgängare vid övergångsställen (`trafik.js`)
@@ -155,6 +160,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+
+- **2026-12-10** – Familjen syns och rör sig inne i byggnaderna i stan, och platsens meny är en panel bredvid. Familjens hus kan sparas som en layout och man kan flytta in i hus som är layouter. Nytt hus: Radhuset.
 
 - **2026-12-10** – Mallar: spara ett område eller en möbel (med skylttext) och ställ ut det igen. Dold flik "📐 Mallar" i Köpa.
 

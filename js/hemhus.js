@@ -1,0 +1,160 @@
+/* Liv_Sim 2 – familjens eget hus i samma byggsystem som grannarna och företagen.
+   · lotFromBld(B): bygger en layout (samma format som BLD_LAYOUTS) som familjens hus på tomten
+   · bldFromLot(): gör om familjens hus (väggar, dörrar, fönster, golv, möbler) till en layout
+   Det gör att nya hus att flytta till kan skrivas som layouter, att man kan spara sitt eget hus
+   och flytta in i det igen, och att ett hus byggt i spelet kan bli ett grannhus eller företag i koden. */
+'use strict';
+
+const colDist = (a, b) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return (A[0] - B[0]) ** 2 + (A[1] - B[1]) ** 2 + (A[2] - B[2]) ** 2; };
+const nearIdx = (list, col, get) => { let bi = 0, bd = 1e9; list.forEach((x, i) => { const g = get(x); if (!g || x.s) return; const d = colDist(g, col); if (d < bd) { bd = d; bi = i; } }); return bi; };
+const floorIdx = col => nearIdx(FLOORS, col || '#c99a6b', F => F.c[0]);
+const paintIdx = col => nearIdx(PAINTS, col || '#f4f1ea', P => P.c);
+
+// ---- layout -> tomten -------------------------------------------------------------------------------
+function lotFromBld(def) {
+  const B = bldMake(JSON.parse(JSON.stringify(def))), L = G.lot, w = Math.round(B.w), d = Math.round(B.d);
+  const ox = clamp(def.lotX != null ? def.lotX : Math.floor((W - w) / 2), 0, Math.max(0, W - w)), oy = clamp(def.lotY != null ? def.lotY : Math.max(1, LOT_H - 2 - d), 0, Math.max(0, LOT_H - 1 - d));
+  if (w > 0 && d > 0 && B.walls !== false) {
+    const roomAt = (u, v) => bldRoom(B, u, v);
+    // golv
+    for (const r of B.rooms) { const f = floorIdx(r.floor); for (let y = Math.round(r.v0); y < Math.round(r.v1); y++) for (let x = Math.round(r.u0); x < Math.round(r.u1); x++) if (L.floor[oy + y]) L.floor[oy + y][ox + x] = f; }
+    // ytterväggar i rummets färg
+    for (let x = 0; x < w; x++) { L.hw[oy][ox + x] = [1, paintIdx(roomAt(x + .5, .5).paint)]; L.hw[oy + d][ox + x] = [1, paintIdx(roomAt(x + .5, d - .5).paint)]; }
+    for (let y = 0; y < d; y++) { L.vw[oy + y][ox] = [1, paintIdx(roomAt(.5, y + .5).paint)]; L.vw[oy + y][ox + w] = [1, paintIdx(roomAt(w - .5, y + .5).paint)]; }
+    // dörrar och fönster i ytterväggarna (samma hål som i 2D/3D)
+    const loc = bldMake({ ...JSON.parse(JSON.stringify(def)), x: 0, y: 0, w, d });
+    for (const wl of bldWalls(loc)) {
+      if (!wl.ext) continue;
+      for (const [a0, a1, , , kind] of wl.holes) {
+        const typ = kind === 'win' ? 3 : 2, tiles = []; for (let t = Math.floor(a0); t < Math.ceil(a1); t++) if (t + .5 > a0 && t + .5 < a1) tiles.push(t);
+        if (!tiles.length) tiles.push(Math.floor((a0 + a1) / 2));
+        for (const t of tiles.slice(0, typ === 2 ? (kind === 'port' ? 3 : 2) : 1)) {
+          if (t < 0 || t >= (wl.ax === 'x' ? w : d)) continue;
+          const e = wl.side === 'n' ? L.hw[oy][ox + t] : wl.side === 's' ? L.hw[oy + d][ox + t] : wl.side === 'w' ? L.vw[oy + t][ox] : L.vw[oy + t][ox + w];
+          if (e) e[0] = typ;
+        }
+      }
+    }
+    // mellanväggar med dörrar
+    for (const p of B.parts) {
+      const c = Math.round(p.c), a0 = Math.round(p.a0), a1 = Math.round(p.a1);
+      for (let t = a0; t < a1; t++) {
+        const door = (p.doors || []).some(([b0, b1]) => t + .5 > b0 && t + .5 < b1) || (p.doors || []).some(([b0, b1]) => b1 - b0 < 1 && Math.floor((b0 + b1) / 2) === t);
+        if (p.ax === 'x') { if (L.hw[oy + c]) L.hw[oy + c][ox + t] = [door ? 2 : 1, paintIdx(roomAt(t + .5, c + .5).paint)]; }
+        else if (L.vw[oy + t]) L.vw[oy + t][ox + c] = [door ? 2 : 1, paintIdx(roomAt(c + .5, t + .5).paint)];
+      }
+    }
+    if (B.ext) L.ext = nearIdx(EXTERIOR.map(c => ({ c })), B.ext, x => x.c);
+  }
+  rebuildWorld();
+  // möblerna och utomhussakerna (bara där de får plats)
+  let n = 0;
+  for (const list of [B.objs || [], B.yard || []]) for (const [t, u, v, r = 0, c = 0, ex] of list) {
+    if (!OBJ[t]) continue; const x = ox + Math.round(u), y = oy + Math.round(v);
+    if (canPlace(t, x, y, r & 3).ok) { addObj(t, x, y, r & 3, c, { ...(ex || {}) }); rebuildWorld(); n++; }
+  }
+  return { ox, oy, n };
+}
+
+// ---- tomten -> layout -------------------------------------------------------------------------------
+function bldFromLot() {
+  const L = G.lot; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let y = 0; y <= LOT_H; y++) for (let x = 0; x <= W; x++) {
+    if (L.hw[y] && L.hw[y][x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (L.vw[y] && L.vw[y][x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+  }
+  const keep = o => { const ex = {}; for (const k of TPL_KEEP) if (o[k] != null && o[k] !== '') ex[k] = o[k]; return Object.keys(ex).length ? ex : null; };
+  const row = (o, bx, by) => { const e = keep(o), a = [o.t, o.x - bx, o.y - by, o.r & 3, o.c || 0]; if (e) a.push(e); return a; };
+  const free = G.objs.filter(o => OBJ[o.t] && !OBJ[o.t].fixed && !o.baby && !o.hidden);
+  if (x0 > x1) return { w: 0, d: 0, walls: false, lotX: 0, lotY: 0, yard: free.map(o => row(o, 0, 0)) };
+  const w = x1 - x0, d = y1 - y0, def = { w, d, ext: EXTERIOR[L.ext % EXTERIOR.length], lotX: x0, lotY: y0, rooms: [], parts: [], doors: [], wins: [], objs: [], yard: [] };
+  // ytterväggarnas dörrar och fönster
+  const outer = [['n', t => L.hw[y0][x0 + t], w], ['s', t => L.hw[y1][x0 + t], w], ['w', t => L.vw[y0 + t][x0], d], ['e', t => L.vw[y0 + t][x1], d]];
+  for (const [side, at, n] of outer) for (let t = 0; t < n; t++) { const e = at(t); if (!e) continue; if (e[0] === 2) def.doors.push({ side, at: t + .5, hw: .45 }); else if (e[0] === 3) def.wins.push({ side, at: t + .5 }); }
+  // mellanväggar: sammanhängande bitar på samma linje
+  const runs = (ax, line, n, get) => { let s0 = null, doors = []; for (let t = 0; t <= n; t++) { const e = t < n ? get(t) : 0; if (e && s0 == null) { s0 = t; doors = []; } if (e && e[0] === 2) doors.push([t + .05, t + .95]); if (!e && s0 != null) { def.parts.push({ ax, c: line, a0: s0, a1: t, ...(doors.length ? { doors } : {}) }); s0 = null; } } };
+  for (let y = y0 + 1; y < y1; y++) runs('x', y - y0, w, t => L.hw[y][x0 + t]);
+  for (let x = x0 + 1; x < x1; x++) runs('y', x - x0, d, t => L.vw[y0 + t][x]);
+  // rum: rektanglar med samma golv (och väggfärgen runt om)
+  const seen = new Set(), F = (x, y) => L.floor[y] ? L.floor[y][x] : -1;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const f = F(x, y); if (f < 0 || seen.has(x + ',' + y)) continue;
+    let ex = x; while (ex + 1 < x1 && F(ex + 1, y) === f && !seen.has((ex + 1) + ',' + y)) ex++;
+    let ey = y; for (;;) { const ny = ey + 1; if (ny >= y1) break; let ok = true; for (let k = x; k <= ex; k++) if (F(k, ny) !== f || seen.has(k + ',' + ny)) { ok = false; break; } if (!ok) break; ey = ny; }
+    for (let yy = y; yy <= ey; yy++) for (let k = x; k <= ex; k++) seen.add(k + ',' + yy);
+    const wc = (L.hw[y] && L.hw[y][x]) || (L.vw[y] && L.vw[y][x]) || null;
+    def.rooms.push({ u0: x - x0, v0: y - y0, u1: ex + 1 - x0, v1: ey + 1 - y0, floor: (FLOORS[f] || FLOORS[0]).c[0], paint: PAINTS[(wc ? wc[1] : 0) % PAINTS.length].c });
+  }
+  if (!def.rooms.length) delete def.rooms;
+  for (const o of free) { const inside = objTiles(o).every(([x, y]) => x >= x0 && x < x1 && y >= y0 && y < y1); (inside ? def.objs : def.yard).push(row(o, x0, y0)); }
+  return def;
+}
+// layouten som kod att klistra in i BLD_LAYOUTS
+function bldCode(def, id) {
+  const { lotX, lotY, ...rest } = def, j = x => JSON.stringify(x).replace(/"(\w+)":/g, '$1: ');
+  return `${id}: () => bldMake({ id: '${id}', x: 0, y: 0, ${Object.entries(rest).map(([k, v]) => `${k}: ${j(v)}`).join(', ')} }),`;
+}
+
+// ---- egna hus att flytta till ------------------------------------------------------------------------------
+const HUS_KEY = 'livsim2-hus';
+function husAll() { try { const L = JSON.parse(localStorage.getItem(HUS_KEY) || '[]'); return Array.isArray(L) ? L.filter(h => h && h.def) : []; } catch (e) { return []; } }
+function husPrice(def) {
+  let v = 0; for (const r of def.rooms || []) v += (r.u1 - r.u0) * (r.v1 - r.v0) * 30;
+  v += ((def.w + def.d) * 2 + (def.parts || []).reduce((a, p) => a + p.a1 - p.a0, 0)) * 40;
+  const furn = [...(def.objs || []), ...(def.yard || [])].reduce((a, [t]) => a + (OBJ[t] ? OBJ[t].pr || 0 : 0), 0);
+  return Math.round((v * 1.6 + furn * .8) / 100) * 100 + 4000;
+}
+// husen som byggs med layouter (inbyggda + sparade)
+const HEM_LAYOUTS = {
+  radhus: { n: 'Radhuset', e: '🏠', d: 'Smalt och smart: kök och vardagsrum i ett, sovrum och badrum. Kommer med möbler.', def: {
+    w: 10, d: 7, ext: '#e9a37a', lotY: 3, rooms: [{ u0: 0, v0: 0, u1: 10, v1: 7, floor: '#e9c08a', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 3, v1: 3, floor: '#c9efe1', paint: '#bfead6' }, { u0: 6, v0: 0, u1: 10, v1: 4, floor: '#a9c6f2', paint: '#bcd9f7' }],
+    parts: [{ ax: 'x', c: 3, a0: 0, a1: 3, doors: [[1.05, 1.95]] }, { ax: 'y', c: 3, a0: 0, a1: 3 }, { ax: 'x', c: 4, a0: 6, a1: 10, doors: [[7.05, 7.95]] }, { ax: 'y', c: 6, a0: 0, a1: 4 }],
+    doors: [{ side: 's', at: 4.5, hw: .45 }], wins: [{ side: 's', at: 1.5 }, { side: 's', at: 7.5 }, { side: 'n', at: 4.5 }, { side: 'n', at: 8 }, { side: 'w', at: 5 }, { side: 'e', at: 2 }, { side: 'e', at: 5.5 }],
+    objs: [['toa', 0, 0, 0], ['handfat', 1, 0, 0], ['dusch', 2, 0, 0], ['sang2', 7, 0, 0], ['nattduksbord', 9, 0, 0], ['garderob', 6, 0, 0], ['kyl', 3, 0, 0], ['spis', 4, 0, 0], ['bank', 5, 0, 0], ['matbord', 4, 3, 0], ['stol', 3, 3, 1], ['soffa', 8, 5, 2], ['tv', 8, 4, 0], ['vaxt', 0, 6, 0]],
+    yard: [['blommor', 2, 7], ['blommor', 6, 7]] } }
+};
+function husRegister() {
+  for (const k of Object.keys(HOMES)) if (k.startsWith('mitt:')) delete HOMES[k];
+  const all = [...Object.entries(HEM_LAYOUTS).map(([k, H]) => [k, H]), ...husAll().map(h => ['mitt:' + h.id, { n: h.n, e: '💾', d: 'Ett hus du har sparat' + (h.items ? ` (${h.items} möbler)` : '') + '.', def: h.def }])];
+  for (const [k, H] of all) {
+    HOMES[k] = { n: H.n, e: H.e, pr: husPrice(H.def), d: H.d };
+    HOME_BUILD[k] = () => {
+      const r = lotFromBld(H.def);
+      // brevlådan vid gatan, framför ytterdörren
+      const dr = (H.def.doors || []).find(q => q.side === 's'), dx = clamp(Math.round(r.ox + (dr ? dr.at : H.def.w / 2)) + 1, 0, W - 1);
+      if (!G.objs.some(o => o.t === 'brevlada')) { for (const x of [dx, dx + 1, dx - 2, 9, 2, 15]) if (x >= 0 && x < W && canPlace('brevlada', x, 11, 0).ok) { addObj('brevlada', x, 11, 0); break; } }
+    };
+  }
+}
+husRegister();
+function husSave() {
+  const def = bldFromLot(); if (!def.w) { toast('Det finns inget hus på tomten att spara.', '🏠'); return; }
+  const n0 = `${G.name ? 'Familjen ' + G.name + 's hus' : 'Mitt hus'}`, cnt = def.objs.length + def.yard.length;
+  modal(`<h2>🏠 Spara huset</h2><p class="sub">Väggar, dörrar, fönster, golv och ${cnt} möbler sparas. Huset finns sedan att flytta till under <b>🚚 Flytta</b>, i alla dina spel.</p>
+    <input id="hs-n" maxlength="30" value="${esc(n0)}" style="width:100%;font-size:18px;padding:8px;border-radius:10px;border:2px solid #ccc">
+    <div class="row end" style="margin-top:14px"><button class="btn" id="hs-code" title="Kopiera som layout till BLD_LAYOUTS">📋 Kod</button><button class="btn" id="hs-no">Avbryt</button><button class="btn pri" id="hs-ok">Spara huset</button></div>`);
+  $('#hs-no').onclick = closeModal;
+  $('#hs-code').onclick = () => { const s = bldCode(def, 'nytt_hus'); try { navigator.clipboard.writeText(s); toast('Huset är kopierat som layout.', '📋'); } catch (e) { prompt('Kopiera:', s); } };
+  $('#hs-ok').onclick = () => {
+    const L = husAll(); L.unshift({ id: Date.now().toString(36), n: $('#hs-n').value.trim() || n0, def, items: cnt });
+    try { localStorage.setItem(HUS_KEY, JSON.stringify(L.slice(0, 20))); } catch (e) { toast('Huset kunde inte sparas (minnet är fullt).', '⚠️'); return; }
+    husRegister(); closeModal(); sfx('pop'); toast('Huset är sparat. Du hittar det under 🚚 Flytta.', '🏠');
+  };
+}
+// knappen bredvid "Spara ett område som mall"
+{
+  const _tb = buyToolbar;
+  buyToolbar = function () {
+    _tb.apply(this, arguments);
+    const a = $('#t-area'); if (a && !$('#t-house')) { a.insertAdjacentHTML('afterend', '<button id="t-house">🏠 Spara hela huset</button>'); $('#t-house').onclick = husSave; }
+  };
+  // ta bort ett sparat hus i flyttrutan
+  const _mm = moveModal;
+  moveModal = function () {
+    husRegister(); _mm.apply(this, arguments);
+    const st = UI.mv; if (!st || !st.home || !st.home.startsWith('mitt:')) return;
+    const row = $('#mbox .row.end'); if (!row || $('#hs-del')) return;
+    row.insertAdjacentHTML('afterbegin', '<button id="hs-del">🗑️ Ta bort det sparade huset</button>');
+    $('#hs-del').onclick = e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Säkert? Tryck igen'; return; } const id = st.home.slice(5); localStorage.setItem(HUS_KEY, JSON.stringify(husAll().filter(h => h.id !== id))); st.home = 'villa'; husRegister(); moveModal(); };
+  };
+}

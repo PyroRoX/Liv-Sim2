@@ -285,7 +285,7 @@ Object.assign(IT, {
 // ============================================================================================
 // def = { id, ref, x, y, w, d, H, ext, rooms:[{u0,v0,u1,v1,floor,paint}], parts:[{ax,c,a0,a1,doors}],
 //         doors:[{side,at,hw,glass}], win:{w,step,z0,z1}, objs:[[t,u,v,r]], objs2, floors, sign, roof, lit, seed,
-//         yard:[[t,u,v,r,c,extra]], ground:[[u0,v0,u1,v1,kind]], walls }
+//         yard:[[t,u,v,r,c,extra]], ground:[[u0,v0,u1,v1,kind]], walls, wins:[{side,at}] }
 // yard = föremål utomhus (träd, bänkar, skyltar …) som alltid syns, även när huset är stängt.
 // ground = markytor (grus, sand, plattor, trall …). walls: false = ett område utan hus (park, torg, skog).
 // u/v är lokala rutor från byggnadens hörn (x, y). Framsidan (gatan) är +v (söder).
@@ -308,7 +308,8 @@ function bldWalls(B) {
   for (const [side, [ax, c, a0, a1, L]] of Object.entries(sides)) {
     const holes = [], drs = B.doors.filter(q => q.side === side), js = joints(side);
     for (const q of drs) holes.push([a0 + q.at - q.hw, a0 + q.at + q.hw, 0, q.port ? (q.z1 || 46) : q.glass ? 66 : 62, q.port ? 'port' : q.glass ? 'glass' : 'door']);
-    if (!(B.noWin || []).includes(side)) for (let fl = 0; fl < B.floors; fl++) {
+    if (B.wins) { for (const q of B.wins) if (q.side === side) holes.push([a0 + q.at - (q.hw || .45), a0 + q.at + (q.hw || .45), win.z0, win.z1, 'win']); }   // fönster utplacerade ett och ett
+    else if (!(B.noWin || []).includes(side)) for (let fl = 0; fl < B.floors; fl++) {
       const n = Math.max(1, Math.floor((L - .6) / win.step)), off = (L - (n - 1) * win.step - win.w) / 2;
       for (let i = 0; i < n; i++) {
         const b0 = off + i * win.step, b1 = b0 + win.w; if (b0 < .25 || b1 > L - .25) continue;
