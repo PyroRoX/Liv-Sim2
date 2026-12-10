@@ -1,0 +1,183 @@
+'use strict';
+// ============================================================================================
+// Frisyrer i 3D för förstapersonsvyn. Varje frisyr byggs av en kalott runt huvudet plus egna
+// 3D-delar (långt hår, hästsvans, flätor, knutar, tofsar, taggar ...), så att håret ser runt
+// och naturligt ut från alla håll. Framifrån läggs 2D-frisyrens lugg exakt på kalotten.
+// Mått som i 2D: huvudets mitt är origo, y uppåt i 3D (= -y i 2D), z framåt.
+// ============================================================================================
+// v: kalottens volym, cy: kalottens mitt (2D-y), side/back: hårfästets latitud i grader vid
+// sidan och i nacken, long: längd på hår som hänger ned, x: extra 3D-delar
+const F3H = {
+  tunt: { v: .8, side: 4, back: -42, ring: 1 },
+  snagg: { v: .5, side: 14, back: -44, a: .8 },
+  kort: { v: 2, side: 14, back: -50 },
+  sidbena: { v: 2.5, side: 12, back: -50 },
+  tupe: { v: 2, side: 14, back: -50, x: 'tupe' },
+  undercut: { v: 1, side: 18, back: -42, x: 'undercut' },
+  spikar: { v: 1.5, side: 14, back: -48, x: 'spikar' },
+  tuppkam: { v: .5, side: 20, back: -42, a: .7, x: 'tuppkam' },
+  lockar: { v: 3, side: 8, back: -52, curly: 1 },
+  pixie: { v: 1.6, side: 6, back: -52 },
+  lugg: { v: 2, side: 4, back: -54 },
+  page: { v: 2.5, side: -30, back: -58, long: 9, blunt: 1 },
+  vagigt: { v: 3, side: -30, back: -58, long: 16, wavy: 1 },
+  afro: { v: 7, cy: -3, side: -22, back: -63, curly: 1 },
+  dreads: { v: 2, side: -8, back: -57, x: 'dreads' },
+  manknut: { v: 1.6, side: 12, back: -48, x: 'manknut' },
+  lang: { v: 2, side: -30, back: -58, long: 25 },
+  lockigt: { v: 3.5, side: -30, back: -58, long: 22, curly: 1 },
+  hast: { v: 1.4, side: 8, back: -52, x: 'hast' },
+  hogsvans: { v: 1.4, side: 10, back: -50, x: 'hogsvans' },
+  flata: { v: 1.4, side: 8, back: -52, x: 'flata' },
+  flator: { v: 1.4, side: 6, back: -52, x: 'flator' },
+  tofsar: { v: 1.6, side: 6, back: -52, x: 'tofsar' },
+  knut: { v: 1.4, side: 10, back: -50, x: 'knut' },
+  bullar: { v: 1.4, side: 10, back: -50, x: 'bullar' },
+};
+const f3HSmooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+// hårfästets latitud (grader) runt huvudet; lon 0 = framåt
+function f3HLine(cf, lonDeg) {
+  const a = Math.abs(lonDeg);
+  if (a >= 90) return cf.side + (cf.back - cf.side) * (1 - Math.cos((a - 90) / 90 * Math.PI)) / 2;
+  return cf.side + (32 - cf.side) * ((90 - a) / 90) ** 2;
+}
+
+// kalottens textur (ekvirektangulär som three.js-sfären: framsidan vid u=.25)
+function f3HCapTex(s, A, LH, cf, Rx, Ry, cyC) {
+  const W = 1024, H = 512, cv = f3SCanvas(W, H), c = cv.getContext('2d');
+  const hair = A.hair, dk = shade(hair, -.22), lt = shade(hair, .28), k = W / (2 * Math.PI * Rx);
+  const U = lon => .25 + lon / 360, Yp = lat => (90 - lat) / 180 * H;
+  // hårytan ovanför hårfästet
+  const line = new Path2D(); for (let i = 0; i <= 96; i++) { const u = i / 96, lon = (u - .25) * 360, l = lon > 180 ? lon - 360 : lon; const x = u * W, y = Yp(f3HLine(cf, l)); i ? line.lineTo(x, y) : line.moveTo(x, y); }
+  const area = new Path2D(line); area.lineTo(W, 0); area.lineTo(0, 0); area.closePath();
+  c.save(); c.globalAlpha = cf.a || 1; c.fillStyle = hair; c.fill(area);
+  c.restore();
+  c.save(); c.clip(area);
+  // slingor från hjässan nedåt och glans
+  c.strokeStyle = dk; c.lineWidth = 1.1 * k; c.lineCap = 'round';
+  for (let i = 0; i < 22; i++) { const u = (i + .5) / 22, x = u * W, w = Math.sin(i * 2.1) * 10; c.beginPath(); c.moveTo(x, Yp(80)); c.quadraticCurveTo(x + w, Yp(30), x - w * .5, Yp(-60)); c.stroke(); }
+  if (cf.curly) { c.lineWidth = .9 * k; for (let i = 0; i < 140; i++) { const x = ((i * 0.618) % 1) * W, y = Yp(88 - ((i * 37) % 150)); c.beginPath(); c.arc(x, y, 2.3 * k, 0, Math.PI * 1.3); c.stroke(); } }
+  c.strokeStyle = lt; c.globalAlpha = .55; c.lineWidth = 2.4 * k;
+  c.beginPath(); c.moveTo(U(-70) * W, Yp(52)); c.quadraticCurveTo(U(-20) * W, Yp(64), U(30) * W, Yp(55)); c.stroke();
+  c.restore();
+  if (cf.ring) { c.save(); c.globalCompositeOperation = 'destination-out'; c.fillRect(0, 0, W, Yp(22)); c.restore(); }
+  // konturlinje längs hårfästet (inte över ansiktet: framsidan kommer från 2D-ritningen)
+  c.save(); c.strokeStyle = OUT; c.lineWidth = 1.6 * k; c.lineJoin = 'round'; c.stroke(line); c.restore();
+
+  // 2D-frisyren framifrån, projicerad rakt på kalottens framsida
+  const E = Math.max(Rx, Ry) + 2, K2 = 8, fc = f3SCanvas(Math.round(E * 2 * K2), Math.round(E * 2 * K2)), fx = fc.getContext('2d');
+  fx.setTransform(K2, 0, 0, K2, E * K2, (E - cyC) * K2); fx.lineJoin = fx.lineCap = 'round';
+  try { hairDraw(fx, LH, 0, A.hr, hair, false, 'fram', 1, 1.6, 0); } catch (er) { }
+  const fd = fx.getImageData(0, 0, fc.width, fc.height).data, FW = fc.width, FH = fc.height;
+  const u0 = Math.floor(U(-85) * W), u1 = Math.ceil(U(85) * W), y1 = Math.ceil(Yp(-70));
+  const img = c.getImageData(u0, 0, u1 - u0, y1), d = img.data, IW = u1 - u0;
+  for (let py = 0; py < y1; py++) {
+    const lat = (90 - (py + .5) / H * 180) * Math.PI / 180, cl = Math.cos(lat), sl = Math.sin(lat);
+    for (let px = 0; px < IW; px++) {
+      const lonD = (((u0 + px + .5) / W) - .25) * 360, wf = 1 - f3HSmooth(52, 80, Math.abs(lonD)); if (wf <= 0) continue;
+      const lon = lonD * Math.PI / 180, x2 = Rx * cl * Math.sin(lon), y2 = cyC - Ry * sl;
+      const sx = Math.round((x2 + E) * K2), sy = Math.round((y2 - cyC + E) * K2); let fr = 0, fg = 0, fb = 0, fa = 0;
+      if (sx >= 0 && sy >= 0 && sx < FW && sy < FH) { const j = (sy * FW + sx) * 4; fr = fd[j]; fg = fd[j + 1]; fb = fd[j + 2]; fa = fd[j + 3] / 255; }
+      const i = (py * IW + px) * 4, pa = d[i + 3] / 255, oa = wf * fa + (1 - wf) * pa;
+      if (oa <= 0) { d[i + 3] = 0; continue; }
+      const a1 = wf * fa / oa, a2 = (1 - wf) * pa / oa;
+      d[i] = fr * a1 + d[i] * a2; d[i + 1] = fg * a1 + d[i + 1] * a2; d[i + 2] = fb * a1 + d[i + 2] * a2; d[i + 3] = oa * 255;
+    }
+  }
+  c.putImageData(img, u0, 0);
+  return cv;
+}
+
+// hår som hänger ned bakom och längs sidorna (långt hår, page, vågigt)
+function f3HLongTex(A, cf) {
+  const W = 512, H = 256, cv = f3SCanvas(W, H), c = cv.getContext('2d'), hair = A.hair, dk = shade(hair, -.22), lt = shade(hair, .25);
+  const edge = new Path2D(); edge.moveTo(0, 0);
+  // nederkanten: rak (page), vågig eller lockig, och lite kortare framtill vid kinderna
+  const n = 64; for (let i = 0; i <= n; i++) {
+    const u = i / n, side = Math.abs(u - .5) * 2, y = H * (1 - .06) - side ** 3 * H * (cf.blunt ? .15 : .3);
+    const w = cf.curly ? Math.abs(Math.sin(u * Math.PI * 14)) * -H * .05 : cf.wavy ? Math.sin(u * Math.PI * 10) * H * .03 : cf.blunt ? 0 : Math.sin(u * Math.PI * 22) * H * .012;
+    edge.lineTo(u * W, y + w);
+  }
+  edge.lineTo(W, 0); edge.closePath();
+  c.fillStyle = hair; c.fill(edge);
+  c.save(); c.clip(edge); c.strokeStyle = dk; c.lineWidth = 3;
+  for (let i = 0; i < 26; i++) { const x = (i + .5) / 26 * W, w = (cf.wavy || cf.curly ? 14 : 5) * Math.sin(i * 1.7); c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + w, H * .3, x - w, H * .6, x + w * .5, H); c.stroke(); }
+  if (cf.curly) for (let i = 0; i < 70; i++) { c.beginPath(); c.arc(((i * .618) % 1) * W, ((i * 37) % 97) / 97 * H, 7, 0, Math.PI * 1.3); c.stroke(); }
+  c.strokeStyle = lt; c.globalAlpha = .4; c.lineWidth = 6; c.beginPath(); c.moveTo(W * .3, H * .12); c.quadraticCurveTo(W * .5, H * .2, W * .7, H * .12); c.stroke();
+  c.restore();
+  c.strokeStyle = OUT; c.lineWidth = 7; c.lineJoin = 'round'; c.stroke(edge);
+  return cv;
+}
+
+function f3HMat(col) { return f3Mat(col); }
+function f3HMesh(parent, geo, col, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) { const m = f3SMesh(geo, f3HMat(col), x, y, z, sx, sy, sz); m.rotation.set(rx, ry, rz); parent.add(m); return m; }
+const f3HCone = (r, h) => f3SGeo(`hc${r}|${h}`, () => { const g = new THREE.ConeGeometry(r, h, 10); g.translate(0, h / 2, 0); return g; });
+function f3HDir(lat, lon) { const la = lat * Math.PI / 180, lo = lon * Math.PI / 180; return new THREE.Vector3(Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)); }
+
+// bygg frisyren; returnerar en grupp med huvudets mitt som origo
+function f3HairBuild(s, A) {
+  const g = new THREE.Group();
+  const LH = A.L.hat && HAT_FLAT[A.L.hair] ? { ...A.L, hair: HAT_FLAT[A.L.hair] } : A.L, st = LH.hair || 'kort', cf = F3H[st] || F3H.kort;
+  if (st === 'flint') return g;
+  const hr = A.hr, hair = A.hair, dk = shade(hair, -.22), tieC = '#e2553f';
+  const Rx = hr + cf.v, Ry = hr + cf.v * 1.35, cyC = cf.cy ?? -1;
+  // kalotten
+  const capCv = f3HCapTex(s, A, LH, cf, Rx, Ry, cyC);
+  const capGeo = f3SGeo('hcap', () => new THREE.SphereGeometry(1, 36, 26));
+  g.add(f3SMesh(capGeo, f3STexMat(capCv), 0, -cyC, 0, Rx, Ry, Rx * .97));
+  // långt hår: en öppen cylinder runt bakhuvudet och sidorna
+  if (cf.long) {
+    const top = 2, len = cf.long + top, rb = Rx + (cf.curly ? 2.6 : cf.wavy ? 2 : 1.2), al = 1.95;
+    const geo = f3SGeo(`hlong${Rx}|${rb}|${len}`, () => { const q = new THREE.CylinderGeometry(Rx - .5, rb, len, 30, 6, true, Math.PI - al, al * 2); q.translate(0, top - len / 2, 0); return q; });
+    g.add(new THREE.Mesh(geo, f3STexMat(f3HLongTex(A, cf))));
+  }
+  const x = cf.x;
+  if (x === 'knut') f3HMesh(g, f3SBall(), hair, 0, hr + 2.5, -3, 6, 5.5, 6);
+  if (x === 'manknut') { f3HMesh(g, f3SBall(), hair, 0, hr + .5, -6, 4.5, 4.2, 4.5); f3HMesh(g, f3SCyl(2.6, 1.6), tieC, 0, hr - 1.5, -5.2, 1, 1, 1, -.9); }
+  if (x === 'bullar') for (const sd of [-1, 1]) f3HMesh(g, f3SBall(), hair, sd * (hr - 3), hr - .5, -1, 5.5, 5.5, 5.5);
+  if (x === 'hast' || x === 'hogsvans') {
+    const hi = x === 'hogsvans', ty = hi ? hr - 2 : -1, tz = -(hi ? Rx * .78 : Rx + .2);
+    const tail = new THREE.Group(); tail.position.set(0, ty, tz); g.add(tail); g.userData.tail = tail;
+    f3HMesh(tail, f3SCyl(2.4, 2), tieC, 0, 1, 0, 1, 1, 1, Math.PI / 2 * .9);
+    f3HMesh(tail, f3SBall(), hair, 0, -9, -2.2, 3.6, 10, 3.2, .15);
+    f3HMesh(tail, f3SBall(), dk, 0, -17, -3, 2, 3, 2);
+  }
+  if (x === 'flata' || x === 'flator') {
+    const two = x === 'flator', segs = two ? 4 : 5;
+    for (const sd of two ? [-1, 1] : [0]) {
+      for (let i = 0; i < segs; i++) { const w = (two ? 3 : 3.4) * (1 - i / segs * .35); f3HMesh(g, f3SBall(), i % 2 ? dk : hair, sd * (hr - 1 + i * .25), -3 - i * 4.4, two ? -4 : -(Rx + .4 + i * .35), w, 3.1, w * .9); }
+      const ey = -3 - segs * 4.4 + 1.5, ez = two ? -4 : -(Rx + .4 + segs * .35);
+      f3HMesh(g, f3SCyl(2, 2), tieC, sd * (hr - 1 + segs * .25), ey + 1, ez);
+      f3HMesh(g, f3HCone(1.8, 5), hair, sd * (hr - 1 + segs * .25), ey - 1, ez, 1, 1, 1, Math.PI);
+    }
+  }
+  if (x === 'tofsar') for (const sd of [-1, 1]) {
+    f3HMesh(g, f3SCyl(2.2, 2), tieC, sd * (hr + .5), 3, -1, 1, 1, 1, 0, 0, sd * 1.2);
+    f3HMesh(g, f3SBall(), hair, sd * (hr + 5), -2, -2, 4, 8.5, 4, 0, 0, sd * .45);
+  }
+  if (x === 'spikar') for (const [la, lo, h] of [[88, 0, 8], [68, 25, 7], [68, -30, 7], [62, 95, 6], [62, -95, 6], [66, 160, 6.5], [70, -150, 6.5], [50, 55, 5.5], [50, -60, 5.5]]) {
+    const n = f3HDir(la, lo), m = f3HMesh(g, f3HCone(2.6, h), hair, n.x * (Rx - 1), n.y * (Ry - 1) - cyC, n.z * (Rx - 1)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+  }
+  if (x === 'tuppkam') for (const [a, h] of [[35, 7], [60, 9.5], [85, 10.5], [110, 9.5], [135, 8], [158, 6]]) {
+    const n = new THREE.Vector3(0, Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)), m = f3HMesh(g, f3HCone(2.8, h), hair, 0, n.y * (Ry - .5) - cyC, n.z * (Rx - .5), 1, 1, .7); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+  }
+  if (x === 'tupe') f3HMesh(g, f3SBall(), hair, 0, hr - 1, 5.5, 7.5, 4.5, 6.5, -.3);
+  if (x === 'undercut') f3HMesh(g, f3SBall(), hair, 1, hr - 2.5, 1, hr * .92, 4.5, hr * .9);
+  if (x === 'dreads') for (let i = 0; i < 11; i++) {
+    const th = Math.PI - 1.95 + i / 10 * 3.9, len = 15 + (i % 3) * 3 + (Math.abs(i - 5) < 3 ? 4 : 0);
+    f3HMesh(g, f3SCyl(2.1, len), i % 2 ? dk : hair, Math.sin(th) * (Rx - .6), 0, Math.cos(th) * (Rx - .6));
+    f3HMesh(g, f3SBall(), i % 2 ? dk : hair, Math.sin(th) * (Rx - .6), -len, Math.cos(th) * (Rx - .6), 2.1, 2.1, 2.1);
+  }
+  return g;
+}
+
+// hattar ligger kvar på ett tunt skal (projicerade framifrån och bakifrån)
+function f3HatBuild(s, A) {
+  if (!A.L.hat) return null;
+  const h = HAT_FLAT[A.L.hair] || A.L.hair, rx = A.hr + (HAIR_VOL[h] || 1.5) * .7 + 2.2, ry = rx + 6;
+  const cv = f3SCanvas(1024, Math.round(512 * ry / rx)), c = cv.getContext('2d'), W = cv.width / 2, H = cv.height;
+  c.lineJoin = c.lineCap = 'round';
+  for (const back of [false, true]) { c.save(); c.translate((back ? 1.5 : .5) * W, H / 2); c.scale(W / (2 * rx), H / (2 * ry)); try { hatDraw(c, A.L, 0, A.hr, back, 1.6, 0); } catch (er) { } c.restore(); }
+  return f3SMesh(f3SShellGeo(), f3STexMat(cv), 0, 0, 0, rx, ry, rx * .96);
+}

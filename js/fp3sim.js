@@ -63,28 +63,7 @@ function f3SBabyTex(e, s, A) {
 }
 
 // hårskalet: frisyren framifrån (vänstra halvan) och bakifrån (högra halvan), projicerad rakt på en ellipsoid
-const F3S_VOL = { spikar: [3, 8], tuppkam: [2, 10], tupe: [2.5, 5], manknut: [2.5, 7], knut: [2.5, 8], bullar: [5, 7], tofsar: [7, 4], hogsvans: [3, 8], afro: [8, 8], flator: [4, 3] };
-function f3SShellSize(A) { const h = A.L.hat && HAT_FLAT[A.L.hair] ? HAT_FLAT[A.L.hair] : A.L.hair, v = F3S_VOL[h] || [(HAIR_VOL[h] || 1.5) + .6, (HAIR_VOL[h] || 1.5) + 1.2]; return [A.hr + v[0] + (A.L.hat ? 2 : 0), A.hr + v[1] + (A.L.hat ? 5 : 0)]; }
-function f3SShellTex(cv, s, A, rx, ry, t) {
-  const c = cv.getContext('2d'), W = cv.width / 2, H = cv.height, hr = A.hr;
-  const LH = A.L.hat && HAT_FLAT[A.L.hair] ? { ...A.L, hair: HAT_FLAT[A.L.hair] } : A.L;
-  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, H); c.lineJoin = c.lineCap = 'round';
-  // sidorna av huvudet (som 2D-ritningen inte visar): en sammanhängande hårkalott ner till öronen
-  if (!F3S_BALD.has(LH.hair)) {
-    c.fillStyle = A.hair; const bw = W * .14;
-    for (const x0 of [0, W - bw, W, 2 * W - bw]) c.fillRect(x0, 0, bw, H * .4);
-    c.fillRect(0, 0, 2 * W, H * .06);
-  }
-  for (const back of [false, true]) {
-    c.save(); c.translate((back ? 1.5 : .5) * W, H / 2); c.scale(W / (2 * rx), H / (2 * ry));
-    try {
-      if (back) hairDraw(c, LH, 0, hr, A.hair, true, 'bak', 1, 1.6, 0);
-      hairDraw(c, LH, 0, hr, A.hair, back, 'fram', 1, 1.6, 0);
-      hatDraw(c, A.L, 0, hr, back, 1.6, t);
-    } catch (er) { }
-    c.restore();
-  }
-}
+// projicerat skal (används för hattar, se fp3hair.js)
 function f3SShellGeo() {
   return f3SGeo('sshell', () => {
     const g = new THREE.SphereGeometry(1, 28, 20).toNonIndexed(), p = g.attributes.position, uv = g.attributes.uv;
@@ -123,20 +102,6 @@ function f3STorsoGeo(hw, bw, dz, y0, y1, side) {
   });
 }
 
-// en böjd yta runt huvudet/kroppen (för håret): x i 2D blir en vinkel runt kroppen, bakifrån sett
-function f3SBent(hx, y0, y1, rHead, rBody, yShoulder, near) {
-  return f3SGeo(`sbent${hx}|${y0}|${y1}|${rHead}|${rBody}|${yShoulder}|${near ? 1 : 0}`, () => {
-    const g = new THREE.PlaneGeometry(hx * 2, y1 - y0, 32, 12), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i) * (near ? 1 : .8), yy = (y0 + y1) / 2 - p.getY(i);   // 2D-y (nedåt positivt)
-      const k = clamp((yy - yShoulder + 4) / 10, 0, 1), R = rHead + (rBody - rHead) * k;
-      const th = clamp(x / R, -2.1, 2.1), ox = R * Math.sin(th) + (x - clamp(x, -2.1 * R, 2.1 * R));
-      p.setX(i, ox); p.setY(i, -yy); p.setZ(i, -R * Math.cos(th));
-    }
-    g.computeVertexNormals(); return g;
-  });
-}
-
 // bygg simmens 3D-modell (görs om när utseendet eller poseringen ändras)
 function f3SBuild(s, A, sit, seatZ = 20) {
   const St = (STAGES[s.stage] || {}).s || 1;
@@ -171,16 +136,9 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   e.headCv = f3SCanvas(1024, 512); e.headMat = f3STexMat(e.headCv);
   e.head = f3SMesh(f3SBall(), e.headMat, 0, -hy, 0, hr, hr, hr); body.add(e.head);
   for (const sd of [-1, 1]) body.add(f3SMesh(f3SBall(), M(A.skin), sd * (hr - 1), -(hy + 1), -.5, 2.2, 3.6, 3));
-  // hår som hänger bakom kroppen och hårvolym utanför huvudet (platta kort, som i 2D)
-  const hx = hr + 16, hy0 = hy - hr - 12, hy1 = hipY + 4;
-  const hb = f3SCanvas(Math.round(hx * 2 * 4), Math.round((hy1 - hy0) * 4));
-  f3SPart(hb, s, 'hair', false, false, -hx, hy0, hx, hy1);
-  const hbG = f3SBent(hx, hy0, hy1, hr + 2.5, Math.max(bw, dz) + 3.5, shoulderY);
-  body.add(new THREE.Mesh(hbG, f3STexMat(hb)));
-  const [rx, ry] = f3SShellSize(A);
-  const sh = f3SCanvas(1024, Math.round(512 * ry / rx));
-  f3SShellTex(sh, s, A, rx, ry, 0);
-  body.add(f3SMesh(f3SShellGeo(), f3STexMat(sh), 0, -hy, 0, rx, ry, rx * .96));
+  // frisyr i 3D (fp3hair.js) och hatt
+  const hairG = f3HairBuild(s, A); hairG.position.set(0, -hy, 0); body.add(hairG); e.hair = hairG;
+  const hat = f3HatBuild(s, A); if (hat) { hat.position.set(0, -hy, 0); body.add(hat); }
   // ben och skor
   const toa = !!(s.cur && s.cur.it === 'toa');
   if (s.pose !== 'bath') for (const sd of [-1, 1]) {
@@ -334,6 +292,7 @@ function f3Sim(s, camX, camY) {
       e.arms.forEach((a, i) => { const ang = i ? aR : aL; a.rotation.set((ang - .12) * (ang < -1.5 ? 1 : 1.15), 0, (i ? 1 : -1) * (ang < -1.5 ? .25 : .1)); });
       f3SProps(e, s);
       e.head.rotation.z = walk ? Math.sin(t * sp) * .04 : Math.sin(t * 1.1) * .02;
+      const tl = e.hair && e.hair.userData.tail; if (tl) { tl.rotation.x = walk ? -.15 - Math.abs(Math.sin(t * sp)) * .2 : Math.sin(t * 1.3) * .05; tl.rotation.z = walk ? Math.sin(t * sp) * .15 : 0; }
     }
     e.blob.position.set(x, .006, y); e.blob.scale.set(.55 * St, 1, .55 * St);
     e.root.visible = true; e.blob.visible = s.pose !== 'lie' && s.pose !== 'bath'; e.used = true;
