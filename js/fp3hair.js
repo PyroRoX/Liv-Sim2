@@ -172,12 +172,73 @@ function f3HairBuild(s, A) {
   return g;
 }
 
-// hattar ligger kvar på ett tunt skal (projicerade framifrån och bakifrån)
+// hattar i 3D (mössa, keps, hatt, solhatt, hårband, basker, blomkrans)
+function f3HRibTex(col, n, vertical = true) {
+  const cv = f3SCanvas(256, 128), c = cv.getContext('2d'); c.fillStyle = col; c.fillRect(0, 0, 256, 128);
+  c.strokeStyle = shade(col, -.2); c.lineWidth = 3;
+  for (let i = 0; i < n; i++) { const x = (i + .5) / n * 256; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 128); c.stroke(); }
+  c.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < n; i++) c.fillRect(i / n * 256 + 2, 0, 3, 128);
+  return cv;
+}
+const f3HDome = () => f3SGeo('hdome', () => new THREE.SphereGeometry(1, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2));
 function f3HatBuild(s, A) {
-  if (!A.L.hat) return null;
-  const h = HAT_FLAT[A.L.hair] || A.L.hair, rx = A.hr + (HAIR_VOL[h] || 1.5) * .7 + 2.2, ry = rx + 6;
-  const cv = f3SCanvas(1024, Math.round(512 * ry / rx)), c = cv.getContext('2d'), W = cv.width / 2, H = cv.height;
-  c.lineJoin = c.lineCap = 'round';
-  for (const back of [false, true]) { c.save(); c.translate((back ? 1.5 : .5) * W, H / 2); c.scale(W / (2 * rx), H / (2 * ry)); try { hatDraw(c, A.L, 0, A.hr, back, 1.6, 0); } catch (er) { } c.restore(); }
-  return f3SMesh(f3SShellGeo(), f3STexMat(cv), 0, 0, 0, rx, ry, rx * .96);
+  const h = A.L.hat; if (!h) return null;
+  const g = new THREE.Group(), hr = A.hr, PI = Math.PI;
+  const col = CLOTHC[(A.L.hatc ?? 4) % CLOTHC.length], dk = shade(col, -.2), lt = shade(col, .45);
+  const LH = HAT_FLAT[A.L.hair] || A.L.hair, cf = F3H[LH] || F3H.kort;
+  // hatten måste rymma frisyrens kalott
+  const R = Math.max(hr + (HAIR_VOL[LH] || 1.5) * .7, LH === 'flint' ? hr + .4 : hr + cf.v + .5), T = hr;
+  if (h === 'mossa') {
+    const yb = 6.5, ribs = f3STexMat(f3HRibTex(col, 18));
+    { const d = f3SMesh(f3HDome(), ribs, 0, yb, 0, R, R + 1, R * .98); d.userData.ol = true; g.add(d); }
+    const cuffG = f3SGeo(`hcuff${R}`, () => new THREE.CylinderGeometry(R + 1, R + 1.1, 5, 32, 1, true));
+    g.add(f3SMesh(cuffG, f3STexMat(f3HRibTex(dk, 40)), 0, yb, 0, 1, 1, .98));
+    f3HMesh(g, f3SBall(), lt, Math.sin(R * 3) * .4, yb + R + 3.4, 0, 3.6, 3.4, 3.6);
+  } else if (h === 'keps') {
+    const yb = 6.2, crown = f3HMesh(g, f3HDome(), col, 0, yb, 0, R - .3, R * .8, R * .98);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2, seam = f3HMesh(g, f3SGeo('hseam', () => new THREE.TorusGeometry(1, .012, 4, 24, PI / 2)), dk, 0, yb, 0, R - .2, R * .8 + .1, R - .2, 0, a, PI / 2); seam.rotation.set(0, a, 0); seam.userData.noOl = true; }
+    f3HMesh(g, f3SBall(), dk, 0, yb + R * .8, 0, 1.5, 1, 1.5);
+    const visor = f3SGeo(`hvisor${R}`, () => { const q = new THREE.CylinderGeometry(R * .95, R * .95, 1.1, 24, 1, false, -PI / 2, PI); q.scale(1, 1, .9); return q; });
+    f3HMesh(g, visor, dk, 0, yb - .3, R * .55, 1, 1, 1, .12);
+    f3HMesh(g, f3SGeo(`hband${R}`, () => new THREE.CylinderGeometry(R - .1, R - .1, 1.6, 32, 1, true)), shade(col, -.32), 0, yb + .6, 0, 1, 1, .98);
+  } else if (h === 'hatt' || h === 'solhatt') {
+    const sun = h === 'solhatt', bw = sun ? R + 9 : R + 5.5, bc = sun ? '#f1dfa4' : col, yb = 7, top = sun ? T + 4 : T + 7, chh = top - yb;
+    const brim = f3SGeo(`hbrim${bw}|${sun}`, () => { const q = new THREE.CylinderGeometry(bw, bw, 1, 40); const p = q.attributes.position; for (let i = 0; i < p.count; i++) { const rr = Math.hypot(p.getX(i), p.getZ(i)) / bw; p.setY(i, p.getY(i) + rr * rr * (sun ? -1.4 : 1.2) * (p.getZ(i) > 0 || sun ? 1 : -.2)); } q.computeVertexNormals(); return q; });
+    if (sun) { const b = f3SMesh(brim, f3STexMat(f3HStrawTex(bc)), 0, yb, 0); b.userData.ol = true; g.add(b); } else f3HMesh(g, brim, dk, 0, yb, 0);
+    const crownG = f3SGeo(`hcrown${R}|${chh}`, () => { const q = new THREE.CylinderGeometry(R * .7, R * .8, chh, 28); q.translate(0, chh / 2, 0); return q; });
+    if (sun) { const cw = f3SMesh(crownG, f3STexMat(f3HStrawTex(bc)), 0, yb, 0); cw.userData.ol = true; g.add(cw); } else f3HMesh(g, crownG, bc, 0, yb, 0);
+    if (!sun) f3HMesh(g, f3SBall(), shade(bc, -.15), 0, top, 0, R * .55, 1.2, R * .45);   // intryckt topp
+    f3HMesh(g, f3SGeo(`hband2${R}`, () => new THREE.CylinderGeometry(R * .78, R * .8, 2.4, 28, 1, true)), sun ? col : '#2b1d16', 0, yb + 1.8, 0);
+    if (sun) { const fl = new THREE.Group(); fl.position.set(-R * .55, yb + 2.2, R * .55); g.add(fl); f3HFlower(fl, '#ff7eb6', 1.4); }
+    else f3HMesh(g, f3SBall(), '#e2553f', R * .62, yb + 2.4, R * .45, .5, 1.8, 1.2, 0, .6);   // fjäder
+  } else if (h === 'harband') {
+    const band = f3SGeo('hhb', () => new THREE.TorusGeometry(1, .1, 8, 32, PI * .86));
+    const m = f3HMesh(g, band, col, 0, 0, 2.5, R + .4, R + .9, R + .4); m.rotation.set(-.35, 0, PI * .07);
+    const bow = new THREE.Group(); bow.position.set(-R * .6, R * .62, 5); bow.rotation.set(-.3, -.5, .3); g.add(bow);
+    for (const sd of [-1, 1]) { const w = f3HMesh(bow, f3HCone(2.6, 4.4), col, sd * 2.1, 0, 0, 1, 1, .45, 0, 0, sd * PI / 2); }
+    f3HMesh(bow, f3SBall(), dk, 0, 0, 0, 1.5, 1.5, 1.2);
+  } else if (h === 'basker') {
+    const b = f3HMesh(g, f3SBall(), col, -1.5, T - 1, -.5, R + 1.8, 4.6, R + 1.5, 0, 0, .15);
+    f3HMesh(g, f3SGeo(`hbandb${R}`, () => new THREE.TorusGeometry(R - .2, .9, 8, 32)), dk, -.6, T - 3.6, -.3, 1, 1, .98, PI / 2, 0, .15);
+    f3HMesh(g, f3SCyl(.9, 2.6), dk, -2.2, T + 5.4, -.5);
+  } else if (h === 'blomkrans') {
+    const yb = 6.5, cols = ['#ff7eb6', '#f6d04d', '#ffffff', '#a05bd6', '#ff9b5a'];
+    f3HMesh(g, f3SGeo(`hwreath${hr}`, () => new THREE.TorusGeometry(hr + 1, .7, 8, 36)), '#4f9a4a', 0, yb, 0, 1, 1, .98, PI / 2);
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * PI * 2, fl = new THREE.Group(); fl.position.set(Math.sin(a) * (hr + 1.2), yb + .6, Math.cos(a) * (hr + 1.2)); fl.rotation.set(-.4, a, 0); g.add(fl);
+      f3HFlower(fl, cols[i % cols.length], 1.15);
+      if (i % 2) f3HMesh(g, f3SBall(), '#5fbf6f', Math.sin(a + .26) * (hr + 1.6), yb - .3, Math.cos(a + .26) * (hr + 1.6), 1.6, .5, .9, 0, a, .4);
+    }
+  }
+  return g;
+}
+function f3HFlower(parent, col, k) {
+  for (let i = 0; i < 5; i++) { const b = i / 5 * Math.PI * 2; f3HMesh(parent, f3SBall(), col, Math.cos(b) * 1.5 * k, Math.sin(b) * 1.5 * k, 0, 1.25 * k, 1.25 * k, .7 * k); }
+  f3HMesh(parent, f3SBall(), '#f6d04d', 0, 0, .5 * k, .95 * k, .95 * k, .8 * k);
+}
+function f3HStrawTex(col) {
+  const cv = f3SCanvas(256, 128), c = cv.getContext('2d'); c.fillStyle = col; c.fillRect(0, 0, 256, 128);
+  c.strokeStyle = shade(col, -.16); c.lineWidth = 2;
+  for (let y = 4; y < 128; y += 7) { c.beginPath(); for (let x = 0; x <= 256; x += 8) c.lineTo(x, y + ((x / 8) % 2 ? 2 : -1)); c.stroke(); }
+  return cv;
 }

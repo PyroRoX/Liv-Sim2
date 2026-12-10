@@ -102,6 +102,36 @@ function f3STorsoGeo(hw, bw, dz, y0, y1, side) {
   });
 }
 
+// skor: rundad ovandel och mörkare sula (barfota: bara foten)
+function f3SShoe(A, x, y, z, up) {
+  const g = new THREE.Group(); g.position.set(x, y, z); if (up) g.rotation.x = -Math.PI / 2;
+  const bare = A.shoeC === A.skin, M = col => f3Mat(col);
+  g.add(f3SMesh(f3SBall(), M(A.shoeC), 0, 2.5, .6, 3.4, bare ? 1.9 : 2.5, 5));
+  if (!bare) { const sole = f3SMesh(f3SBall(), M(shade(A.shoeC, -.38)), 0, .9, .8, 3.6, 1, 5.2); g.add(sole); g.add(f3SMesh(f3SBall(), M(shade(A.shoeC, .3)), 0, 3.6, 2.6, 1.8, .8, 1.8)); }
+  return g;
+}
+// tecknade konturer som i 2D: en lite större kopia med baksidan i konturfärg (inverterat skal)
+function f3SOlMat(St) {
+  F3.olMats = F3.olMats || new Map(); const k = Math.round(St * 100); let m = F3.olMats.get(k); if (m) return m;
+  m = new THREE.ShaderMaterial({
+    uniforms: { th: { value: .75 * St / TZ }, col: { value: new THREE.Color(OUT).convertSRGBToLinear() } },
+    vertexShader: 'uniform float th; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * th; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 col; void main(){ gl_FragColor = vec4(col, 1.0); }',
+    side: THREE.BackSide
+  });
+  F3.olMats.set(k, m); return m;
+}
+function f3SOutline(root, St) {
+  const mat = f3SOlMat(St), list = [];
+  root.traverse(n => {
+    if (!n.isMesh || n.userData.noOl || n.userData.isOl) return;
+    const m = n.material; if (!n.userData.ol && (Array.isArray(m) || m.map || m.transparent || m.isShaderMaterial)) return;
+    const t = n.geometry.type; if (t === 'CircleGeometry' || t === 'PlaneGeometry') return;
+    list.push(n);
+  });
+  for (const n of list) { const o = new THREE.Mesh(n.geometry, mat); o.userData.isOl = true; n.add(o); }
+}
+
 // bygg simmens 3D-modell (görs om när utseendet eller poseringen ändras)
 function f3SBuild(s, A, sit, seatZ = 20) {
   const St = (STAGES[s.stage] || {}).s || 1;
@@ -112,8 +142,8 @@ function f3SBuild(s, A, sit, seatZ = 20) {
     const onesie = s.g === 'k' ? '#ffc4d8' : '#bcd9f7';
     body.add(f3SMesh(f3SBall(), M(onesie), 0, 12, 0, 11, 8, 9));
     e.headCv = f3SCanvas(256, 128); e.headMat = f3STexMat(e.headCv);
-    e.head = f3SMesh(f3SBall(), e.headMat, 0, 22, 0, 8.5, 8.5, 8.5); body.add(e.head);
-    f3SBabyTex(e, s, A); e.baby = true; return e;
+    e.head = f3SMesh(f3SBall(), e.headMat, 0, 22, 0, 8.5, 8.5, 8.5); e.head.userData.ol = true; body.add(e.head);
+    f3SBabyTex(e, s, A); e.baby = true; f3SOutline(root, St); return e;
   }
   const bw = A.bodyW / 2, dz = bw * .72, hipY = sit ? -5 : -18, shoulderY = hipY - 19, hy = shoulderY - 12 + (A.elder ? 1 : 0), hr = A.hr;
   e.hipY = hipY; e.shoulderY = shoulderY; e.hy = hy;
@@ -128,13 +158,13 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   body.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, -1), e.torsoMatB));
   e.torsoBox = [x0, ty0, x1, ty1];
   const topC = BARE_TORSO.has(A.OF) ? A.skin : A.naken ? '#f4f6fa' : A.cloth;
-  const cap = f3SMesh(f3SGeo('scap', () => new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), M(topC), 0, -(shoulderY + 1.2), 0, bw - 1, 1, dz - .8); body.add(cap);
+  const cap = f3SMesh(f3SGeo('scap', () => new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), M(topC), 0, -(shoulderY + 1.2), 0, bw - 1, 1, dz - .8); cap.userData.noOl = true; body.add(cap);
   // fyllning inuti kroppen (syns om man tittar snett genom kanten)
-  body.add(f3SMesh(f3SBall(), M(topC), 0, -(shoulderY + hipY) / 2, 0, bw - .6, (hipY - shoulderY) / 2 + 1, dz - .6));
+  { const fill = f3SMesh(f3SBall(), M(topC), 0, -(shoulderY + hipY) / 2, 0, bw - .6, (hipY - shoulderY) / 2 + 1, dz - .6); fill.userData.noOl = true; body.add(fill); }
   // hals och huvud
   body.add(f3SMesh(f3SCyl(3.2, 6), M(A.skin), 0, -(hy + hr - 4), 0));
   e.headCv = f3SCanvas(1024, 512); e.headMat = f3STexMat(e.headCv);
-  e.head = f3SMesh(f3SBall(), e.headMat, 0, -hy, 0, hr, hr, hr); body.add(e.head);
+  e.head = f3SMesh(f3SBall(), e.headMat, 0, -hy, 0, hr, hr, hr); e.head.userData.ol = true; body.add(e.head);
   for (const sd of [-1, 1]) body.add(f3SMesh(f3SBall(), M(A.skin), sd * (hr - 1), -(hy + 1), -.5, 2.2, 3.6, 3));
   // frisyr i 3D (fp3hair.js) och hatt
   const hairG = f3HairBuild(s, A); hairG.position.set(0, -hy, 0); body.add(hairG); e.hair = hairG;
@@ -150,19 +180,19 @@ function f3SBuild(s, A, sit, seatZ = 20) {
         // sitter på golvet (eller nästan): benen rakt fram
         const thigh = f3SMesh(f3SCyl(3.3, knee + 14), M(toa ? A.skin : topCol), 0, 0, -2); thigh.rotation.x = -Math.PI / 2; leg.add(thigh);
         if (A.shorts) { const sh = f3SMesh(f3SCyl(3.6, 9), M(A.shC), 0, 0, -2); sh.rotation.x = -Math.PI / 2; leg.add(sh); }
-        leg.add(f3SMesh(f3Box(6.4, 9, 4.5), M(A.shoeC), 0, 2.5, knee + 13));
+        leg.add(f3SShoe(A, 0, 2.5, knee + 12.5, true));
         e.legs.push(leg); continue;
       }
       const thigh = f3SMesh(f3SCyl(3.3, knee + 2), M(toa ? A.skin : topCol), 0, 0, -2); thigh.rotation.x = -Math.PI / 2; leg.add(thigh);
       const shin = f3SMesh(f3SCyl(3.1, floor - 2), M(toa ? A.skin : legCol), 0, 0, knee - 1); leg.add(shin);
       leg.add(f3SMesh(f3SBall(), M(toa ? A.skin : topCol), 0, 0, knee - 1, 3.4, 3.4, 3.4));
       if (toa) leg.add(f3SMesh(f3SCyl(3.7, 5), M(A.shorts ? A.shC : SKIN_LEGS.has(A.OF) ? '#f4f1ea' : A.pants), 0, -1, knee - 1));
-      leg.add(f3SMesh(f3Box(6.4, 4.5, 9.5), M(A.shoeC), 0, -floor + 2.25, knee + 1.5));
+      leg.add(f3SShoe(A, 0, -floor, knee + 1.5));
     } else {
       const len = -hipY - 1;
       leg.add(f3SMesh(f3SCyl(3.2, len), M(legCol)));
       if (A.shorts) leg.add(f3SMesh(f3SCyl(3.6, 8.5), M(A.shC), 0, 1, 0));
-      leg.add(f3SMesh(f3Box(6.6, 4.5, 9), M(A.shoeC), 0, -(len + 1) + 2.25, 1.5));
+      leg.add(f3SShoe(A, 0, -(len + 1), 1.5));
     }
     e.legs.push(leg);
   }
@@ -173,6 +203,7 @@ function f3SBuild(s, A, sit, seatZ = 20) {
     if (A.sleeve === 'short') arm.add(f3SMesh(f3SCyl(3.3, 6), M(A.cloth), 0, 2.5, 0));
     if (A.naken) arm.add(f3SMesh(f3SCyl(3.2, 4), M('#f4f6fa'), 0, 2.5, 0));
     arm.add(f3SMesh(f3SBall(), M(A.skin), 0, -14, 0, 3.4, 3.4, 3.4));
+    arm.add(f3SMesh(f3SBall(), M(A.skin), sd * -1.6, -13, 2.2, 1.3, 1.9, 1.3));   // tumme
     arm.add(f3SMesh(f3SBall(), M(A.sleeve === 'long' ? A.slC : A.sleeve === 'short' ? A.cloth : A.skin), 0, 0, 0, 3.2, 3.2, 3.2));
     e.arms.push(arm);
   }
@@ -183,6 +214,7 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   }
   // saker i händerna
   const props = new THREE.Group(); body.add(props); e.props = props;
+  f3SOutline(root, St);
   return e;
 }
 

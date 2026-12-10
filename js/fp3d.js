@@ -145,6 +145,22 @@ function f3BuildLot() {
   const pos = [], ch = WALL_H / TZ;
   for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (roomAt(x + .5, y + .5) > 0) pos.push(x, ch, y, x + 1, ch, y + 1, x + 1, ch, y, x, ch, y, x, ch, y + 1, x + 1, ch, y + 1);
   if (pos.length) { const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.computeVertexNormals(); cg.userData.own = 1; const cm = new THREE.MeshLambertMaterial({ color: new THREE.Color('#fbf6ec').convertSRGBToLinear(), side: THREE.DoubleSide }); cm.userData.own = 1; L.add(new THREE.Mesh(cg, cm)); }
+  // taklampa mitt i varje rum (sladd, skärm och glödlampa som lyser på kvällen)
+  F3.bulbs = [];
+  const rooms = new Map(); for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { const r = roomAt(x + .5, y + .5); if (r > 0) { const e = rooms.get(r) || { n: 0, sx: 0, sy: 0, t: [] }; e.n++; e.sx += x + .5; e.sy += y + .5; e.t.push([x + .5, y + .5]); rooms.set(r, e); } }
+  for (const [rid, e] of rooms) {
+    if (e.n < 4) continue;
+    const cx = e.sx / e.n, cy = e.sy / e.n, [lx, ly] = e.t.reduce((b, t) => Math.hypot(t[0] - cx, t[1] - cy) < Math.hypot(b[0] - cx, b[1] - cy) ? t : b, e.t[0]);
+    const hue = PAINTS[(G.lot.hw[Math.floor(ly)] && G.lot.hw[Math.floor(ly)][Math.floor(lx)] || [0, rid])[1] % PAINTS.length].c;
+    const grp = new THREE.Group(); grp.position.set(lx, ch, ly); L.add(grp);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .26, 6), f3Mat('#3b2f4a')); cord.geometry.userData.own = 1; cord.position.y = -.13; grp.add(cord);
+    const shadeG = new THREE.CylinderGeometry(.06, .2, .16, 24, 1, true); shadeG.userData.own = 1;
+    const sh = new THREE.Mesh(shadeG, f3Mat(shade(hue, -.1))); sh.position.y = -.33; grp.add(sh);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(.2, .012, 6, 24), f3Mat('#3b2f4a')); rim.geometry.userData.own = 1; rim.rotation.x = Math.PI / 2; rim.position.y = -.41; grp.add(rim);
+    const bm = new THREE.MeshBasicMaterial({ color: 0xd8d2c4 }); bm.userData.own = 1;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 8), bm); bulb.geometry.userData.own = 1; bulb.position.y = -.38; grp.add(bulb);
+    F3.bulbs.push(bm);
+  }
   // väggar
   const T = .06, ext = EXTERIOR[G.lot.ext % EXTERIOR.length], cream = '#f7f1e6';
   const sideCol = (x, y, w) => roomAt(x + .5, y + .5) > 0 ? PAINTS[w[1] % PAINTS.length].c : ext;
@@ -246,6 +262,7 @@ function f3Render(rdt) {
   F3.amb.intensity = n * (lit ? .55 : .12);
   // lampor tänds när det mörknar (de sex närmaste)
   const lamps = n > .05 && G.power ? G.objs.filter(o => OBJ[o.t] && (OBJ[o.t].light || (OBJ[o.t].draw === 'tv' && o.on))).map(o => { const [w, dd] = objDims(o); return { o, x: o.x + w / 2, y: o.y + dd / 2, dist: Math.hypot(o.x - px, o.y - py) }; }).sort((a, b) => a.dist - b.dist).slice(0, 6) : [];
+  (F3.bulbs || []).forEach(m => m.color.set(n > .05 && lit && G.power ? 0xfff0b8 : 0xd8d2c4));
   F3.lamps.forEach((l, i) => { const L = lamps[i]; if (!L) { l.intensity = 0; return; } const tv = OBJ[L.o.t].draw === 'tv'; l.color.set(tv ? 0x8fb8ff : 0xffd59a); l.intensity = (tv ? .5 : 1.1) * n; l.position.set(L.x, tv ? .8 : 1.35, L.y); });
   R3.render(F3.scene, F3.cam);
 
