@@ -399,6 +399,7 @@ const EMO_IC = { glad: '😊', 'strålande': '🤩', ledsen: '😢', arg: '😠'
 function sxMenu(s, t, sx, sy, o = {}) {
   const r = rel(s, t), av = sxAvail(s, t, r, o.city), title = o.title || `${t.name} ${t.sur || ''} · ${relLabel(r)}`;
   const go = D => {
+    if (D.direct) return D.direct(s, t, o);
     if (D.arg) return sxPickThird(s, t, sx, sy, X => { s._sxArg = X.id; o.go(D); }, () => sxMenu(s, t, sx, sy, o));
     o.go(D);
   };
@@ -488,7 +489,7 @@ function sxCity(s, id, n) {
 // ---- över tid: skvaller sprids, rykten, hemligheter, skulder, groll ------------------------------------------
 function sxMinute() {
   const S = G.sx; if (S && S.pend && S.pend.length) {
-    const due = S.pend.filter(p => p.at <= G.t); S.pend = S.pend.filter(p => p.at > G.t);
+    const mine = p => (p.k === 'skv' || p.k === 'rykte') && p.at <= G.t, due = S.pend.filter(mine); S.pend = S.pend.filter(p => !mine(p));
     for (const p of due) {
       if (p.k === 'skv') {
         const X = sxP(p.x), a = sxP(p.a); if (!X || !a) continue;

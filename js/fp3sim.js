@@ -241,6 +241,11 @@ function f3SArms(s, t, walk, sw) {
   if (anim === 'hug' || anim === 'kiss') { aL = .95 + Math.sin(t * 3) * .05; aR = -1.35; }
   if (anim === 'hi5') { aR = -2.85; aL = .15; }
   if (anim === 'armkrok') { aR = -.75; aL = .12; }
+  if (anim === 'laugh') { aL = .45 + Math.sin(t * 18) * .12; aR = .45 - Math.sin(t * 18) * .12; }
+  if (anim === 'cross') { aL = 1.2; aR = 1.05; }
+  if (anim === 'comfort') { aR = -1.25 + Math.sin(t * 2) * .05; aL = .12; }
+  if (anim === 'angry') { aR = -1.7 + Math.sin(t * 9) * .35; aL = .35; }
+  if (anim === 'shrug') { aL = -.6; aR = -.6; }
   if (anim === 'splash') { aL = -1.6 + Math.sin(t * 7) * .9; aR = -1.6 - Math.sin(t * 7) * .9; }
   return [aL, aR];
 }
