@@ -82,6 +82,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ### Gemensamt byggnadssystem (`byggnader.js`)
 - Alla hus och företag beskrivs som data (rum, väggar, dörrar, möbler och skylt) och ritas av samma motor i 2D och 3D
+- **Tak eller inredning i 2D:** grannhus och företag visas stängda med tak, fönster och dörrar. När någon i familjen går dit (besök, jobb, skola, sjukhus) öppnas just den byggnaden och inredningen syns. Saker utanför byggnaden, som basketkorgen, syns alltid. Familjens eget hus är alltid uppskuret.
 - **Ny byggnad = en ny layout i `BLD_LAYOUTS`.** Väggar, fönster, tak och möbler kommer automatiskt.
 - Ombyggt: alla grannhus och deras garage, klubben, kaféet, gymmet, biblioteket, skolan (2 våningar), polisen, sjukhuset, taxistationen med verkstad och butikerna
 - **Garage:** varje grannhus har ett eget garage med garageport (i 2D och 3D), fönster, betonggolv, arbetsbänk, förrådshylla, däck och en cykel eller frysbox. Familjer som gillar basket har en basketkorg på uppfarten. Porten vetter alltid mot uppfarten och planlösningen speglas automatiskt.
@@ -144,6 +145,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Grannhus och företag visar tak i 2D tills någon i familjen går dit, och då syns inredningen.
 - **2026-12-10** – Dörren: familjen går och släpper in gäster, inbjudna släpps in automatiskt, festgäster går in fritt och den som sover måste stiga upp för att öppna.
 - **2026-12-10** – Rättat: spelet kunde hänga sig när man drog kartan till stadens utkant (mobilen fick slut på bildminne och spelloopen stannade).
 - **2026-12-10** – Garagen ingår i byggnadssystemet, med garageport i 2D och 3D. Ny möbelkategori Garage (4 möbler) och ny handling: kasta basket.
