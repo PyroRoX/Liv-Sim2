@@ -1,0 +1,485 @@
+/* Liv_Sim 2 – ett gemensamt byggnadssystem för hela staden.
+   Varje byggnad (grannarnas hus, företag, skolan, polisen …) beskrivs bara som data: rum, mellanväggar,
+   dörrar, fönster och möbler ur köpkatalogen. Samma beskrivning ritas
+     · i 2D som familjens eget hus: uppskuret, höga bak-/vänsterväggar, låga framväggar, golv och möbler
+     · i 3D (fp3world.js) med hela väggar, fönster, tak och samma möbler.
+   En ny byggnad kräver alltså bara en planlösning i BLD_LAYOUTS – inga nya ritfunktioner.
+   Företagens egna möbler finns i kategorin "Företag" och kan köpas till hemmet. */
+'use strict';
+
+// ============================================================================================
+// 1. Företagsmöbler (kategori "Företag")
+// ============================================================================================
+CAT.push(['foretag', 'Företag', '🏢']);
+const MET2 = '#b9c0cc';
+// rader med varor/böcker som dekor på framsidan (billigt: en låda med målade varor)
+function bldGoods(B, o, u0, u1, v, zs, h, kind, seed) {
+  const pal = { mix: ['#e2553f', '#3fa7d6', '#f6d04d', '#5fbf6f', '#ff7eb6', '#f2a541', '#f4f1ea'], brod: ['#c98d5a', '#b5734a', '#e9c08a', '#8a5a3b', '#d9a46b'], leksak: ['#e2553f', '#3fa7d6', '#f6d04d', '#5fbf6f', '#a05bd6', '#ff7eb6'], spel: ['#5b6cff', '#2e2e36', '#e2553f', '#38b28a', '#f6d04d', '#a05bd6'], bok: ['#7a1f3d', '#1f3a5a', '#2f5a4a', '#6b3f26', '#e2553f', '#3fa7d6', '#f6d04d'], dryck: ['#e2553f', '#5fbf6f', '#f6d04d', '#3fa7d6', '#ff7eb6', '#f2a541'] }[kind] || ['#e2553f', '#3fa7d6'];
+  const out = [];
+  zs.forEach((z, s) => {
+    let u = u0 + .03, i = 0;
+    while (u < u1 - .06) {
+      const bw = kind === 'bok' || kind === 'spel' ? .05 + hash(seed * 7 + s, i) * .05 : kind === 'brod' ? .14 + hash(i, s) * .06 : .08 + hash(seed + s, i) * .08;
+      const bh = h * (kind === 'brod' ? .5 + hash(s, i + seed) * .2 : .6 + hash(i, s * 3 + seed) * .35);
+      out.push(B.rect('front', u, v, Math.min(u1 - .03, u + bw), v, z, z + bh, pal[Math.floor(hash(s * 13 + i, seed) * pal.length)], { lw: .7 }));
+      u += bw + .015; i++;
+    }
+  });
+  return out;
+}
+Object.assign(DRAW, {
+  barcounter(B, o, D, col) {
+    B.box(0, .12, 0, 2, .74, 34, col, [B.rect('front', .05, .86, 1.95, .86, 6, 30, shade(col, -.2), { s: 0 }), B.rect('front', .05, .86, 1.95, .86, 18, 19.5, GOLD, { s: 0 })]);
+    B.box(-.03, .06, 34, 2.06, .88, 3, '#3b2a20');
+    B.box(.06, .9, 5, 1.88, .05, 2, GOLD, [], { noStroke: true });
+    ['#5fbf6f', '#e2553f', '#f6d04d', '#3fa7d6', '#f4f1ea', '#a05bd6'].forEach((c2, i) => B.cyl(.2 + i * .32, .24, 37, .04, 12, c2, { cap: '#3b3b48' }));
+  },
+  djbooth(B, o, D, col) {
+    B.box(.04, .2, 0, 1.92, .66, 30, '#2e2e36', [B.rect('front', .1, .86, 1.9, .86, 8, 12, col, { s: 0 }), B.rect('front', .1, .86, 1.9, .86, 18, 22, shade(col, .3), { s: 0 })]);
+    B.cyl(.5, .48, 30, .22, 2, '#3b3b48', { cap: '#1d1d24' }); B.cyl(1.5, .48, 30, .22, 2, '#3b3b48', { cap: '#1d1d24' });
+    B.box(.86, .32, 30, .28, .32, 3, '#555a66'); B.box(.9, .24, 33, .22, .14, 9, '#c9ced6');
+  },
+  speaker(B, o, D, col) {
+    B.box(.16, .2, 0, .68, .6, 72, col, [{ f: 'front', fn: (c, P) => { for (const [z, r] of [[18, 11], [46, 8], [62, 4]]) { const [x, y] = P(.5, .8, z); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = '#4a4a58'; c.fill(); c.strokeStyle = '#111'; c.lineWidth = 1.2; c.stroke(); c.beginPath(); c.arc(x, y, r * .35, 0, 7); c.fillStyle = '#2a2a33'; c.fill(); } } }]);
+  },
+  dancefloor(B, o, D, col) {
+    const pal = [col, shade(col, .35), '#5b6cff', '#ff7eb6', '#f6d04d', '#38b28a'];
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) B.box(i * .5 + .02, j * .5 + .02, 0, .46, .46, 1.5, pal[Math.floor(hash(i + o.id, j * 3) * pal.length)], [], { noStroke: true });
+  },
+  stage(B, o, D, col) {
+    B.box(0, 0, 0, 2, 2, 8, shade(col, -.25), [B.rect('front', 0, 2, 2, 2, 1, 7, shade(col, -.4), { s: 0 })], { top: col });
+    B.cyl(1, .7, 8, .015, 42, '#2e2e36'); B.ball(1, .7, 48, .045, '#555a66');
+    B.box(.15, .15, 8, .5, .4, 26, '#2e2e36'); B.box(1.35, .15, 8, .5, .4, 26, '#2e2e36');
+  },
+  photobooth(B, o, D, col) {
+    B.box(.06, .06, 0, .88, .88, 80, col, [B.rect('front', .2, .94, .8, .94, 6, 64, '#e2553f'), B.rect('front', .06, .94, .94, .94, 68, 78, '#f6d04d', { s: 0 }), { f: 'front', fn: (c, P) => { const [x, y] = P(.5, .94, 73); c.fillStyle = OUT; c.font = '800 7px sans-serif'; c.textAlign = 'center'; c.fillText('FOTO', x, y + 2); } }]);
+  },
+  pastrycase(B, o, D, col) {
+    B.box(0, .12, 0, 2, .74, 22, col, [B.rect('front', .05, .86, 1.95, .86, 4, 18, shade(col, -.15), { s: 0 })]);
+    B.box(.04, .16, 22, 1.92, .62, 15, '#dff3ff', [], { alpha: .45 });
+    ['#f2a541', '#ff7eb6', '#c98d5a', '#f4f1ea', '#e2553f', '#f6d04d'].forEach((c2, i) => B.ball(.22 + i * .31, .46, 22.5, .07, c2, { squash: .6 }));
+    B.box(0, .12, 37, 2, .74, 2, shade(col, .1));
+  },
+  checkout(B, o, D, col) {
+    B.box(0, .1, 0, 1, .78, 26, col, [B.rect('front', .08, .88, .92, .88, 6, 22, shade(col, -.15), { s: 0 })]);
+    B.box(-.02, .08, 26, 1.04, .82, 2, '#3b3b48');
+    B.box(.3, .22, 28, .42, .3, 10, '#3b3b48', [B.rect('front', .36, .52, .66, .52, 31, 36, '#7fd0ff', { s: 0 })]); B.box(.32, .56, 28, .36, .18, 2, '#e8e4dc');
+  },
+  cafetable(B, o, D, col) {
+    B.cyl(.5, .5, 0, .2, 2, '#3b3b48'); B.cyl(.5, .5, 2, .035, 16, '#3b3b48');
+    B.cyl(.5, .5, 18, .38, 2, col, { cap: shade(col, .12) }); B.cyl(.38, .44, 20, .05, 4, '#fff'); B.ball(.62, .56, 20, .05, '#f2a541', { squash: .6 });
+  },
+  menuboard(B, o, D, col) {
+    B.box(.18, .42, 0, .64, .08, 52, col, [B.rect('front', .22, .5, .78, .5, 6, 48, '#2e3a32', { s: 0 }), { f: 'front', fn: (c, P) => { c.strokeStyle = '#f4f1ea'; c.lineWidth = 1; for (let i = 0; i < 5; i++) { const a = P(.28, .5, 42 - i * 7), b = P(.28 + .3 + hash(i, o.id) * .15, .5, 42 - i * 7); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } } }]);
+  },
+  lockers(B, o, D, col) {
+    B.box(.04, .2, 0, .92, .62, 74, col, [B.rect('front', .34, .82, .34, .82, 2, 72, OUT, { lw: .8 }), B.rect('front', .66, .82, .66, .82, 2, 72, OUT, { lw: .8 }), ...[.12, .44, .76].flatMap(u => [B.rect('front', u, .82, u + .12, .82, 62, 64, shade(col, -.3), { s: 0 }), B.rect('front', u + .14, .82, u + .17, .82, 36, 42, MET2, { s: 0 })])]);
+  },
+  sauna(B, o, D, col) {
+    const dk = shade(col, -.18);
+    B.box(0, 0, 0, 2, .1, 72, col); B.box(0, .1, 0, .1, 1.9, 72, col);
+    B.box(.1, .1, 0, 1.8, .6, 20, dk); B.box(.1, .1, 20, 1.8, .35, 16, dk);
+    B.box(1.4, 1.25, 0, .4, .4, 24, '#3b3b48'); B.ball(1.6, 1.45, 24, .12, '#8d8d99', { squash: .5 });
+    B.box(1.9, .1, 0, .1, 1.9, 72, col); B.box(.1, 1.9, 0, 1.8, .1, 72, col, [B.rect('front', .7, 2, 1.3, 2, 30, 60, '#ffd98a'), B.rect('front', 1.2, 2, 1.25, 2, 30, 38, MET2, { s: 0 })]);
+    B.box(0, 0, 72, 2, 2, 4, dk);
+  },
+  libshelf(B, o, D, col) {
+    B.box(.03, .14, 0, 1.94, .72, 90, col, [B.rect('front', .08, .86, 1.92, .86, 3, 88, shade(col, -.35)), ...bldGoods(B, o, .08, 1.92, .86, [4, 22, 40, 58, 74], 14, 'bok', o.id), ...[20, 38, 56, 72].map(z => B.rect('front', .08, .86, 1.92, .86, z, z + 1.5, col, { s: 0 }))]);
+  },
+  reception(B, o, D, col) {
+    B.box(0, .16, 0, 2, .7, 32, col, [B.rect('front', .05, .86, 1.95, .86, 22, 26, shade(col, -.25), { s: 0 }), B.rect('front', .05, .86, 1.95, .86, 4, 8, shade(col, -.25), { s: 0 })]);
+    B.box(-.03, .1, 32, 2.06, .82, 3, '#f4f1ea');
+    B.box(1.3, .26, 35, .42, .06, 18, '#2e2e36', [B.rect('front', 1.33, .32, 1.69, .32, 38, 51, '#7fd0ff', { s: 0 })]);
+    B.box(.3, .4, 35, .3, .22, 2, '#fff'); B.cyl(.85, .5, 35, .05, 3, GOLD);
+  },
+  globe(B, o, D, col) {
+    B.cyl(.5, .5, 0, .18, 2, '#6b3f26'); B.cyl(.5, .5, 2, .025, 26, '#6b3f26');
+    B.ball(.5, .5, 26, .22, col, { deco: (c, x, y, r) => { c.fillStyle = '#5fbf6f'; for (const [dx, dy, s] of [[-.3, -.2, .35], [.25, .1, .3], [-.05, .4, .22]]) { c.beginPath(); c.ellipse(x + dx * r, y + dy * r, r * s, r * s * .7, .4, 0, 7); c.fill(); } } });
+  },
+  schooldesk(B, o, D, col) {
+    legs4(B, 1, .55, 20, '#6b6b78', .14, .05);
+    B.box(.1, .06, 20, .8, .48, 2, col); B.box(.18, .14, 22, .26, .2, 1, '#f4f1ea');
+    for (const u of [.28, .66]) for (const v of [.66, .9]) B.box(u, v, 0, .05, .05, 12, '#6b6b78');
+    B.box(.25, .62, 12, .5, .34, 2, '#c98d5a'); B.box(.25, .92, 12, .5, .05, 16, '#c98d5a');
+  },
+  teacherdesk(B, o, D, col) {
+    B.box(.05, .12, 0, .5, .72, 22, col, [B.rect('front', .1, .84, .5, .84, 14, 15, OUT, { lw: .8 })]); B.box(1.45, .12, 0, .5, .72, 22, col, [B.rect('front', 1.5, .84, 1.9, .84, 14, 15, OUT, { lw: .8 })]);
+    B.box(0, .06, 22, 2, .84, 3, shade(col, .1));
+    B.box(.3, .3, 25, .34, .24, 6, '#3fa7d6'); B.ball(1.5, .42, 25, .05, '#e2553f'); B.cyl(1.1, .3, 25, .05, 7, '#f6d04d');
+  },
+  blackboard(B, o, D, col) {
+    B.box(.08, .4, 0, .06, .16, 76, '#8a5a3b'); B.box(1.86, .4, 0, .06, .16, 76, '#8a5a3b');
+    B.box(.05, .44, 28, 1.9, .06, 44, '#8a5a3b', [B.rect('front', .1, .5, 1.9, .5, 31, 69, col, { s: 0 }), { f: 'front', fn: (c, P) => { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.1; for (let i = 0; i < 4; i++) { const a = P(.25, .5, 62 - i * 8), b = P(.25 + .5 + hash(i, o.id) * .8, .5, 62 - i * 8); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } } }]);
+    B.box(.1, .5, 28, 1.8, .08, 2, '#8a5a3b');
+  },
+  filecab(B, o, D, col) {
+    B.box(.16, .2, 0, .68, .6, 54, col, [0, 1, 2].flatMap(i => [B.rect('front', .2, .8, .8, .8, 4 + i * 17, 4 + i * 17 + .8, OUT, { lw: .6 }), B.rect('front', .42, .8, .58, .8, 12 + i * 17, 14 + i * 17, MET2, { s: 0 })]));
+  },
+  officedesk(B, o, D, col) {
+    B.box(.05, .05, 0, .5, .5, 22, shade(col, -.1)); B.box(1.88, .05, 0, .07, .5, 22, shade(col, -.1));
+    B.box(0, .02, 22, 2, .55, 3, col);
+    B.box(.75, .1, 25, .5, .06, 18, '#2e2e36', [B.rect('front', .78, .16, 1.22, .16, 28, 41, '#7fd0ff', { s: 0 })]); B.box(.8, .3, 25, .4, .14, 1, '#3b3b48');
+    B.cyl(1, .8, 0, .15, 2, '#3b3b48'); B.cyl(1, .8, 2, .03, 12, '#3b3b48'); B.box(.8, .62, 14, .4, .34, 4, '#3b3b48'); B.box(.8, .92, 18, .4, .06, 18, '#3b3b48');
+  },
+  cell(B, o, D, col) {
+    B.box(0, 0, 0, 2, .08, 76, '#c9ced6'); B.box(0, .08, 0, .08, 1.92, 76, '#c9ced6');
+    B.box(.15, .15, 0, 1.2, .5, 16, '#8a5a3b');
+    for (let u = .14; u < 1.95; u += .2) B.box(u, 1.94, 0, .04, .04, 76, col, [], { noStroke: true });
+    for (let v = .14; v < 1.95; v += .2) B.box(1.94, v, 0, .04, .04, 76, col, [], { noStroke: true });
+    B.box(.08, 1.92, 74, 1.92, .06, 4, col); B.box(1.92, .08, 74, .06, 1.9, 4, col);
+  },
+  hospbed(B, o, D, col) {
+    B.box(.08, .05, 4, .84, 1.88, 12, '#d9dde4', [], { top: '#f4f6f9' });
+    for (const [u, v] of [[.12, .1], [.82, .1], [.12, 1.84], [.82, 1.84]]) B.box(u, v, 0, .06, .06, 4, '#6b6b78');
+    B.box(.05, .02, 4, .9, .1, 32, '#9aa3b0'); B.box(.05, 1.88, 4, .9, .08, 22, '#9aa3b0');
+    B.box(.18, .15, 16, .64, .38, 5, '#fff'); B.box(.12, .66, 16, .76, 1.18, 3, col);
+  },
+  examtable(B, o, D, col) {
+    B.box(.22, .25, 0, .56, 1.5, 18, '#c9ced6');
+    B.box(.1, .05, 18, .8, 1.9, 6, col); B.box(.1, .05, 24, .8, .42, 5, shade(col, .1));
+    B.box(.3, .5, 24, .4, 1.4, .6, '#fff', [], { noStroke: true });
+  },
+  waitbench(B, o, D, col) {
+    B.box(.1, .36, 0, .06, .2, 9, '#6b6b78'); B.box(1.84, .36, 0, .06, .2, 9, '#6b6b78'); B.box(.06, .4, 9, 1.88, .12, 3, '#6b6b78');
+    for (let i = 0; i < 3; i++) { B.box(.06 + i * .64, .22, 12, .58, .56, 3, col); B.box(.06 + i * .64, .14, 15, .58, .08, 18, col); }
+  },
+  ivstand(B, o, D, col) {
+    B.cyl(.5, .5, 0, .2, 2, '#9aa3b0'); B.cyl(.5, .5, 2, .02, 70, '#c9ced6');
+    B.box(.34, .48, 71, .32, .04, 2, '#c9ced6'); B.box(.42, .44, 56, .16, .1, 14, col, [], { alpha: .8 });
+  },
+  screen(B, o, D, col) {
+    for (const u of [.06, .9]) { B.box(u, .44, 0, .04, .12, 64, MET2); }
+    B.box(.1, .47, 8, .8, .05, 54, col, [{ f: 'front', fn: (c, P) => { c.strokeStyle = shade(col, -.2); c.lineWidth = 1; for (let u = .15; u < .9; u += .12) { const a = P(u, .52, 10), b = P(u, .52, 60); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } } }]);
+    B.box(.06, .45, 62, .88, .08, 2, MET2);
+  },
+  vending(B, o, D, col) {
+    B.box(.1, .16, 0, .8, .68, 78, col, [B.rect('front', .16, .84, .66, .84, 24, 72, '#dff3ff'), { f: 'front', fn: (c, P) => { const pal = ['#e2553f', '#5fbf6f', '#f6d04d', '#3fa7d6', '#ff7eb6']; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const [x, y] = P(.22 + k * .12, .84, 30 + r * 11); c.fillStyle = pal[(r + k + o.id) % 5]; c.fillRect(x - 2, y - 6, 4, 6); } } }, B.rect('front', .7, .84, .86, .84, 46, 60, '#3b3b48'), B.rect('front', .2, .84, .62, .84, 8, 16, '#2a2a33')]);
+  },
+  shopshelf(B, o, D, col) {
+    const k = D.goods || 'mix';
+    B.box(.02, .1, 0, 1.96, .66, 74, col, [B.rect('front', .06, .76, 1.94, .76, 2, 72, shade(col, -.3)), ...bldGoods(B, o, .06, 1.94, .76, [4, 22, 40, 58], 15, k, o.id), ...[20, 38, 56].map(z => B.rect('front', .06, .76, 1.94, .76, z, z + 1.6, col, { s: 0 }))]);
+  },
+  fridgecase(B, o, D, col) {
+    B.box(.02, .12, 0, 1.96, .72, 76, '#e8eef4', [B.rect('front', .06, .84, 1.94, .84, 6, 64, '#bfe8f7'), ...bldGoods(B, o, .08, 1.92, .84, [8, 22, 36, 50], 11, D.goods || 'dryck', o.id), B.rect('front', 1, .84, 1, .84, 6, 64, '#e8eef4', { lw: 2 }), B.rect('front', .02, .84, 1.98, .84, 66, 76, col, { s: 0 })]);
+  },
+  clothesrack(B, o, D, col) {
+    B.box(.1, .44, 0, .05, .12, 62, MET2); B.box(1.85, .44, 0, .05, .12, 62, MET2); B.box(.04, .4, 0, 1.92, .2, 2, MET2); B.box(.1, .48, 60, 1.8, .04, 2, MET2);
+    const pal = [col, '#3fa7d6', '#f6d04d', '#f4f1ea', '#5fbf6f', '#2e2e36', '#e2553f'];
+    for (let i = 0; i < 7; i++) B.box(.22 + i * .23, .34, 24 + hash(i, o.id) * 6, .17, .3, 32, pal[(i + o.id) % pal.length]);
+  },
+  icecase(B, o, D, col) {
+    B.box(.02, .1, 0, 1.96, .8, 30, '#f4f1ea', [B.rect('front', .02, .9, 1.98, .9, 10, 16, col, { s: 0 })]);
+    ['#f6d04d', '#ff7eb6', '#7a4a2a', '#5fbf6f', '#f4f1ea', '#e2553f'].forEach((c2, i) => B.box(.1 + i * .3, .24, 27, .26, .5, 3, c2, [], { noStroke: true }));
+    B.box(.06, .14, 30, 1.88, .72, 8, '#dff3ff', [], { alpha: .4 });
+  },
+  flowerstand(B, o, D, col) {
+    B.box(.04, .52, 0, 1.92, .4, 12, col); B.box(.04, .14, 0, 1.92, .36, 26, col);
+    const fl = ['#e2553f', '#ff7eb6', '#f6d04d', '#a05bd6', '#f4f1ea'];
+    for (let i = 0; i < 5; i++) { const u = .25 + i * .37; B.cyl(u, .72, 12, .1, 9, '#c46a3b'); B.ball(u, .72, 21, .12, fl[(i + o.id) % 5]); B.cyl(u, .32, 26, .1, 9, '#c46a3b'); B.ball(u, .32, 35, .12, fl[(i + 2 + o.id) % 5]); }
+  },
+  salonchair(B, o, D, col) {
+    B.cyl(.5, .5, 0, .22, 3, '#2e2e36'); B.cyl(.5, .5, 3, .05, 12, MET2);
+    B.box(.2, .25, 15, .6, .55, 6, col); B.box(.2, .74, 15, .6, .08, 30, col); B.box(.16, .25, 21, .06, .5, 6, col); B.box(.78, .25, 21, .06, .5, 6, col);
+  },
+  workbench(B, o, D, col) {
+    legs4(B, 2, .7, 24, '#6b6b78', .06, .07);
+    B.box(0, .02, 24, 2, .7, 4, col); B.box(1.5, .2, 28, .3, .2, 8, '#3b3b48');
+    B.box(.04, .02, 28, 1.92, .06, 40, '#c9a27a', [{ f: 'front', fn: (c, P) => { c.strokeStyle = '#3b3b48'; c.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = P(.2 + i * .3, .08, 60), b = P(.2 + i * .3, .08, 44 + hash(i, 4) * 8); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } } }]);
+  },
+  tires(B, o, D, col) { for (let i = 0; i < 4; i++) B.cyl(.5, .5, i * 9, .34, 9, '#2a2a33', { cap: i === 3 ? '#4a4a58' : '#2a2a33' }); }
+});
+const BENCH3 = [{ a: [.5, 1.5], p: [.4, .5], f: [0, 1], pose: 'sit' }, { a: [1.5, 1.5], p: [1.6, .5], f: [0, 1], pose: 'sit' }];
+Object.assign(OBJ, {
+  bardisk: { n: 'Bardisk Neon', cat: 'foretag', pr: 1600, w: 2, d: 1, b: 2, draw: 'barcounter', cols: ['#6b3f26', '#3a2a5e', '#2e2e36', '#8f2f2f'], surf: 37, d2: 'Lång bardisk med fotstång och flaskor.' },
+  djbord: { n: 'DJ-bord Vega', cat: 'foretag', pr: 2400, w: 2, d: 1, b: 2, draw: 'djbooth', cols: ['#ff7eb6', '#5b6cff', '#38b28a', '#f6d04d'], el: 1, use: STAND_FRONT, it: ['dansa'], d2: 'Två skivspelare och mixer.' },
+  hogtalare: { n: 'Högtalartorn Dunder', cat: 'foretag', pr: 900, w: 1, d: 1, b: 1, draw: 'speaker', cols: ['#2e2e36', '#3a2a5e', '#f4f1ea'], d2: 'Ett stort högtalartorn.' },
+  dansgolv: { n: 'Dansgolv Disco', cat: 'foretag', pr: 1800, w: 2, d: 2, b: 3, draw: 'dancefloor', cols: ['#ff7eb6', '#5b6cff', '#38b28a'], walk: 1, floor: 1, use: [{ a: [1, 1], p: [1, 1], f: [0, 1], pose: 'stand' }], it: ['dansa'], d2: 'Färgglada golvplattor att dansa på.' },
+  scen: { n: 'Scen Rampljus', cat: 'foretag', pr: 2200, w: 2, d: 2, b: 3, draw: 'stage', cols: ['#8a5a3b', '#3a2a5e', '#2e2e36'], walk: 1, use: [{ a: [1, 2.5], p: [1, 1.1], f: [0, 1], pose: 'stand' }], it: ['sjunga'], d2: 'Låg scen med mikrofon och högtalare.' },
+  fotobas: { n: 'Fotobås Blixt', cat: 'foretag', pr: 1500, w: 1, d: 1, b: 2, draw: 'photobooth', cols: ['#5b6cff', '#ff7eb6', '#2e2e36'], d2: 'Ta roliga bilder med kompisarna.' },
+  bakverksdisk: { n: 'Bakverksdisk Kanel', cat: 'foretag', pr: 1700, w: 2, d: 1, b: 2, draw: 'pastrycase', cols: ['#b5734a', '#f4f1ea', '#8a4a3b'], use: STAND_FRONT, it: ['snack'], d2: 'Glasmonter full med bullar och bakelser.' },
+  kassadisk: { n: 'Kassadisk', cat: 'foretag', pr: 650, w: 1, d: 1, b: 1, draw: 'checkout', cols: ['#f4f1ea', '#c98d5a', '#2f8f83', '#3b3b48'], el: 1, d2: 'Disk med kassaapparat.' },
+  cafebord: { n: 'Kafébord Runda', cat: 'foretag', pr: 260, w: 1, d: 1, b: 1, draw: 'cafetable', cols: ['#f4f1ea', '#c98d5a', '#3b3b48', '#e2553f'], surf: 20, table: 1, d2: 'Litet runt bord för fikat.' },
+  menytavla: { n: 'Menytavla Krita', cat: 'foretag', pr: 180, w: 1, d: 1, b: 1, draw: 'menuboard', cols: ['#8a5a3b', '#3b3b48', '#c98d5a'], d2: 'Svart tavla med dagens meny.' },
+  omkladningsskap: { n: 'Omklädningsskåp', cat: 'foretag', pr: 520, w: 1, d: 1, b: 1, draw: 'lockers', cols: ['#3fa7d6', '#9aa3b0', '#e2553f', '#5fbf6f'], use: STAND_FRONT, it: ['klader'], d2: 'Tre låsbara skåp.' },
+  bastu: { n: 'Bastu Ångan', cat: 'foretag', pr: 4200, w: 2, d: 2, b: 4, draw: 'sauna', cols: ['#d9a46b', '#c98d5a', '#a8703f'], d2: 'Liten bastu med bänkar och aggregat.' },
+  bibliotekshylla: { n: 'Bibliotekshylla Hög', cat: 'foretag', pr: 1100, w: 2, d: 1, b: 3, draw: 'libshelf', cols: ['#c98d5a', '#6b3f26', '#f4f1ea'], use: [{ a: [.5, 1.5], p: [.5, 1.5], f: [0, -1], pose: 'stand' }, { a: [1.5, 1.5], p: [1.5, 1.5], f: [0, -1], pose: 'stand' }], it: ['las'], d2: 'Hög och bred hylla full med böcker.' },
+  receptionsdisk: { n: 'Receptionsdisk', cat: 'foretag', pr: 1400, w: 2, d: 1, b: 2, draw: 'reception', cols: ['#c98d5a', '#2f8f83', '#3fa7d6', '#e2553f', '#f6d02a'], d2: 'Disk med dator för reception och lånedisk.' },
+  jordglob: { n: 'Jordglob', cat: 'foretag', pr: 340, w: 1, d: 1, b: 2, draw: 'globe', cols: ['#3fa7d6', '#5b8fd6'], d2: 'Snurra och hitta länderna.' },
+  skolbank: { n: 'Skolbänk med stol', cat: 'foretag', pr: 300, w: 1, d: 1, b: 0, draw: 'schooldesk', cols: ['#c98d5a', '#f4f1ea', '#5fbf6f'], use: [{ a: [.5, 1.5], p: [.5, .78], f: [0, -1], pose: 'sit' }], it: ['laxor'], seat: 1, d2: 'Bänk och stol som i skolan.' },
+  kateder: { n: 'Kateder', cat: 'foretag', pr: 800, w: 2, d: 1, b: 1, draw: 'teacherdesk', cols: ['#a8703f', '#6b3f26', '#f4f1ea'], surf: 25, d2: 'Lärarens stora skrivbord.' },
+  skoltavla: { n: 'Griffeltavla', cat: 'foretag', pr: 450, w: 2, d: 1, b: 1, draw: 'blackboard', cols: ['#2f5a3f', '#2e3a4a', '#f4f4f6'], d2: 'Tavla på ben – skriv med krita.' },
+  arkivskap: { n: 'Arkivskåp', cat: 'foretag', pr: 380, w: 1, d: 1, b: 0, draw: 'filecab', cols: ['#9aa3b0', '#3b4f8a', '#f4f1ea'], d2: 'Tre lådor med pärmar och papper.' },
+  kontorsbord: { n: 'Kontorsskrivbord', cat: 'foretag', pr: 1200, w: 2, d: 1, b: 1, draw: 'officedesk', cols: ['#f4f1ea', '#c98d5a', '#3b3b48'], el: 1, use: [{ a: [1, 1.6], p: [1, .8], f: [0, -1], pose: 'sit' }], it: ['jobb_sok', 'surfa'], seat: 1, d2: 'Skrivbord med skärm och kontorsstol.' },
+  arrestcell: { n: 'Arrestcell', cat: 'foretag', pr: 3000, w: 2, d: 2, b: 0, draw: 'cell', cols: ['#6b6b78', '#3b3b48'], d2: 'Galler och en hård brits.' },
+  sjukhussang: { n: 'Sjukhussäng', cat: 'foretag', pr: 1900, w: 1, d: 2, b: 2, draw: 'hospbed', cols: ['#7fd3c9', '#bfe8f7', '#ffc4d8'], use: [{ a: [1.5, 1.2], p: [.5, 1.05], f: [0, -1], pose: 'lie' }], it: ['tupplur'], d2: 'Ställbar säng med räcken.' },
+  brits: { n: 'Undersökningsbrits', cat: 'foretag', pr: 1300, w: 1, d: 2, b: 1, draw: 'examtable', cols: ['#2f8f83', '#3fa7d6', '#3b3b48'], d2: 'Brits med papper för läkarbesök.' },
+  vantbank: { n: 'Väntbänk', cat: 'foretag', pr: 600, w: 2, d: 1, b: 1, draw: 'waitbench', cols: ['#3fa7d6', '#e2553f', '#2f8f83', '#3b3b48'], use: BENCH3, it: ['sitta'], seat: 1, d2: 'Tre stolar i rad.' },
+  droppstall: { n: 'Droppställning', cat: 'foretag', pr: 420, w: 1, d: 1, b: 0, draw: 'ivstand', cols: ['#bfe8f7', '#f4f1ea'], d2: 'Ställning med droppåse.' },
+  skarmvagg: { n: 'Skärmvägg', cat: 'foretag', pr: 300, w: 1, d: 1, b: 1, draw: 'screen', cols: ['#bfe8f7', '#c6d8b0', '#ffc4d8'], d2: 'Draperi på hjul.' },
+  varuautomat: { n: 'Varuautomat', cat: 'foretag', pr: 1500, w: 1, d: 1, b: 1, draw: 'vending', cols: ['#e2553f', '#3fa7d6', '#2e2e36'], el: 1, use: STAND_FRONT, it: ['snack'], d2: 'Godis och dricka för några kronor.' },
+  varuhylla: { n: 'Varuhylla', cat: 'foretag', pr: 700, w: 2, d: 1, b: 1, draw: 'shopshelf', goods: 'mix', cols: ['#f4f1ea', '#c98d5a', '#9aa3b0'], d2: 'Hylla full med varor.' },
+  brodhylla: { n: 'Brödhylla', cat: 'foretag', pr: 700, w: 2, d: 1, b: 1, draw: 'shopshelf', goods: 'brod', cols: ['#c98d5a', '#f4f1ea', '#8a5a3b'], d2: 'Nybakat bröd i rader.' },
+  leksakshylla: { n: 'Leksakshylla', cat: 'foretag', pr: 700, w: 2, d: 1, b: 1, draw: 'shopshelf', goods: 'leksak', cols: ['#fff0b8', '#3fa7d6', '#f4f1ea'], d2: 'Bilar, bollar och nallar.' },
+  spelhylla: { n: 'Spelhylla', cat: 'foretag', pr: 700, w: 2, d: 1, b: 1, draw: 'shopshelf', goods: 'spel', cols: ['#2e2e36', '#cfe0ff', '#f4f1ea'], d2: 'Nya tv-spel i rader.' },
+  bokhylla_butik: { n: 'Butikshylla Böcker', cat: 'foretag', pr: 700, w: 2, d: 1, b: 2, draw: 'shopshelf', goods: 'bok', cols: ['#efe2c6', '#8a4a3b', '#f4f1ea'], use: [{ a: [1, 1.5], p: [1, 1.5], f: [0, -1], pose: 'stand' }], it: ['las'], d2: 'Butikshylla med nya böcker.' },
+  kylmonter: { n: 'Kylmonter', cat: 'foretag', pr: 1900, w: 2, d: 1, b: 1, draw: 'fridgecase', cols: ['#3fa7d6', '#e2553f', '#5fbf6f'], el: 1, use: STAND_FRONT, it: ['snack'], d2: 'Glasdörrar och kall dricka.' },
+  kladstall: { n: 'Klädställning', cat: 'foretag', pr: 450, w: 2, d: 1, b: 1, draw: 'clothesrack', cols: ['#a05bd6', '#ff7eb6', '#e2553f'], use: STAND_FRONT, it: ['klader'], d2: 'Kläder på galgar.' },
+  glassdisk: { n: 'Glassdisk Strut', cat: 'foretag', pr: 2100, w: 2, d: 1, b: 2, draw: 'icecase', cols: ['#ff7eb6', '#3fa7d6', '#f6d04d'], el: 1, use: STAND_FRONT, it: ['snack'], d2: 'Frysdisk med sex sorters glass.' },
+  blomsterhylla: { n: 'Blomstertrappa', cat: 'foretag', pr: 620, w: 2, d: 1, b: 3, draw: 'flowerstand', cols: ['#8a5a3b', '#f4f1ea', '#5fbf6f'], d2: 'Trappa med krukor och blommor.' },
+  frisorstol: { n: 'Frisörstol', cat: 'foretag', pr: 1100, w: 1, d: 1, b: 2, draw: 'salonchair', cols: ['#2e2e36', '#e2553f', '#2f8f83'], use: [{ a: [.5, 1.5], p: [.5, .5], f: [0, -1], pose: 'sit' }], it: ['sitta'], seat: 1, d2: 'Snurrstol som hos frisören.' },
+  arbetsbank: { n: 'Arbetsbänk', cat: 'foretag', pr: 800, w: 2, d: 1, b: 1, draw: 'workbench', cols: ['#c98d5a', '#a8703f', '#6b6b78'], surf: 28, d2: 'Bänk med verktygstavla och skruvstäd.' },
+  dackstapel: { n: 'Däckstapel', cat: 'foretag', pr: 200, w: 1, d: 1, b: 0, draw: 'tires', cols: ['#2a2a33'], d2: 'Fyra däck på hög.' }
+});
+
+// ============================================================================================
+// 2. Byggnaderna som data
+// ============================================================================================
+// def = { id, ref, x, y, w, d, H, ext, rooms:[{u0,v0,u1,v1,floor,paint}], parts:[{ax,c,a0,a1,doors}],
+//         doors:[{side,at,hw,glass}], win:{w,step,z0,z1}, objs:[[t,u,v,r]], objs2, floors, sign, roof, lit, seed }
+// u/v är lokala rutor från byggnadens hörn (x, y). Framsidan (gatan) är +v (söder).
+const BLD_WIN = { w: .9, step: 1.6, z0: 26, z1: 60 };
+function bldMake(o) {
+  const d = Object.assign({ H: WALL_H, floors: 1, win: BLD_WIN, parts: [], doors: [], objs: [], objs2: [], seed: 1 }, o);
+  if (!d.rooms) d.rooms = [{ u0: 0, v0: 0, u1: d.w, v1: d.d, floor: d.floor || '#c99a6b', paint: d.paint || '#f4f1ea' }];
+  for (const r of d.rooms) { r.floor = r.floor || d.floor || '#c99a6b'; r.paint = r.paint || d.paint || '#f4f1ea'; }
+  return d;
+}
+const bldRoom = (B, u, v) => { for (let i = B.rooms.length - 1; i >= 0; i--) { const r = B.rooms[i]; if (u >= r.u0 && u < r.u1 && v >= r.v0 && v < r.v1) return r; } return B.rooms[0]; };
+// alla väggar i världskoordinater: { ax, c, a0, a1, side, holes:[[b0,b1,z0,z1,kind]] }
+function bldWalls(B) {
+  if (B._walls) return B._walls;
+  const { x, y, w, d } = B, out = [], win = B.win;
+  const joints = side => B.parts.filter(p => side === 'n' ? p.ax === 'y' && p.a0 <= .01 : side === 's' ? p.ax === 'y' && p.a1 >= d - .01 : side === 'w' ? p.ax === 'x' && p.a0 <= .01 : p.ax === 'x' && p.a1 >= w - .01).map(p => p.c);
+  const sides = { n: ['x', y, x, x + w, w], s: ['x', y + d, x, x + w, w], w: ['y', x, y, y + d, d], e: ['y', x + w, y, y + d, d] };
+  for (const [side, [ax, c, a0, a1, L]] of Object.entries(sides)) {
+    const holes = [], drs = B.doors.filter(q => q.side === side), js = joints(side);
+    for (const q of drs) holes.push([a0 + q.at - q.hw, a0 + q.at + q.hw, 0, q.glass ? 66 : 62, q.glass ? 'glass' : 'door']);
+    if (!(B.noWin || []).includes(side)) for (let fl = 0; fl < B.floors; fl++) {
+      const n = Math.max(1, Math.floor((L - .6) / win.step)), off = (L - (n - 1) * win.step - win.w) / 2;
+      for (let i = 0; i < n; i++) {
+        const b0 = off + i * win.step, b1 = b0 + win.w; if (b0 < .25 || b1 > L - .25) continue;
+        if (fl === 0 && drs.some(q => b1 > q.at - q.hw - .25 && b0 < q.at + q.hw + .25)) continue;
+        if (js.some(j => b1 > j - .3 && b0 < j + .3)) continue;
+        holes.push([a0 + b0, a0 + b1, fl * B.H + win.z0, fl * B.H + win.z1, 'win']);
+      }
+    }
+    out.push({ ax, c, a0, a1, side, holes, ext: 1 });
+  }
+  for (const p of B.parts) {
+    const c = (p.ax === 'x' ? y : x) + p.c, base = p.ax === 'x' ? x : y;
+    for (let fl = 0; fl < B.floors; fl++) out.push({ ax: p.ax, c, a0: base + p.a0, a1: base + p.a1, side: 'in', fl, holes: (p.doors || []).map(([b0, b1]) => [base + b0, base + b1, fl * B.H, fl * B.H + 62, 'door']) });
+  }
+  return (B._walls = out);
+}
+// möblerna som riktiga föremål ur katalogen (samma ritkod som hemma)
+function bldObjs(B, list2) {
+  const out = []; let k = 0;
+  for (const [t, u, v, r = 0, cc] of (list2 || B.objs)) {
+    const D = OBJ[t]; if (!D) continue;
+    out.push({ id: -(5000 + (B.seed % 997) * 100 + (k++)) - (list2 ? 50 : 0), t, x: B.x + u, y: B.y + v, r, c: cc != null ? cc : (B.seed + k * 7) % D.cols.length, on: false });
+  }
+  return out;
+}
+
+// ---- planlösningar ---------------------------------------------------------------------------------------
+const PS = (P, extra) => ({ x: P.x, y: P.y, w: P.w, d: P.d, ...extra });
+const placeLit = id => () => !PLACES[id] || isOpen(PLACES[id]);
+const BLD_LAYOUTS = {
+  klubb: () => bldMake({ ...PS(PLACES.klubb), ext: '#3a2a5e', paint: '#3a2a5e', floor: '#3a2f4a', sign: ['✦ KLUBBEN NOVA ✦', '#fff', '#1d1530'], roof: ['flat', '#2a1e44'], seed: 11,
+    rooms: [{ u0: 0, v0: 0, u1: 10, v1: 8 }, { u0: 0, v0: 6.2, u1: 2.6, v1: 8, floor: '#e8e4dc', paint: '#bfe8f7' }],
+    parts: [{ ax: 'x', c: 6.2, a0: 0, a1: 2.6 }, { ax: 'y', c: 2.6, a0: 6.2, a1: 8, doors: [[6.6, 7.5]] }], doors: [{ side: 's', at: 5, hw: .7 }],
+    objs: [['bardisk', .4, .2], ['bardisk', 2.4, .2], ...[.6, 1.6, 2.6, 3.6].map(u => ['barstol', u, 1.25, 2]), ['hogtalare', 5.5, .2], ['djbord', 6.6, .2], ['hogtalare', 8.7, .2],
+      ['dansgolv', 4.2, 2.4], ['dansgolv', 6.2, 2.4], ['dansgolv', 4.2, 4.4], ['dansgolv', 6.2, 4.4], ['soffa', .2, 2.8, 1], ['soffbord', 1.4, 3.3], ['fatolj', 1.5, 4.6, 2],
+      ['karaoke', 9, 2.6, 3], ['fotobas', 9, 5, 3, 0], ['vaxt2', 8.9, 6.9], ['toa', .2, 6.4], ['handfat', 1.4, 6.4]], lit: placeLit('klubb') }),
+  kafe: () => bldMake({ ...PS(PLACES.kafe), ext: '#f4e1c1', paint: '#f4e1c1', floor: '#e9d3b0', sign: ['☕ KAFÉ KANEL', '#fff', '#8a4a3b'], roof: ['gable', '#8a4a3b'], seed: 12, doors: [{ side: 's', at: 2.5, hw: .45 }],
+    objs: [['kaffe2', .35, .2], ['bakverksdisk', 1.35, .2], ['kassadisk', 3.35, .2], ...[.4, 2, 3.6].flatMap(u => [['cafebord', u, 2.5], ['stol', u, 1.55, 0], ['stol', u, 3.45, 2]]), ['menytavla', .3, 4.8], ['vaxt', 4, 4.8]], lit: placeLit('kafe') }),
+  gym: () => bldMake({ ...PS(PLACES.gym), ext: '#c9ced8', paint: '#e8ecf2', floor: '#7c8494', sign: ['🏋️ GYMMET PULS', '#fff', '#e2553f'], roof: ['flat', '#e2553f'], seed: 13, win: { w: 1.4, step: 1.8, z0: 14, z1: 62 },
+    rooms: [{ u0: 0, v0: 0, u1: 9, v1: 8 }, { u0: 9, v0: 0, u1: 12, v1: 8, floor: '#e8e4dc', paint: '#bfe8f7' }], parts: [{ ax: 'y', c: 9, a0: 0, a1: 8, doors: [[5.6, 6.6]] }], doors: [{ side: 's', at: 6, hw: .6, glass: 1 }],
+    objs: [['lopband', .4, .2], ['lopband', 1.6, .2], ['lopband', 2.8, .2], ['motionscykel', 4.2, .2], ['motionscykel', 5.4, .2], ['bankpress', 6.8, .2], ['hantlar', 8, .2],
+      ['boxsack', .4, 5.6], ['boxsack', 1.8, 5.6], ['yogamatta', 3.6, 3.6], ['yogamatta', 4.9, 3.6], ['yogamatta', 6.2, 3.6], ['receptionsdisk', 6.8, 6.6], ['varuautomat', 8, 2.6, 3], ['vaxt', .2, 7],
+      ['bastu', 9.8, .2], ['vantbank', 9.2, 2.6, 1], ['omkladningsskap', 10.9, 3, 3], ['omkladningsskap', 10.9, 4, 3], ['dusch', 10.9, 6.8]], lit: placeLit('gym') }),
+  bibliotek: () => bldMake({ ...PS(PLACES.bibliotek), ext: '#efe6d6', paint: '#efe6d6', floor: '#c99a6b', sign: ['📚 BIBLIOTEKET', OUT, '#fff'], roof: ['hip', '#7fb3a8'], seed: 14, win: { w: 1, step: 2, z0: 18, z1: 66 }, doors: [{ side: 's', at: 6, hw: .6 }],
+    objs: [['bibliotekshylla', .3, .2], ['bibliotekshylla', 2.4, .2], ['bibliotekshylla', 4.5, .2], ['bibliotekshylla', .2, 1.6, 1], ['bibliotekshylla', .2, 3.8, 1],
+      ['bibliotekshylla', 2.8, 2.6], ['bibliotekshylla', 5, 2.6], ['bibliotekshylla', 2.8, 3.6, 2], ['bibliotekshylla', 5, 3.6, 2],
+      ['dator', 7.2, .2], ['dator', 8.3, .2], ['dator', 9.4, .2], ['jordglob', 10.8, .3], ['matbord2', 8, 2.8], ['stol', 8, 1.85, 0], ['stol', 9, 1.85, 0], ['stol', 8, 3.8, 2], ['stol', 9, 3.8, 2],
+      ['receptionsdisk', 8, 6.4], ['lasfatolj', 10.7, 4.6, 3], ['lasfatolj', 10.7, 5.8, 3], ['sacco', .4, 6.6], ['sacco', 1.5, 6.6], ['leksaker', 2.6, 6.6], ['vaxt', 11, 7], ['vaxt2', 4.3, 6.8]], lit: placeLit('bibliotek') }),
+  skola: () => {
+    const cls = o => [['skoltavla', o + 2, .15], ['kateder', o + .15, 1.4, 1], ['bokhylla', o + 5, .2], ...[1.6, 2.8, 4].flatMap(v => [1.7, 2.9, 4.1].map(u => ['skolbank', o + u, v]))];
+    return bldMake({ ...PS(PLACES.skola || SKOLHUS), ext: '#b8573f', floor: '#c9a27a', paint: '#f4e1c1', sign: ['🏫 SKOLAN', '#fff', '#4a4f7a'], roof: ['hip', '#4a4f7a'], seed: 15, floors: 2, win: { w: 1.2, step: 1.95, z0: 22, z1: 60 },
+      rooms: [{ u0: 0, v0: 0, u1: 6, v1: 5.2 }, { u0: 6, v0: 0, u1: 12, v1: 5.2, paint: '#c6d8b0' }, { u0: 0, v0: 5.2, u1: 12, v1: 7, floor: '#d9d4ca', paint: '#e8e4dc' }],
+      parts: [{ ax: 'x', c: 5.2, a0: 0, a1: 12, doors: [[2.5, 3.5], [8.5, 9.5]] }, { ax: 'y', c: 6, a0: 0, a1: 5.2 }], doors: [{ side: 's', at: 7, hw: .7 }],
+      objs: [...cls(0), ...cls(6), ...[.3, 1.3, 4, 5, 10, 11].map(u => ['omkladningsskap', u, 5.3]), ['vaxt', 11, 6.1]], objs2: [...cls(0), ...cls(6)], lit: placeLit('skola') });
+  },
+  polis: () => bldMake({ ...PS(PLACES.polis), ext: '#dfe5ee', paint: '#dfe5ee', floor: '#e8e4dc', sign: ['👮 POLISEN', '#fff', '#1f3f8f'], roof: ['flat', '#1f3f8f'], seed: 16,
+    rooms: [{ u0: 0, v0: 0, u1: 5, v1: 6, floor: '#c9a27a' }, { u0: 5, v0: 0, u1: 10, v1: 6, floor: '#b9b9c2', paint: '#c9ced6' }, { u0: 0, v0: 6, u1: 10, v1: 10 }],
+    parts: [{ ax: 'x', c: 6, a0: 0, a1: 10, doors: [[2, 3], [7, 8]] }, { ax: 'y', c: 5, a0: 0, a1: 6, doors: [[4.5, 5.5]] }], doors: [{ side: 's', at: 7.8, hw: .8, glass: 1 }],
+    objs: [['kontorsbord', .3, .2], ['kontorsbord', 2.6, .2], ['kontorsbord', 2.6, 2.6], ['arkivskap', .2, 2.4, 1], ['arkivskap', .2, 3.4, 1], ['vaxt', .2, 4.9],
+      ['arrestcell', 5.3, .2], ['arrestcell', 7.6, .2], ['vantbank', 5.6, 3], ['arkivskap', 9, 4.8],
+      ['receptionsdisk', 4, 6.5], ['vantbank', .3, 8.8, 2], ['vantbank', 2.4, 8.8, 2], ['varuautomat', 9, 6.2, 3], ['vaxt', 9, 8.9]], lit: placeLit('polis') }),
+  sjukhus: () => bldMake({ ...PS(PLACES.sjukhus), ext: '#f4f6f9', paint: '#f4f6f9', sign: ['🏥 SJUKHUSET', '#fff', '#e2553f'], roof: ['flat', '#e2553f'], seed: 17,
+    rooms: [{ u0: 0, v0: 0, u1: 6, v1: 5, floor: '#d7e7ef' }, { u0: 6, v0: 0, u1: 12, v1: 5, floor: '#e6eef2', paint: '#d4f0ee' }, { u0: 0, v0: 5, u1: 12, v1: 9, floor: '#c8ece2' }, { u0: 0, v0: 9, u1: 12, v1: 13, floor: '#efe7d8', paint: '#fdf3e4' }],
+    parts: [{ ax: 'x', c: 5, a0: 0, a1: 12, doors: [[2.5, 3.5], [8.5, 9.5]] }, { ax: 'y', c: 6, a0: 0, a1: 5 }, { ax: 'x', c: 9, a0: 0, a1: 12, doors: [[5.5, 6.5]] }],
+    doors: [{ side: 's', at: 8.9, hw: .9, glass: 1 }, { side: 'e', at: 7, hw: 1 }],
+    objs: [['sjukhussang', .4, .2], ['sjukhussang', 1.9, .2], ['sjukhussang', 3.4, .2], ['sjukhussang', 4.9, .2], ['droppstall', .4, 2.4], ['droppstall', 3.4, 2.4], ['vaxt', 5, 3.9],
+      ['brits', 8.5, 1.2], ['droppstall', 7.4, 1.4], ['handfat', 6.3, .2], ['arkivskap', 9.9, .2], ['arkivskap', 10.9, .2], ['skarmvagg', 10.6, 3.4],
+      ['brits', .5, 5.4], ['skarmvagg', 1.6, 5.6], ['brits', 4, 5.4], ['skarmvagg', 5, 5.6], ['brits', 9.8, 5.4], ['kontorsbord', 6.8, 7.6],
+      ['receptionsdisk', 8, 9.5], ['vantbank', .3, 9.6, 1], ['vantbank', 1.8, 11.8, 2], ['vantbank', 4, 11.8, 2], ['leksaker', 3, 9.7], ['varuautomat', 11, 11.8, 3], ['vaxt', 11, 9.6]], lit: () => true }),
+  taxi: () => bldMake({ ...PS(PLACES.taxi), ext: '#ece4d2', paint: '#ece4d2', floor: '#e8e4dc', sign: ['🚕 TAXI', OUT, '#f6d02a'], roof: ['flat', '#f6d02a'], seed: 18,
+    rooms: [{ u0: 0, v0: 0, u1: 4, v1: 3, floor: '#c9a27a' }, { u0: 4, v0: 0, u1: 9, v1: 3, floor: '#c9a27a', paint: '#fde8a0' }, { u0: 0, v0: 3, u1: 9, v1: 6 }],
+    parts: [{ ax: 'x', c: 3, a0: 0, a1: 9, doors: [[1.5, 2.5], [6.5, 7.5]] }, { ax: 'y', c: 4, a0: 0, a1: 3 }], doors: [{ side: 's', at: 6.2, hw: .8, glass: 1 }],
+    objs: [['kontorsbord', .2, .2], ['arkivskap', 2.3, .2], ['tv', 3, .2], ['soffa', 4.4, .2], ['soffbord', 4.9, 1.4], ['kaffe', 6.8, .2], ['kyl', 7.8, .2],
+      ['receptionsdisk', 3, 3.4], ['vantbank', .3, 4.8, 2], ['varuautomat', 8, 3.4, 3], ['vaxt', 8, 4.9]], lit: placeLit('taxi') }),
+  verkstad: () => bldMake({ id: 'verkstad', x: -64, y: 0, w: 6, d: 6, ext: '#c9ced8', paint: '#c9ced8', floor: '#8d8d99', roof: ['flat', '#6b6b78'], seed: 19, doors: [{ side: 's', at: 3, hw: 2 }], noWin: ['s'],
+    objs: [['arbetsbank', .2, .2], ['arbetsbank', 2.4, .2], ['dackstapel', 4.8, .2], ['dackstapel', 4.8, 1.3], ['arkivskap', .2, 1.6, 1]], lit: placeLit('taxi') })
+};
+const SHOP_LAYOUT = {
+  glass: [['glassdisk', .4, .2], ['kylmonter', 2.6, .2], ['cafebord', .6, 3.2], ['cafebord', 2.4, 3.2], ['stol', .6, 2.25, 0], ['stol', 2.4, 2.25, 0], ['menytavla', .3, 5.3]],
+  blommor: [['blomsterhylla', .4, .2], ['blomsterhylla', 2.6, .2], ['vaxt', 4.8, .2], ['vaxt2', 5.8, .2], ['vaxt2', .3, 2.5], ['kaktus', .3, 3.6], ['blommor', 2.4, 3]],
+  bok: [['bokhylla_butik', .4, .2], ['bokhylla_butik', 2.6, .2], ['bibliotekshylla', .2, 1.6, 1], ['lasfatolj', 2.6, 3], ['jordglob', 4.8, .3]],
+  pizza: [['bakugn', .3, .2], ['bank', 1.3, .2], ['bank', 2.3, .2], ['kylmonter', 3.5, .2], ['cafebord', .8, 3.3], ['cafebord', 2.8, 3.3], ['stol', .8, 2.35, 0], ['stol', 2.8, 2.35, 0], ['stol', .8, 4.25, 2], ['stol', 2.8, 4.25, 2]],
+  second: [['kladstall', .4, .2], ['kladstall', 2.6, .2], ['kladstall', .4, 2.4], ['spegel', 4.8, .2], ['varuhylla', 2.6, 2.6]],
+  leksak: [['leksakshylla', .4, .2], ['leksakshylla', 2.6, .2], ['leksaker2', .6, 2.6], ['gunghast', 2.4, 2.6], ['leksaker', 4.8, .2]],
+  spel: [['spelhylla', .4, .2], ['spelhylla', 2.6, .2], ['arkad', 4.8, .2], ['arkad', 5.8, .2], ['tv', .4, 2.6]],
+  bageri: [['brodhylla', .4, .2], ['bakverksdisk', 2.6, .2], ['kaffe', 4.8, .2], ['cafebord', 1, 3.2], ['stol', 1, 2.25, 0]],
+  frisor: [['spegel', .6, .2], ['spegel', 2.2, .2], ['frisorstol', .6, 1.25], ['frisorstol', 2.2, 1.25], ['handfat', 4, .2], ['vantbank', .4, 4.9, 2]]
+};
+function bldShop(i) {
+  const U = SHOP_UNITS[i], T = typeof shopOf === 'function' ? shopOf(i) : null, P = i ? PLACES.butik2 : PLACES.butik1, key = T ? Object.keys(SHOP_TYPES).find(k => SHOP_TYPES[k] === T) : null;
+  return bldMake({ id: 'butik' + (i + 1), x: U.x, y: U.y, w: U.w, d: U.d, ext: T ? T.col : '#cfcac2', paint: '#f7f3ea', floor: T ? '#e8e4dc' : '#c9c6cf', sign: T ? [`${T.e} ${T.n}`, '#fff', T.aw] : ['ATT HYRA', '#3b3b48', '#fff'], roof: ['flat', '#8a8a96'],
+    seed: 20 + i, win: { w: 1.6, step: 2.1, z0: 10, z1: 62 }, doors: [{ side: 's', at: U.w * .62 + .55, hw: .5, glass: 1 }], objs: key ? [...(SHOP_LAYOUT[key] || []), ['kassadisk', 5.9, 3.3, 3]] : [], lit: () => !!T && (!P || isOpen(P)) });
+}
+// grannarnas hus: planlösning efter husets storlek och familjens stil
+const BLD_TIER = { sofa: ['soffa', 'soffa2', 'soffa3'], tv: ['tv', 'tv2', 'tv3'], bed2: ['sang2', 'sang2b', 'sang2c'], bed1: ['sang1', 'sang1b'], fridge: ['kyl', 'kyl2'], stove: ['spis', 'spis2', 'spis3'], counter: ['bank', 'bank2'], chair: ['stol', 'stol', 'stol2'], arm: ['fatolj', 'fatolj2'], shelf: ['bokhylla', 'bokhylla2'], ward: ['garderob', 'garderob2'], night: ['nattduksbord', 'nattduksbord2'], lamp: ['golvlampa', 'golvlampa2', 'golvlampa3'], toilet: ['toa', 'toa2'], basin: ['handfat', 'handfat2'], shower: ['dusch', 'dusch2'], table: ['matbord'], ctable: ['soffbord', 'soffbord2'], sink: ['diskho'], plant: ['vaxt'], toys: ['leksaker'], desk: ['dator', 'dator2'], crib: ['spjals', 'spjals2'] };
+function bldHome(h) {
+  const q = homeGeo(h), { S, f, hx: x, hy: y, hw: w, hd: d } = q, seed = S.seed, T = .1;
+  const inner = PAINTS.filter(p => !p.s && p.c !== '#4a4f7a'), paint = k => inner[(seed + k * 3) % inner.length].c;
+  const sx = w / 2 + 1.3, mid = d / 2, wood = ['#e9c08a', '#a8703f', '#c99a6a'][seed % 3], tile = ['#f6eddc', '#c9efe1', '#e8e4dc'][(seed >> 1) % 3];
+  const kids = h.members.some(n => ['barn', 'tonaring'].includes(n.stage)), baby = h.members.some(n => n.stage === 'bebis'), tier = S.pool ? 2 : S.big ? 1 : 0, bw = w - T - sx;
+  const o1 = [], o2 = [];
+  const F = (arr, kind, u, v, r = 0) => { const a = BLD_TIER[kind]; arr.push([a[Math.min(tier, a.length - 1)], u, v, r]); };
+  F(o1, 'lamp', .2, .2); F(o1, 'sofa', .18, mid - 1, 1); F(o1, 'ctable', 1.55, mid - .5); F(o1, 'tv', sx - 1.12, mid - .5, 3); F(o1, 'arm', 1.6, .2); F(o1, 'shelf', sx - 1.12, .2, 3); F(o1, kids ? 'toys' : 'plant', sx - 2.2, .2);
+  F(o1, 'bed2', w - T - 2.02, .17); if (bw >= 3.2) F(o1, 'night', w - T - 3.04, .17); if (d >= 7) F(o1, 'ward', sx + .1, mid - 1.1, 1); if (baby && q.floors === 1 && d >= 7) F(o1, 'crib', w - T - 1.02, mid - 1.1);
+  F(o1, 'fridge', sx + .1, mid + .1); F(o1, 'stove', sx + 1.1, mid + .1); if (bw >= 3.2) F(o1, 'counter', sx + 2.1, mid + .1); F(o1, 'sink', w - T - 1.02, mid + 1.14, 3); if (d >= 7) F(o1, 'counter', w - T - 1.02, mid + 2.14, 3);
+  F(o1, 'table', 1.45, d - T - 1.12); F(o1, 'chair', .45, d - T - 1.12, 1); if (sx - 1.12 > 3.4) F(o1, 'chair', 2.45, d - T - 1.12, 3);
+  if (q.floors === 2) {
+    if (kids) { F(o2, 'bed1', .25, .17); F(o2, 'bed1', 1.55, .17); F(o2, 'toys', .25, d - 1.25); } else { F(o2, 'shelf', .2, .2); F(o2, 'shelf', 1.2, .2); F(o2, 'arm', .3, mid - .5, 1); }
+    F(o2, 'desk', sx - 1.12, .2); F(o2, 'lamp', sx - 1.15, d - 1.2); F(o2, 'basin', sx + .12, .17); F(o2, 'toilet', sx + 1.12, .17); if (bw >= 3.2) F(o2, 'shower', sx + 2.12, .17);
+    F(o2, baby ? 'crib' : 'bed1', w - T - 1.05, d - T - 2.05, 2); F(o2, 'plant', sx + .12, d - T - 1.1);
+  }
+  return bldMake({ id: 'hus:' + h.sur, x, y, w, d, ext: S.wall, floors: q.floors, seed, roof: [S.roofType, roofCol(S.roof)], house: { S, f, door: q.door - x },
+    rooms: [{ u0: 0, v0: 0, u1: sx, v1: d, floor: wood, paint: paint(0) }, { u0: sx, v0: 0, u1: w, v1: mid, floor: wood, paint: paint(1) }, { u0: sx, v0: mid, u1: w, v1: d, floor: tile, paint: paint(2) }],
+    parts: [{ ax: 'y', c: sx, a0: 0, a1: d, doors: [[mid - 1.65, mid - .75], [mid + 1.2, mid + 2.1]] }, { ax: 'x', c: mid, a0: sx, a1: w }],
+    doors: [{ side: 's', at: q.door - x, hw: f > 0 ? .4 : 1.05, glass: f < 0 }], win: { w: .9, step: 1.55, z0: 26, z1: 60 }, objs: o1, objs2: o2,
+    lit: () => !(typeof glow === 'function' && glow()) || (typeof famLit === 'function' ? famLit(seed) : true) });
+}
+// alla byggnader i stan just nu
+function bldAll() {
+  if (BLD.list && BLD.key === cityC.key + '|' + BLD.shopSig) return BLD.list;
+  const L = [];
+  try { for (const h of households()) L.push(bldHome(h)); } catch (e) { console.warn('bldHome', e); }
+  for (const k in BLD_LAYOUTS) { try { const B = BLD_LAYOUTS[k](); B.id = B.id || k; B.ref = { k: 'place', id: k === 'verkstad' ? 'taxi' : k }; L.push(B); } catch (e) { console.warn('bld', k, e); } }
+  if (typeof SHOP_UNITS !== 'undefined') SHOP_UNITS.forEach((_, i) => { try { L.push(bldShop(i)); } catch (e) { } });
+  for (const B of L) { B.ref = B.ref || { k: 'place', id: B.id }; B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); }
+  BLD.key = cityC.key + '|' + BLD.shopSig; BLD.ver = (BLD.ver || 0) + 1;
+  return (BLD.list = L);
+}
+const BLD = { list: null, key: '', shopSig: '', ver: 0 };
+
+// ============================================================================================
+// 3. Ritning i 2D – som familjens eget hus (uppskuret)
+// ============================================================================================
+function bldPrims(B, list0) {
+  const T = .06, ref = B.ref, H = WALL_H, list = { push: (...a) => { for (const p of a) { p.bld = 1; list0.push(p); } } };
+  for (const wl of bldWalls(B)) {
+    if (wl.fl) continue;                                   // bara bottenvåningen syns uppskuren
+    const full = wl.side === 'n' || wl.side === 'w', h = full ? H : WALL_CUT;
+    // synlig sida: +y för väggar längs x, +x för väggar längs y
+    const vis = wl.side === 's' || wl.side === 'e' ? B.ext : null;
+    const colAt = a => vis || (wl.ax === 'x' ? bldRoom(B, a - B.x, wl.c - B.y + .05).paint : bldRoom(B, wl.c - B.x + .05, a - B.y).paint);
+    const gaps = wl.holes.filter(hh => hh[4] !== 'win');
+    // dela väggen i bitar om högst en ruta (så sorteringen mot möblerna blir rätt)
+    const cuts = [wl.a0]; for (const g of gaps.slice().sort((a, b) => a[0] - b[0])) cuts.push(g[0], g[1]); cuts.push(wl.a1);
+    for (let i = 0; i < cuts.length; i += 2) {
+      const s0 = cuts[i], s1 = cuts[i + 1]; if (s1 - s0 < .02) continue;
+      const n = Math.ceil((s1 - s0) / 1 - 1e-6);
+      for (let k = 0; k < n; k++) {
+        const a = s0 + (s1 - s0) * k / n, b = s0 + (s1 - s0) * (k + 1) / n, col = colAt((a + b) / 2);
+        const box = wl.ax === 'x' ? { x0: a, x1: b, y0: wl.c - T, y1: wl.c + T } : { x0: wl.c - T, x1: wl.c + T, y0: a, y1: b };
+        const wins = full ? wl.holes.filter(hh => hh[4] === 'win' && hh[0] < b && hh[1] > a && hh[2] < h) : [];
+        list.push({ ...box, z0: 0, z1: h, ref, draw: c => {
+          drawBox(c, box.x0, box.y0, 0, box.x1, box.y1, h, col, { top: '#f7f1e6', right: wl.ax === 'y' ? shade(col, -.08) : shade(col, -.25), left: wl.ax === 'x' ? shade(col, -.02) : shade(col, -.25) });
+          for (const [w0, w1, z0, z1] of wins) {
+            const lo = Math.max(a, w0), hi = Math.min(b, w1), Q = (t, z) => wl.ax === 'x' ? iso(t, wl.c + T, z) : iso(wl.c + T, t, z), lit = glow() && B.lit && B.lit();
+            poly(c, [Q(lo, z0 - 2), Q(hi, z0 - 2), Q(hi, z1 + 2), Q(lo, z1 + 2)], '#f7f1e6', null);
+            poly(c, [Q(lo + (lo === w0 ? .05 : 0), z0), Q(hi - (hi === w1 ? .05 : 0), z0), Q(hi - (hi === w1 ? .05 : 0), z1), Q(lo + (lo === w0 ? .05 : 0), z1)], lit ? '#ffd98a' : skyColor(), OUT, 1);
+            const m = (w0 + w1) / 2; if (m > lo && m < hi) { c.strokeStyle = '#f7f1e6'; c.lineWidth = 2; c.beginPath(); c.moveTo(...Q(m, z0)); c.lineTo(...Q(m, z1)); c.stroke(); }
+          }
+        } });
+      }
+    }
+    // dörrar i höga väggar: ett dörrblad; i låga väggar syns bara öppningen
+    if (full) for (const [g0, g1, , z1, kind] of gaps) {
+      const box = wl.ax === 'x' ? { x0: g0, x1: g1, y0: wl.c - .03, y1: wl.c + .03 } : { x0: wl.c - .03, x1: wl.c + .03, y0: g0, y1: g1 };
+      list.push({ ...box, z0: 0, z1, ref, draw: c => drawBox(c, box.x0, box.y0, 0, box.x1, box.y1, Math.min(z1, 62), kind === 'glass' ? '#bfe0ff' : '#c98d5a', { alpha: kind === 'glass' ? .6 : 1 }) });
+      if (H > 62) list.push({ ...(wl.ax === 'x' ? { x0: g0, x1: g1, y0: wl.c - T, y1: wl.c + T } : { x0: wl.c - T, x1: wl.c + T, y0: g0, y1: g1 }), z0: 62, z1: H, ref, draw: c => { const b2 = wl.ax === 'x' ? [g0, wl.c - T, g1, wl.c + T] : [wl.c - T, g0, wl.c + T, g1]; drawBox(c, b2[0], b2[1], 62, b2[2], b2[3], H, colAt((g0 + g1) / 2), { top: '#f7f1e6' }); } });
+    }
+  }
+  // möblerna
+  for (const o of B.o1) {
+    const D = OBJ[o.t]; if (!D || D.draw === 'rug') continue;
+    const Bd = Builder(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { continue; }
+    for (const p of Bd.prims) { p.ref = ref; p.lod = 1; list.push(p); }
+  }
+  // skylt på en stolpe framför entrén
+  if (B.sign) {
+    const dr = B.doors.find(q => q.side === 's'), sx = B.x + (dr ? dr.at + dr.hw + .35 : B.w / 2), sy = B.y + B.d + .35, [txt, fg, bg] = B.sign;
+    list.push({ x0: sx - .06, x1: sx + .06, y0: sy - .06, y1: sy + .06, z0: 0, z1: 70, ref, draw: c => { drawBox(c, sx - .04, sy - .04, 0, sx + .04, sy + .04, 48, '#3b3b48'); sign(c, sx, sy, 62, txt, fg, bg, 11); if (B.ref.k === 'place' && PLACES[B.ref.id] && typeof closedSign === 'function' && B.id !== 'verkstad') { try { if (!isOpen(PLACES[B.ref.id])) sign(c, sx, sy, 42, 'Stängt', '#fff', '#8d8d99', 9); } catch (e) { } } } });
+  }
+}
+// golven ritas på marken innan allt annat (som golvet hemma)
+function bldFloors(c) {
+  const z = R.cam.z, vx0 = R.cam.x - R.cw / 2 / z - 200, vx1 = R.cam.x + R.cw / 2 / z + 200, vy0 = R.cam.y - R.ch / 2 / z - 200, vy1 = R.cam.y + R.ch / 2 / z + 200;
+  for (const B of bldAll()) {
+    const [ax] = iso(B.x, B.y + B.d), [bx] = iso(B.x + B.w, B.y), [, ty] = iso(B.x, B.y), [, by] = iso(B.x + B.w, B.y + B.d);
+    if (bx < vx0 || ax > vx1 || by < vy0 || ty > vy1) continue;
+    for (const r of B.rooms) {
+      const X0 = B.x + r.u0, Y0 = B.y + r.v0, X1 = B.x + r.u1, Y1 = B.y + r.v1;
+      poly(c, [iso(X0, Y0), iso(X1, Y0), iso(X1, Y1), iso(X0, Y1)], r.floor, null);
+      c.strokeStyle = 'rgba(0,0,0,.07)'; c.lineWidth = 1; c.beginPath();
+      for (let u = Math.ceil(r.u0) - r.u0; u < r.u1 - r.u0; u += 1) { if (u < .01) continue; c.moveTo(...iso(X0 + u, Y0)); c.lineTo(...iso(X0 + u, Y1)); }
+      for (let v = Math.ceil(r.v0) - r.v0; v < r.v1 - r.v0; v += 1) { if (v < .01) continue; c.moveTo(...iso(X0, Y0 + v)); c.lineTo(...iso(X1, Y0 + v)); }
+      c.stroke();
+    }
+  }
+}
+
+// ---- koppla in i staden ------------------------------------------------------------------------------
+{
+  // butikernas typ ändras utan att stadens nyckel gör det
+  const _cf = cityFresh;
+  cityFresh = function () {
+    _cf.apply(this, arguments);
+    const sig = typeof SHOP_UNITS !== 'undefined' && typeof shopOf === 'function' ? SHOP_UNITS.map((_, i) => { const T = shopOf(i); return T ? T.n : '-'; }).join('|') : '';
+    if (sig !== BLD.shopSig) { BLD.shopSig = sig; cityC.prims = null; }
+  };
+  // de gamla stängda lådhusen tas bort och ersätts av byggnaderna
+  const _el = emptyLots;
+  emptyLots = function (list) {
+    _el.apply(this, arguments);
+    const Bs = bldAll(), inside = p => Bs.some(B => {
+      const ox = Math.min(p.x1, B.x + B.w + .25) - Math.max(p.x0, B.x - .25), oy = Math.min(p.y1, B.y + B.d + .25) - Math.max(p.y0, B.y - .25);
+      if (ox <= 0 || oy <= 0) return false;
+      const area = Math.max(1e-4, (p.x1 - p.x0) * (p.y1 - p.y0)); return ox * oy / area > .5;
+    });
+    for (let i = list.length - 1; i >= 0; i--) if (inside(list[i])) list.splice(i, 1);
+    for (const B of Bs) bldPrims(B, list);
+  };
+  const _dg = drawGround;
+  drawGround = function (c) { _dg.apply(this, arguments); try { bldFloors(c); } catch (e) { } };
+  // utzoomat: hoppa över möblerna i byggnaderna (går mycket fortare)
+  const _np = neighborPrims;
+  neighborPrims = function (list) {
+    const n0 = list.length; _np.apply(this, arguments);
+    if (R.cam.z < .55) { let j = n0; for (let i = n0; i < list.length; i++) if (!list[i].lod) list[j++] = list[i]; list.length = j; }
+  };
+}

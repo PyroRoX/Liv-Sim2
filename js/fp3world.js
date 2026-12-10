@@ -215,129 +215,111 @@ function f3WWall(S, axis, c, t, a0, a1, z0, z1, holes, out, colOut, colIn, trim)
   }
   piece(p, a1, z0, z1);
 }
-const F3W_TIER = { sofa: ['soffa', 'soffa2', 'soffa3'], tv: ['tv', 'tv2', 'tv3'], bed2: ['sang2', 'sang2b', 'sang2c'], bed1: ['sang1', 'sang1b'], fridge: ['kyl', 'kyl2'], stove: ['spis', 'spis2', 'spis3'], counter: ['bank', 'bank2'], chair: ['stol', 'stol', 'stol2'], arm: ['fatolj', 'fatolj2'], shelf: ['bokhylla', 'bokhylla2'], ward: ['garderob', 'garderob2'], night: ['nattduksbord', 'nattduksbord2'], lamp: ['golvlampa', 'golvlampa2', 'golvlampa3'], toilet: ['toa', 'toa2'], basin: ['handfat', 'handfat2'], shower: ['dusch', 'dusch2'], table: ['matbord'], ctable: ['soffbord', 'soffbord2'], sink: ['diskho'], plant: ['vaxt'], toys: ['leksaker'], desk: ['dator', 'dator2'], crib: ['spjals', 'spjals2'] };
-function f3WHouse(h, q) {
-  const { S, f, hx: x, hy: y, hw: w, hd: d, H1, floors } = q, seed = S.seed, grp = new THREE.Group();
-  const so = f3WSolid(), gl = f3WSolid(), bulbs = [];
-  const T = .14, inner = PAINTS.filter(p => !p.s && p.c !== '#4a4f7a'), paint = k => inner[(seed + k * 3) % inner.length].c;
-  const wall = S.wall, trim = shade(wall, -.22), white = '#f4f1ea', ceilZ = floors === 2 ? 66 : H1, fz = [7, 69];
-  const doorCol = ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][seed % 5];
-  const shut = S.roofType === 'hip' || seed % 3 === 1 ? shade(S.roof, .05) : null;
-  // grund och golv i rummen
-  so.box(x - .1, y - .1, 0, x + w + .1, y + d + .1, 7, (nx, ny, nz) => nz > 0 ? '#cfc6b8' : '#b9b2a6');
-  const sx = w / 2 + 1.3, mid = d / 2;
-  const wood = ['#e9c08a', '#a8703f', '#c99a6a'][seed % 3], tile = ['#f6eddc', '#c9efe1', '#e8e4dc'][(seed >> 1) % 3];
-  const rooms = fl => [
-    { u0: 0, v0: 0, u1: sx, v1: d, floor: fl ? wood : wood, paint: paint(fl * 3) },
-    { u0: sx, v0: 0, u1: w, v1: mid, floor: fl ? tile : wood, paint: paint(fl * 3 + 1) },
-    { u0: sx, v0: mid, u1: w, v1: d, floor: fl ? wood : tile, paint: paint(fl * 3 + 2) }
-  ];
-  for (let fl = 0; fl < floors; fl++) {
-    const zf = fz[fl] + .3;
-    for (const r of rooms(fl)) so.face([[x + r.u0, y + r.v1, zf], [x + r.u1, y + r.v1, zf], [x + r.u1, y + r.v0, zf], [x + r.u0, y + r.v0, zf]], [0, 0, 1], r.floor);
-    // matta i vardagsrummet
-    const rc = ['#e2553f', '#5b6cff', '#f2a541', '#2f8f83', '#a05bd6'][(seed + fl) % 5], rz = zf + .3;
-    so.face([[x + .9, y + mid + 1.1, rz], [x + sx - 1.4, y + mid + 1.1, rz], [x + sx - 1.4, y + mid - 1.1, rz], [x + .9, y + mid - 1.1, rz]], [0, 0, 1], rc);
-    // tak i rummet och lampa
-    const cz = fl === 0 ? ceilZ : H1;
-    so.face([[x, y, cz], [x + w, y, cz], [x + w, y + d, cz], [x, y + d, cz]], [0, 0, -1], '#fbf6ec');
-    for (const r of rooms(fl)) bulbs.push([x + (r.u0 + r.u1) / 2, y + (r.v0 + r.v1) / 2, cz - 12]);
-  }
-  if (floors === 2) so.box(x + T, y + T, 66, x + w - T, y + d - T, 69, (nx, ny, nz) => nz < 0 ? '#fbf6ec' : wood);
-  // ytterväggar med fönster (samma placering som i 2D) och dörr
-  const front = [], back = [], left = [], right = [], wins = [];
-  for (let fl = 0; fl < floors; fl++) {
-    const zb = 7 + fl * 62;
-    for (let wx = x + .6; wx + .9 <= x + w - .4; wx += 1.55) {
-      back.push([wx, wx + .9, zb + 20, zb + 46]); wins.push(['x', y + T / 2, wx, wx + .9, zb + 20, zb + 46, -1, fl]);
-      if (fl === 0 && Math.abs(wx + .45 - q.door) < (f > 0 ? 1.1 : 1.6)) continue;
-      front.push([wx, wx + .9, zb + 20, zb + 46]); wins.push(['x', y + d - T / 2, wx, wx + .9, zb + 20, zb + 46, 1, fl]);
-    }
-    for (let wy = y + .7; wy + .9 <= y + d - .3; wy += 1.8) {
-      for (const [arr, cx, o] of [[left, x + T / 2, -1], [right, x + w - T / 2, 1]]) { arr.push([wy, wy + .9, zb + 20, zb + 46]); wins.push(['y', cx, wy, wy + .9, zb + 20, zb + 46, o, fl]); }
-    }
-  }
-  const dw = f > 0 ? .4 : 1.05, dz = f > 0 ? 59 : 63;
-  front.push([q.door - dw, q.door + dw, 7, dz]);
-  f3WWall(so, 'x', y + d - T / 2, T, x, x + w, 7, H1, front, 1, wall, paint(2), white);
-  f3WWall(so, 'x', y + T / 2, T, x, x + w, 7, H1, back, -1, wall, paint(0), white);
-  f3WWall(so, 'y', x + T / 2, T, y + T, y + d - T, 7, H1, left, -1, wall, paint(0), white);
-  f3WWall(so, 'y', x + w - T / 2, T, y + T, y + d - T, 7, H1, right, 1, wall, paint(1), white);
-  // våningsband och takfot
-  for (let fl = 1; fl < floors; fl++) { const z = 7 + fl * 62; so.box(x - .03, y - .03, z - 2, x + w + .03, y + d + .03, z + 2, trim); }
-  so.box(x - .04, y - .04, H1 - 3, x + w + .04, y + d + .04, H1, white);
-  // fönster: glas, karm, spröjs, fönsterbleck, luckor och blomlådor
-  const box = S.flowers || S.roses ? (S.roses ? ['#e2553f', '#c0392b'] : ['#f6d04d', '#ff7eb6', '#fff']) : null;
-  for (const [ax, c, a0, a1, z0, z1, o, fl] of wins) {
-    const B = (b0, b1, cc0, cc1, zz0, zz1, col) => ax === 'x' ? so.box(b0, cc0, zz0, b1, cc1, zz1, col) : so.box(cc0, b0, zz0, cc1, b1, zz1, col);
-    const P = (b0, b1, cc, zz0, zz1) => ax === 'x' ? gl.face([[b0, cc, zz0], [b1, cc, zz0], [b1, cc, zz1], [b0, cc, zz1]], [0, o, 0], '#ffffff') : gl.face([[cc, b0, zz0], [cc, b1, zz0], [cc, b1, zz1], [cc, b0, zz1]], [o, 0, 0], '#ffffff');
-    P(a0, a1, c, z0, z1);
-    const m = (a0 + a1) / 2, fr = .035;
-    B(a0 - .04, a1 + .04, c + (o > 0 ? 0 : -.06), c + (o > 0 ? .06 : 0), z0 - 2, z0, white);               // bleck
-    B(a0, a1, c - fr, c + fr, z1 - 1.2, z1, white); B(a0, a0 + .04, c - fr, c + fr, z0, z1, white); B(a1 - .04, a1, c - fr, c + fr, z0, z1, white);
-    B(m - .02, m + .02, c - fr, c + fr, z0, z1, white); B(a0, a1, c - fr, c + fr, (z0 + z1) / 2 - .7, (z0 + z1) / 2 + .7, white);
-    const oc0 = o > 0 ? c + T / 2 : c - T / 2 - .03, oc1 = oc0 + .03;
-    if (shut && ax === 'x') { B(a0 - .32, a0 - .04, oc0, oc1, z0, z1, shut); B(a1 + .04, a1 + .32, oc0, oc1, z0, z1, shut); }
-    if (box && fl === 0 && ax === 'x' && o > 0) { B(a0, a1, c + T / 2, c + T / 2 + .2, z0 - 7, z0 - 1, '#8a5a3b'); for (let i = 0; i < 4; i++) { const bx = a0 + .12 + i * .22; B(bx, bx + .12, c + T / 2 + .04, c + T / 2 + .16, z0 - 1, z0 + 3, box[i % box.length]); } }
-  }
-  // ytterdörr eller altandörr
-  const yd = y + d - T / 2;
-  if (f > 0) {
-    so.box(q.door - dw, yd - .02, 7, q.door + dw, yd + .02, dz - 1, doorCol);
-    so.box(q.door + .2, yd + .02, 30, q.door + .26, yd + .06, 32, '#e8b931');
-    gl.face([[q.door - .12, yd + .025, 40], [q.door + .12, yd + .025, 40], [q.door + .12, yd + .025, 52], [q.door - .12, yd + .025, 52]], [0, 1, 0], '#ffffff');
+// tak: sadeltak, valmat tak, brant tak och platt tak
+function f3WRoof(so, x, y, w, d, z, type, rc) {
+  const o = .25, rise = F3W_RET.roof(x, y, w, d, z, type), mid = y + d / 2, s1 = shade(rc, -.02), s2 = shade(rc, -.25), s3 = shade(rc, -.12);
+  const tri = (a, b, c, col) => so.face([a, b, c, c], [0, 0, 1], col), quad = (a, b, c, e, col) => so.face([a, b, c, e], [0, 0, 1], col);
+  if (type === 'flat' || !type) { so.box(x - .1, y - .1, z, x + w + .1, y + d + .1, z + 6, (nx, ny, nz) => nz > 0 ? shade(rc, -.1) : s2); return; }
+  const xa = x - o, xb = x + w + o, ya = y - o, yb = y + d + o, zr = z + rise;
+  if (type === 'hip') {
+    const r0 = x + d / 2, r1 = x + w - d / 2;
+    quad([xa, yb, z], [xb, yb, z], [r1, mid, zr], [r0, mid, zr], s1); quad([xb, ya, z], [xa, ya, z], [r0, mid, zr], [r1, mid, zr], s3);
+    tri([xb, yb, z], [xb, ya, z], [r1, mid, zr], s2); tri([xa, ya, z], [xa, yb, z], [r0, mid, zr], s2);
   } else {
-    gl.face([[q.door - dw, yd, 7], [q.door + dw, yd, 7], [q.door + dw, yd, dz], [q.door - dw, yd, dz]], [0, 1, 0], '#ffffff');
-    so.box(q.door - .03, yd - .03, 7, q.door + .03, yd + .03, dz, white); so.box(q.door - dw, yd - .03, dz - 1.5, q.door + dw, yd + .03, dz, white);
+    quad([xa, yb, z], [xb, yb, z], [xb, mid, zr], [xa, mid, zr], s1); quad([xb, ya, z], [xa, ya, z], [xa, mid, zr], [xb, mid, zr], s3);
+    tri([xb, yb, z], [xb, ya, z], [xb, mid, zr], s2); tri([xa, ya, z], [xa, yb, z], [xa, mid, zr], s2);
   }
-  // mellanväggar med dörröppningar på varje våning
-  for (let fl = 0; fl < floors; fl++) {
-    const z0 = fz[fl], z1 = fl === 0 ? ceilZ : H1, top = z0 + 56, c1 = paint(fl * 3), c2 = paint(fl * 3 + 1), c3 = paint(fl * 3 + 2);
-    const hz = [[mid - 1.65, mid - .75, z0, top], [mid + 1.2, mid + 2.1, z0, top]];
-    f3WWall(so, 'y', x + sx, .1, y + T, y + mid, z0, z1, [[y + hz[0][0], y + hz[0][1], z0, top]], -1, c1, c2, white);
-    f3WWall(so, 'y', x + sx, .1, y + mid, y + d - T, z0, z1, [[y + hz[1][0], y + hz[1][1], z0, top]], -1, c1, c3, white);
-    f3WWall(so, 'x', y + mid, .1, x + sx + .05, x + w - T, z0, z1, [], -1, c2, c3, white);
+}
+// en byggnad ur byggnadssystemet (byggnader.js): samma rum, väggar och möbler som i 2D
+function f3WBuilding(B) {
+  const grp = new THREE.Group(), so = f3WSolid(), gl = f3WSolid(), H = B.H, top = H * B.floors, white = '#f4f1ea', T = .14;
+  const roomAt = (u, v) => bldRoom(B, u, v);
+  // golv och tak i varje rum på varje våning
+  for (let fl = 0; fl < B.floors; fl++) {
+    B.rooms.forEach((r, i) => { const zf = fl * H + .3 + i * .06; so.face([[B.x + r.u0, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v0, zf], [B.x + r.u0, B.y + r.v0, zf]], [0, 0, 1], r.floor); });
+    if (fl > 0) so.box(B.x + T, B.y + T, fl * H - 3, B.x + B.w - T, B.y + B.d - T, fl * H, (nx, ny, nz) => nz < 0 ? '#fbf6ec' : B.rooms[0].floor);
   }
-  const mS = new THREE.MeshLambertMaterial({ vertexColors: true }); mS.userData.own = 1;
-  grp.add(so.mesh(mS));
+  so.face([[B.x, B.y, top], [B.x + B.w, B.y, top], [B.x + B.w, B.y + B.d, top], [B.x, B.y + B.d, top]], [0, 0, -1], '#fbf6ec');
+  so.box(B.x - .06, B.y - .06, -2, B.x + B.w + .06, B.y + B.d + .06, .25, '#b9b2a6');
+  // väggar, delade där rummen byter färg
+  const splitRun = (wl, fn) => {
+    const cuts = new Set([wl.a0, wl.a1]);
+    for (const r of B.rooms) for (const e of wl.ax === 'x' ? [B.x + r.u0, B.x + r.u1] : [B.y + r.v0, B.y + r.v1]) if (e > wl.a0 + .01 && e < wl.a1 - .01) cuts.add(e);
+    const cs = [...cuts].sort((a, b) => a - b);
+    for (let i = 0; i < cs.length - 1; i++) { const a0 = cs[i], a1 = cs[i + 1], m = (a0 + a1) / 2; fn(a0, a1, wl.holes.filter(h => h[0] < a1 && h[1] > a0).map(h => [Math.max(h[0], a0), Math.min(h[1], a1), h[2], h[3], h[4]]), m); }
+  };
+  const S = B.house && B.house.S, shut = S && (S.roofType === 'hip' || S.seed % 3 === 1) ? shade(S.roof, .05) : null;
+  const fbox = S && (S.flowers || S.roses) ? (S.roses ? ['#e2553f', '#c0392b'] : ['#f6d04d', '#ff7eb6', '#fff']) : null;
+  for (const wl of bldWalls(B)) {
+    if (wl.ext) {
+      const out = wl.side === 'n' || wl.side === 'w' ? -1 : 1, c = wl.c - out * T / 2;
+      splitRun(wl, (a0, a1, holes, m) => {
+        const inPt = wl.ax === 'x' ? [m - B.x, c - B.y - out * .1] : [c - B.x - out * .1, m - B.y];
+        f3WWall(so, wl.ax, c, T, a0, a1, 0, top, holes, out, B.ext, roomAt(...inPt).paint, white);
+      });
+      // fönster och dörrar
+      for (const [a0, a1, z0, z1, kind] of wl.holes) {
+        const Bx = (b0, b1, cc0, cc1, zz0, zz1, col) => wl.ax === 'x' ? so.box(b0, cc0, zz0, b1, cc1, zz1, col) : so.box(cc0, b0, zz0, cc1, b1, zz1, col);
+        const P = (b0, b1, cc, zz0, zz1) => wl.ax === 'x' ? gl.face([[b0, cc, zz0], [b1, cc, zz0], [b1, cc, zz1], [b0, cc, zz1]], [0, out, 0], '#ffffff') : gl.face([[cc, b0, zz0], [cc, b1, zz0], [cc, b1, zz1], [cc, b0, zz1]], [out, 0, 0], '#ffffff');
+        const fr = .035, mm = (a0 + a1) / 2;
+        if (kind === 'door') {
+          const lc = S ? ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][S.seed % 5] : '#c98d5a';
+          Bx(a0, a1, c - .02, c + .02, z0, z1 - 1, a1 - a0 > 2 ? '#c9ced6' : lc);
+          if (a1 - a0 < 2) Bx(a1 - .2, a1 - .14, c + out * .02, c + out * .06, 30, 32, '#e8b931');
+          continue;
+        }
+        P(a0, a1, c, z0, z1);
+        Bx(a0, a1, c - fr, c + fr, z1 - 1.2, z1, white); Bx(a0, a0 + .04, c - fr, c + fr, z0, z1, white); Bx(a1 - .04, a1, c - fr, c + fr, z0, z1, white);
+        if (kind === 'glass') { Bx(mm - .02, mm + .02, c - fr, c + fr, z0, z1, white); continue; }
+        Bx(a0 - .04, a1 + .04, c + (out > 0 ? 0 : -.06), c + (out > 0 ? .06 : 0), z0 - 2, z0, white);
+        if (a1 - a0 < 1.3) Bx(mm - .02, mm + .02, c - fr, c + fr, z0, z1, white);
+        Bx(a0, a1, c - fr, c + fr, (z0 + z1) / 2 - .7, (z0 + z1) / 2 + .7, white);
+        const oc0 = out > 0 ? c + T / 2 : c - T / 2 - .03, oc1 = oc0 + .03;
+        if (shut && wl.ax === 'x') { Bx(a0 - .32, a0 - .04, oc0, oc1, z0, z1, shut); Bx(a1 + .04, a1 + .32, oc0, oc1, z0, z1, shut); }
+        if (fbox && z0 < H && wl.side === 's') { Bx(a0, a1, c + T / 2, c + T / 2 + .2, z0 - 7, z0 - 1, '#8a5a3b'); for (let i = 0; i < 4; i++) { const bx = a0 + .12 + i * .22; Bx(bx, bx + .12, c + T / 2 + .04, c + T / 2 + .16, z0 - 1, z0 + 3, fbox[i % fbox.length]); } }
+      }
+    } else {
+      const z0 = wl.fl * H, z1 = z0 + H;
+      splitRun(wl, (a0, a1, holes, m) => {
+        const pm = wl.ax === 'x' ? [m - B.x, wl.c - B.y - .05] : [wl.c - B.x - .05, m - B.y], pp = wl.ax === 'x' ? [m - B.x, wl.c - B.y + .05] : [wl.c - B.x + .05, m - B.y];
+        f3WWall(so, wl.ax, wl.c, .1, a0, a1, z0, z1, holes, -1, roomAt(...pm).paint, roomAt(...pp).paint, white);
+      });
+    }
+  }
+  for (let fl = 1; fl < B.floors; fl++) so.box(B.x - .03, B.y - .03, fl * H - 2, B.x + B.w + .03, B.y + B.d + .03, fl * H + 2, shade(B.ext, -.22));
+  so.box(B.x - .04, B.y - .04, top - 3, B.x + B.w + .04, B.y + B.d + .04, top, white);
+  // tak och skorsten
+  if (B.roof) { f3WRoof(so, B.x, B.y, B.w, B.d, top, B.roof[0], B.roof[1]); if (S && B.roof[0] !== 'flat') so.box(B.x + B.w * .72, B.y + B.d * .2, top, B.x + B.w * .72 + .6, B.y + B.d * .2 + .6, top + 62, (nx, ny, nz) => nz > 0 ? '#3b3b48' : '#9a5a45'); }
+  // tak över ytterdörren på villorna
+  const dr = B.doors.find(q => q.side === 's');
+  if (S && dr && !dr.glass) { const dx = B.x + dr.at, yd = B.y + B.d; so.box(dx - .9, yd, 0, dx + .9, yd + .7, 7, '#cfc6b8'); so.box(dx - .95, yd, 62, dx + .95, yd + .9, 66, roofCol(S.roof)); for (const px of [dx - .85, dx + .75]) so.box(px, yd + .75, 7, px + .1, yd + .85, 62, white); }
+  const mS = new THREE.MeshLambertMaterial({ vertexColors: true }); mS.userData.own = 1; grp.add(so.mesh(mS));
   const mG = new THREE.MeshLambertMaterial({ color: 0xbfe0ff, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false }); mG.userData.own = 1;
   const glass = gl.mesh(mG); if (glass) { glass.renderOrder = 3; grp.add(glass); }
-  // lampor i taket (lyser i fönstren när familjen är vaken på kvällen)
+  // skylt ovanför entrén
+  if (B.sign && dr) {
+    const [txt, fg, bg] = B.sign, cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const c = cv.getContext('2d');
+    c.fillStyle = bg; c.fillRect(0, 0, 512, 96); c.strokeStyle = OUT; c.lineWidth = 6; c.strokeRect(3, 3, 506, 90); c.fillStyle = fg; c.font = '800 50px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 256, 52, 490);
+    const m = new THREE.MeshBasicMaterial({ map: f3Tex(cv) }); m.userData.own = 1; const g = new THREE.PlaneGeometry(2.6, .48); g.userData.own = 1;
+    const sg = new THREE.Mesh(g, m); sg.position.set(B.x + Math.min(Math.max(dr.at, 1.4), B.w - 1.4), (top - 10) / TZ, B.y + B.d + .02); grp.add(sg);
+  }
+  // taklampor
   const bm = new THREE.MeshBasicMaterial({ color: 0xd8d2c4 }); bm.userData.own = 1;
-  const bg = f3SGeo('wbulb', () => new THREE.SphereGeometry(.07, 10, 8));
-  for (const [bx, by, bz] of bulbs) { const b = new THREE.Mesh(bg, bm); b.position.set(bx, bz / TZ, by); grp.add(b); const sh = new THREE.Mesh(f3SGeo('wshade', () => new THREE.CylinderGeometry(.07, .2, .14, 16, 1, true)), f3Mat('#f4f1ea')); sh.position.set(bx, bz / TZ + .03, by); grp.add(sh); }
-  // möbler
-  const furn = new THREE.Group(), kids = h.members.some(n => ['barn', 'tonaring'].includes(n.stage)), baby = h.members.some(n => n.stage === 'bebis');
-  const tier = S.pool ? 2 : S.big ? 1 : 0;
-  let k = 0;
-  const F = (kind, u, v, r, fl = 0) => {
-    const arr = F3W_TIER[kind], t = arr[Math.min(tier, arr.length - 1)], D = OBJ[t]; if (!D || typeof DRAW === 'undefined') return;
-    const o = { id: -1, t, x: x + u, y: y + v, r, c: (seed + (k++) * 7) % D.cols.length, on: false };
-    const B = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(B, o, D, D.cols[o.c]); } catch (e) { }
-    B.group.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, fz[fl] / TZ, 0)); furn.add(B.group);
-  };
-  const bw = w - T - sx;
-  // vardagsrum
-  F('lamp', .2, .2, 0); F('sofa', .18, mid - 1, 1); F('ctable', 1.55, mid - .5, 0); F('tv', sx - 1.12, mid - .5, 3);
-  F('arm', 1.6, .2, 0); F('shelf', sx - 1.12, .2, 3); F(kids ? 'toys' : 'plant', sx - 2.2, .2, 0);
-  // sovrum
-  F('bed2', w - T - 2.02, .17, 0); if (bw >= 3.2) F('night', w - T - 3.04, .17, 0);
-  if (d >= 7) F('ward', sx + .1, mid - 1.1, 1);
-  if (baby && floors === 1 && d >= 7) F('crib', w - T - 1.02, mid - 1.1, 0);
-  // kök
-  F('fridge', sx + .1, mid + .1, 0); F('stove', sx + 1.1, mid + .1, 0); if (bw >= 3.2) F('counter', sx + 2.1, mid + .1, 0);
-  F('sink', w - T - 1.02, mid + 1.14, 3); if (d >= 7) F('counter', w - T - 1.02, mid + 2.14, 3);
-  // matplats i vardagsrummet vid fönstret
-  F('table', 1.45, d - T - 1.12, 0); F('chair', .45, d - T - 1.12, 1); if (sx - 1.12 > 3.4) F('chair', 2.45, d - T - 1.12, 3);
-  // övervåning: barnrum eller arbetsrum, badrum och ett sovrum till
-  if (floors === 2) {
-    if (kids) { F('bed1', .25, .17, 0, 1); F('bed1', 1.55, .17, 0, 1); F('toys', .25, d - 1.25, 0, 1); } else { F('shelf', .2, .2, 0, 1); F('shelf', 1.2, .2, 0, 1); F('arm', .3, mid - .5, 1, 1); }
-    F('desk', sx - 1.12, .2, 0, 1); F('lamp', sx - 1.15, d - 1.2, 0, 1);
-    F('basin', sx + .12, .17, 0, 1); F('toilet', sx + 1.12, .17, 0, 1); if (bw >= 3.2) F('shower', sx + 2.12, .17, 0, 1);
-    F(baby ? 'crib' : 'bed1', w - T - 1.05, d - T - 2.05, 2, 1); F('plant', sx + .12, d - T - 1.1, 0, 1);
+  const bg = f3SGeo('wbulb', () => new THREE.SphereGeometry(.07, 10, 8)), shg = f3SGeo('wshade', () => new THREE.CylinderGeometry(.07, .2, .14, 16, 1, true));
+  for (let fl = 0; fl < B.floors; fl++) for (const r of B.rooms) {
+    if ((r.u1 - r.u0) * (r.v1 - r.v0) < 3) continue;
+    const bx = B.x + (r.u0 + r.u1) / 2, by = B.y + (r.v0 + r.v1) / 2, bz = ((fl + 1) * H - 12) / TZ;
+    const b = new THREE.Mesh(bg, bm); b.position.set(bx, bz, by); grp.add(b); const sh = new THREE.Mesh(shg, f3Mat('#f4f1ea')); sh.position.set(bx, bz + .03, by); grp.add(sh);
+  }
+  // möblerna (riktiga föremål ur katalogen)
+  const furn = new THREE.Group();
+  for (const [list, zb] of [[B.o1, 0], [B.floors > 1 ? B.o2 : [], H]]) for (const o of list) {
+    const D = OBJ[o.t]; if (!D || D.draw === 'rug' || typeof DRAW === 'undefined') continue;
+    const Bd = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { }
+    Bd.group.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, zb / TZ, 0)); furn.add(Bd.group);
   }
   f3WMerge(furn, grp);
-  grp.userData = { glass: mG, bulb: bm, seed };
+  grp.userData = { glass: mG, bulb: bm, lit: B.lit };
   return grp;
 }
 
@@ -442,27 +424,26 @@ function f3World(px, py) {
     F3W.key = key; F3W.static = cityC.prims; F3W.statSet = new Set(cityC.prims || []);
     if (F3W.groundMesh) { F3.scene.remove(F3W.groundMesh); f3Dispose(F3W.groundMesh); }
     F3W.groundMesh = f3WGround(); F3.scene.add(F3W.groundMesh);
-    const rec = f3WRecord(cityC.prims || [], ['tree', 'lamp', 'carDraw', 'drawBox', 'roof']);
-    // grannhusen byggs i 3D med väggar, fönster och möbler: ta bort deras husklossar från 2D-lådorna
-    for (const e of F3W.houses.values()) if (e.g) { F3.scene.remove(e.g); f3Dispose(e.g); }
-    F3W.houses = new Map(); const hb = [];
-    try { for (const h of households()) { const q = homeGeo(h); F3W.houses.set(h.sur, { h, q, g: null, cx: q.hx + q.hw / 2, cy: q.hy + q.hd / 2 }); hb.push(q); } } catch (e) { }
-    const isHouse = r => hb.some(q => (r[1] === q.hx && r[2] === q.hy && r[3] === 7) || (r[1] === q.hx - .1 && r[2] === q.hy - .1 && r[3] === 0 && r[6] === 7));
-    f3WBoxes(rec.filter(r => r[0] === 'drawBox' && !isHouse(r)), rec.filter(r => r[0] === 'roof'));
+    const rec = f3WRecord((cityC.prims || []).filter(p => !p.bld), ['tree', 'lamp', 'carDraw', 'drawBox', 'roof']);
+    f3WBoxes(rec.filter(r => r[0] === 'drawBox'), rec.filter(r => r[0] === 'roof'));
     f3WTrees(rec.filter(r => r[0] === 'tree').map(r => ({ x: r[1], y: r[2], s: r[3] ?? 1, k: r[4] || 0 })));
     f3WLamps(rec.filter(r => r[0] === 'lamp').map(r => ({ x: r[1], y: r[2] })));
     F3W.parked = rec.filter(r => r[0] === 'carDraw');
   }
-  // grannhusen: bygg ett hus per bild när man kommer nära, och tänd fönstren på kvällen
-  let built = false; const night = typeof glow === 'function' ? glow() : darkness() > .25;
-  for (const e of F3W.houses.values()) {
-    const dist = Math.hypot(e.cx - px, e.cy - py);
-    if (!e.g && !built && dist < 38) { built = true; try { e.g = f3WHouse(e.h, e.q); F3.scene.add(e.g); } catch (er) { console.warn('f3WHouse', er); e.g = new THREE.Group(); } }
-    if (!e.g) continue;
-    e.g.visible = dist < 46;
-    const U = e.g.userData; if (!U.glass) continue;
-    const lit = !night || (typeof famLit === 'function' ? famLit(U.seed) : true), st = !night ? 0 : lit ? 1 : 2;
-    if (U.st !== st) { U.st = st; U.glass.color.set(st === 1 ? 0xffd98a : st === 2 ? 0x3a4468 : 0xbfe0ff).convertSRGBToLinear(); U.glass.opacity = st === 0 ? .3 : st === 1 ? .55 : .6; U.bulb.color.set(st === 1 ? 0xfff0b8 : 0xd8d2c4); }
+  // byggnaderna (byggnader.js): bygg en per bild när man kommer nära, och tänd fönstren på kvällen
+  if (typeof bldAll === 'function') {
+    const Bs = bldAll();
+    if (F3W.bver !== BLD.ver) { for (const e of F3W.houses.values()) if (e.g) { F3.scene.remove(e.g); f3Dispose(e.g); } F3W.houses = new Map(); F3W.bver = BLD.ver; for (const B of Bs) F3W.houses.set(B.id, { B, g: null, cx: B.x + B.w / 2, cy: B.y + B.d / 2, r: Math.hypot(B.w, B.d) / 2 }); }
+    let built = false; const night = typeof glow === 'function' ? glow() : darkness() > .25;
+    for (const e of F3W.houses.values()) {
+      const dist = Math.hypot(e.cx - px, e.cy - py) - e.r;
+      if (!e.g && !built && dist < 34) { built = true; try { e.g = f3WBuilding(e.B); F3.scene.add(e.g); } catch (er) { console.warn('f3WBuilding', e.B.id, er); e.g = new THREE.Group(); } }
+      if (!e.g) continue;
+      e.g.visible = dist < 42;
+      const U = e.g.userData; if (!U.glass) continue;
+      const lit = !night || (U.lit ? U.lit() : true), st = !night ? 0 : lit ? 1 : 2;
+      if (U.st !== st) { U.st = st; U.glass.color.set(st === 1 ? 0xffd98a : st === 2 ? 0x3a4468 : 0xbfe0ff).convertSRGBToLinear(); U.glass.opacity = st === 0 ? .3 : st === 1 ? .55 : .6; U.bulb.color.set(st === 1 ? 0xfff0b8 : 0xd8d2c4); }
+    }
   }
   // lyktorna lyser när det är mörkt
   if (F3W.lampMat) F3W.lampMat.color.set(darkness() > .2 ? 0xffe9a8 : 0xf4f1ea);
