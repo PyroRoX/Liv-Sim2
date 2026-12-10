@@ -1,0 +1,153 @@
+# Liv_Sim 2 – allt som finns i spelet
+
+En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
+
+Senast uppdaterad: 2026-12-10
+
+---
+
+## 1. Grund och teknik
+- Tecknad isometrisk grafik på canvas, med zoom och panorering (`render.js`, `main.js`)
+- Installerbar mobilapp (PWA) som fungerar offline (`manifest.json`, `sw.js`)
+- Sparning med sparplatser, sparfiler, flyttkod mellan enheter och molnsparning via Firebase (`core.js`)
+- Notiser när någon är hungrig, trött eller ensam, när ett barn gråter och när ett val väntar (`core.js`)
+- Familjen lever vidare när spelet är stängt, och det som hänt räknas ut när man öppnar igen
+- Uppdatera spelet direkt från inställningarna
+- Prestanda: marken cachas i rutor och upplösningen anpassas automatiskt
+- Mobilanpassat gränssnitt där menyerna inte täcker det man tryckte på (`ui.js`)
+- Modernare känsla med mjuka skuggor, solstrimmor, färgsättning efter tid på dygnet, animationer, ljud och nya menyer (`modern.js`)
+
+## 2. Familj och figurer
+- **Skapa familj:** namn, ålder, kön, hudfärg, frisyr, kläder och egenskaper (`ui.js`)
+- **Livsfaser (6):** bebis, barn, tonåring, ung vuxen, vuxen och äldre (`data.js`)
+- **Behov (7):** hunger, energi, hygien, blåsa, nöje, socialt och komfort. Nivån visas med siffror 0–100.
+- **Egenskaper (16):** gladlynt, lat, aktiv, bokmal, kreativ, matälskare, utåtriktad, enstöring, romantisk, prydlig, slarvig, ambitiös, klantig, genial, musikalisk och skämtare
+- **Färdigheter (6):** matlagning, fitness, logik, kreativitet, charm och musik
+- **Livsdrömmar (6):** stor familj, förmögenhet, toppkarriär, mästare, populär och konstnärssjäl
+- **Livsmål:** fyra steg med tre delmål var för tonåringar och vuxna. De styr också den fria viljan (`livsmal.js`).
+- **Fri vilja och handlingar:** cirka 85 handlingar, relationer, romantik och att skaffa barn (`sim.js`)
+- Figurerna sitter på riktigt på stolar, soffor och toalett, och pratar inte med den som sover
+- Inga kläder i duschen och badet, och byxorna åker ner till knäna på toa
+
+## 3. Utseende och stil
+- **Frisyrer (26)** med skuggor och glans, plus **skägg (6)** (`har.js`)
+- **Klädsatser (37):** väderkläder, accessoarer, smink, glasögon och **hattar (8)** (`stil.js`)
+- **Ansiktsuttryck och gester:** kram, high five med mera (`garderob.js`, `stil.js`)
+- **Garderob:** byter kläder efter situation, plus en plaskpool (`garderob.js`)
+- Ny stilväljare, och barnen ärver utseende från sina föräldrar
+- Färger: 12 hudtoner, 18 hårfärger och 12 klädfärger
+
+## 4. Hemmet och bygga
+- **Inreda-meny** med köp och bygg: väggar, golv, dörrar, fönster och rum. Bygget godkänns innan det betalas (`world.js`, `ui.js`).
+- Vägsökning, och dubbeltryck för att gå både inomhus och utomhus
+- Möblerna följer med vid flytt, och man kan flytta till nya hus eller lägga saker i förråd
+- **Slitage och smuts:** saker går sönder och viktiga saker lagar sig själva. (`hemmet.js`)
+- Levande trädgård, post och paket, och grannar som knackar på (`hemmet.js`)
+- **Dörrklocka:** besökare ringer på, väntar utanför och går hem om ingen är hemma (`door.js`)
+- Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
+- **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
+
+## 5. Möbler (190 totalt)
+Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
+
+| Kategori | Antal | Fil |
+|---|---|---|
+| 🛏️ Sovrum | 13 | `data.js`, `mobler.js` |
+| 🍳 Kök | 19 | spisen går att laga mat på |
+| 🚿 Badrum | 12 | |
+| 🛋️ Vardagsrum | 23 | |
+| 🎨 Hobby | 24 | träningsredskap, trumset, karaoke, drejskiva, arkad, biljard, teleskop, odlingslåda m.m. (`hobbygear.js`) |
+| 🧸 Barn | 10 | |
+| 🪴 Dekor | 22 | |
+| 🌳 Utomhus | 19 | |
+| 🐾 Husdjur | 9 | (`pets.js`) |
+| 🏢 Företag | 39 | bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
+
+## 6. Staden
+- **Kvarter** med breda gator i två körfält, trottoarer, övergångsställen och gatlyktor (`city.js`)
+- **Grannhus** i full storlek, byggda efter grannarnas personligheter
+- **Platser (12):** Klubben Nova, Kafé Kanel, Gymmet Puls, Biblioteket, Torget, Stadsparken, skolan, polisstationen, sjukhuset, taxistationen och två butikslokaler (`city.js`, `lokaler.js`, `services.js`)
+- **Butiksgatan:** butiker öppnar och stänger. Det finns 9 sorter: glassbar, blomsterhandel, bokhandel, pizzeria, second hand, leksaksaffär, spelbutik, bageri och frisör (`stad.js`).
+- Staden förändras med byggen, renoveringar, flyttbilar och nyhetstidningen **Lokalbladet**
+- Pilar över byggnaderna, och dubbeltryck på en plats för att gå dit
+- Familjen syns ute i stan
+- **Rykte i stan och stadens historia** (`spar.js`)
+
+### Gemensamt byggnadssystem (`byggnader.js`)
+- Alla hus och företag beskrivs som data (rum, väggar, dörrar, möbler och skylt) och ritas av samma motor i 2D och 3D
+- **Ny byggnad = en ny layout i `BLD_LAYOUTS`.** Väggar, fönster, tak och möbler kommer automatiskt.
+- Ombyggt: alla grannhus, klubben, kaféet, gymmet, biblioteket, skolan (2 våningar), polisen, sjukhuset, taxistationen med verkstad och butikerna
+- Inte med än: garagen och den lilla scenen som öppnas vid besök på en plats (`venueDraw`)
+
+## 7. Trafik och fordon
+- **Trafikmotor** med egen fart per fordon, avstånd, köer, trafikljus, vänstersvängar och fotgängare vid övergångsställen (`trafik.js`)
+- Bilar ritade från lågpolymodeller som förrenderade sprites (`carsprites.js`, `tools/carsprites.js`)
+- **Fordon:** glassbil, brandkår som släcker bränder (man kan också släcka själv), familjens egen bil, matbilar vid torget, taxi, bärgning, bussar, polisbil och ambulans (`fordon.js`)
+- Cyklister (`folkliv.js`)
+
+## 8. Folkliv och grannar
+- Grannar promenerar på trottoarerna med hund eller paraply. Det finns också cyklister och djur (`folkliv.js`).
+- Grannarna lever egna liv med dygnsrytm, är ute på tomterna och pratar med varandra (`grannar.js`, `grannliv.js`)
+- **Grannskap:** grannöversikt, telefonsamtal, besök, festplanering med betyg, grannhändelser och grannskapsbladet (`social.js`)
+- Skolan är en riktig plats som barnen går till
+
+## 9. Jobb och ekonomi
+- **Karriärer (9):** kontor, restaurang, konst, tech, musik, sport, vård, polis och taxi (`data.js`, `akut.js`)
+- **Polis:** inbrott (som skyddas av larm, hund och vakna föräldrar), ficktjuvar, brottsplatser och utredningar (`brott.js`)
+- **Ambulans** vid olyckor och svår sjukdom (`akut.js`)
+- **Ekonomi:** bank med sparkonto, fond och lån, skraplotter, lönesamtal, varsel, a-kassa och Kronofogden (`economy.js`)
+
+## 10. Hälsa
+- Kondition, smittsamma sjukdomar, medicin, vårdcentral, läkarbesök och jogging (`health.js`)
+
+## 11. Hobbyer och tävlingar
+- **Hobbyer (7):** matlagning, konst, musik, sport, spel, böcker och trädgård. Entusiasmen växer med tiden (`hobbies.js`).
+- Tävlingar i kvarteret med pokaler, och ett troféskåp med prestationer
+
+## 12. Husdjur
+- **Hundar och katter** med 4 behov (mat, lek, energi och kärlek), egenskaper, mönster, livsfaser (unge, vuxen och senior), trick och promenader (`pets.js`)
+- Upp till 3 husdjur, och egna möbler i kategorin Husdjur
+
+## 13. Livet och händelser
+- **Livshändelser med val (47):** händelsekort och milstolpar. Valen görs automatiskt i bakgrunden om man inte svarar (`events.js`).
+- **Fester för stora livshändelser** (`firande.js`)
+- **Minnen:** livets stora ögonblick sparas med ögonblicksbild i ett minnesalbum (`memories.js`)
+- **Arv och generationer:** släktträd, krönika, ärvda talanger, arvegods och arvtagare (`legacy.js`)
+- **Resor:** dagsutflykter och semestrar, till exempel badstranden, nöjesfältet, museet och fjällstugan, med vykort och souvenirer (`travel.js`)
+- **Kalender och statistik:** årskalender med högtider, födelsedagar, jobb och resor, plus diagram över familjens siffror (`stats.js`)
+
+## 14. Tid, väder och natur
+- Dygnsrytm och fyra årstider, med säsongspynt och evenemang i staden (`tid.js`)
+- **Högtider (5):** midsommar, Lucia, julafton, valborg och Kanelbullens dag
+- Väder: sol, moln, regn, snö, åska, storm, dimma och norrsken, plus pölar, höstlöv och vårblommor (`natur.js`, `tid.js`)
+- Djurliv efter årstid och en ljudkuliss
+- Nattljus i fönster och gatlyktor
+
+## 15. Förstapersonsvy i 3D (three.js)
+- Se världen genom figurens ögon. Overview-läget är 2D som vanligt (`fp.js`, `fp3d.js`).
+- 3D-möbler för alla möbler, eftersom 2D-ritningarna byggs om automatiskt i 3D
+- **3D-simmar** som sitter på rätt höjd, med frisyrer och hattar i 3D (`fp3sim.js`, `fp3hair.js`)
+- **Husdjur i 3D** (`fp3pet.js`)
+- **Staden i 3D:** bilar, träd, gatlyktor och vägar, samt alla byggnader med fönster, rum, möbler, tak, skyltar och lampor som lyser på natten (`fp3world.js`)
+
+---
+
+## Ändringslogg
+Lägg till en rad överst för varje ny förändring.
+
+- **2026-12-10** – Den här listan skapades.
+- **2026-12-10** – Gemensamt byggnadssystem för alla hus och företag i 2D och 3D. Ny möbelkategori Företag (39 möbler).
+- Grannhusen i 3D med fönster, rum och möbler
+- 3D-bilar, träd, gatlyktor, vägar och grannhus i first person
+- Husdjur, hattar och frisyrer i 3D, och 3D-simmar som sitter rätt
+- Förstapersonsvy i riktig 3D med 3D-möbler
+- Modernare känsla: ljus, skuggor, animationer, ljud, menyer och byggläge
+- Fler möbler, spisen kan laga mat och 17 nya plagg
+- Uppgraderat gym, kafé och klubb
+- Garderob, accessoarer, ärftlighet, uttryck och gester, och 27 frisyrer
+- Livsmål, fester och grannar med egna liv
+- Trafikmotor, taxi, polis och ambulans, kriminalitet och jobb som polis och taxichaufför
+- Större stad med kvarter, skola, trafik och nattljus
+- Natur och väder, folkliv, hemmet, staden som förändras, tid och årstider
+- Hobbyer, troféer, kalender, statistik, minnen, grannskap, ekonomi, resor, hälsa, arv, husdjur och livshändelser
+- Liv_Sim 2: nytt tecknat livssimulatorspel i isometrisk vy
