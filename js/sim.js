@@ -935,7 +935,7 @@ function autoChoose(s) {
       if (t === s || !present(t) || t.stage === 'bebis' || t.role === 'service' || t.role === 'walker' || (t.cur && t.cur.k === 'social') || asleep(t)) continue;
       const d = Math.hypot(t.x - s.x, t.y - s.y); if (d > 12) continue;
       const r = rel(s, t);
-      const cands = SOCIAL.filter(D => D.req(r, s, t) && !D.set && !['flytta', 'hejda', 'brak', 'slut'].includes(D.id));
+      const cands = SOCIAL.filter(D => D.req(r, s, t) && !D.set && !D.noAuto && !['flytta', 'hejda', 'brak', 'slut'].includes(D.id));
       if (!cands.length) continue;
       let D = pick(cands);
       if (r.f < -30 && chance(.3)) D = SOCIAL.find(x => x.id === 'brak');

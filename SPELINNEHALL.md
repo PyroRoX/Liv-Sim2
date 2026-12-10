@@ -28,6 +28,20 @@ Senast uppdaterad: 2026-12-10
 - **Livsmål:** fyra steg med tre delmål var för tonåringar och vuxna. De styr också den fria viljan (`livsmal.js`).
 - **Fri vilja och handlingar:** cirka 86 handlingar (bland annat att kasta basket), relationer, romantik och att skaffa barn (`sim.js`)
 - Figurerna sitter på riktigt på stolar, soffor och toalett, och pratar inte med den som sover
+- **Samtal och relationer (`samtal.js`):** 74 sociala handlingar i nio kategorier: Vänlig, Ämnen, Rolig, Stöd, Romantisk, Be om, Familj, Drama och Elak. Menyn har två steg: först tre förslag som passar just nu och kategorierna, sedan handlingarna i kategorin.
+  - **Chans att lyckas:** varje val har en ikon, 😊 troligt, 😐 osäkert eller 😬 riskabelt. Chansen beror på charm, humör, relation, egenskaper, den andras känsla, stämningen, groll och om personen redan har en partner.
+  - **Ämnen och intressen:** 13 ämnen (sport, musik, mat, böcker, spel, natur, mode, teknik, djur, resor, konst, film och vetenskap). Alla har egna intressen som styrs av deras egenskaper. Man lär sig vad den andra gillar (👍/👎), och ett gemensamt intresse ger en bonus.
+  - **Stämning:** samtalet kan bli lugnt, uppsluppet, flörtigt, förtroligt, spänt eller kyligt. Stämningen gör nästa val lättare eller svårare.
+  - **Följdfrågor:** till exempel "Fråga om jobbet" → "Ge karriärråd" och "Klaga på jobbet tillsammans", "Fråga om skolan" → "Ge pluggtips", "Föreslå en dejt" → "Godnattkyss" och "Berätta en rolig historia" → "Dra en till!".
+  - **Stöd:** trösta, lugna ner, peppa, fira med och lyssna. Det kortar dåliga känslor och ger bra humör.
+  - **Romantik (familjevänlig):** blinka, hålla handen, dejt (med minne av första dejten), godnattkyss, dansa långsamt, mysa och "Jag älskar dig", plus flört, kyss, fria och gifta sig.
+  - **Be om och familj:** be om råd (lär sig av den andras bästa färdighet), låna och betala tillbaka 200 kr (skulden måste betalas inom fem dagar), läxhjälp, berömma och kittla. Den som frågar om att bli bästisar får etiketten "Bästis 💛".
+  - **Drama:**
+    - Skvaller om en tredje person kan nå den personen senare.
+    - Elakheter (snäsa, reta, förolämpa, skrika) ger groll, som halverar vänliga handlingar tills man ber om ursäkt. Den som är sur kan också konfrontera.
+    - Hemligheter kan spridas av en ovän.
+    - En partner som ser en flört blir svartsjuk, eller får höra ryktet senare, och kan göra slut.
+  - Samma samtal finns i stan, under "Välj samtal" i personmenyn. Fri vilja använder inte elakheter, lån eller bästisfrågor.
 - Inga kläder i duschen och badet, och byxorna åker ner till knäna på toa
 
 ## 3. Utseende och stil
@@ -233,6 +247,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Djupa samtal: 74 sociala handlingar i nio kategorier med en meny i två steg (förslag + kategorier), chansikoner (😊/😐/😬), ämnen och intressen man lär sig, stämning i samtalet, följdfrågor, stöd, mer romantik, lån och skulder, bästisar, samt drama med skvaller som sprids, groll tills man ber om ursäkt, hemligheter, svartsjuka och rykten. Fungerar också i stan.
 - **2026-12-10** – Kvarteret lever: gatans saker i 3D (pulkor, backe, filtar, drakar, högar, tvättlinor, grillar, studsmattor och pölar), prata med folk på gatan (vinka, säga hej, klappa hunden), grannarnas vardag (till bilen och bussen, matkassar, posten och rollatorpromenader), vädret på gatan (regnställ i vattenpölar, fotspår i snön, halka och stormlöv) och kvarterets händelser (grannfest, städdag, bus eller godis, luciatåg och en ny lekpark som byggs).
 - **2026-12-10** – Gatulivet i 3D: folket ute i stan (fotgängare, joggare, hundar i koppel, barnvagnar, cyklister, barn som leker, grannar och kvällsfolk) syns nu som 3D-figurer i förstapersonsvyn.
 - **2026-12-10** – Kvällsliv: gäng på väg hem från klubben, par som promenerar hand i hand, kvällens sista hundpromenad, grannar på trappan i sommarnatten, eldflugor i parken, och fönsterljus som släcks ett i taget.
