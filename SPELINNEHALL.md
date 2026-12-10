@@ -50,6 +50,11 @@ Senast uppdaterad: 2026-12-10
   - **Oinbjudna gäster** ger en ruta: gå och släpp in, prata en stund i dörren eller be dem komma en annan gång.
   - **Fest:** inbjudna festgäster går in själva utan att ringa på.
   - **Alla sover:** rutan ger bara "Stig upp och släpp in" (värden vaknar och blir lite grinig) eller "Fortsätt sova".
+- **📐 Mallar (`mallar.js`):** spara något du byggt och ställ ut det igen var som helst.
+  - Spara ett helt område (knappen "📐 Spara ett område som mall" i Köpa, tryck sedan på två hörn) eller en enskild möbel (tryck på möbeln och välj "📐 Mall").
+  - Färger, vridning och skylttext följer med. Mallen kan vridas, döpas om och tas bort, och kostar lika mycket som sakerna i den.
+  - Fliken "📐 Mallar" i Köpa är dold tills den första mallen finns. Mallarna sparas i webbläsaren och finns i alla spel.
+  - "📋 Kod" kopierar mallen som rader till `yard`/`objs` i en layout, så att något byggt i spelet kan bli en ny byggnad i koden.
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
@@ -150,6 +155,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+
+- **2026-12-10** – Mallar: spara ett område eller en möbel (med skylttext) och ställ ut det igen. Dold flik "📐 Mallar" i Köpa.
 
 - **2026-12-10** – Utomhus i byggsystemet: parken, torget, gatuträden och skogen är nu data. Nya möbelkategorier Natur (13) och Skyltar (3, med egen text), samt 10 nya utomhussaker.
 
