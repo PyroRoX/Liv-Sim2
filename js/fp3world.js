@@ -10,9 +10,11 @@ const F3W = { key: '', stub: null, static: null, statSet: null, groundMesh: null
 function f3WStub() { if (!F3W.stub) { const cv = document.createElement('canvas'); cv.width = cv.height = 2; F3W.stub = cv.getContext('2d'); } return F3W.stub; }
 // kör ritfunktioner men spela in anropen av de namngivna globala funktionerna
 const F3W_RET = { roof: (x, y, w, d, z, type) => type === 'flat' ? 0 : type === 'steep' ? Math.min(70, d * 11) : Math.min(48, d * 7.5) };
+// för de här sparas också ritytans förskjutning (lyft i höjdled)
+const F3W_TF = {};
 function f3WRecord(prims, names, near) {
   const rec = [], saved = {}, c = f3WStub();
-  for (const n of names) if (typeof window[n] === 'function') { saved[n] = window[n]; window[n] = function () { const a = Array.prototype.slice.call(arguments, 1); rec.push([n, ...a]); return F3W_RET[n] ? F3W_RET[n](...a) : undefined; }; }
+  for (const n of names) if (typeof window[n] === 'function') { saved[n] = window[n]; window[n] = function () { const a = Array.prototype.slice.call(arguments, 1), r = [n, ...a]; if (F3W_TF[n]) { const m = c.getTransform(); r.tf = [m.a, m.f]; } rec.push(r); return F3W_RET[n] ? F3W_RET[n](...a) : undefined; }; }
   try {
     for (const p of prims) {
       if (near && (p.x1 < near[0] || p.x0 > near[2] || p.y1 < near[1] || p.y0 > near[3])) continue;
@@ -477,7 +479,9 @@ function f3World(px, py) {
   // fordon: trafiken i stan, bilar framför huset och familjens bil
   const near = [px - 40, py - 40, px + 40, py + 40], dyn = tmp.filter(p => !F3W.statSet.has(p));
   try { carPrims(dyn); } catch (e) { }
-  const rec = f3WRecord(dyn, ['carDraw', 'truckDraw', 'vehDraw'], near).concat(F3W.parked || []);
+  const all = f3WRecord(dyn, ['carDraw', 'truckDraw', 'vehDraw'].concat(typeof F3F_NAMES !== 'undefined' ? F3F_NAMES : []), near);
+  const rec = all.filter(r => r[0] === 'carDraw' || r[0] === 'truckDraw' || r[0] === 'vehDraw').concat(F3W.parked || []);
+  if (typeof f3Folk === 'function') try { f3Folk(all, px, py); } catch (e) { console.warn('f3Folk', e); }
   for (const car of (typeof CARS !== 'undefined' ? CARS : [])) if (car.kind === 'bus') rec.push(['vehDraw', car.x, 16, false, 1, 'skolbuss']);
   for (const arr of F3W.pool.values()) for (const m of arr) { m.userData.used = false; m.visible = false; }
   for (const r of rec) {

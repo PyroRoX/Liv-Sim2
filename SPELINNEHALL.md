@@ -216,12 +216,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Staden i 3D:** bilar, träd, gatlyktor och vägar, samt alla byggnader med fönster, rum, möbler, tak, skyltar och lampor som lyser på natten (`fp3world.js`)
 - **Inne på platserna i 3D:** när den valda figuren är på en plats i stan visar förstapersonsvyn platsen inifrån. Kameran går med figuren, och familjen och folket på platsen syns som 3D-figurer som sitter (på rätt höjd, även på barstolar), står, dansar och går runt. Taklamporna lyser på kvällen, och platsens meny ligger kvar bredvid (`inne3d.js`)
 - **Våningar i 3D:** alla våningar i huset byggs staplade på varandra, med golv, väggar, möbler och figurer på rätt höjd. Hissen syns på varje våning, trapporna går upp genom ett hål i golvet och figurerna och husdjuren går i dem. Balkonger har räcken.
+- **Gatulivet i 3D:** fotgängare, joggare, hundar i koppel, barnvagnar, cyklister, lekande barn, kvällsflanörer och grannar i trädgården syns som 3D-figurer ute i stan. De har samma kläder, färger, riktning och gång som i 2D (`fp3folk.js`)
 
 ---
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Gatulivet i 3D: folket ute i stan (fotgängare, joggare, hundar i koppel, barnvagnar, cyklister, barn som leker, grannar och kvällsfolk) syns nu som 3D-figurer i förstapersonsvyn.
 - **2026-12-10** – Kvällsliv: gäng på väg hem från klubben, par som promenerar hand i hand, kvällens sista hundpromenad, grannar på trappan i sommarnatten, eldflugor i parken, och fönsterljus som släcks ett i taget.
 - **2026-12-10** – Grannuppdragen syns ute: hundpromenad på trottoaren, snöskottning på uppfarten och lövkrattning i grannens trädgård.
 - **2026-12-10** – Fler barnfamiljer: stan börjar med riktiga familjer med barn, och när barnen blir få flyttar barnfamiljer in och grannpar får barn oftare.
