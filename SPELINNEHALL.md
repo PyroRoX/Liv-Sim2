@@ -167,6 +167,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Gör jobbet:** gå dit före tidsgränsen via 🤝 Grannuppdrag i telefonen. Väl framme gör figuren uppdraget själv, eller så trycker man på knappen hos grannen
   - **Belöning:** pengar (utlägg för maten betalas tillbaka), bättre relation med hela grannfamiljen, rykte i stan och humöret "Hjälpte en granne". Missar man tidsgränsen blir grannen besviken
   - **Grannarna minns:** var tredje gång kommer en tackgåva (bröd och sylt, tårta, blommor eller praliner). Efter fem gånger kallas man kvarterets bästa granne och får ett minne. I grannöversikten visar 🤝 hur många gånger ni hjälpt varje familj
+  - **Syns i stan:** den som rastar grannens hund går fram och tillbaka på trottoaren med hunden i koppel. Den som skottar syns på grannens uppfart, och den som krattar syns i trädgården med en lövhög som växer
 - Skolan är en riktig plats som barnen går till
 
 ## 9. Jobb och ekonomi
@@ -215,6 +216,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Grannuppdragen syns ute: hundpromenad på trottoaren, snöskottning på uppfarten och lövkrattning i grannens trädgård.
 - **2026-12-10** – Fler barnfamiljer: stan börjar med riktiga familjer med barn, och när barnen blir få flyttar barnfamiljer in och grannpar får barn oftare.
 - **2026-12-10** – Grannuppdrag: grannarna ringer och ber om hjälp (10 sorters uppdrag), man går dit och gör jobbet före tidsgränsen och får pengar, bättre relationer, rykte och tackgåvor.
 - **2026-12-10** – Årstiderna på gatan: pulkabacke, snöbollskrig och snöskottning på vintern, picknick och vattenspridare på sommaren, drakflygning och lövhögar på hösten, plantering och såpbubblor på våren.

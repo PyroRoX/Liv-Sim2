@@ -66,7 +66,7 @@ function gqAsk(force) {
   if (!me) return null;
   const score = f => f.members.reduce((a, n) => a + Math.max(0, (G.rels[relKey(me.id, n.id)] || {}).f || 0), 0) / 40 + (S.cnt[f.sur] || 0) * .3 + Math.random() * 2;
   const busy = new Set(gqOpen().map(q => q.sur));
-  const fam = fams.filter(f => !busy.has(f.sur)).sort((a, b) => score(b) - score(a))[0]; if (!fam) return null;
+  const fam = fams.filter(f => !busy.has(f.sur) && (typeof force !== 'string' || !GQ[force].ok || GQ[force].ok(f))).sort((a, b) => score(b) - score(a))[0]; if (!fam) return null;
   const kinds = Object.entries(GQ).filter(([k, D]) => (!D.season || D.season === se) && (!D.ok || D.ok(fam)) && (!force || typeof force !== 'string' || force === k));
   if (!kinds.length) return null;
   let r = Math.random() * kinds.reduce((a, [, D]) => a + D.w, 0), k = kinds[0][0];
@@ -173,9 +173,54 @@ function gqModal() {
   $$('[data-gq]').forEach(b => b.onclick = () => { const q = gqOpen().find(q => q.id === +b.dataset.gq); if (!q || !s) return; if (!q.sid) q.sid = s.id; queue(s, A.city(gqPlace(q)), true); toast(`${s.name} går till ${placeName(gqPlace(q))} för att ${GQ[q.k].n.toLowerCase()}.`, GQ[q.k].e, s); closeModal(); });
 }
 
+// ---- uppdragen syns ute: rasta hunden på trottoaren, skotta uppfarten, kratta trädgården -------------------------------
+const GQ_OUT = { gq_rasta0: 1, gq_skotta0: 1, gq_kratta0: 1 };
+const gqOutside = s => !!(s && s.trip && s.trip.act && GQ_OUT[s.trip.act] && !s.trip.leaving && inneHere(s));
+function gqStreetPrims(list) {
+  const T = R.time;
+  for (const s of hh()) {
+    if (!gqOutside(s)) continue;
+    const V = s.trip, k = V.act.slice(3, -1), q = gqFor(s, k, 0), fam = q && famOf(q.sur); if (!fam) continue;
+    const g = homeGeo(fam), { L, f } = g, ref = { k: 'place', id: 'hus:' + q.sur }, col = lookCol(s), sc = s.stage === 'tonaring' ? 1.65 : 1.9;
+    if (k === 'rasta') {
+      // fram och tillbaka på trottoaren framför grannens tomt, hunden går före och nosar ibland
+      const y = f > 0 ? L.y1 + .5 : L.y0 - .5, a = L.x0 + 1, b = L.x1 - 1, per = (b - a) / .45, u = (T % (2 * per)) / per, dir = u < 1 ? 1 : -1, x = u < 1 ? a + u * (b - a) : b - (u - 1) * (b - a);
+      const sniff = Math.sin(T * .5 + s.id) < -.65, dgx = x + dir * (sniff ? .2 : .85), dgy = y + (sniff ? .4 : .15), towards = dir > 0;
+      P1(list, ref, Math.min(x, dgx) - .3, y - .3, Math.max(x, dgx) + .3, y + .5, 44, c => {
+        const me = { s: sc, walk: 1, dir: [dir, 0], ...col }, [hx, hy] = iso(x + dir * .18, y, 10.5 * sc), dog = cc => dogDraw(cc, dgx, dgy, q.nid, T, dir, 0, 1.6, sniff);
+        let hand; if (towards) { person(c, x, y, s.id, T, { ...me, hand: [hx, hy] }); hand = dog(c); } else { hand = dog(c); person(c, x, y, s.id, T, { ...me, hand: [hx, hy] }); }
+        c.strokeStyle = '#c9562f'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx, hy); if (sniff) c.quadraticCurveTo((hx + hand[0]) / 2, Math.max(hy, hand[1]) + 6, hand[0], hand[1]); else c.lineTo(hand[0], hand[1]); c.stroke();
+      });
+    } else if (k === 'skotta') {
+      const [d0, , d1] = g.drive, yy = f > 0 ? L.y1 - 1 : L.y0 + 1, sw = (Math.sin(T * .8) + 1) / 2, x = d0 + .35 + sw * (d1 - d0 - .7), toss = (T * 1.2) % 1, pile = [d1 + .35, yy - .2], fwd = f > 0 ? 1 : -1;
+      P1(list, ref, pile[0] - .3, pile[1] - .5, pile[0] + .3, pile[1] + .5, 14, c => { for (const [ox, oy, r] of [[0, -.3, 8], [0, .1, 10]]) { const [px, py] = iso(pile[0] + ox, pile[1] + oy, 2); c.beginPath(); c.ellipse(px, py, r * 1.3, r * .8, 0, Math.PI, 0); c.lineTo(px + r * 1.3, py); c.fillStyle = '#fbfdff'; c.fill(); c.strokeStyle = '#a9bccb'; c.lineWidth = 1; c.stroke(); } });
+      P1(list, ref, x - .2, yy - .2, x + .2, yy + .5, 42, c => {
+        const blade = iso(x + .05, yy + .42 * fwd, 1), hand = iso(x + .02, yy + .12 * fwd, 15);
+        person(c, x, yy, s.id, T, { s: sc, dir: [0, fwd], hand, both: 1, walk: 1, ...col });
+        c.strokeStyle = '#7a5230'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(...hand); c.lineTo(...blade); c.stroke();
+        c.fillStyle = '#3fa7d6'; c.strokeStyle = OUT; c.lineWidth = 1; c.beginPath(); c.moveTo(blade[0] - 7, blade[1] - 3); c.lineTo(blade[0] + 7, blade[1] - 3); c.lineTo(blade[0] + 6, blade[1] + 2); c.lineTo(blade[0] - 6, blade[1] + 2); c.closePath(); c.fill(); c.stroke();
+        if (toss < .5) for (let m = 0; m < 4; m++) { const v = toss * 2, px = x + (pile[0] - x) * v + m * .05, py = yy + .4 * fwd + (pile[1] - yy - .4 * fwd) * v, [sx, sy] = iso(px, py, 6 + Math.sin(v * Math.PI) * 22 + m * 2); c.beginPath(); c.arc(sx, sy, 2.2, 0, 7); c.fillStyle = '#fff'; c.fill(); }
+      });
+    } else if (k === 'kratta') {
+      // krattar mot en lövhög som växer medan jobbet pågår
+      const x0 = g.hx + 1.2, y0 = f > 0 ? g.hy + g.hd + 1.5 : g.hy + g.hd + 2.2, D = CACTS[V.act], prog = Math.max(0, Math.min(1, 1 - (V.actEnd - G.t) / D.dur));
+      const x = x0 + .4 + Math.sin(T * .9) * .5, y = y0 + .6, px = x0 + 1.6, py = y0 + .3;
+      P1(list, ref, px - .5, py - .4, px + .5, py + .4, 10, c => { const [sx, sy] = iso(px, py, 0), n = 8 + Math.round(prog * 32), R0 = 8 + prog * 16; for (let m = 0; m < n; m++) { const a2 = hash(m, 3) * 7, r = Math.sqrt(hash(3, m)) * R0; c.beginPath(); c.ellipse(sx + Math.cos(a2) * r, sy - 4 + Math.sin(a2) * r * .45 - (R0 - r) * .5, 3.6, 2.1, a2, 0, 7); c.fillStyle = ['#e98a3f', '#d9583a', '#f2b632', '#b5651d'][m % 4]; c.fill(); } });
+      P1(list, ref, x - .2, y - .2, x + .2, y + .2, 42, c => {
+        const rake = iso(x + .55, y - .15, 1), hand = iso(x + .15, y - .05, 14);
+        person(c, x, y, s.id, T, { s: sc, dir: [1, -.2], hand, both: 1, ...col });
+        c.strokeStyle = '#7a5230'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(...hand); c.lineTo(...rake); c.stroke();
+        c.strokeStyle = '#5a5a66'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(rake[0] - 6, rake[1] - 1); c.lineTo(rake[0] + 6, rake[1] + 1); for (let m = -5; m <= 5; m += 2.5) { c.moveTo(rake[0] + m, rake[1] + m * .15); c.lineTo(rake[0] + m, rake[1] + m * .15 + 3); } c.stroke();
+      });
+    }
+  }
+}
+
 {
   // grannöversikten: hur ofta familjen har hjälpt varje grannfamilj
   if (typeof famTabHtml === 'function') { const _ft = famTabHtml; famTabHtml = function () { let h = _ft.apply(this, arguments); for (const [sur, c] of Object.entries(gqState().cnt)) h = h.replace(`🏠 Familjen ${esc(sur)}`, `🏠 Familjen ${esc(sur)} <small title="Gånger ni hjälpt dem">🤝 ${c}</small>`); return h; }; }
+  const _mv = movers;
+  movers = function (list) { _mv.apply(this, arguments); try { gqStreetPrims(list); } catch (e) { console.warn(e); } };
   const _mt = minuteTick;
   minuteTick = function () { _mt.apply(this, arguments); try { gqMinute(); } catch (e) { console.warn(e); } };
   const _pm = phoneMenu;

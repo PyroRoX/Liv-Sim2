@@ -160,6 +160,7 @@ function innePrims(list) {
     if (!inneHere(s)) continue;
     const V = s.trip, B = inneB(V.p); if (!B) continue;
     seen.add(s.id);
+    if (typeof gqOutside === 'function' && gqOutside(s)) { INNE.pos.delete(s.id); continue; }   // grannuppdrag ute (grannhjalp.js)
     let P = INNE.pos.get(s.id);
     if (!P || P.p !== V.p) { const d = inneDoor(B); P = { p: V.p, x: d.x, y: d.y + d.dir[1] * .5 }; INNE.pos.set(s.id, P); }
     const T = inneTarget(s, B), tk = T.x.toFixed(2) + ',' + T.y.toFixed(2);
