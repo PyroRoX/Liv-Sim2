@@ -140,7 +140,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Trafikmotor** med egen fart per fordon, avstånd, köer, trafikljus, vänstersvängar och fotgängare vid övergångsställen (`trafik.js`)
 - Bilar ritade från lågpolymodeller som förrenderade sprites (`carsprites.js`, `tools/carsprites.js`)
 - **Fordon:** glassbil, brandkår som släcker bränder (man kan också släcka själv), familjens egen bil, matbilar vid torget, taxi, bärgning, bussar, polisbil och ambulans (`fordon.js`)
-- Cyklister (`folkliv.js`)
+- Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm (`folkliv.js`)
 
 ## 8. Folkliv och grannar
 - Grannar promenerar på trottoarerna med hund eller paraply. Det finns också cyklister och djur (`folkliv.js`).
@@ -194,6 +194,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Cyklisterna ritade om: riktiga cyklar i färdriktningen och personer som sitter och trampar.
 - **2026-12-10** – Trappor och tak: två trappor som figurerna går i själva, övervåningen ritas en våning upp över bottenvåningen, och väggläget 🏘️ Tak på som visar familjens hus stängt med tak.
 - **2026-12-10** – Våningar och hissar: bygg upp till tre våningar, hissar som figurerna åker själva, ▲▼ för att byta våning, våningarna i 3D och i sparade hus, och Villa Höjden i två våningar.
 - **2026-12-10** – Staden byggs ut: Restaurang Gaffeln, Salong Saxen och Macken, nya hus att flytta till (Villa Solgläntan och L-formade Vinkelhuset), bygga egna hus på tomma tomter och stöd för hus som inte är rektanglar.

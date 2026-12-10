@@ -50,12 +50,55 @@ function dogDraw(c, x, y, k, t, dirx, diry, s = 1) {
   c.beginPath(); c.moveTo(sx - fx * .9, sy - 6 * s - bob); c.lineTo(sx - fx * 1.3, sy - 10 * s - bob + Math.sin(t * 14 + k) * 1.5); c.stroke();
   return [sx + fx, sy - 8 * s - bob];
 }
+// cyklist: cykeln står i ett lodrätt plan längs färdriktningen (hjulen blir ellipser i perspektiv),
+// och personen sitter på sadeln, lutar sig fram mot styret och trampar runt
 function bikeDraw(c, x, y, v, d, k, t, n) {
-  const ax = v ? 0 : .6 * d, ay = v ? .6 * d : 0;
-  for (const s of [-1, 1]) { const [wx, wy] = iso(x + ax * s, y + ay * s, 8); c.beginPath(); c.ellipse(wx, wy, 8, 8, 0, 0, 7); c.strokeStyle = '#2a2a33'; c.lineWidth = 1.6; c.stroke(); }
-  const [f0, f0y] = iso(x - ax, y - ay, 8), [f1, f1y] = iso(x + ax, y + ay, 8), [sx, sy] = iso(x - ax * .2, y - ay * .2, 20), [hx, hy] = iso(x + ax * .8, y + ay * .8, 24);
-  c.strokeStyle = ['#e2553f', '#3fa7d6', '#5fbf6f', '#f6d04d'][k % 4]; c.lineWidth = 2.6; c.beginPath(); c.moveTo(f0, f0y); c.lineTo(sx, sy); c.lineTo(f1, f1y); c.moveTo(sx, sy); c.lineTo(hx, hy); c.lineTo(f1, f1y); c.stroke();
-  c.save(); c.translate(0, -12); person(c, x - ax * .2, y - ay * .2, k, t, { s: 1.5, walk: 1, ...(n ? lookCol(n) : {}) }); c.restore();
+  const ax = v ? 0 : d, ay = v ? d : 0, qx = v ? 1 : 0, qy = v ? 0 : 1;   // q: åt sidan mot betraktaren
+  const P = (a, z, s = 0) => iso(x + ax * a + qx * s, y + ay * a + qy * s, z);
+  const look = n ? lookCol(n) : {};
+  const frame = ['#e2553f', '#3fa7d6', '#5fbf6f', '#f6d04d', '#a05bd6', '#3b3b48'][k % 6];
+  const cloth = look.cloth || ['#e2553f', '#3fa7d6', '#5fbf6f', '#f2a541', '#a05bd6', '#ff7eb6', '#3b3b48', '#2f8f83'][(k + 3) % 8];
+  const skin = look.skin || SKINS[k % 6], hair = look.hair || HAIRC[(k * 3) % 8], pants = '#3b3b48';
+  const WB = .3, R0 = 9, BB = [-.02, 9];                    // halva hjulbasen (rutor), hjulradie (px), vevlagret
+  const line = (pts, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); pts.forEach(([a, z, s], i) => { const [u, w] = P(a, z, s); i ? c.lineTo(u, w) : c.moveTo(u, w); }); c.stroke(); };
+  // skugga
+  { const [u, w] = P(0, 0); c.save(); c.globalAlpha = .2; c.fillStyle = '#1d1828'; c.beginPath(); c.moveTo(...P(-WB - .12, 0, -.05)); c.lineTo(...P(WB + .12, 0, -.05)); c.lineTo(...P(WB + .12, 0, .07)); c.lineTo(...P(-WB - .12, 0, .07)); c.closePath(); c.fill(); c.restore(); void u; void w; }
+  const wheel = (a0) => {
+    const ring = r => { c.beginPath(); for (let i = 0; i <= 20; i++) { const th = i / 20 * Math.PI * 2, [u, w] = P(a0 + Math.cos(th) * r * .028, R0 + Math.sin(th) * r); i ? c.lineTo(u, w) : c.moveTo(u, w); } };
+    ring(R0); c.strokeStyle = '#2a2a33'; c.lineWidth = 2.4; c.stroke();
+    c.strokeStyle = 'rgba(200,200,210,.8)'; c.lineWidth = .7; c.beginPath();
+    for (let i = 0; i < 4; i++) { const th = i * Math.PI / 4 + t * 3 * d, [u0, w0] = P(a0 + Math.cos(th) * R0 * .026, R0 + Math.sin(th) * (R0 - 1.5)), [u1, w1] = P(a0 - Math.cos(th) * R0 * .026, R0 - Math.sin(th) * (R0 - 1.5)); c.moveTo(u0, w0); c.lineTo(u1, w1); }
+    c.stroke();
+    const [hu, hw] = P(a0, R0); c.beginPath(); c.arc(hu, hw, 1.3, 0, 7); c.fillStyle = '#9a9aa6'; c.fill();
+  };
+  // trampor runt vevlagret, benen följer med
+  const ph = t * 5, pedal = (o) => [BB[0] + Math.cos(ph + o) * .055, BB[1] - Math.sin(ph + o) * 4];
+  const hip = [-.1, 24], shoulder = [.06, 41], bar = [.22, 27];
+  const leg = (o, s, col) => {
+    const pd = pedal(o), dz = hip[1] - pd[1], knee = [Math.max(hip[0], pd[0]) + .09, (hip[1] + pd[1]) / 2 + 3 + (pd[1] - BB[1]) * .4];
+    void dz; line([[hip[0], hip[1], s], [knee[0], knee[1], s], [pd[0], pd[1], s]], col, 3.4);
+    line([[pd[0] - .025, pd[1], s], [pd[0] + .03, pd[1], s]], '#2a2a33', 2.2);
+  };
+  leg(Math.PI, -.05, shade(pants, -.15));                    // bortre benet
+  wheel(-WB); wheel(WB);
+  // ram: bakgaffel, sadelrör, överrör, framrör, styre
+  line([[-WB, R0], BB, [-.1, 21], [-WB, R0]], frame, 2.2);
+  line([BB, [.21, 18], [-.1, 21]], frame, 2.2);
+  line([[WB, R0], [.21, 18], [.23, 26]], frame, 2);
+  line([[.23, 26, -.06], [.23, 26, .06]], '#2a2a33', 2);     // styret
+  line([[.21, 27, .06], [.23, 26, .06]], '#2a2a33', 1.6);
+  line([[-.15, 22.5], [-.05, 22.5]], '#2a2a33', 2.6);        // sadeln
+  const [cu, cw] = P(...BB); c.beginPath(); c.arc(cu, cw, 2, 0, 7); c.fillStyle = '#5c5c66'; c.fill();
+  leg(0, .05, pants);                                         // närmaste benet
+  // kropp, arm och huvud
+  line([hip, shoulder], cloth, 6.5);
+  line([shoulder, [.16, 33], bar].map(([a, z]) => [a, z, .05]), skin, 2.4);
+  line([shoulder, [.15, 34]].map(([a, z]) => [a, z, .05]), cloth, 3);
+  const [hu, hw] = P(.1, 48); c.strokeStyle = OUT; c.lineWidth = 1;
+  c.beginPath(); c.arc(hu, hw, 5.2, 0, 7); c.fillStyle = skin; c.fill(); c.stroke();
+  // hår, och hjälm på varannan
+  if (k % 2) { c.beginPath(); c.arc(hu, hw - 1, 5.8, Math.PI * 1.05, Math.PI * 1.95); c.closePath(); c.fillStyle = frame; c.fill(); c.stroke(); }
+  else { c.beginPath(); c.arc(hu, hw - 1.4, 5.2, Math.PI, 0); c.fillStyle = hair; c.fill(); }
 }
 
 // ---- fordon som inte är vanliga bilar -------------------------------------------------------------------
