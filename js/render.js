@@ -885,10 +885,10 @@ function drawSim(c, s, x, y, S) {
   // riktning på skärmen
   const sdx = s.dir[0] - s.dir[1], sdy = s.dir[0] + s.dir[1];
   const back = sdy < -0.05, flip = sdx < 0;
-  const pose = s.pose, anim = s.anim;
+  const pose = s.pose, anim = s.anim, PT = s._part; // PT: bara en del (för 3D-vyn): 'torso' | 'hair'
   c.save(); c.translate(x, y);
   // skugga
-  if (pose !== 'lie' && pose !== 'bath') { c.beginPath(); c.ellipse(0, 0, 13 * S, 5.5 * S, 0, 0, 7); c.fillStyle = 'rgba(40,30,60,.22)'; c.fill(); }
+  if (!PT && pose !== 'lie' && pose !== 'bath') { c.beginPath(); c.ellipse(0, 0, 13 * S, 5.5 * S, 0, 0, 7); c.fillStyle = 'rgba(40,30,60,.22)'; c.fill(); }
   if (s.stage === 'bebis') { drawBaby(c, s, S, skin, hair); c.restore(); return; }
   if (pose === 'lie') {
     // ligg längs sängens riktning
@@ -914,9 +914,11 @@ function drawSim(c, s, x, y, S) {
   // huvudets mått + hår som hänger bakom kroppen (framifrån)
   const hy = shoulderY - 12 + (elder ? 1 : 0), hr = s.stage === 'barn' ? 13 : 12;
   const sway = walk ? Math.sin(t * sp) * .07 : anim === 'dance' || anim === 'jump' || anim === 'splash' ? Math.sin(t * 6) * .13 : Math.sin(t * 1.1) * .015;
-  hairDraw(c, LH, hy, hr, hair, back, 'bak', S, 1.6 / S, sway);
+  if (PT === 'hair') { hairDraw(c, LH, hy, hr, hair, back, 'bak', S, 1.6 / S, sway); c.restore(); return; }
+  if (PT === 'hairf') { hairDraw(c, LH, hy, hr, hair, back, 'fram', S, 1.6 / S, sway); hatDraw(c, L, hy, hr, back, 1.6 / S, t); c.restore(); return; }
+  if (!PT) hairDraw(c, LH, hy, hr, hair, back, 'bak', S, 1.6 / S, sway);
   // ben
-  if (pose !== 'bath') {
+  if (!PT && pose !== 'bath') {
     const legC = CLOTH_LEGS.has(OF) ? cloth : SKIN_LEGS.has(OF) || shorts ? skin : pants, tc = shorts ? shC : legC;
     if (sit && pose === 'swing') {
       rr(-bodyW / 2 + 1, hipY - 3, 7, 8, 3, tc); rr(bodyW / 2 - 8, hipY - 3, 7, 8, 3, tc);
@@ -1009,10 +1011,11 @@ function drawSim(c, s, x, y, S) {
   if (anim === 'hi5') { aR = -2.85; aL = .15; }
   if (anim === 'armkrok') { aR = -.75; aL = .12; }
   if (anim === 'splash') { aL = -1.6 + Math.sin(t * 7) * .9; aR = -1.6 - Math.sin(t * 7) * .9; }
-  arm(-1, aL); arm(1, aR);
+  if (!PT) { arm(-1, aL); arm(1, aR); }
   if (OF === 'naken') steamVeil(c, bodyW, bTop, hipY, t, sit || pose === 'bath');
   if (L.scarf) scarfDraw(c, L, bodyW, bTop, back, S);
   necklaceDraw(c, L, bTop, back);
+  if (PT) { c.restore(); return; }
   // föremål i händerna
   if (!back) {
     if (s.carry && ['plate', 'pizza'].includes(s.carry.k)) { c.beginPath(); c.ellipse(0, shoulderY + 12, 9, 3.5, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); out(); c.fillStyle = s.carry.pizza ? '#f2a541' : '#e98a3f'; c.beginPath(); c.ellipse(0, shoulderY + 10.5, 6, 2.4, 0, 0, 7); c.fill(); }

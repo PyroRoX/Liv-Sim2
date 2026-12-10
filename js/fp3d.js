@@ -178,22 +178,7 @@ function f3BuildLot() {
 }
 
 // ---- figurer som platta bilder (de är tecknade och ser bäst ut så) ----------------------------
-function f3Sim(s, camX, camY) {
-  let e = F3.sims.get(s.id);
-  if (!e) {
-    const cv = document.createElement('canvas'); cv.width = 180; cv.height = 240;
-    const mat = new THREE.SpriteMaterial({ map: f3Tex(cv), transparent: true }); const sp = new THREE.Sprite(mat);
-    const blob = new THREE.Mesh(F3.blobGeo, F3.blobMat); blob.scale.set(.55, 1, .55);
-    e = { cv, mat, sp, blob }; F3.sims.set(s.id, e); F3.scene.add(sp); F3.scene.add(blob);
-  }
-  const src = simSprite(s, camX, camY), c = e.cv.getContext('2d');
-  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 180, 240); c.drawImage(src.cv, 0, 0);
-  e.mat.map.needsUpdate = true;
-  const z0 = s.pose === 'sit' ? 20 : s.pose === 'lie' ? 16 : s.pose === 'bath' ? 6 : 0;
-  e.sp.center.set(src.ax / src.w, 1 - src.ay / src.h); e.sp.scale.set(src.w / src.K / TZ, src.h / src.K / TZ, 1);
-  const x = s.x + (s.gx || 0), y = s.y + (s.gy || 0); e.sp.position.set(x, z0 / TZ, y); e.blob.position.set(x, .006, y);
-  e.sp.visible = e.blob.visible = true; e.used = true;
-}
+// simmarna byggs i fp3sim.js (f3Sim)
 
 // ---- möbler -----------------------------------------------------------------------------------
 const F3_ANIM = new Set(['fireplace', 'stove2', 'firepit', 'aquarium', 'lavalamp', 'grandclock', 'wallclock', 'recordplayer', 'washer', 'microwave', 'tv', 'stereo', 'arcade', 'rocker', 'rockhorse', 'birdbath', 'fountain', 'shower']);
@@ -249,7 +234,7 @@ function f3Render(rdt) {
   for (const o of G.objs) if (OBJ[o.t] && OBJ[o.t].draw !== 'rug' && Math.hypot(o.x - px, o.y - py) < 30) f3Obj(o, hideId);
   for (const [id, e] of F3.objs) if (!e.used) { F3.scene.remove(e.g); f3Dispose(e.g); if (e.blob) F3.scene.remove(e.blob); F3.objs.delete(id); }
   // figurer
-  for (const e of F3.sims.values()) { e.used = false; e.sp.visible = e.blob.visible = false; }
+  for (const e of F3.sims.values()) { e.used = false; e.root.visible = e.blob.visible = false; }
   for (const t of G.sims) if (t !== s && present(t) && Math.hypot(t.x - px, t.y - py) < 26) f3Sim(t, px, py);
 
   // ljus efter tid på dygnet
