@@ -84,7 +84,7 @@ const cityC = { key: '', grid: null, cache: null, prims: null, glow: [] };
 const cityKeyNow = () => seasonOf()[0] + '|' + households().map(h => h.slot + h.sur + (homeStyle(h).seed)).join(',');
 function cityFresh() {
   const k = cityKeyNow(); if (k === cityC.key) return;
-  cityC.key = k; cityC.grid = buildGrid(); cityC.cache = null; cityC.prims = null;
+  cityC.key = k; cityC.grid = buildGrid(); if (cityC.cache && cityC.cache.cv) { cityC.cache.cv.width = 0; cityC.cache.cv.height = 0; } cityC.cache = null; cityC.prims = null;
 }
 function buildGrid() {
   const g = new Array(GNX * GNY);
@@ -116,9 +116,12 @@ function buildGrid() {
 const cellCol = (x, y) => (x < GX0 || x >= GX1 || y < GY0 || y >= GY1) ? undefined : cityC.grid[(y - GY0) * GNX + (x - GX0)];
 function groundCache() {
   if (cityC.cache) return cityC.cache;
-  const s = .45, px0 = (GX0 - GY1) * HW, px1 = (GX1 - GY0) * HW, py0 = (GX0 + GY0) * HHt, py1 = (GX1 + GY1) * HHt;
+  const px0 = (GX0 - GY1) * HW, px1 = (GX1 - GY0) * HW, py0 = (GX0 + GY0) * HHt, py1 = (GX1 + GY1) * HHt;
+  // mobiler klarar inte bilder större än 4096 px: skala ner så hela stan får plats
+  const s = Math.min(.45, 4000 / (px1 - px0), 4000 / (py1 - py0));
   const cv = document.createElement('canvas'); cv.width = Math.ceil((px1 - px0) * s); cv.height = Math.ceil((py1 - py0) * s);
-  const c = cv.getContext('2d'); c.setTransform(s, 0, 0, s, -px0 * s, -py0 * s);
+  const c = cv.getContext('2d'); if (!c) return (cityC.cache = { cv: null, px0, py0, w: px1 - px0, h: py1 - py0 });
+  c.setTransform(s, 0, 0, s, -px0 * s, -py0 * s);
   for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) { const col = cellCol(x, y); if (col) { const p = tilePts(x, y); poly(c, p, col, col, 1.2); } }
   return (cityC.cache = { cv, px0, py0, w: px1 - px0, h: py1 - py0 });
 }
@@ -143,7 +146,9 @@ function cityMarks(c) {
   c.restore();
 }
 // marken i stan ritas i förväg i rutor (bilder) som sparas: gator, gräs, markeringar och övergångsställen
-const GCH = { key: '', s: 0, S: 256, map: new Map(), built: 0 };
+const GCH = { key: '', s: 0, S: 256, map: new Map(), built: 0, max: 32 };
+// en bortslängd canvas frigörs inte direkt på alla mobiler (särskilt iPhone): nolla storleken så minnet släpps
+const gchFree = e => { if (e && e.cv) { e.cv.width = 0; e.cv.height = 0; } };
 function groundChunk(i, j) {
   const k = i + ',' + j, old = GCH.map.get(k);
   if (old) { GCH.map.delete(k); GCH.map.set(k, old); return old; }   // senast använd sist
@@ -151,7 +156,9 @@ function groundChunk(i, j) {
   GCH.built++;
   const s = GCH.s, S = GCH.S, pad = 1, n = Math.ceil(S * s) + pad * 2;
   const cv = document.createElement('canvas'); cv.width = cv.height = n;
-  const c = cv.getContext('2d'); c.setTransform(s, 0, 0, s, pad - i * S * s, pad - j * S * s); c.lineJoin = 'round'; c.lineCap = 'round';
+  const c = cv.getContext('2d');
+  if (!c) { cv.width = cv.height = 0; GCH.max = Math.max(8, Math.min(GCH.max, GCH.map.size) - 4); while (GCH.map.size > GCH.max) { const k0 = GCH.map.keys().next().value; gchFree(GCH.map.get(k0)); GCH.map.delete(k0); } return null; }
+  c.setTransform(s, 0, 0, s, pad - i * S * s, pad - j * S * s); c.lineJoin = 'round'; c.lineCap = 'round';
   // rutorna som syns i den här biten: px = (x - y)·HW, py = (x + y)·HHt
   const px0 = i * S - 40, px1 = (i + 1) * S + 40, py0 = j * S - 40, py1 = (j + 1) * S + 40;
   const wx = (px, py) => (px / HW + py / HHt) / 2, wy = (px, py) => (py / HHt - px / HW) / 2;
@@ -162,12 +169,12 @@ function groundChunk(i, j) {
   }
   cityMarks(c);
   const e = { cv, n, pad };
-  GCH.map.set(k, e); while (GCH.map.size > 48) GCH.map.delete(GCH.map.keys().next().value);
+  GCH.map.set(k, e); while (GCH.map.size > GCH.max) { const k0 = GCH.map.keys().next().value; gchFree(GCH.map.get(k0)); GCH.map.delete(k0); }
   return e;
 }
 function drawCityGround(c) {
   const z = R.cam.z, want = z * R.dpr, s = want > 1.05 ? 2 : want > .52 ? 1 : .5;
-  if (GCH.key !== cityC.key || GCH.s !== s) { GCH.key = cityC.key; GCH.s = s; GCH.S = Math.round(512 / s); GCH.map.clear(); }
+  if (GCH.key !== cityC.key || GCH.s !== s) { GCH.key = cityC.key; GCH.s = s; GCH.S = Math.round(512 / s); for (const e of GCH.map.values()) gchFree(e); GCH.map.clear(); }
   GCH.built = 0;
   const S = GCH.S, vx0 = R.cam.x - R.cw / 2 / z, vx1 = R.cam.x + R.cw / 2 / z, vy0 = R.cam.y - R.ch / 2 / z, vy1 = R.cam.y + R.ch / 2 / z;
   let miss = false;
@@ -177,7 +184,8 @@ function drawCityGround(c) {
     else {
       // inte färdig än: ta den grova bilden av hela stan för just den biten
       if (!miss) { miss = true; }
-      const C = groundCache(), sc = C.cv.width / C.w; c.drawImage(C.cv, (i * S - C.px0) * sc, (j * S - C.py0) * sc, S * sc, S * sc, i * S, j * S, S, S);
+      const C = groundCache(); if (!C.cv) continue;
+      const sc = C.cv.width / C.w; try { c.drawImage(C.cv, (i * S - C.px0) * sc, (j * S - C.py0) * sc, S * sc, S * sc, i * S, j * S, S, S); } catch (e) { }
     }
   }
   return miss;

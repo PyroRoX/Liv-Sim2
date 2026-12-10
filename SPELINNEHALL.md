@@ -13,7 +13,8 @@ Senast uppdaterad: 2026-12-10
 - Notiser när någon är hungrig, trött eller ensam, när ett barn gråter och när ett val väntar (`core.js`)
 - Familjen lever vidare när spelet är stängt, och det som hänt räknas ut när man öppnar igen
 - Uppdatera spelet direkt från inställningarna
-- Prestanda: marken cachas i rutor och upplösningen anpassas automatiskt
+- Prestanda: marken cachas i rutor och upplösningen anpassas automatiskt. Markcachen frigör minne direkt och krymper sig själv om mobilen får slut på bildminne.
+- Stabilitet: ett fel i en enstaka bildruta kan inte frysa spelet, eftersom nästa bildruta alltid beställs först (`main.js`)
 - Mobilanpassat gränssnitt där menyerna inte täcker det man tryckte på (`ui.js`)
 - Modernare känsla med mjuka skuggor, solstrimmor, färgsättning efter tid på dygnet, animationer, ljud och nya menyer (`modern.js`)
 
@@ -138,6 +139,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Rättat: spelet kunde hänga sig när man drog kartan till stadens utkant (mobilen fick slut på bildminne och spelloopen stannade).
 - **2026-12-10** – Garagen ingår i byggnadssystemet, med garageport i 2D och 3D. Ny möbelkategori Garage (4 möbler) och ny handling: kasta basket.
 - **2026-12-10** – Den här listan skapades.
 - **2026-12-10** – Gemensamt byggnadssystem för alla hus och företag i 2D och 3D. Ny möbelkategori Företag (39 möbler).

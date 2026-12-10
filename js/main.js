@@ -8,6 +8,11 @@ function setSpeed(n) { if (!G) return; G.speed = n; if (UI.paused && n > 0 && $(
 
 let last = performance.now();
 function frame(now) {
+  // nästa bildruta beställs först: ett fel i en enstaka bildruta får aldrig frysa spelet
+  requestAnimationFrame(frame);
+  try { frameBody(now); } catch (e) { if (!frame.errT || now - frame.errT > 5000) { frame.errT = now; console.error('Fel i bildrutan:', e); } }
+}
+function frameBody(now) {
   const rdt = Math.min(.1, (now - last) / 1000); last = now;
   if (G && !document.hidden) bgClock = Date.now();
   if (G) {
@@ -33,7 +38,6 @@ function frame(now) {
     hud(); simsBar(); if (UI.mode === 'live') panel();
     if ((frame.ev = (frame.ev || 0) + rdt) > 1) { frame.ev = 0; evPump(); }
   }
-  requestAnimationFrame(frame);
 }
 // ---- livet fortsätter när du inte tittar ----------------------------------------------
 // lever: realtid (1 minut = 1 spelminut), snabb: 1 timme = 1 spelddygn, aktiv: tiden går bara när du spelar
