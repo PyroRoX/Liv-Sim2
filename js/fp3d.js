@@ -231,7 +231,7 @@ function f3Render(rdt) {
   if (walk) eye += Math.sin(R.time * 10) * .022;
   const sx0 = s.x + (s.gx || 0), sy0 = s.y + (s.gy || 0);
   let back = s.cur && s.cur.obj != null ? .7 : .22;
-  if (fpWallBetween(sx0, sy0, sx0 - fx * back, sy0 - fy * back)) back = .02;
+  if (F3.inne ? F3.inne.wall(sx0, sy0, sx0 - fx * back, sy0 - fy * back) : fpWallBetween(sx0, sy0, sx0 - fx * back, sy0 - fy * back)) back = .02;
   const px = sx0 - fx * back, py = sy0 - fy * back;
   const vfov = Wd / Hd < 1 ? 64 : 56; F3.cam.fov = vfov; F3.cam.aspect = Wd / Hd; F3.cam.updateProjectionMatrix();
   F3.cam.position.set(px, eye, py); const using = s.cur && s.cur.obj != null && !walk;
@@ -252,20 +252,21 @@ function f3Render(rdt) {
   // figurer
   for (const e of F3.sims.values()) { e.used = false; e.root.visible = e.blob.visible = false; }
   for (const t of G.sims) if (t !== s && present(t) && Math.hypot(t.x - px, t.y - py) < 26) f3Sim(t, px, py);
+  if (F3.inne) F3.inne.sims(px, py);     // familjen och folket inne i en byggnad i stan (inne3d.js)
   if (typeof f3World === 'function') try { f3World(px, py); } catch (e) { console.warn('f3World', e); }
   if (typeof f3Pet === 'function') { for (const e of (F3.pets || new Map()).values()) e.root.visible = e.blob.visible = false; for (const q of G.pets || []) if (q.state === 'here' && Math.hypot(q.x - px, q.y - py) < 26) f3Pet(q, px, py); }
 
   // ljus efter tid på dygnet
-  const d = darkness(), n = d / .55, inRoom = roomAt(px, py) > 0, lit = typeof homeLit === 'function' ? homeLit() : 1, sun = typeof sunInfo === 'function' ? sunInfo() : null;
+  const d = darkness(), n = d / .55, inRoom = F3.inne ? F3.inne.inRoom : roomAt(px, py) > 0, lit = F3.inne ? 1 : typeof homeLit === 'function' ? homeLit() : 1, sun = typeof sunInfo === 'function' ? sunInfo() : null;
   const sky = new THREE.Color(skyColor()).convertSRGBToLinear();
   F3.scene.background = sky; F3.scene.fog.color.set(n > .3 ? 0x1d2440 : sky.getHex()); F3.scene.fog.near = inRoom ? 12 : 9;
   F3.hemi.intensity = .95 - .7 * n; F3.hemi.color.set(n > .3 ? 0x9aa4d8 : 0xffffff);
   F3.sun.intensity = sun ? .5 * sun.k : 0; if (sun) { F3.sun.position.set(px - sun.dx * 8, 10, py - sun.dy * 8); F3.sun.target.position.set(px, 0, py); }
   F3.amb.intensity = n * (lit ? .55 : .12);
   // lampor tänds när det mörknar (de sex närmaste)
-  const lamps = n > .05 && G.power ? G.objs.filter(o => OBJ[o.t] && (OBJ[o.t].light || (OBJ[o.t].draw === 'tv' && o.on))).map(o => { const [w, dd] = objDims(o); return { o, x: o.x + w / 2, y: o.y + dd / 2, dist: Math.hypot(o.x - px, o.y - py) }; }).sort((a, b) => a.dist - b.dist).slice(0, 6) : [];
+  const lamps = F3.inne ? (n > .05 ? F3.inne.lamps : []) : n > .05 && G.power ? G.objs.filter(o => OBJ[o.t] && (OBJ[o.t].light || (OBJ[o.t].draw === 'tv' && o.on))).map(o => { const [w, dd] = objDims(o); return { o, x: o.x + w / 2, y: o.y + dd / 2, dist: Math.hypot(o.x - px, o.y - py) }; }).sort((a, b) => a.dist - b.dist).slice(0, 6) : [];
   (F3.bulbs || []).forEach(m => m.color.set(n > .05 && lit && G.power ? 0xfff0b8 : 0xd8d2c4));
-  F3.lamps.forEach((l, i) => { const L = lamps[i]; if (!L) { l.intensity = 0; return; } const tv = OBJ[L.o.t].draw === 'tv'; l.color.set(tv ? 0x8fb8ff : 0xffd59a); l.intensity = (tv ? .5 : 1.1) * n; l.position.set(L.x, tv ? .8 : 1.35, L.y); });
+  F3.lamps.forEach((l, i) => { const L = lamps[i]; if (!L) { l.intensity = 0; return; } const tv = !!L.o && OBJ[L.o.t].draw === 'tv'; l.color.set(tv ? 0x8fb8ff : 0xffd59a); l.intensity = (tv ? .5 : 1.1) * n; l.position.set(L.x, tv ? .8 : 1.35, L.y); });
   R3.render(F3.scene, F3.cam);
 
   // överlägg: vinjett och vad figuren gör

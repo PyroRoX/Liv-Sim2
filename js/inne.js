@@ -165,6 +165,7 @@ function innePrims(list) {
     const D = V.act ? (V.act.startsWith('soc:') ? CSOC[V.act.slice(4)] : CACTS[V.act]) : null;
     const anim = walking ? 'walk' : D ? (D.anim === 'walk' ? null : D.anim || 'talk') : null;
     const pose = walking ? 'stand' : T.pose, dir = walking ? P.dir : T.dir;
+    Object.assign(P, { pose, anim, fdir: dir, z: pose === 'sit' ? T.z || 20 : 0 });     // till 3D-vyn
     inneFig(list, s, P.x, P.y, pose, anim, dir, s.emo, true, T.z);
     // folket där familjen är
     if (drawn.has(V.p)) continue; drawn.add(V.p);
@@ -177,7 +178,9 @@ function innePrims(list) {
       if (N.tk !== qk) { N.tk = qk; N.path = innePath(B, N.x, N.y, q); }
       const nw = inneStep(N, speed * .7 * dt);
       const an = nw ? 'walk' : soc ? (V.act === 'soc:dansa_med' ? 'dance' : 'talk') : q.pose === 'sit' ? (D && D.all ? D.anim : 'talk') : (INNE_NPC_ANIM[pk] || (() => 'talk'))(n);
-      inneFig(list, n, N.x, N.y, nw ? 'stand' : q.pose, an, nw ? N.dir : soc ? [P.x - q.x, P.y - q.y] : q.dir, 'glad', false, q.z);
+      const npose = nw ? 'stand' : q.pose, ndir = nw ? N.dir : soc ? [P.x - q.x, P.y - q.y] : q.dir;
+      Object.assign(N, { id, p: V.p, pose: npose, anim: an, fdir: ndir, z: npose === 'sit' ? q.z || 20 : 0 });
+      inneFig(list, n, N.x, N.y, npose, an, ndir, 'glad', false, q.z);
     }
   }
   for (const id of INNE.pos.keys()) if (!seen.has(id)) INNE.pos.delete(id);

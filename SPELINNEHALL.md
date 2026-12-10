@@ -89,6 +89,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Platsens meny är en panel bredvid byggnaden (längst ner på mobilen), och kameran åker dit. 🎬 visar den gamla scenen i ett eget fönster.
   - **Tryck på möblerna** i byggnaden där familjen är: dansgolvet ger "Dansa", en barstol ger "Ta en drink", "Barmat" och "Sitta och vila", och så vidare. "🚶 Gå hit" fungerar på allt. Figuren går till just den möbeln.
   - **Vägsökning:** figurerna går runt möbler och väggar och använder dörrarna, i alla byggnader och i parken och på torget.
+  - **I 3D:** samma sak syns i förstapersonsvyn (se avsnitt 15).
   - **Sitthöjd per möbel:** höga möbler som barstolen har en egen sitthöjd, så figuren sitter uppe på sitsen (både hemma och i stan).
   - **Kameran följer** figuren tills man själv drar i kartan.
 - **Rykte i stan och stadens historia** (`spar.js`)
@@ -159,12 +160,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **3D-simmar** som sitter på rätt höjd, med frisyrer och hattar i 3D (`fp3sim.js`, `fp3hair.js`)
 - **Husdjur i 3D** (`fp3pet.js`)
 - **Staden i 3D:** bilar, träd, gatlyktor och vägar, samt alla byggnader med fönster, rum, möbler, tak, skyltar och lampor som lyser på natten (`fp3world.js`)
+- **Inne på platserna i 3D:** när den valda figuren är på en plats i stan visar förstapersonsvyn platsen inifrån. Kameran går med figuren, och familjen och folket på platsen syns som 3D-figurer som sitter (på rätt höjd, även på barstolar), står, dansar och går runt. Taklamporna lyser på kvällen, och platsens meny ligger kvar bredvid (`inne3d.js`)
 
 ---
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Inne på platserna i stan i 3D: förstapersonsvyn följer med in i byggnaderna och visar familjen och folket där som 3D-figurer.
 - **2026-12-10** – Småfixar inne i byggnaderna: figurer sitter på rätt höjd på barstolar, och folket på platserna går runt och byter plats.
 - **2026-12-10** – Inne i stadens byggnader: tryck på möblerna för att göra saker, vägsökning runt möbler och väggar och en kamera som följer med.
 

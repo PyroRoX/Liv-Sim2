@@ -259,6 +259,7 @@ function f3SProps(e, s) {
 
 // verklig sitt-/ligghöjd: en stråle nedåt mot 3D-möbeln där simmen sitter (i z-enheter)
 function f3SeatZ(s) {
+  if (s.seatZ != null) return s.pose === 'sit' || s.pose === 'swing' ? s.seatZ : 0;    // figurer i stan har färdig sitthöjd
   const def = s.pose === 'sit' || s.pose === 'swing' ? 20 : s.pose === 'lie' ? (s.stage === 'bebis' ? 13 : 16) : 0;
   if (!def) return 0;
   const id = s.cur && s.cur.obj, oe = id != null ? F3.objs.get(id) : null;
