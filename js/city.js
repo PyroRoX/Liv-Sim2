@@ -261,16 +261,52 @@ function tree(c, x, y, s = 1, kind = 0) {
   c.beginPath(); c.arc(sx, sy + 1 * s, 10 * s, 0, 7); c.fillStyle = col; c.fill();
   c.beginPath(); c.arc(sx - 4 * s, sy - 7 * s, 5 * s, 0, 7); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill();
 }
+// figur i stan: ben och armar som pendlar i gångriktningen (opt.dir = [dx, dy] i världen), ansikte framifrån
+// eller nacke bakifrån, och lägen för joggning (opt.jog), prat med gester (opt.talk), dans (opt.dance)
+// och en hand som håller i något (opt.hand = skärmpunkt, t.ex. kopplet eller barnvagnen)
 function person(c, x, y, k, t = 0, opt = {}) {
-  const [sx, sy0] = iso(x, y, 0), bob = opt.walk ? Math.abs(Math.sin(t * 8 + k)) * 1.5 : opt.dance ? Math.abs(Math.sin(t * 6 + k)) * 4 : 0, sy = sy0 - bob;
+  const [sx, sy0] = iso(x, y, 0), sc = opt.s || 1, walk = !!opt.walk || !!opt.jog, jog = !!opt.jog;
   const cloth = opt.cloth || ['#e2553f', '#3fa7d6', '#5fbf6f', '#f2a541', '#a05bd6', '#ff7eb6', '#3b3b48', '#2f8f83'][k % 8], skin = opt.skin || SKINS[k % 6], hair = opt.hair || HAIRC[(k * 3) % 8];
-  const sc = opt.s || 1;
+  const pants = opt.pants || (jog ? '#2e2e36' : ['#3b3b48', '#3b4f8a', '#5c4a3b', '#3b3b48'][k % 4]);
+  // gångriktningen på skärmen
+  let ux = .7, uy = .35; if (opt.dir) { const mx = (opt.dir[0] - opt.dir[1]), my = (opt.dir[0] + opt.dir[1]) * .5, l = Math.hypot(mx, my) || 1; ux = mx / l; uy = my / l; }
+  const front = !opt.dir || uy > -.05;
+  const ph = t * (jog ? 11 : 8) + k, bob = walk ? Math.abs(Math.sin(ph)) * (jog ? 2.6 : 1.2) * sc * .6 : opt.dance ? Math.abs(Math.sin(t * 6 + k)) * 4 : 0, sy = sy0 - bob;
   c.beginPath(); c.ellipse(sx, sy0, 6 * sc, 2.5 * sc, 0, 0, 7); c.fillStyle = 'rgba(40,30,60,.2)'; c.fill();
-  c.fillStyle = '#3b3b48'; const lg = opt.walk ? Math.sin(t * 8 + k) * 2 : 0; c.fillRect(sx - 3 * sc + lg, sy - 9 * sc, 2.4 * sc, 9 * sc); c.fillRect(sx + .6 * sc - lg, sy - 9 * sc, 2.4 * sc, 9 * sc);
-  c.beginPath(); c.roundRect(sx - 4.5 * sc, sy - 20 * sc, 9 * sc, 12 * sc, 3 * sc); c.fillStyle = cloth; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
-  if (opt.dance) { c.strokeStyle = skin; c.lineWidth = 2.2; c.beginPath(); c.moveTo(sx - 4 * sc, sy - 18 * sc); c.lineTo(sx - 8 * sc, sy - 26 * sc + Math.sin(t * 6 + k) * 3); c.moveTo(sx + 4 * sc, sy - 18 * sc); c.lineTo(sx + 8 * sc, sy - 26 * sc - Math.sin(t * 6 + k) * 3); c.stroke(); }
-  c.beginPath(); c.arc(sx, sy - 24 * sc, 4.6 * sc, 0, 7); c.fillStyle = skin; c.fill(); c.stroke();
-  c.beginPath(); c.arc(sx, sy - 25.5 * sc, 4.6 * sc, Math.PI, 0); c.fillStyle = hair; c.fill();
+  const hy = sy - 9 * sc, lean = jog ? ux * 2.2 * sc : opt.hand ? ux * .8 * sc : 0, shy = hy - 11 * sc + (jog ? 1 : 0);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const seg = (pts, col, w) => { c.beginPath(); pts.forEach(([a, b2], i) => i ? c.lineTo(a, b2) : c.moveTo(a, b2)); c.strokeStyle = OUT; c.lineWidth = w + 1.6; c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
+  // ben: bortre benet först
+  const legs = [-1, 1].map(sd => {
+    const sw = walk ? Math.sin(ph + (sd > 0 ? Math.PI : 0)) : 0, lift = walk ? Math.max(0, Math.cos(ph + (sd > 0 ? Math.PI : 0))) : 0;
+    const hx = sx + sd * 1.5 * sc + lean * .1, fx = hx + ux * sw * (jog ? 4.4 : 2.6) * sc, fy = sy0 - lift * (jog ? 3.4 : 1.1) * sc + uy * sw * 1.2 * sc;
+    const pts = jog ? [[hx, hy], [(hx + fx) / 2 + ux * 2 * sc * Math.max(0, sw), (hy + fy) / 2 - 1.2 * sc * Math.max(0, sw)], [fx, fy]] : [[hx, hy], [fx, fy]];
+    return { sd, pts, z: sd * (uy > 0 ? 1 : -1) };
+  }).sort((a, b) => a.z - b.z);
+  for (const L of legs) seg(L.pts, L === legs[0] ? shade(pants, -.12) : pants, 2.5 * sc);
+  // armar: pendlar mot benen; gester när man pratar; en hand kan hålla i något
+  const arm = sd => {
+    const shx = sx + lean + sd * 4 * sc, sh = shy + 2 * sc, sw = walk ? -Math.sin(ph + (sd > 0 ? Math.PI : 0)) : 0, near = (sd > 0) === (ux >= 0);
+    if (opt.dance) return [[shx, sh], [shx + sd * 4 * sc, sh - 7 * sc + Math.sin(t * 6 + k + sd) * 3]];
+    if (opt.hand && (near || opt.both)) { const [tx, ty] = opt.hand, ex = (shx + tx) / 2, ey = Math.max(sh + 3 * sc, (sh + ty) / 2 + 2 * sc); return [[shx, sh], [ex, ey], [tx, ty]]; }
+    if (jog) { const ex = shx - ux * sw * 2.4 * sc, ey = sh + 4.5 * sc; return [[shx, sh], [ex, ey], [ex + ux * 2.4 * sc, ey - 2.4 * sc]]; }
+    if (opt.talk && near) { const g = Math.sin(t * 5 + k); return [[shx, sh], [shx + sd * 2.2 * sc, sh + 4 * sc], [shx + sd * 3.6 * sc + ux * 1.5 * sc, sh + 1.5 * sc - Math.abs(g) * 3 * sc]]; }
+    return [[shx, sh], [shx + sd * .7 * sc + ux * sw * 2.4 * sc, sh + 8.2 * sc]];
+  };
+  const farSd = ux >= 0 ? -1 : 1, aFar = arm(farSd), aNear = arm(-farSd);
+  const sleeve = shade(cloth, -.08), hand = (pts) => { const [a, b2] = pts[pts.length - 1]; c.beginPath(); c.arc(a, b2, 1.25 * sc, 0, 7); c.fillStyle = skin; c.fill(); };
+  seg(aFar, shade(sleeve, -.1), 2 * sc); hand(aFar);
+  // kropp (lutar framåt när man springer)
+  c.beginPath(); c.moveTo(sx - 4.5 * sc, hy + 1 * sc); c.lineTo(sx + 4.5 * sc, hy + 1 * sc); c.lineTo(sx + 4.2 * sc + lean, shy + 1.5 * sc); c.quadraticCurveTo(sx + 4.2 * sc + lean, shy, sx + lean + 2.5 * sc, shy); c.lineTo(sx + lean - 2.5 * sc, shy); c.quadraticCurveTo(sx - 4.2 * sc + lean, shy, sx - 4.2 * sc + lean, shy + 1.5 * sc); c.closePath();
+  c.fillStyle = cloth; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
+  seg(aNear, sleeve, 2 * sc); hand(aNear);
+  // huvud
+  const hx = sx + lean * 1.15, hY = shy - 4.4 * sc;
+  c.beginPath(); c.arc(hx, hY, 4.6 * sc, 0, 7); c.fillStyle = front ? skin : hair; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
+  if (front) {
+    c.beginPath(); c.arc(hx, hY - 1.5 * sc, 4.6 * sc, Math.PI, 0); c.fillStyle = hair; c.fill();
+    if (sc >= 1.1) { c.fillStyle = OUT; const ex = hx + ux * 1.2 * sc; for (const e of [-1.6, 1.6]) { c.beginPath(); c.arc(ex + e * sc, hY + .3 * sc, .55 * sc, 0, 7); c.fill(); } if (opt.talk && Math.sin(t * 9 + k) > 0) { c.beginPath(); c.ellipse(ex, hY + 2.4 * sc, .9 * sc, .6 * sc, 0, 0, 7); c.fill(); } }
+  } else { c.beginPath(); c.arc(hx, hY + 2.6 * sc, 3 * sc, .15 * Math.PI, .85 * Math.PI); c.strokeStyle = shade(skin, -.1); c.lineWidth = 1.4 * sc; c.stroke(); }
 }
 // bilmodeller (Quaternius, CC0) förrenderade till spriteark av tools/carsprites.js
 const CAR_IMG = typeof Image !== 'undefined' && typeof CAR_SPRITES !== 'undefined' ? Object.assign(new Image(), { src: 'img/cars.png' }) : null;

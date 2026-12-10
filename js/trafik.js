@@ -451,7 +451,7 @@ function trafficPrims(list) {
       P1(list, ref, x - .25, y - .25, x + .25, y + .25, 44, c => {
         c.save(); c.globalAlpha = fade;
         const sc = n.stage === 'barn' ? 1.35 : n.stage === 'tonaring' ? 1.65 : 1.9;
-        person(c, x, y, n.id, moving ? rt * (p.st === 'cross' ? 1.4 : 1) : 0, { s: sc, walk: moving ? 1 : 0, ...lookCol(n) });
+        person(c, x, y, n.id, moving ? rt * (p.st === 'cross' ? 1.4 : 1) : 0, { s: sc, walk: moving ? 1 : 0, dir: [p.dx || 0, p.dy || 1], ...lookCol(n) });
         if (rain && hash(n.id, 4) < .8) umbrella(c, x, y, ['#e2553f', '#3fa7d6', '#f6d04d', '#3b3b48'][n.id % 4], 30 * sc + 8);
         c.restore();
       });

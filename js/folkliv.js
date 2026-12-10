@@ -12,6 +12,8 @@ function crowd(h = hourOf()) {
 }
 const lookCol = n => ({ cloth: CLOTHC[(n.look && n.look.oc) || 0], skin: SKINS[(n.look && n.look.skin) || 0], hair: HAIRC[(n.look && n.look.hc) || 0] });
 const inHomeStreet = (x, y) => x > -2 && x < 20 && y > 11 && y < 19;
+// där barnen ritar hage med krita på trottoaren
+const HOP_SPOTS = [[-20, 12.4], [36, 35.4], [9, -5.6]];   // mitt på trottoarbitar, långt från korsningar
 
 // ---- trottoarer -----------------------------------------------------------------------------------------
 const WALK_LINES = [];
@@ -32,6 +34,8 @@ function pedWhat(n, kind) {
   const h = hourOf();
   if (kind === 'hund') return 'Är ute och går med hunden';
   if (kind === 'jogg') return 'Är ute och joggar';
+  if (kind === 'vagn') return 'Är ute och går med barnvagnen';
+  if (kind === 'hage') return 'Hoppar hage';
   if (n.stage === 'barn' || n.stage === 'tonaring') return h < 9 ? 'På väg till skolan' : h < 16 ? 'På väg hem från skolan' : 'Ska träffa kompisar';
   if (h < 9) return n.stage === 'aldre' ? 'Ute på morgonpromenad' : 'På väg till jobbet';
   if (h < 12) return pick(['Ska handla', 'Ute på ärenden', 'Ska till kaféet']);
@@ -40,19 +44,43 @@ function pedWhat(n, kind) {
   if (h < 19) return 'På väg hem från jobbet';
   return pick(['Ute på kvällspromenad', 'Ska träffa vänner', 'På väg hem']);
 }
-function dogDraw(c, x, y, k, t, dirx, diry, s = 1) {
+// hund i koppel: trippande ben, viftande svans; när den nosar är nosen nere och den står still
+function dogDraw(c, x, y, k, t, dirx, diry, s = 1, sniff = 0) {
   const [sx, sy] = iso(x, y, 0), col = ['#8a5a3b', '#f2d7a8', '#3b3b48', '#c98d5a'][k % 4];
-  const fx = (dirx - diry) * 5 * s, bob = Math.abs(Math.sin(t * 12 + k)) * 1.2;
-  c.beginPath(); c.ellipse(sx, sy, 5 * s, 2 * s, 0, 0, 7); c.fillStyle = 'rgba(40,30,60,.18)'; c.fill();
+  const fx = (dirx - diry) * 5 * s, fy = (dirx + diry) * 1.2 * s, run = sniff ? 0 : 1, bob = run * Math.abs(Math.sin(t * 12 + k)) * 1.2;
+  c.beginPath(); c.ellipse(sx, sy, 5.5 * s, 2 * s, 0, 0, 7); c.fillStyle = 'rgba(40,30,60,.18)'; c.fill();
+  c.strokeStyle = shade(col, -.25); c.lineWidth = 1.3 * s; c.lineCap = 'round';
+  for (const [o, ph] of [[-.6, 0], [.6, Math.PI]]) { const lx = sx + fx * o, sw = run * Math.sin(t * 12 + k + ph) * 1.6 * s; c.beginPath(); c.moveTo(lx, sy - 4 * s - bob); c.lineTo(lx + sw, sy); c.moveTo(lx + 1.2 * s, sy - 4 * s - bob); c.lineTo(lx + 1.2 * s - sw, sy); c.stroke(); }
   c.fillStyle = col; c.strokeStyle = OUT; c.lineWidth = 1;
   c.beginPath(); c.ellipse(sx, sy - 5 * s - bob, 5 * s, 3 * s, 0, 0, 7); c.fill(); c.stroke();
-  c.beginPath(); c.arc(sx + fx, sy - 8 * s - bob, 2.6 * s, 0, 7); c.fill(); c.stroke();
-  c.beginPath(); c.moveTo(sx - fx * .9, sy - 6 * s - bob); c.lineTo(sx - fx * 1.3, sy - 10 * s - bob + Math.sin(t * 14 + k) * 1.5); c.stroke();
-  return [sx + fx, sy - 8 * s - bob];
+  const hx = sx + fx, hy = sy - (sniff ? 3.2 : 8) * s - bob + fy * .3;
+  c.beginPath(); c.arc(hx, hy, 2.6 * s, 0, 7); c.fill(); c.stroke();
+  c.beginPath(); c.ellipse(hx - fx * .15, hy - 1.6 * s, 1 * s, 1.8 * s, fx > 0 ? .5 : -.5, 0, 7); c.fillStyle = shade(col, -.3); c.fill();
+  c.beginPath(); c.moveTo(sx - fx * .9, sy - 6 * s - bob); c.lineTo(sx - fx * 1.3 + Math.sin(t * (sniff ? 20 : 14) + k) * 1.5, sy - 10 * s - bob); c.strokeStyle = col; c.lineWidth = 1.6 * s; c.stroke();
+  return [sx + fx * .55, sy - 6.5 * s - bob + (sniff ? 1.5 * s : 0)];
+}
+// barnvagn: korg med sufflett på fyra hjul och ett handtag bak mot den som skjuter
+function strollerDraw(c, x, y, dx, dy, col, sc) {
+  const L = .2, Wd = .13, z0 = 3.2 * sc, z1 = 8.5 * sc, bx = (a0, a1, w0, w1) => dx ? [x + a0 * dx, y + w0, x + a1 * dx, y + w1] : [x + w0, y + a0 * dy, x + w1, y + a1 * dy];
+  const wh = []; for (const a of [-L * .8, L * .8]) for (const w of [-Wd, Wd]) wh.push(iso(x + (dx ? a * dx : w), y + (dx ? w : a * dy), 1.2 * sc));
+  wh.sort((a, b) => a[1] - b[1]).forEach(([u, v]) => { c.beginPath(); c.arc(u, v, 1.3 * sc, 0, 7); c.fillStyle = '#2a2a33'; c.fill(); });
+  const o = (a0, a1, w0, w1) => { const [p, q, r, s2] = bx(a0, a1, w0, w1); return [Math.min(p, r), Math.min(q, s2), Math.max(p, r), Math.max(q, s2)]; };
+  { const [a, b, e, f] = o(-L, L, -Wd, Wd); drawBox(c, a, b, z0, e, f, z1, col, { top: '#f4f1ea' }); }
+  // sufflett: en kvarts kupol över barnets huvud, i tre skivor tvärs över vagnen
+  const P = (ax, w, z) => iso(x + (dx ? ax * dx : w), y + (dx ? w : ax * dy), z), hood = shade(col, -.18);
+  const arc = w => { const q = []; for (let i = 0; i <= 8; i++) { const th = i / 8 * Math.PI / 2; q.push(P(-L + Math.sin(th) * L * 1.1, w, z1 + Math.cos(th) * 5.5 * sc)); } return q; };
+  const far = arc(-Wd - .01), near = arc(Wd + .01);
+  poly(c, [...far, ...near.slice().reverse()], shade(hood, .15), OUT, .8);        // ovansidan
+  poly(c, [P(-L, Wd + .01, z1), ...near], hood, OUT, .8);                          // sidan mot oss
+  c.strokeStyle = shade(hood, .35); c.lineWidth = .8; c.beginPath(); for (const f of [.35, .7]) { const i = Math.round(f * 8); c.moveTo(...far[i]); c.lineTo(...near[i]); } c.stroke();
+  const h0 = iso(x - L * dx, y - L * dy, z1), h1 = iso(x - (L + .14) * dx, y - (L + .14) * dy, z1 + 4 * sc);
+  c.strokeStyle = '#2a2a33'; c.lineWidth = 1.2 * sc; c.beginPath(); c.moveTo(...h0); c.lineTo(...h1); c.stroke();
+  return h1;
 }
 // cyklist: cykeln står i ett lodrätt plan längs färdriktningen (hjulen blir ellipser i perspektiv),
 // och personen sitter på sadeln, lutar sig fram mot styret och trampar runt
 function bikeDraw(c, x, y, v, d, k, t, n) {
+  if (n && n.stage === 'barn' && !bikeDraw.kid) { const [gx, gy] = iso(x, y, 0); c.save(); c.translate(gx, gy); c.scale(.72, .72); c.translate(-gx, -gy); bikeDraw.kid = 1; try { bikeDraw(c, x, y, v, d, k, t * 1.3, n); } finally { bikeDraw.kid = 0; c.restore(); } return; }
   const ax = v ? 0 : d, ay = v ? d : 0, qx = v ? 1 : 0, qy = v ? 0 : 1;   // q: åt sidan mot betraktaren
   const P = (a, z, s = 0) => iso(x + ax * a + qx * s, y + ay * a + qy * s, z);
   const look = n ? lookCol(n) : {};
@@ -175,18 +203,31 @@ function folkPrims(list) {
     const p = dir > 0 ? st + u * seg : st + seg - u * seg, x = Ln.v ? Ln.c + (hash(i, cyc) - .5) * .3 : p, y = Ln.v ? p : Ln.c + (hash(cyc, i) - .5) * .3;
     if (inHomeStreet(x, y)) continue;
     const n = pool[Math.floor(hash(cyc + 1, i * 11) * pool.length)];
-    const dog = !jog && isAdult(n) && hash(n.id, 9) < .22, kind = jog ? 'jogg' : dog ? 'hund' : 'ped';
+    const dog = !jog && isAdult(n) && hash(n.id, 9) < .22, pram = !jog && !dog && isAdult(n) && n.stage !== 'aldre' && hash(n.id, 13) < .16, kind = jog ? 'jogg' : dog ? 'hund' : pram ? 'vagn' : 'ped';
     const fade = Math.min(1, u * seg / 1.2, (1 - u) * seg / 1.2), umb = wx === 'regn' && !jog && hash(n.id, 4) < .8;
     const dx = Ln.v ? 0 : dir, dy = Ln.v ? dir : 0;
-    const ox = dog ? (Ln.v ? .6 : 0) : 0, oy = dog ? (Ln.v ? 0 : .6) : 0;
-    P1(list, ref, x - .25, y - .25, x + .25 + ox, y + .25 + oy, 44, c => {
+    // hunden går före och drar i kopplet, men stannar ibland och nosar; barnvagnen skjuts framför
+    const sniff = dog && Math.sin(rt * .45 + n.id) < -.6, px2 = Ln.v ? 1 : 0, py2 = Ln.v ? 0 : 1;
+    const dgx = dog ? x + (sniff ? dx * .15 + px2 * .45 : dx * .85 + px2 * .18) : x, dgy = dog ? y + (sniff ? dy * .15 + py2 * .45 : dy * .85 + py2 * .18) : y;
+    const vx = x + dx * .55, vy = y + dy * .55, towards = dx + dy > 0;
+    P1(list, ref, Math.min(x, dgx, pram ? vx : x) - .25, Math.min(y, dgy, pram ? vy : y) - .25, Math.max(x, dgx, pram ? vx : x) + .25, Math.max(y, dgy, pram ? vy : y) + .25, 44, c => {
       c.save(); c.globalAlpha = fade;
       const sc = n.stage === 'barn' ? 1.35 : n.stage === 'tonaring' ? 1.65 : 1.9;
-      let hand = null;
-      if (dog) hand = dogDraw(c, x + ox + dx * .3, y + oy + dy * .3, n.id, rt, dx, dy, 1.6);
       const col = jog ? { ...lookCol(n), cloth: ['#e2553f', '#5fbf6f', '#ff7eb6', '#3fa7d6'][n.id % 4] } : lookCol(n);
-      person(c, x, y, n.id, rt * (jog ? 1.8 : 1), { s: sc, walk: 1, ...col });
-      if (hand) { const [px, py] = iso(x, y, 11 * sc); c.strokeStyle = '#c9562f'; c.lineWidth = 1; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo((px + hand[0]) / 2, Math.max(py, hand[1]) + 4, hand[0], hand[1]); c.stroke(); }
+      const me = { s: sc, walk: 1, jog, dir: [dx, dy], ...col };
+      if (dog) {
+        const back = !towards, collar = (cc) => dogDraw(cc, dgx, dgy, n.id, rt, dx, dy, 1.6, sniff);
+        let hand = back ? collar(c) : null;
+        const [hx, hy] = iso(x + dx * .18, y + dy * .18, 10.5 * sc);
+        if (!back) { person(c, x, y, n.id, rt, { ...me, hand: [hx, hy] }); hand = collar(c); } else person(c, x, y, n.id, rt, { ...me, hand: [hx, hy] });
+        c.strokeStyle = '#c9562f'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx, hy);
+        if (sniff) c.quadraticCurveTo((hx + hand[0]) / 2, Math.max(hy, hand[1]) + 6, hand[0], hand[1]); else c.lineTo(hand[0], hand[1]);
+        c.stroke();
+      } else if (pram) {
+        const pcol = ['#3b4f8a', '#2f8f83', '#a0462f', '#3b3b48', '#e9a3c0'][n.id % 5];
+        if (towards) { const [hx, hy] = iso(x + dx * .21, y + dy * .21, 11.5 * sc); person(c, x, y, n.id, rt * .9, { ...me, hand: [hx, hy], both: 1 }); strollerDraw(c, vx, vy, dx, dy, pcol, sc); }
+        else { const h = strollerDraw(c, vx, vy, dx, dy, pcol, sc); person(c, x, y, n.id, rt * .9, { ...me, hand: h, both: 1 }); }
+      } else person(c, x, y, n.id, rt * (jog ? 1.25 : 1), me);
       if (umb) umbrella(c, x, y, ['#e2553f', '#3fa7d6', '#f6d04d', '#3b3b48'][n.id % 4], 30 * sc + 8);
       c.restore();
       const [ssx, ssy] = worldToScreen(x, y, 14 * sc); FL.peds.push({ sx: ssx, sy: ssy, n, kind });
@@ -220,10 +261,31 @@ function folkPrims(list) {
         P1(list, ref, bx - .1, by - .1, bx + .1, by + .1, 6, c => { const [sx, sy] = iso(bx, by, 2 + Math.abs(Math.sin(rt * 4)) * 6); c.beginPath(); c.arc(sx, sy, 3.6, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = OUT; c.stroke(); });
         for (let i = 0; i < Math.min(4, nk); i++) {
           const n = kids[i], side = i % 2 ? 1 : -1, kx = fx + side * (.6 + (i >> 1) * 1.1 + Math.sin(rt * .9 + i) * .7) + (bx - fx) * .45, ky = fy + Math.cos(rt * 1.1 + i * 2) * 1;
-          P1(list, ref, kx - .2, ky - .2, kx + .2, ky + .2, 34, c => { person(c, kx, ky, 20 + i, rt * 1.5, { s: 1.4, walk: 1, ...(n ? lookCol(n) : {}) }); if (n) { const [a, b] = worldToScreen(kx, ky, 12); FL.peds.push({ sx: a, sy: b, n, kind: 'fotboll' }); } });
+          P1(list, ref, kx - .2, ky - .2, kx + .2, ky + .2, 34, c => { person(c, kx, ky, 20 + i, rt * 1.5, { s: 1.4, walk: 1, dir: [bx - kx, by - ky], ...(n ? lookCol(n) : {}) }); if (n) { const [a, b] = worldToScreen(kx, ky, 12); FL.peds.push({ sx: a, sy: b, n, kind: 'fotboll' }); } });
         }
       }
     }
+  }
+  // barn som hoppar hage på trottoaren (kritrutor 1-2-1-2-1-2), en hoppar och en väntar på tur
+  if (se !== 'vinter' && wx !== 'regn' && wx !== 'sno' && ((h >= 14 && h < 19.5) || (weekday() >= 5 && h >= 10 && h < 19.5))) {
+    const kids = pool.filter(n => n.stage === 'barn');
+    HOP_SPOTS.forEach(([x0, y0], i) => {
+      // varje barn är bara på ett ställe: barn nr i hoppar vid hage nr i (och nästa barn väntar på tur)
+      if (i >= kids.length || hash(Math.floor(G.t / 90), i + 70) > .75) return;
+      const d0 = dayOf(), a = kids[(i * 2 + d0) % kids.length], b = kids.length > 3 ? kids[(i * 2 + 1 + d0) % kids.length] : a;
+      const cells = [[0, 0], [1, -1], [1, 1], [2, 0], [3, -1], [3, 1], [4, 0], [5, -1], [5, 1]], cx = r => x0 + .3 + r * .42, cy = w => y0 + w * .16;
+      P1(list, ref, x0, y0 - .4, x0 + 2.8, y0 + .4, 1, c => {
+        c.save(); c.globalAlpha = .8; c.strokeStyle = '#e2679a'; c.lineWidth = 1.2;
+        for (const [r, w] of cells) { const X = cx(r) - .2, Y = cy(w) - (w ? .16 : .2), Wd = w ? .16 : .2; poly(c, [iso(X, Y), iso(X + .4, Y), iso(X + .4, Y + Wd * 2), iso(X, Y + Wd * 2)], null, '#e2679a', 1.2); }
+        c.font = 'bold 7px Nunito,sans-serif'; c.fillStyle = '#e2679a'; c.textAlign = 'center'; [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach((nn, j) => { const [r, w] = cells[j], [tx, ty] = iso(cx(r), cy(w)); c.fillText(nn, tx, ty + 2); });
+        c.restore();
+      });
+      // hopparen: en ruta per halv sekund, upp och tillbaka
+      const T = rt * 1.6 + i * 3, n6 = 6, step = Math.floor(T) % (n6 * 2), f = T % 1, r = step < n6 ? step : n6 * 2 - 1 - step, nx = step < n6 ? Math.min(r + 1, 5) : Math.max(r - 1, 0);
+      const kx = cx(r + (nx - r) * f), ky = y0, jump = Math.sin(f * Math.PI) * 9, dir = step < n6 ? [1, 0] : [-1, 0];
+      P1(list, ref, kx - .2, ky - .2, kx + .2, ky + .2, 40, c => { c.save(); c.translate(0, -jump); person(c, kx, ky, a.id, 0, { s: 1.35, dir, ...lookCol(a) }); c.restore(); const [u, v] = worldToScreen(kx, ky, 12); FL.peds.push({ sx: u, sy: v, n: a, kind: 'hage' }); });
+      if (b !== a) { const wx2 = x0 - .3, wy2 = y0 + .45; P1(list, ref, wx2 - .2, wy2 - .2, wx2 + .2, wy2 + .2, 40, c => { person(c, wx2, wy2, b.id, rt, { s: 1.3, dir: [1, -.3], talk: Math.floor(rt / 2) % 2, ...lookCol(b) }); const [u, v] = worldToScreen(wx2, wy2, 12); FL.peds.push({ sx: u, sy: v, n: b, kind: 'hage' }); }); }
+    });
   }
   // stadsbussar och hållplatser
   for (const st of BUS.stops) {
@@ -305,7 +367,7 @@ function birdsDraw() {
       if (best) {
         const n = best.n, s = selSim(), r = s ? G.rels[relKey(s.id, n.id)] : null;
         const what = { cykel: 'Cyklar förbi', fotboll: 'Spelar fotboll i parken' }[best.kind] || pedWhat(n, best.kind);
-        showMenu(sx, sy, `${n.name} ${n.sur}`, [{ n: what, e: { hund: '🐕', jogg: '🏃', cykel: '🚲', fotboll: '⚽' }[best.kind] || '🚶', dis: 1, fn: () => {} },
+        showMenu(sx, sy, `${n.name} ${n.sur}`, [{ n: what, e: { hund: '🐕', jogg: '🏃', cykel: '🚲', fotboll: '⚽', vagn: '👶', hage: '🧒' }[best.kind] || '🚶', dis: 1, fn: () => {} },
           { n: s ? `${relLabel(r)} till ${s.name}` : 'Granne', e: '💬', dis: 1, fn: () => {} }]);
         return;
       }

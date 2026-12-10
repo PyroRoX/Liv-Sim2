@@ -143,10 +143,16 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Trafikmotor** med egen fart per fordon, avstånd, köer, trafikljus, vänstersvängar och fotgängare vid övergångsställen (`trafik.js`)
 - Bilar ritade från lågpolymodeller som förrenderade sprites (`carsprites.js`, `tools/carsprites.js`)
 - **Fordon:** glassbil, brandkår som släcker bränder (man kan också släcka själv), familjens egen bil, matbilar vid torget, taxi, bärgning, bussar, polisbil och ambulans (`fordon.js`)
-- Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm (`folkliv.js`)
+- Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
 ## 8. Folkliv och grannar
-- Grannar promenerar på trottoarerna med hund eller paraply. Det finns också cyklister och djur (`folkliv.js`).
+- Grannar promenerar på trottoarerna med hund, barnvagn eller paraply. Det finns också cyklister och djur (`folkliv.js`).
+- **Figurerna på gatan** har armar som pendlar, ansikte och en gångriktning. Man ser dem framifrån eller bakifrån beroende på vart de går (`city.js`)
+- **Joggare** lutar sig framåt, lyfter knäna och pumpar med armarna
+- **Barnvagnar** med sufflett och fyra hjul. Föräldern håller i handtaget (tryck: "Är ute och går med barnvagnen")
+- **Hundar** springer före och drar i kopplet. Ibland stannar de och nosar, och då hänger kopplet slakt
+- **Grannar som pratar** vänder sig mot varandra och gestikulerar i tur och ordning (`grannliv.js`)
+- **Hage:** efter skolan och på helgen hoppar barn hage på trottoaren, på rosa kritrutor 1–9, medan ett annat barn väntar på sin tur (tryck: "Hoppar hage")
 - Grannarna lever egna liv med dygnsrytm, är ute på tomterna och pratar med varandra (`grannar.js`, `grannliv.js`)
 - **Grannskap:** grannöversikt, telefonsamtal, besök, festplanering med betyg, grannhändelser och grannskapsbladet (`social.js`)
 - Skolan är en riktig plats som barnen går till
@@ -197,6 +203,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Mer liv på gatan: figurer med armar, ansikte och gångriktning, joggare, barnvagnar, hundar som drar och nosar, grannar som gestikulerar när de pratar, barn som hoppar hage, och barncyklar.
 - **2026-12-10** – Våningarna fullt ut: nattljus på övervåningen, husdjur i trappor och hissar, balkonger och terrasser med räcke, Spiraltrappa Smide, och trapphål utan tak i 3D.
 - **2026-12-10** – Cyklisterna ritade om: riktiga cyklar i färdriktningen och personer som sitter och trampar.
 - **2026-12-10** – Trappor och tak: två trappor som figurerna går i själva, övervåningen ritas en våning upp över bottenvåningen, och väggläget 🏘️ Tak på som visar familjens hus stängt med tak.

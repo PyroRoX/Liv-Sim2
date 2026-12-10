@@ -71,7 +71,7 @@ function kidFig(list, ref, x, y, n, k, opt = {}) {
   P1(list, ref, x - .2, y - .2, x + .2, y + .2, 40, c => {
     const lift = opt.z || 0;
     if (lift) { c.save(); c.translate(0, -lift); }
-    person(c, x, y, k, R.time, { s: sc, walk: opt.walk, dance: opt.dance, ...(n ? lookCol(n) : {}), ...(opt.col || {}) });
+    person(c, x, y, k, R.time, { s: sc, walk: opt.walk, dance: opt.dance, dir: opt.dir, talk: opt.talk, ...(n ? lookCol(n) : {}), ...(opt.col || {}) });
     if (opt.bag) { const [bx, by] = iso(x + .12, y - .12, 18 * sc); c.fillStyle = ['#e2553f', '#3fa7d6', '#f6d04d', '#5fbf6f', '#a05bd6'][k % 5]; c.beginPath(); c.roundRect(bx - 4, by - 9, 8, 10, 2); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); }
     if (opt.candle) { const [cx, cy] = iso(x, y, 40 * sc); c.fillStyle = '#fff'; c.fillRect(cx - 1.5, cy - 8, 3, 8); c.beginPath(); c.ellipse(cx, cy - 11, 2.2, 3.4 + Math.sin(R.time * 9 + k) * .6, 0, 0, 7); c.fillStyle = '#ffcf4a'; c.fill(); }
     if (lift) c.restore();
@@ -141,8 +141,8 @@ function schoolWalkers(list) {
       if (n.stage !== 'barn' && n.stage !== 'tonaring') return;
       const off = hash(n.id, 5) * .12, t0 = 7.35 + off, back = n.stage === 'barn' ? 14 : 15, home = hr >= 14;
       const u = home ? (hr - back - off) / .6 : (hr - t0) / .62; if (u < 0 || u > 1) return;
-      route = route || schoolRoute(q); const [x, y] = along(route, home ? 1 - u : u);
-      kidFig(list, ref, x + (i % 2) * .3, y, n, n.id, { walk: 1, bag: 1, txt: home ? 'På väg hem från skolan' : 'På väg till skolan' });
+      route = route || schoolRoute(q); const uu = home ? 1 - u : u, [x, y] = along(route, uu), [x2, y2] = along(route, uu + (home ? -.01 : .01));
+      kidFig(list, ref, x + (i % 2) * .3, y, n, n.id, { walk: 1, bag: 1, dir: [x2 - x, y2 - y], txt: home ? 'På väg hem från skolan' : 'På väg till skolan' });
     });
   }
 }
@@ -219,10 +219,10 @@ function chatPrims(list) {
     const r = G.rels[relKey(a.id, b.id)] || {}, kind = (r.st === 'gift' || r.st === 'partner') ? 'par' : r.f != null && r.f < -15 ? 'brak' : 'prat';
     const third = kind === 'prat' && hash(slot, i) < .3 ? pool[Math.floor(hash(slot + 2, i) * pool.length)] : null;
     const figs = [[a, x - .45, y], [b, x + .45, y], ...(third && third !== a && third !== b ? [[third, x, y + .5]] : [])];
-    const txt = kind === 'par' ? `Tar en promenad med ${kind === 'par' ? (a === figs[0][0] ? b.name : a.name) : ''}` : null;
+    const turn = Math.floor(T / 1.8 + i) % figs.length;
     figs.forEach(([n, px, py], j) => {
-      const other = figs[(j + 1) % figs.length][0];
-      personAt(list, ref, px, py, n.id, { ...lookCol(n), s: n.stage === 'tonaring' ? 1.6 : 1.8 });
+      const [other, ox, oy] = figs[(j + 1) % figs.length], [, cx2, cy2] = figs.length > 2 ? [0, x, y + .15] : [0, ox, oy];
+      personAt(list, ref, px, py, n.id, { ...lookCol(n), s: n.stage === 'tonaring' ? 1.6 : 1.8, dir: [cx2 - px, cy2 - py], talk: j === turn && kind !== 'par' });
       pedAdd(px, py, 14, n, kind === 'par' ? `Myser med ${other.name}` : kind === 'brak' ? `Grälar med ${other.name}!` : `Småpratar med ${other.name}`);
     });
     P1(list, ref, x - .1, y - .1, x + .1, y + .1, 120, c => {
@@ -235,7 +235,7 @@ function chatPrims(list) {
   if (hr >= 18 && hr < 21.5 && dryNow()) {
     const pairs = []; for (const n of G.npcs) { const p = npcPartner(n); if (p && p[0].id > n.id && !atHouse(n) && !atHouse(p[0]) && n.stage !== 'aldre') pairs.push([n, p[0]]); }
     if (pairs.length) { const [a, b] = pairs[dayOf() % pairs.length], P = PLACES.park, bx = P.x + 6.9, by = P.y + 5.9;
-      personAt(list, ref, bx - .1, by - .35, a.id, lookCol(a)); personAt(list, ref, bx + .1, by + .35, b.id, lookCol(b)); pedAdd(bx, by - .35, 14, a, `På dejt med ${b.name}`); pedAdd(bx, by + .35, 14, b, `På dejt med ${a.name}`);
+      personAt(list, ref, bx - .1, by - .35, a.id, { ...lookCol(a), dir: [.2, .7] }); personAt(list, ref, bx + .1, by + .35, b.id, { ...lookCol(b), dir: [-.2, -.7] }); pedAdd(bx, by - .35, 14, a, `På dejt med ${b.name}`); pedAdd(bx, by + .35, 14, b, `På dejt med ${a.name}`);
       P1(list, ref, bx - .1, by - .1, bx + .1, by + .1, 130, c => { for (let k = 0; k < 3; k++) { const ph = (R.time * .5 + k / 3) % 1, [hx, hy] = iso(bx, by, 80 + ph * 50); c.globalAlpha = 1 - ph; c.font = '13px sans-serif'; c.textAlign = 'center'; c.fillText('❤️', hx + Math.sin(R.time * 2 + k) * 6, hy); } c.globalAlpha = 1; }); }
   }
 }
