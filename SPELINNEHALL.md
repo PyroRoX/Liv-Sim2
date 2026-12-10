@@ -161,6 +161,11 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Tryck på en figur för att se vad den gör, till exempel "Åker pulka" eller "Flyger drake"
 - Grannarna lever egna liv med dygnsrytm, är ute på tomterna och pratar med varandra (`grannar.js`, `grannliv.js`)
 - **Grannskap:** grannöversikt, telefonsamtal, besök, festplanering med betyg, grannhändelser och grannskapsbladet (`social.js`)
+- **Grannuppdrag (`grannhjalp.js`):** grannarna ringer och ber om hjälp ungefär en gång om dagen. Säg ja eller nej på händelsekortet.
+  - **10 sorters uppdrag:** rasta hunden, vattna blommorna, passa barnen, bära in möbler, skotta uppfarten (vinter, äldre grannar), kratta löv (höst), läxhjälp, fixa datorn, handla mat på torget och lämna matkassen, och leta efter katten i parken och bära hem den
+  - **Gör jobbet:** gå dit före tidsgränsen via 🤝 Grannuppdrag i telefonen. Väl framme gör figuren uppdraget själv, eller så trycker man på knappen hos grannen
+  - **Belöning:** pengar (utlägg för maten betalas tillbaka), bättre relation med hela grannfamiljen, rykte i stan och humöret "Hjälpte en granne". Missar man tidsgränsen blir grannen besviken
+  - **Grannarna minns:** var tredje gång kommer en tackgåva (bröd och sylt, tårta, blommor eller praliner). Efter fem gånger kallas man kvarterets bästa granne och får ett minne. I grannöversikten visar 🤝 hur många gånger ni hjälpt varje familj
 - Skolan är en riktig plats som barnen går till
 
 ## 9. Jobb och ekonomi
@@ -209,6 +214,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Grannuppdrag: grannarna ringer och ber om hjälp (10 sorters uppdrag), man går dit och gör jobbet före tidsgränsen och får pengar, bättre relationer, rykte och tackgåvor.
 - **2026-12-10** – Årstiderna på gatan: pulkabacke, snöbollskrig och snöskottning på vintern, picknick och vattenspridare på sommaren, drakflygning och lövhögar på hösten, plantering och såpbubblor på våren.
 - **2026-12-10** – Mer liv på gatan: figurer med armar, ansikte och gångriktning, joggare, barnvagnar, hundar som drar och nosar, grannar som gestikulerar när de pratar, barn som hoppar hage, och barncyklar.
 - **2026-12-10** – Våningarna fullt ut: nattljus på övervåningen, husdjur i trappor och hissar, balkonger och terrasser med räcke, Spiraltrappa Smide, och trapphål utan tak i 3D.

@@ -272,6 +272,7 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .fbar{position:relative;height:6px;background:#e7e2d6;border-radius:3px;margin:3px 0;overflow:hidden}
 .fbar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line);opacity:.4}.fbar span{position:absolute;top:0;bottom:0;border-radius:3px}
 .nba{display:flex;gap:4px}.nba button{padding:6px 8px;font-size:16px}
+.gq{display:flex;gap:10px;align-items:center;border-bottom:1px dashed #d7d0c0;padding:8px 0}.gq>span{font-size:26px}.gq>div{flex:1;display:flex;flex-direction:column;gap:2px}.gq small{opacity:.75}.gq .gq-no{color:#c0392b;opacity:1}.gq button{white-space:nowrap}
 .news{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto}
 .news>div{display:flex;gap:8px;align-items:flex-start;border-bottom:1px dashed #d7d0c0;padding:4px 0}.news span{font-size:22px}.news p{flex:1;margin:0}.news small{opacity:.6;white-space:nowrap}
 .ptypes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
