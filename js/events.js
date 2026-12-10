@@ -12,7 +12,7 @@ const partnerOf = s => { const id = partnersOf(s)[0]; return id != null ? simByI
 const someNpc = () => G.npcs.length ? pick(G.npcs) : null;
 function inviteGuests(n, party) {
   const pool = G.npcs.filter(x => !G.sims.some(y => y.id === x.id)).sort(() => Math.random() - .5).slice(0, n);
-  pool.forEach((x, i) => G.arrivals.push({ id: x.id, at: G.t + 30 + i * 12, party: party ? 1 : 0 }));
+  pool.forEach((x, i) => G.arrivals.push({ id: x.id, at: G.t + 30 + i * 12, party: party ? 1 : 0, inv: 1 }));
   return pool.length;
 }
 const adultsHome = () => hh().filter(s => isAdult(s) && present(s));

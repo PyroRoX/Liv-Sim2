@@ -171,7 +171,7 @@ Object.assign(EVENTS, {
     opts: [
       { n: 'Bjud hem på en dejt', ok: (s, x) => { const n = npcById(x.nid); return !!n && !atHouse(n); }, w: s => 2 + T(s, 'romantisk', 'social') * 2 + (s.asp === 'familj' ? 3 : 0),
         fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; const r = rel(s, n); r.met = 1; r.f = Math.max(r.f, 25); r.r = Math.max(r.r || 0, 32); addMood(s, 'beundrad');
-          G.arrivals.push({ id: n.id, at: G.t + 45, ok: 1 }); return `${n.name} blev jätteglad och kommer över om en stund. Fjärilar i magen!`; } },
+          G.arrivals.push({ id: n.id, at: G.t + 45, inv: 1 }); return `${n.name} blev jätteglad och kommer över om en stund. Fjärilar i magen!`; } },
       { n: 'Ringa och prata lite', w: () => 2, fn: (s, x) => { const n = npcById(x.nid); if (!n) return ''; const r = rel(s, n); r.met = 1; r.f = clamp(r.f + 10, -100, 100); r.r = clamp((r.r || 0) + 12, 0, 100); addMood(s, 'beundrad'); return `${s.name} och ${n.name} pratade i telefon i över en timme.`; } },
       { n: 'Inte intresserad', w: s => .6 + T(s, 'enstoring') * 3, fn: (s, x) => { const n = npcById(x.nid); if (n) { const r = rel(s, n); r.no = 1; } return 'Det får bli vänskap. Kanske finns kärleken någon annanstans.'; } }
     ]

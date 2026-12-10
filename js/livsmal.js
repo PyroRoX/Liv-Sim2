@@ -192,7 +192,7 @@ EXTRA_PH.lm_invite = (s, a) => {
   const n = npcById(a.nid); if (!n || atHouse(n)) return null;
   return [{ k: 'do', dur: 8, anim: 'talk', e: '📱', end: s2 => {
     if (atHouse(n) || G.arrivals.some(x => x.id === n.id)) return;
-    G.arrivals.push({ id: n.id, at: G.t + 35 }); emit(s2, 'invite', {});
+    G.arrivals.push({ id: n.id, at: G.t + 35, inv: 1 }); emit(s2, 'invite', {});
     if (!QUIET) toast(`${s2.name} ringde och bjöd hem ${n.name}.`, '📱', s2);
   } }];
 };

@@ -825,7 +825,7 @@ function despawn(s) {
   if (G.sel === s.id) G.sel = (hh()[0] || {}).id;
 }
 function inviteWalker(s) { s.role = 'guest'; s.leaveAt = G.t + 150 + rnd(120); s.q = []; s.cur = null; s.path = null; bubble(s, '😊', 2); }
-function inviteNpc(n, delay = 30) { G.arrivals.push({ id: n.id, at: G.t + delay }); emit(selSim(), 'invite', {}); }
+function inviteNpc(n, delay = 30) { G.arrivals.push({ id: n.id, at: G.t + delay, inv: 1 }); emit(selSim(), 'invite', {}); }
 function tickArrivals() {
   for (let i = G.arrivals.length - 1; i >= 0; i--) {
     const a = G.arrivals[i]; if (G.t < a.at) continue; G.arrivals.splice(i, 1);
@@ -833,7 +833,7 @@ function tickArrivals() {
     const n = G.npcs.find(x => x.id === a.id); if (!n) continue;
     const s = npcSpawn(n, 'guest'); if (!s) continue;
     s.leaveAt = G.t + (a.party ? 360 : 180 + rnd(120));
-    if (typeof A.doorwait === 'function' && !a.ok) { s.stay = s.leaveAt - G.t; s.party = 0; s.door = 'coming'; s.arr = { party: a.party, welcome: a.welcome }; queue(s, A.doorwait()); continue; }
+    if (typeof A.doorwait === 'function' && !a.ok) { s.stay = s.leaveAt - G.t; s.party = 0; s.door = 'coming'; s.arr = { party: a.party, welcome: a.welcome, inv: a.inv || a.party ? 1 : 0 }; queue(s, A.doorwait()); continue; }
     const d = frontDoor(); queue(s, A.go(d[0], d[1] - 1));
     toast(`${s.name} har kommit på besök!`, '🔔'); sfx('bell');
   }

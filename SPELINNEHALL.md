@@ -45,6 +45,11 @@ Senast uppdaterad: 2026-12-10
 - **Slitage och smuts:** saker går sönder och viktiga saker lagar sig själva. (`hemmet.js`)
 - Levande trädgård, post och paket, och grannar som knackar på (`hemmet.js`)
 - **Dörrklocka:** besökare ringer på, väntar utanför och går hem om ingen är hemma (`door.js`)
+  - Någon i familjen går alltid till dörren och öppnar. Gäster går inte in av sig själva.
+  - **Inbjudna gäster** släpps in automatiskt: den som är vaken går direkt och öppnar.
+  - **Oinbjudna gäster** ger en ruta: gå och släpp in, prata en stund i dörren eller be dem komma en annan gång.
+  - **Fest:** inbjudna festgäster går in själva utan att ringa på.
+  - **Alla sover:** rutan ger bara "Stig upp och släpp in" (värden vaknar och blir lite grinig) eller "Fortsätt sova".
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
@@ -139,6 +144,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Dörren: familjen går och släpper in gäster, inbjudna släpps in automatiskt, festgäster går in fritt och den som sover måste stiga upp för att öppna.
 - **2026-12-10** – Rättat: spelet kunde hänga sig när man drog kartan till stadens utkant (mobilen fick slut på bildminne och spelloopen stannade).
 - **2026-12-10** – Garagen ingår i byggnadssystemet, med garageport i 2D och 3D. Ny möbelkategori Garage (4 möbler) och ny handling: kasta basket.
 - **2026-12-10** – Den här listan skapades.
