@@ -684,7 +684,7 @@ function shoveSims(o) {
   rebuildWorld();
   const tiles = objTiles(o);
   for (const s of G.sims) {
-    if (!present(s) || (s.cur && s.cur.obj != null)) continue;
+    if (!present(s) || (s.cur && s.cur.obj != null) || (!OBJ[o.t].lift && simLv(s) !== LV)) continue;
     const tx = Math.floor(s.x), ty = Math.floor(s.y);
     if (!tiles.some(([a, b]) => a === tx && b === ty)) continue;
     let best = null;
@@ -779,7 +779,7 @@ function nearestEdge(wx, wy) {
 }
 function edgeHasObjectAcross(kind, x, y) {
   const [a, b] = kind === 'h' ? [[x, y - 1], [x, y]] : [[x - 1, y], [x, y]];
-  return G.objs.some(o => { if (OBJ[o.t].walk) return false; const t = objTiles(o); return t.some(([p, q]) => p === a[0] && q === a[1]) && t.some(([p, q]) => p === b[0] && q === b[1]); });
+  return G.objs.some(o => { if (OBJ[o.t].walk || !onLv(o, LV)) return false; const t = objTiles(o); return t.some(([p, q]) => p === a[0] && q === a[1]) && t.some(([p, q]) => p === b[0] && q === b[1]); });
 }
 function buildTap(wx, wy) {
   const T = UI.build.tool;
@@ -812,7 +812,7 @@ function buildDrag(a, b, commit) {
     const segs = [];
     if (by === ay) for (let x = Math.min(ax, bx); x < Math.max(ax, bx); x++) segs.push(['h', x, ay]);
     else for (let y = Math.min(ay, by); y < Math.max(ay, by); y++) segs.push(['v', ax, y]);
-    const valid = segs.filter(([k, x, y]) => k === 'h' ? (y >= 1 && y <= LOT_H - 1 && x >= 0 && x < W) : (x >= 1 && x <= W - 1 && y >= 0 && y < LOT_H));
+    const valid = segs.filter(([k, x, y]) => (k === 'h' ? (y >= 1 && y <= LOT_H - 1 && x >= 0 && x < W) : (x >= 1 && x <= W - 1 && y >= 0 && y < LOT_H)) && (T === 'riv' || upperWallOk(k, x, y)));
     UI.build.preview = { segs: valid, rm: T === 'riv' };
     if (!commit) return;
     UI.build.preview = null;
@@ -834,9 +834,9 @@ function buildDrag(a, b, commit) {
     UI.build.preview = null;
     const tiles = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles.push([x, y]);
     if (T === 'golv') {
-      const ch = tiles.filter(([x, y]) => G.lot.floor[y][x] !== UI.build.floor), cost = ch.length * FLOORS[UI.build.floor].pr;
-      if (!ch.length) return; planStart(); for (const [x, y] of ch) G.lot.floor[y][x] = UI.build.floor;
-    } else { planStart(); for (const [x, y] of tiles) G.lot.floor[y][x] = -1; }
+      const ch = tiles.filter(([x, y]) => G.lot.floor[y][x] !== UI.build.floor && floorSupported(x, y)), cost = ch.length * FLOORS[UI.build.floor].pr;
+      if (!ch.length) { if (LV > 0) toast('Golv på övervåningen måste byggas ovanpå golv på våningen under.', '🏗️'); return; } planStart(); for (const [x, y] of ch) G.lot.floor[y][x] = UI.build.floor;
+    } else { const rm = tiles.filter(([x, y]) => LV === 0 || !G.objs.some(o => onLv(o, LV) && objTiles(o).some(([a, b]) => a === x && b === y))); if (!rm.length) return; planStart(); for (const [x, y] of rm) G.lot.floor[y][x] = -1; }
     worldDirty = true; sfx('click'); planBar();
   }
 }

@@ -495,3 +495,8 @@ body.fp #tilt{display:none}
 #venue.inline .vbody{width:auto;height:auto}
 @media (max-width:620px){#venue.inline{top:auto;bottom:8px;left:8px;right:8px}#venue.inline .vbox{width:100%;max-height:46dvh}}
 #v-scene{width:38px;height:38px;padding:0;font-size:17px}
+/* våningsväljare */
+#lvbar{position:fixed;right:10px;top:118px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.92);border-radius:14px;padding:5px;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+#lvbar[hidden]{display:none}
+#lvbar button{width:38px;height:34px;padding:0;font-size:15px}
+#lvbar b{font-size:11px;color:#3b2f4a;white-space:nowrap}

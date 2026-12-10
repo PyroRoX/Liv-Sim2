@@ -305,6 +305,8 @@ Object.assign(IT, {
 const BLD_WIN = { w: .9, step: 1.6, z0: 26, z1: 60 };
 function bldMake(o) {
   const d = Object.assign({ H: WALL_H, floors: 1, win: BLD_WIN, parts: [], doors: [], objs: [], objs2: [], yard: [], ground: [], seed: 1 }, o);
+  // familjens hus med övervåningar (def.up) blir en byggnad med flera våningar i stan
+  if (o.up && o.up.length && o.floors == null) { d.floors = 1 + o.up.length; if (!o.objs2) d.objs2 = (o.up[0].objs || []).filter(([t]) => OBJ[t] && !OBJ[t].lift); }
   if (d.walls === false) { d.rooms = d.rooms || []; return d; }
   if (!d.rooms) d.rooms = [{ u0: 0, v0: 0, u1: d.w, v1: d.d, floor: d.floor || '#c99a6b', paint: d.paint || '#f4f1ea' }];
   for (const r of d.rooms) { r.floor = r.floor || d.floor || '#c99a6b'; r.paint = r.paint || d.paint || '#f4f1ea'; }
@@ -365,7 +367,7 @@ function bldWalls(B) {
     const holes = [], drs = B.doors.filter(q => onSeg(q, sg));
     const js = B.parts.filter(p => p.ax !== ax && p.c > sg.a0 + .01 && p.c < sg.a1 - .01 && (Math.abs(p.a0 - sg.c) < .01 || Math.abs(p.a1 - sg.c) < .01)).map(p => p.c - sg.a0);
     for (const q of drs) holes.push([base + q.at - q.hw, base + q.at + q.hw, 0, q.port ? (q.z1 || 46) : q.glass ? 66 : 62, q.port ? 'port' : q.glass ? 'glass' : 'door']);
-    if (B.wins) { for (const q of B.wins) if (onSeg(q, sg)) holes.push([base + q.at - (q.hw || .45), base + q.at + (q.hw || .45), win.z0, win.z1, 'win']); }   // fönster utplacerade ett och ett
+    if (B.wins) { for (const q of B.wins) if (onSeg(q, sg)) for (let fl = 0; fl < B.floors; fl++) holes.push([base + q.at - (q.hw || .45), base + q.at + (q.hw || .45), fl * B.H + win.z0, fl * B.H + win.z1, 'win']); }   // fönster utplacerade ett och ett
     else if (!(B.noWin || []).includes(side)) for (let fl = 0; fl < B.floors; fl++) {
       const n = Math.max(1, Math.floor((L - .6) / win.step)), off = (L - (n - 1) * win.step - win.w) / 2;
       for (let i = 0; i < n; i++) {

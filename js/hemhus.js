@@ -11,15 +11,26 @@ const floorIdx = col => nearIdx(FLOORS, col || '#c99a6b', F => F.c[0]);
 const paintIdx = col => nearIdx(PAINTS, col || '#f4f1ea', P => P.c);
 
 // ---- layout -> tomten -------------------------------------------------------------------------------
+// def.up = [{ rooms, parts, wins, doors, objs, cuts }] är våningarna ovanför (samma w × d; cuts ärvs om de saknas).
 function lotFromBld(def) {
-  const B = bldMake(JSON.parse(JSON.stringify(def))), L = G.lot, w = Math.round(B.w), d = Math.round(B.d);
-  const ox = clamp(def.lotX != null ? def.lotX : Math.floor((W - w) / 2), 0, Math.max(0, W - w)), oy = clamp(def.lotY != null ? def.lotY : Math.max(1, LOT_H - 2 - d), 0, Math.max(0, LOT_H - 1 - d));
+  const r = lotLevel(def, null);
+  (def.up || []).forEach((sub, i) => {
+    const l = i + 1; while (levelsN() <= l && addLevel());
+    if (levelsN() <= l) return;
+    withLv(l, () => lotLevel({ ...def, rooms: sub.rooms || [], parts: sub.parts || [], doors: sub.doors || [], wins: sub.wins || [], cuts: sub.cuts !== undefined ? sub.cuts : def.cuts, objs: sub.objs || [], yard: [], up: undefined, floors: 1 }, r));
+  });
+  if ((def.up || []).length) rebuildWorld();
+  return r;
+}
+function lotLevel(def, at) {
+  const B = bldMake(JSON.parse(JSON.stringify({ ...def, up: undefined, floors: 1 }))), L = G.lot, w = Math.round(B.w), d = Math.round(B.d);
+  const ox = at ? at.ox : clamp(def.lotX != null ? def.lotX : Math.floor((W - w) / 2), 0, Math.max(0, W - w)), oy = at ? at.oy : clamp(def.lotY != null ? def.lotY : Math.max(1, LOT_H - 2 - d), 0, Math.max(0, LOT_H - 1 - d));
   if (w > 0 && d > 0 && B.walls !== false) {
     const roomAt = (u, v) => bldRoom(B, u, v);
     // golv
     for (const r of B.rooms) { const f = floorIdx(r.floor); for (let y = Math.round(r.v0); y < Math.round(r.v1); y++) for (let x = Math.round(r.u0); x < Math.round(r.u1); x++) if (L.floor[oy + y]) L.floor[oy + y][ox + x] = f; }
     // ytterväggar i rummets färg, längs husets form (även hus med urtag)
-    const loc = bldMake({ ...JSON.parse(JSON.stringify(def)), x: 0, y: 0, w, d });
+    const loc = bldMake({ ...JSON.parse(JSON.stringify({ ...def, up: undefined, floors: 1 })), x: 0, y: 0, w, d });
     const edge = (side, c, t) => side === 'n' || side === 's' ? (L.hw[oy + c] ? [L.hw[oy + c], ox + t] : null) : (L.vw[oy + t] ? [L.vw[oy + t], ox + c] : null);
     for (const sg of bldShape(loc).segs) for (let t = Math.round(sg.a0); t < Math.round(sg.a1); t++) {
       const c = Math.round(sg.c), e = edge(sg.side, c, t); if (!e) continue;
@@ -48,7 +59,7 @@ function lotFromBld(def) {
         else if (L.vw[oy + t]) L.vw[oy + t][ox + c] = [door ? 2 : 1, paintIdx(roomAt(c + .5, t + .5).paint)];
       }
     }
-    if (B.ext) L.ext = nearIdx(EXTERIOR.map(c => ({ c })), B.ext, x => x.c);
+    if (B.ext && !at) L.ext = nearIdx(EXTERIOR.map(c => ({ c })), B.ext, x => x.c);
   }
   rebuildWorld();
   // möblerna och utomhussakerna (bara där de får plats)
@@ -57,28 +68,17 @@ function lotFromBld(def) {
     if (!OBJ[t]) continue; const x = ox + Math.round(u), y = oy + Math.round(v);
     if (canPlace(t, x, y, r & 3).ok) { addObj(t, x, y, r & 3, c, { ...(ex || {}) }); rebuildWorld(); n++; }
   }
+  if (at) { at.n += n; return at; }
   return { ox, oy, n };
 }
 
 // ---- tomten -> layout -------------------------------------------------------------------------------
-function bldFromLot() {
-  const L = G.lot; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (let y = 0; y <= LOT_H; y++) for (let x = 0; x <= W; x++) {
-    if (L.hw[y] && L.hw[y][x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    if (L.vw[y] && L.vw[y][x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
-  }
-  const keep = o => { const ex = {}; for (const k of TPL_KEEP) if (o[k] != null && o[k] !== '') ex[k] = o[k]; return Object.keys(ex).length ? ex : null; };
-  const row = (o, bx, by) => { const e = keep(o), a = [o.t, o.x - bx, o.y - by, o.r & 3, o.c || 0]; if (e) a.push(e); return a; };
-  const free = G.objs.filter(o => OBJ[o.t] && !OBJ[o.t].fixed && !o.baby && !o.hidden);
-  if (x0 > x1) return { w: 0, d: 0, walls: false, lotX: 0, lotY: 0, yard: free.map(o => row(o, 0, 0)) };
-  const w = x1 - x0, d = y1 - y0, def = { w, d, ext: EXTERIOR[L.ext % EXTERIOR.length], lotX: x0, lotY: y0, rooms: [], parts: [], doors: [], wins: [], objs: [], yard: [] };
-  // rutor inom rektangeln som går att nå utifrån utan att gå genom en vägg är inte huset (urtag, t.ex. i ett L-format hus)
-  const hwA = (x, y) => L.hw[y] && L.hw[y][x], vwA = (x, y) => L.vw[y] && L.vw[y][x], out = new Set(), q = [];
-  const add = (x, y) => { const k = x + ',' + y; if (x < x0 || y < y0 || x >= x1 || y >= y1 || out.has(k)) return; out.add(k); q.push([x, y]); };
-  for (let x = x0; x < x1; x++) { if (!hwA(x, y0)) add(x, y0); if (!hwA(x, y1)) add(x, y1 - 1); }
-  for (let y = y0; y < y1; y++) { if (!vwA(x0, y)) add(x0, y); if (!vwA(x1, y)) add(x1 - 1, y); }
-  while (q.length) { const [x, y] = q.pop(); if (!hwA(x, y)) add(x, y - 1); if (!hwA(x, y + 1)) add(x, y + 1); if (!vwA(x, y)) add(x - 1, y); if (!vwA(x + 1, y)) add(x + 1, y); }
-  if (out.size >= w * d) out.clear();      // väggarna sluter inte tätt: räkna hela rektangeln som hus
+const TPL_KEEP2 = () => typeof TPL_KEEP !== 'undefined' ? TPL_KEEP : [];
+function bldObjRow(o, bx, by) { const ex = {}; for (const k of TPL_KEEP2()) if (o[k] != null && o[k] !== '') ex[k] = o[k]; const a = [o.t, o.x - bx, o.y - by, o.r & 3, o.c || 0]; if (Object.keys(ex).length) a.push(ex); return a; }
+// en våning inom rektangeln x0..x1, y0..y1: urtag (rutor i out), dörrar, fönster, mellanväggar och rum
+function bldLevelDef(x0, y0, x1, y1, out) {
+  const L = G.lot, w = x1 - x0, d = y1 - y0, def = { rooms: [], parts: [], doors: [], wins: [] };
+  const hwA = (x, y) => L.hw[y] && L.hw[y][x], vwA = (x, y) => L.vw[y] && L.vw[y][x];
   const inH = (x, y) => x >= x0 && y >= y0 && x < x1 && y < y1 && !out.has(x + ',' + y);
   if (out.size) {
     const seen = new Set(); def.cuts = [];
@@ -110,8 +110,50 @@ function bldFromLot() {
     const wc = (L.hw[y] && L.hw[y][x]) || (L.vw[y] && L.vw[y][x]) || null;
     def.rooms.push({ u0: x - x0, v0: y - y0, u1: ex + 1 - x0, v1: ey + 1 - y0, floor: (FLOORS[f] || FLOORS[0]).c[0], paint: PAINTS[(wc ? wc[1] : 0) % PAINTS.length].c });
   }
+  return { def, inH };
+}
+function bldFromLot() {
+  const def = withLv(0, () => bldFromLot0());
+  if (!def.w || levelsN() < 2) return def;
+  const x0 = def.lotX, y0 = def.lotY, x1 = x0 + def.w, y1 = y0 + def.d;
+  def.up = [];
+  for (let l = 1; l < levelsN(); l++) {
+    const sub = withLv(l, () => {
+      const out = new Set(); let n = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (G.lot.floor[y][x] < 0) out.add(x + ',' + y); else n++; }
+      if (!n) return null;
+      const { def: sd } = bldLevelDef(x0, y0, x1, y1, out);
+      if (!sd.cuts) sd.cuts = [];
+      if (!sd.doors.length) delete sd.doors;
+      sd.objs = G.objs.filter(o => objLv(o) === l && OBJ[o.t] && !OBJ[o.t].lift && !OBJ[o.t].fixed && !o.baby && !o.hidden).map(o => bldObjRow(o, x0, y0));
+      return sd;
+    });
+    if (!sub) break; def.up.push(sub);
+  }
+  if (!def.up.length) delete def.up;
+  return def;
+}
+function bldFromLot0() {
+  const L = G.lot; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let y = 0; y <= LOT_H; y++) for (let x = 0; x <= W; x++) {
+    if (L.hw[y] && L.hw[y][x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (L.vw[y] && L.vw[y][x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+  }
+  const free = G.objs.filter(o => OBJ[o.t] && !OBJ[o.t].fixed && !o.baby && !o.hidden && objLv(o) === 0);
+  if (x0 > x1) return { w: 0, d: 0, walls: false, lotX: 0, lotY: 0, yard: free.map(o => bldObjRow(o, 0, 0)) };
+  const w = x1 - x0, d = y1 - y0;
+  // rutor inom rektangeln som går att nå utifrån utan att gå genom en vägg är inte huset (urtag, t.ex. i ett L-format hus)
+  const hwA = (x, y) => L.hw[y] && L.hw[y][x], vwA = (x, y) => L.vw[y] && L.vw[y][x], out = new Set(), q = [];
+  const add = (x, y) => { const k = x + ',' + y; if (x < x0 || y < y0 || x >= x1 || y >= y1 || out.has(k)) return; out.add(k); q.push([x, y]); };
+  for (let x = x0; x < x1; x++) { if (!hwA(x, y0)) add(x, y0); if (!hwA(x, y1)) add(x, y1 - 1); }
+  for (let y = y0; y < y1; y++) { if (!vwA(x0, y)) add(x0, y); if (!vwA(x1, y)) add(x1 - 1, y); }
+  while (q.length) { const [x, y] = q.pop(); if (!hwA(x, y)) add(x, y - 1); if (!hwA(x, y + 1)) add(x, y + 1); if (!vwA(x, y)) add(x - 1, y); if (!vwA(x + 1, y)) add(x + 1, y); }
+  if (out.size >= w * d) out.clear();      // väggarna sluter inte tätt: räkna hela rektangeln som hus
+  const { def: ld, inH } = bldLevelDef(x0, y0, x1, y1, out);
+  const def = { w, d, ext: EXTERIOR[L.ext % EXTERIOR.length], lotX: x0, lotY: y0, rooms: ld.rooms, parts: ld.parts, doors: ld.doors, wins: ld.wins, objs: [], yard: [] };
+  if (ld.cuts) def.cuts = ld.cuts;
   if (!def.rooms.length) delete def.rooms;
-  for (const o of free) { const inside = objTiles(o).every(([x, y]) => inH(x, y)); (inside ? def.objs : def.yard).push(row(o, x0, y0)); }
+  for (const o of free) { const inside = objTiles(o).every(([x, y]) => inH(x, y)); (inside ? def.objs : def.yard).push(bldObjRow(o, x0, y0)); }
   return def;
 }
 // layouten som kod att klistra in i BLD_LAYOUTS
@@ -126,7 +168,8 @@ function husAll() { try { const L = JSON.parse(localStorage.getItem(HUS_KEY) || 
 function husPrice(def) {
   let v = 0; for (const r of def.rooms || []) v += (r.u1 - r.u0) * (r.v1 - r.v0) * 30;
   v += ((def.w + def.d) * 2 + (def.parts || []).reduce((a, p) => a + p.a1 - p.a0, 0)) * 40;
-  const furn = [...(def.objs || []), ...(def.yard || [])].reduce((a, [t]) => a + (OBJ[t] ? OBJ[t].pr || 0 : 0), 0);
+  for (const u of def.up || []) { for (const r of u.rooms || []) v += (r.u1 - r.u0) * (r.v1 - r.v0) * 30; v += ((def.w + def.d) * 2 + (u.parts || []).reduce((a, p) => a + p.a1 - p.a0, 0)) * 40; }
+  const furn = [...(def.objs || []), ...(def.yard || []), ...(def.up || []).flatMap(u => u.objs || [])].reduce((a, [t]) => a + (OBJ[t] ? OBJ[t].pr || 0 : 0), 0);
   return Math.round((v * 1.6 + furn * .8) / 100) * 100 + 4000;
 }
 // husen som byggs med layouter (inbyggda + sparade)
@@ -149,6 +192,21 @@ const HEM_LAYOUTS = {
       ['sang1', 14, 0, 0], ['garderob', 15, 0, 0], ['leksaker', 13, 4, 0], ['dator', 15, 3, 3],
       ['sang2', 14, 6, 0], ['nattduksbord', 13, 6, 0], ['garderob', 15, 8, 0]],
     yard: [['blommor', 1, 9], ['blommor', 3, 9], ['blommor', 9, 9], ['blommor', 13, 9], ['buske', 15, 9]] } },
+  hojden: { n: 'Villa Höjden', e: '🛗', d: 'Villa i två våningar med hiss. Nere: kök, vardagsrum och toalett. Uppe: tre sovrum och badrum runt en hall. Kommer med möbler.', def: {
+    w: 14, d: 8, ext: '#cfe3f0', rooms: [{ u0: 0, v0: 0, u1: 14, v1: 8, floor: '#a8703f', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 5, v1: 5, floor: '#f6eddc', paint: '#fde8a0' }, { u0: 5, v0: 0, u1: 7, v1: 3, floor: '#c9efe1', paint: '#bfead6' }],
+    parts: [{ ax: 'y', c: 5, a0: 0, a1: 3 }, { ax: 'y', c: 7, a0: 0, a1: 3 }, { ax: 'x', c: 3, a0: 5, a1: 7, doors: [[5.05, 5.95]] }],
+    doors: [{ side: 's', at: 6.5, hw: .45 }], wins: [{ side: 's', at: 2 }, { side: 's', at: 4 }, { side: 's', at: 10 }, { side: 's', at: 12.5 }, { side: 'n', at: 11.5 }, { side: 'w', at: 2 }, { side: 'w', at: 6 }, { side: 'e', at: 2 }, { side: 'e', at: 6 }],
+    objs: [['hiss', 8, 0, 0], ['kyl', 0, 0, 0], ['spis', 1, 0, 0], ['bank', 2, 0, 0], ['diskho', 3, 0, 0], ['bank', 4, 0, 0],
+      ['matbord2', 1, 3, 0], ['stol', 1, 2, 0], ['stol', 2, 2, 0], ['stol', 1, 4, 2], ['stol', 2, 4, 2], ['toa', 5, 0, 0], ['handfat', 6, 0, 0],
+      ['tv', 10, 2, 0], ['soffbord', 10, 5, 0], ['soffa', 10, 6, 2], ['golvlampa', 12, 7, 0], ['fatolj', 12, 4, 3], ['bokhylla', 13, 0, 0], ['vaxt', 13, 7, 2], ['vaxt', 0, 7, 2]],
+    yard: [['blommor', 1, 8], ['blommor', 3, 8], ['blommor', 10, 8], ['buske', 13, 8]],
+    up: [{ rooms: [{ u0: 0, v0: 0, u1: 14, v1: 8, floor: '#e9c08a', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 5, v1: 4, floor: '#e9c08a', paint: '#bcd9f7' }, { u0: 0, v0: 4, u1: 5, v1: 8, floor: '#e9c08a', paint: '#d9f0c8' },
+      { u0: 9, v0: 0, u1: 14, v1: 3, floor: '#c9efe1', paint: '#bfead6' }, { u0: 9, v0: 3, u1: 14, v1: 8, floor: '#e9c08a', paint: '#ffd6e5' }],
+      parts: [{ ax: 'y', c: 5, a0: 0, a1: 8, doors: [[2.05, 2.95], [6.05, 6.95]] }, { ax: 'x', c: 4, a0: 0, a1: 5 }, { ax: 'y', c: 9, a0: 0, a1: 8, doors: [[1.05, 1.95], [5.05, 5.95]] }, { ax: 'x', c: 3, a0: 9, a1: 14 }],
+      wins: [{ side: 'n', at: 2 }, { side: 'n', at: 11.5 }, { side: 's', at: 2 }, { side: 's', at: 7 }, { side: 's', at: 11.5 }, { side: 'w', at: 2 }, { side: 'w', at: 6 }, { side: 'e', at: 1.5 }, { side: 'e', at: 5.5 }],
+      objs: [['sang2', 0, 0, 0], ['nattduksbord', 2, 0, 0], ['garderob', 4, 0, 0], ['sang1', 0, 4, 0], ['dator', 3, 4, 0], ['garderob', 4, 7, 2], ['vaxt', 0, 7, 2],
+        ['dusch', 11, 0, 0], ['handfat', 12, 0, 0], ['toa', 13, 0, 0], ['sang2', 12, 3, 0], ['nattduksbord', 11, 3, 0], ['garderob', 13, 7, 2], ['vaxt', 9, 7, 2],
+        ['bokhylla', 6, 0, 0], ['vaxt', 5, 7, 2]] }] } },
   vinkel: { n: 'Vinkelhuset', e: '📐', d: 'L-format hus med en skyddad uteplats i vinkeln. Sovrum, badrum, vardagsrum och ett kök med egen dörr ut till uteplatsen. Kommer med möbler.', def: {
     w: 14, d: 10, ext: '#bfe0ff', cuts: [[8, 0, 14, 5]],
     rooms: [{ u0: 0, v0: 0, u1: 14, v1: 10, floor: '#e9c08a', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 5, v1: 4, floor: '#a9c6f2', paint: '#d9c8f5' }, { u0: 5, v0: 0, u1: 8, v1: 4, floor: '#c9efe1', paint: '#bfead6' }, { u0: 8, v0: 5, u1: 14, v1: 10, floor: '#f6eddc', paint: '#fde8a0' }],

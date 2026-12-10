@@ -353,7 +353,7 @@ function bowlScore(s, o) { // poäng för att fylla matskålen
 // ---- utseende -------------------------------------------------------------------------------------
 function petPrims(list) {
   for (const p of G.pets || []) {
-    if (p.state !== 'here') continue;
+    if (p.state !== 'here' || (p.lv | 0) !== LV) continue;
     const S = PET_STAGES[p.stage].s * (p.size || 1) * (p.kind === 'katt' ? .95 : 1.12), z0 = p.z || 0, r = .2;
     const [sx, sy] = iso(p.x, p.y, z0);
     list.push({ x0: p.x - r, x1: p.x + r, y0: p.y - r, y1: p.y + r, z0, z1: z0 + 30 * S, pet: p, ref: { k: 'pet', id: p.id },
@@ -433,7 +433,7 @@ function drawPet(c, p, x, y, S, still) {
 function petOverlay(c) {
   const z = R.cam.z;
   for (const p of G.pets || []) {
-    if (p.state !== 'here') continue;
+    if (p.state !== 'here' || (p.lv | 0) !== LV) continue;
     const S = PET_STAGES[p.stage].s * (p.size || 1);
     const [sx, sy] = worldToScreen(p.x, p.y, (p.z || 0) + 34 * S);
     if (p.bub && performance.now() < p.bub.real) {

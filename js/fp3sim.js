@@ -300,7 +300,7 @@ function f3Sim(s, camX, camY) {
     // riktning (mjuk vridning)
     const d = s.dir || [0, 1], tgt = Math.atan2(d[0], d[1]);
     e.yaw = e.yaw == null ? tgt : angLerp(e.yaw, tgt, .25);
-    const z0 = s.pose === 'sit' || s.pose === 'lie' || s.pose === 'swing' ? seatZ : s.pose === 'bath' ? 6 : 0;
+    const z0 = (s.pose === 'sit' || s.pose === 'lie' || s.pose === 'swing' ? seatZ : s.pose === 'bath' ? 6 : 0) + (typeof simLv === 'function' ? simLv(s) * WALL_H : 0);
     const R0 = e.root; R0.scale.setScalar(St / TZ); R0.rotation.order = 'YXZ';
     if (s.pose === 'lie' && !e.baby) {
       // ligger på rygg med huvudet åt det håll simmen är vänd
@@ -327,7 +327,7 @@ function f3Sim(s, camX, camY) {
       e.head.rotation.z = walk ? Math.sin(t * sp) * .04 : Math.sin(t * 1.1) * .02;
       const tl = e.hair && e.hair.userData.tail; if (tl) { tl.rotation.x = walk ? -.15 - Math.abs(Math.sin(t * sp)) * .2 : Math.sin(t * 1.3) * .05; tl.rotation.z = walk ? Math.sin(t * sp) * .15 : 0; }
     }
-    e.blob.position.set(x, .006, y); e.blob.scale.set(.55 * St, 1, .55 * St);
+    e.blob.position.set(x, .006 + (typeof simLv === 'function' ? simLv(s) * WALL_H / TZ : 0), y); e.blob.scale.set(.55 * St, 1, .55 * St);
     e.root.visible = true; e.blob.visible = s.pose !== 'lie' && s.pose !== 'bath'; e.used = true;
   } catch (er) { console.warn('f3Sim', er); }
 }

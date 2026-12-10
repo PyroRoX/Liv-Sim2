@@ -53,7 +53,7 @@ function floorCol(x, y) {
 const wallAtFP = (k, x, y) => { const A = k === 'h' ? G.lot.hw : G.lot.vw; return (A[y] && A[y][x]) || 0; };
 function doorOpen(k, x, y) {
   const cx = k === 'h' ? x + .5 : x, cy = k === 'h' ? y : y + .5;
-  return G.sims.some(s => present(s) && Math.abs(s.x - cx) < 1.1 && Math.abs(s.y - cy) < 1.1);
+  return G.sims.some(s => present(s) && (typeof simLv !== 'function' || simLv(s) === LV) && Math.abs(s.x - cx) < 1.1 && Math.abs(s.y - cy) < 1.1);
 }
 
 // bild av en möbel ritad med spelets egna ritfunktioner (cachas per möbel)

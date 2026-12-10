@@ -532,11 +532,11 @@ function paintRug(c, o, w, d, col, lv) {
 }
 function drawRugs(c) {
   for (const o of G.objs) {
-    const D = OBJ[o.t]; if (!D || D.draw !== 'rug' || o.hidden) continue;
+    const D = OBJ[o.t]; if (!D || D.draw !== 'rug' || o.hidden || !onLv(o, LV)) continue;
     const col = D.cols[o.c % D.cols.length], [cx, cy] = objCenter(o), [w, d] = objDims(o);
     paintRug(c, o, w, d, col, LX(D).lv);
   }
-  for (const p of G.puddles) { const [sx, sy] = iso(p.x + .5, p.y + .5); c.beginPath(); c.ellipse(sx, sy, 16, 7, .1, 0, 7); c.fillStyle = 'rgba(240,220,90,.75)'; c.fill(); c.strokeStyle = 'rgba(180,160,40,.6)'; c.stroke(); }
+  for (const p of G.puddles) { if ((p.lv | 0) !== LV) continue; const [sx, sy] = iso(p.x + .5, p.y + .5); c.beginPath(); c.ellipse(sx, sy, 16, 7, .1, 0, 7); c.fillStyle = 'rgba(240,220,90,.75)'; c.fill(); c.strokeStyle = 'rgba(180,160,40,.6)'; c.stroke(); }
 }
 
 // ---- väggar ------------------------------------------------------------------------------
@@ -573,7 +573,7 @@ function wallPrims(list) {
       if (w[0] === 2) { // dörr
         seg(0, .18, 0, h); seg(.82, 1, 0, h);
         if (h > 62) seg(.18, .82, 62, h);
-        const open = G.sims.some(s => present(s) && Math.abs(s.x - (kind === 'h' ? x + .5 : x)) < 1 && Math.abs(s.y - (kind === 'h' ? y : y + .5)) < 1);
+        const open = G.sims.some(s => present(s) && simLv(s) === LV && Math.abs(s.x - (kind === 'h' ? x + .5 : x)) < 1 && Math.abs(s.y - (kind === 'h' ? y : y + .5)) < 1);
         const dc = '#c98d5a';
         if (h > 30) {
           if (!open) { const b = kind === 'h' ? { x0: x + .18, x1: x + .82, y0: y - .03, y1: y + .03 } : { x0: x - .03, x1: x + .03, y0: y + .18, y1: y + .82 }; list.push({ ...b, z0: 0, z1: 62, ref: { k: 'wall', kind, x, y }, draw: c => { drawBox(c, b.x0, b.y0, 0, b.x1, b.y1, 62, dc); const kp = kind === 'h' ? iso(x + .72, y + .03, 30) : iso(x + .03, y + .72, 30); c.fillStyle = '#f6d04d'; c.beginPath(); c.arc(kp[0], kp[1], 2.2, 0, 7); c.fill(); } }); }
@@ -598,7 +598,7 @@ function wallPrims(list) {
 // sitthöjd: möbler kan ha egen höjd (sz), annars 20 (vanlig stol)
 function sitZ(s) { const o = s.cur && s.cur.obj != null && typeof objById === 'function' ? objById(s.cur.obj) : null; return (o && OBJ[o.t] && OBJ[o.t].sz) || 20; }
 function simPrim(s, list) {
-  if (!present(s)) return;
+  if (!present(s) || s.ride || simLv(s) !== LV) return;
   const S = STAGES[s.stage].s;
   let z0 = 0;
   if (s.pose === 'sit') z0 = sitZ(s); else if (s.pose === 'lie') z0 = s.stage === 'bebis' ? 13 : 16; else if (s.pose === 'bath') z0 = 6; else if (s.pose === 'run') z0 = 7; else if (s.pose === 'tramp') z0 = 12;
@@ -611,6 +611,7 @@ function simPrim(s, list) {
 }
 function foodPrims(list) {
   for (const f of G.food) {
+    if ((f.lv | 0) !== LV) continue;
     const o = f.on && objById(f.on); let cx = f.x + .5, cy = f.y + .5;
     if (o) [cx, cy] = objCenter(o);
     list.push({ x0: cx - .2, x1: cx + .2, y0: cy - .2, y1: cy + .2, z0: f.z, z1: f.z + 8, ref: { k: 'food', id: f.id }, draw: c => {
@@ -718,14 +719,14 @@ function render(rdt) {
   drawRugs(c);
   // markeringsring under vald figur
   const sel = selSim();
-  if (sel && present(sel) && UI.mode === 'live') { const [sx, sy] = iso(sel.x, sel.y, sel.pose === 'sit' ? 0 : 0); const p = 1 + Math.sin(R.time * 4) * .06; c.beginPath(); c.ellipse(sx, sy, 17 * p, 8.5 * p, 0, 0, 7); c.fillStyle = moodColor(sel.mood) + '66'; c.fill(); c.strokeStyle = moodColor(sel.mood); c.lineWidth = 2.5; c.stroke(); }
+  if (sel && present(sel) && UI.mode === 'live' && !sel.ride && simLv(sel) === LV) { const [sx, sy] = iso(sel.x, sel.y, sel.pose === 'sit' ? 0 : 0); const p = 1 + Math.sin(R.time * 4) * .06; c.beginPath(); c.ellipse(sx, sy, 17 * p, 8.5 * p, 0, 0, 7); c.fillStyle = moodColor(sel.mood) + '66'; c.fill(); c.strokeStyle = moodColor(sel.mood); c.lineWidth = 2.5; c.stroke(); }
   if (R.overlayFloor) R.overlayFloor(c);
   // primitiver
   const list = [];
   neighborPrims(list);
   wallPrims(list);
   for (const o of G.objs) {
-    const D = OBJ[o.t]; if (!D || D.draw === 'rug' || o.hidden) continue;
+    const D = OBJ[o.t]; if (!D || D.draw === 'rug' || o.hidden || !objShown(o)) continue;
     const B = Builder(o); (DRAW[D.draw] || DRAW.counter)(B, o, D, D.cols[(o.c || 0) % D.cols.length]);
     if (R.ghostId === o.id) B.prims.forEach(p => { const d = p.draw; p.draw = cc => { cc.save(); cc.globalAlpha = .45; d(cc); cc.restore(); }; });
     list.push(...B.prims);
@@ -742,7 +743,7 @@ function render(rdt) {
   R.drawn = sorted;
   // gnistror kring lyxmöbler
   if (UI.mode !== 'build') for (const o of G.objs) {
-    if (lvOf(o.t) < 4 || o.hidden) continue;
+    if (lvOf(o.t) < 4 || o.hidden || !onLv(o, LV)) continue;
     const [cx, cy] = objCenter(o);
     for (let i = 0; i < 3; i++) {
       const ph = (R.time * .7 + hash(o.id, i)) % 1; if (ph > .5) continue;
@@ -783,7 +784,7 @@ function render(rdt) {
     c.restore();
     c.save(); c.globalCompositeOperation = 'lighter';
     for (const o of G.objs) {
-      const D = OBJ[o.t]; let lr = 0, lc = '255,205,140', zz = 60, k = .3; // k = styrka, mjukt så det inte bränner ut
+      const D = OBJ[o.t]; if (!onLv(o, LV)) continue; let lr = 0, lc = '255,205,140', zz = 60, k = .3; // k = styrka, mjukt så det inte bränner ut
       if (D.light && G.power) lr = 170; else if (D.draw === 'nightstand' && G.power) { lr = 65; zz = 36; k = .28; } else if ((D.draw === 'tv' || D.draw === 'desk') && o.on && G.power) { lr = 70; lc = '140,180,240'; zz = 40; k = .16; } else if (o.t === 'stove' && o.on) { lr = 40; lc = '255,120,60'; k = .35; }
       if (!lr) continue;
       const [cx, cy] = objCenter(o), [sx, sy] = worldToScreen(cx, cy, zz), rr = lr * z;
@@ -798,7 +799,7 @@ function render(rdt) {
   drawWeather(c, rdt);
   // bubblor och markör ovanpå
   c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
-  for (const s of G.sims) drawOverlay(c, s, sel);
+  for (const s of G.sims) if (!s.ride && simLv(s) === LV) drawOverlay(c, s, sel);
   if (typeof petOverlay === 'function') petOverlay(c);
   if (R.overlayTop) R.overlayTop(c);
 }

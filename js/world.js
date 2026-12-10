@@ -7,6 +7,56 @@ let ROOM = null;       // ROOM[y][x] = rum-id (0 = utomhus)
 let ROOMINFO = {};     // id -> {tiles, beauty}
 let worldDirty = true;
 
+// ---- våningar ------------------------------------------------------------------
+// G.lot.hw/vw/floor är bottenvåningen. Övre våningar ligger i G.lot.up[i] = { hw, vw, floor } (våning i + 1).
+// withLv(l, fn) byter tillfälligt så att G.lot.hw/vw/floor, OCC och ROOM gäller våning l medan fn körs.
+// Föremål har o.lv (saknas = 0) och figurer s.lv. Hissar (OBJ.lift) går genom alla våningar.
+const MAX_LV = 3;                 // bottenvåning + två till
+let LV = 0, LV0 = null;
+const LVC = [];                   // per våning: { OCC, ROOM, ROOMINFO }
+const levelsN = () => 1 + ((G && G.lot && G.lot.up) ? G.lot.up.length : 0);
+const objLv = o => (o && o.lv) | 0;
+const onLv = (o, l) => !!OBJ[o.t] && (OBJ[o.t].lift ? true : objLv(o) === l);
+function setLvRaw(l) {
+  const L = G.lot;
+  if (LV === 0) LV0 = { hw: L.hw, vw: L.vw, floor: L.floor };
+  const src = l === 0 ? LV0 : L.up[l - 1];
+  L.hw = src.hw; L.vw = src.vw; L.floor = src.floor; LV = l;
+  const c = LVC[l]; if (c) { OCC = c.OCC; ROOM = c.ROOM; ROOMINFO = c.ROOMINFO; }
+}
+function withLv(l, fn) {
+  l = l | 0;
+  if (!G || !G.lot || l === LV) return fn();
+  if (l < 0 || l >= levelsN()) l = 0;
+  if (l === LV) return fn();
+  const prev = LV, lot = G.lot; setLvRaw(l);
+  try { return fn(); } finally { if (G.lot === lot) setLvRaw(prev); else { LV = 0; LV0 = null; worldDirty = true; } }
+}
+// golv/väggar för en våning utan att byta (för att läsa)
+function lvLot(l) { return withLv(l, () => ({ hw: G.lot.hw, vw: G.lot.vw, floor: G.lot.floor })); }
+function addLevel() {
+  if (levelsN() >= MAX_LV) return false;
+  (G.lot.up = G.lot.up || []).push({ hw: grid(0), vw: grid(0), floor: grid(-1) });
+  worldDirty = true; return true;
+}
+// tar bort tomma övre våningar högst upp
+function trimLevels() {
+  const up = G.lot.up || []; let n = 0;
+  while (up.length) {
+    const l = up.length, L = up[l - 1];
+    const empty = L.floor.every(r => r.every(v => v < 0)) && L.hw.every(r => r.every(v => !v)) && L.vw.every(r => r.every(v => !v)) && !G.objs.some(o => objLv(o) === l && !OBJ[o.t].lift);
+    if (!empty) break; up.pop(); n++;
+  }
+  if (n) worldDirty = true; return n;
+}
+// går rutan att gå på på våning l?
+function walkOnLv(l, x, y) { const c = LVC[l]; return !!c && inWalk(x, y) && !c.OCC[y][x]; }
+// hissar och var man kliver in
+const lifts = () => G.objs.filter(o => OBJ[o.t] && OBJ[o.t].lift && !o.hidden);
+function liftDoor(o) { return slotAccess(o, OBJ[o.t].use[0])[0]; }
+// vilka våningar hissen stannar på (golv framför dörren)
+function liftStops(o) { const [x, y] = liftDoor(o), out = []; for (let l = 0; l < levelsN(); l++) if (walkOnLv(l, x, y)) out.push(l); return out; }
+
 const grid = (v) => Array.from({ length: H }, () => Array(W).fill(v));
 const inLot = (x, y) => x >= 0 && y >= 0 && x < W && y < LOT_H;
 const inWalk = (x, y) => x >= 0 && y >= 0 && x < W && y <= SIDEWALK;
@@ -52,15 +102,24 @@ function edgeWall(x, y, nx, ny) { // någon vägg alls (även dörr)
 }
 
 function rebuildWorld() {
-  OCC = grid(0);
-  for (const o of G.objs) {
-    const D = OBJ[o.t]; if (!D || D.walk) continue;
-    for (const [x, y] of objTiles(o)) if (y >= 0 && y < H && x >= 0 && x < W) OCC[y][x] = o.id;
+  const cur = LV, n = levelsN();
+  for (let l = 0; l < n; l++) {
+    setLvRaw(l);
+    OCC = grid(0);
+    // övre våningar: bara rutor med golv går att stå på
+    if (l > 0) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y >= LOT_H || G.lot.floor[y][x] < 0) OCC[y][x] = -1;
+    for (const o of G.objs) {
+      const D = OBJ[o.t]; if (!D || D.walk || !onLv(o, l)) continue;
+      for (const [x, y] of objTiles(o)) if (y >= 0 && y < H && x >= 0 && x < W) OCC[y][x] = o.id;
+    }
+    computeRooms(l);
+    LVC[l] = { OCC, ROOM, ROOMINFO };
   }
-  computeRooms();
+  LVC.length = n;
+  setLvRaw(cur < n ? cur : 0);
   worldDirty = false;
 }
-function computeRooms() {
+function computeRooms(lv = 0) {
   ROOM = grid(-1); ROOMINFO = {};
   let id = 0;
   const fill = (sx, sy, rid) => {
@@ -85,15 +144,15 @@ function computeRooms() {
   // skönhet per rum
   for (const k in ROOMINFO) ROOMINFO[k].beauty = 0;
   for (const o of G.objs) {
-    const D = OBJ[o.t]; if (!D) continue;
+    const D = OBJ[o.t]; if (!D || objLv(o) !== lv) continue;
     const [cx, cy] = objCenter(o), r = ROOM[Math.min(H - 1, Math.floor(cy))][Math.min(W - 1, Math.floor(cx))];
     if (r < 0 || !ROOMINFO[r]) continue;
     let b = D.b || 0;
     if (D.plant && o.water != null && o.water < 25) b = -2;
     ROOMINFO[r].beauty += b;
   }
-  for (const f of G.food || []) { if (f.spoiled) { const r = ROOM[f.y] && ROOM[f.y][f.x]; if (ROOMINFO[r]) ROOMINFO[r].beauty -= 3; } }
-  for (const p of G.puddles || []) { const r = ROOM[p.y] && ROOM[p.y][p.x]; if (ROOMINFO[r]) ROOMINFO[r].beauty -= 3; }
+  for (const f of G.food || []) { if (f.spoiled && (f.lv | 0) === lv) { const r = ROOM[f.y] && ROOM[f.y][f.x]; if (ROOMINFO[r]) ROOMINFO[r].beauty -= 3; } }
+  for (const p of G.puddles || []) { if ((p.lv | 0) !== lv) continue; const r = ROOM[p.y] && ROOM[p.y][p.x]; if (ROOMINFO[r]) ROOMINFO[r].beauty -= 3; }
   for (const k in ROOMINFO) {
     const R = ROOMINFO[k], n = R.tiles.length || 1;
     R.score = k === '0' ? R.beauty * 1.2 : R.beauty * 6 / Math.sqrt(n) + (n >= 6 ? 1 : -2);
@@ -160,12 +219,25 @@ function canPlace(t, x, y, r, ignoreId) {
   if (worldDirty) rebuildWorld();
   for (const [tx, ty] of tiles) {
     if (!inLot(tx, ty)) return { ok: false, why: 'Utanför tomten' };
+    if (LV > 0 && G.lot.floor[ty][tx] < 0 && !D.lift) return { ok: false, why: 'Inget golv här' };
+    if (OCC[ty][tx] === -1 && !D.lift) return { ok: false, why: 'Inget golv här' };
     if (!D.walk && OCC[ty][tx] && OCC[ty][tx] !== ignoreId) return { ok: false, why: 'Upptaget' };
-    if (D.walk) { const other = G.objs.find(o => o.id !== ignoreId && OBJ[o.t].walk && OBJ[o.t].wall === D.wall && OBJ[o.t].floor === D.floor && objTiles(o).some(([a, b]) => a === tx && b === ty)); if (other) return { ok: false, why: 'Upptaget' }; }
+    if (D.walk) { const other = G.objs.find(o => o.id !== ignoreId && objLv(o) === LV && OBJ[o.t].walk && OBJ[o.t].wall === D.wall && OBJ[o.t].floor === D.floor && objTiles(o).some(([a, b]) => a === tx && b === ty)); if (other) return { ok: false, why: 'Upptaget' }; }
   }
   // ingen vägg får gå igenom föremålet
   for (const [tx, ty] of tiles) for (const [ax, ay] of tiles) {
     if (Math.abs(ax - tx) + Math.abs(ay - ty) === 1 && edgeWall(tx, ty, ax, ay)) return { ok: false, why: 'En vägg är i vägen' };
+  }
+  if (D.lift) { // hisschaktet går genom alla våningar: rutan måste vara fri överallt
+    for (let l = 0; l < levelsN(); l++) {
+      const bad = withLv(l, () => {
+        if (worldDirty) rebuildWorld();
+        for (const [tx, ty] of tiles) { const v = OCC[ty][tx]; if (v > 0 && v !== ignoreId) return true; }
+        for (const [tx, ty] of tiles) for (const [ax, ay] of tiles) if (Math.abs(ax - tx) + Math.abs(ay - ty) === 1 && edgeWall(tx, ty, ax, ay)) return true;
+        return false;
+      });
+      if (bad) return { ok: false, why: l === LV ? 'Upptaget' : `Upptaget på våning ${l + 1}` };
+    }
   }
   if (D.wall) { // väggtavla: kräver vägg bakom
     const [bx, by] = tf(tmp, .5, -.3), [cx, cy] = tf(tmp, .5, .5);
@@ -175,6 +247,7 @@ function canPlace(t, x, y, r, ignoreId) {
 }
 function addObj(t, x, y, r = 0, c = 0, extra = {}) {
   const o = { id: ++G.nid, t, x, y, r: r & 3, c, ...extra };
+  if (LV && !OBJ[t].lift && o.lv == null) o.lv = LV;
   if (OBJ[t].plant) o.water = 100;
   G.objs.push(o); worldDirty = true; return o;
 }
@@ -184,18 +257,20 @@ function removeObj(o) {
   worldDirty = true;
 }
 // gå-till-rutor för en användningsplats
+// rutorna får .lv = föremålets våning, så att vägsökningen vet vart figuren ska
 function slotAccess(o, slot) {
-  const A = Array.isArray(slot.a[0]) ? slot.a : [slot.a];
-  return A.map(([u, v]) => { const [x, y] = tf(o, u, v); return [Math.floor(x), Math.floor(y)]; });
+  const A = Array.isArray(slot.a[0]) ? slot.a : [slot.a], lift = OBJ[o.t] && OBJ[o.t].lift;
+  return A.map(([u, v]) => { const [x, y] = tf(o, u, v), t = [Math.floor(x), Math.floor(y)]; if (!lift) t.lv = objLv(o); return t; });
 }
 function slotPos(o, slot) { return tf(o, slot.p[0], slot.p[1]); }
 function slotFace(o, slot) { return tfDir(o, slot.f[0], slot.f[1]); }
 // åtkomliga rutor runt ett föremål (för ytor som bord/bänkar)
 function aroundTiles(o) {
+  if (objLv(o) !== LV && !(OBJ[o.t] && OBJ[o.t].lift)) return withLv(objLv(o), () => aroundTiles(o));
   const tiles = objTiles(o), set = new Set(tiles.map(([x, y]) => y * W + x)), out = [];
   for (const [x, y] of tiles) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const nx = x + dx, ny = y + dy; if (set.has(ny * W + nx) || !inWalk(nx, ny) || edgeBlocked(x, y, nx, ny)) continue;
-    out.push([nx, ny]);
+    const t = [nx, ny]; if (!(OBJ[o.t] && OBJ[o.t].lift)) t.lv = objLv(o); out.push(t);
   }
   return out;
 }
@@ -256,7 +331,7 @@ function buildStarterHouse() {
 }
 function lotValue() {
   let v = 0; for (const o of G.objs) v += OBJ[o.t].pr || 0;
-  for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { if (G.lot.floor[y][x] >= 0) v += 30; if (G.lot.hw[y][x]) v += 40; if (G.lot.vw[y][x]) v += 40; }
+  for (let l = 0; l < levelsN(); l++) { const L = lvLot(l); for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { if (L.floor[y][x] >= 0) v += 30; if (L.hw[y][x]) v += 40; if (L.vw[y][x]) v += 40; } }
   return v;
 }
 
@@ -265,6 +340,7 @@ function reachMap() {
   if (worldDirty) rebuildWorld();
   const N = W * (SIDEWALK + 1), seen = new Uint8Array(N);
   const st = []; for (let x = 0; x < W; x++) st.push([x, SIDEWALK]); // trottoaren nås alltid
+  if (LV > 0) { st.length = 0; for (const o of lifts()) st.push(liftDoor(o)); } // uppe: från hissarna
   const q = [];
   for (const [x, y] of st) if (inWalk(x, y) && !OCC[y][x]) { seen[y * W + x] = 1; q.push([x, y]); }
   while (q.length) {
@@ -278,6 +354,7 @@ function reachMap() {
 }
 function objReach(map, o) {
   const D = OBJ[o.t]; if (!D || !D.use || !D.use.length) return true;
+  if (!D.lift && objLv(o) !== LV) return true;
   return D.use.some(sl => slotAccess(o, sl).some(([x, y]) => inWalk(x, y) && map[y * W + x]));
 }
 // sant om föremålet o (redan utställt) gör att något annat föremål inte längre går att nå
@@ -295,4 +372,11 @@ function doorBlocked() {
   if (typeof frontDoor !== 'function') return false;
   const m = reachMap(), [x, y] = frontDoor();
   return !(m[y * W + x] || (y > 0 && m[(y - 1) * W + x]));
+}
+// syns föremålet på våningen man tittar på? Uppifrån syns också träd och annat ute på marken bredvid huset.
+function objShown(o) {
+  if (onLv(o, LV)) return true;
+  if (!LV || objLv(o) || !LVC[0]) return false;
+  const [cx, cy] = objCenter(o), x = Math.floor(cx), y = Math.floor(cy);
+  return !(LVC[0].ROOM[y] && LVC[0].ROOM[y][x]) && !(G.lot.floor[y] && G.lot.floor[y][x] >= 0);
 }

@@ -225,7 +225,7 @@ const EXTRA_PH = {};
 const A = {
   use: (o, id, extra = {}) => ({ k: 'use', obj: o.id, it: id, n: IT[id].n, e: IT[id].e, ...extra }),
   social: (t, id) => { const D = SOCIAL.find(x => x.id === id); return { k: 'social', target: t.id, it: id, n: D.n + ' (' + t.name + ')', e: D.e }; },
-  go: (x, y) => ({ k: 'go', x, y, n: 'Gå hit', e: '👣' }),
+  go: (x, y) => ({ k: 'go', x, y, lv: LV, n: 'Gå hit', e: '👣' }),
   eat: () => ({ k: 'eat', n: 'Äta', e: '🍽️' }),
   serving: f => ({ k: 'serving', food: f.id, n: 'Ta en portion', e: '🍽️' }),
   work: () => ({ k: 'work', n: 'Åka till jobbet', e: '🚌', user: false }),
@@ -249,7 +249,8 @@ function putDownCarry(s) {
 function startAction(s, a) {
   if (s.carry && a.k !== 'eat' && !(a.k === 'serving')) putDownCarry(s);
   s.cur = a; a.pi = 0; a.t = 0;
-  try { a.ph = buildPhases(s, a); } catch (e) { console.warn(e); a.ph = null; }
+  const ob = a.obj != null ? objById(a.obj) : null, blv = ob && OBJ[ob.t] && !OBJ[ob.t].lift ? objLv(ob) : (s.lv | 0);
+  try { a.ph = withLv(blv, () => buildPhases(s, a)); } catch (e) { console.warn(e); a.ph = null; }
   if (!a.ph) { failAction(s, a.failMsg); return; }
   startPhase(s, a);
 }
@@ -273,11 +274,11 @@ function startPhase(s, a) {
   const p = a.ph[a.pi];
   if (p.k === 'walk') {
     const goals = typeof p.goals === 'function' ? p.goals() : p.goals;
-    const path = findPath(s.x, s.y, goals, p.opt);
+    const path = pathAnyLv(s, goals, p.lv ?? (p === a.ph[0] && a.k === 'go' ? a.lv : null), p.opt);
     if (!path) { failAction(s, '🚧'); return; }
-    s.path = path.slice(1).map(([x, y]) => [x + .5, y + .5]);
+    s.path = path.slice(1).map(q => q.lift != null ? q : [q[0] + .5, q[1] + .5]);
     s.pose = 'stand'; s.anim = 'walk';
-    p.dest = path[path.length - 1];
+    p.dest = path.filter(q => q.lift == null).pop();
   } else if (p.k === 'fn') {
     const r = p.fn(s, a);
     if (r === false) { failAction(s, a.failMsg); return; }
@@ -296,7 +297,7 @@ function tickAction(s, dt) {
   const a = s.cur; if (!a || !a.ph) return;
   const p = a.ph[a.pi]; if (!p) return;
   if (p.k === 'walk') {
-    if (!s.path || !s.path.length) { s.anim = null; nextPhase(s, a); return; }
+    if ((!s.path || !s.path.length) && !s.ride) { s.anim = null; nextPhase(s, a); return; }
     moveAlong(s, dt);
   } else if (p.k === 'do') {
     a.t += dt;
@@ -319,7 +320,9 @@ function needMult(s, k, v) {
 function moveAlong(s, dt) {
   const speed = (s.stage === 'barn' ? 2.1 : s.stage === 'aldre' ? 1.8 : 2.5) * (s.role === 'walker' ? .85 : 1);
   let left = speed * dt;
+  if (s.ride) return;
   while (left > 0 && s.path && s.path.length) {
+    if (s.path[0].lift != null) { startRide(s, s.path.shift()); return; }
     const [tx, ty] = s.path[0], dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
     if (d > 1e-4) s.dir = [dx, dy];
     if (d <= left) { s.x = tx; s.y = ty; s.path.shift(); left -= d; }
@@ -331,6 +334,7 @@ function moveAlong(s, dt) {
 // --- bygga faser för varje handling ---
 function chooseSlot(s, o, pred) {
   const D = OBJ[o.t]; if (!D.use) return null;
+  if (!D.lift && objLv(o) !== LV) return withLv(objLv(o), () => chooseSlot(s, o, pred));
   let best = null, bd = 1e9;
   const open = (x, y) => y >= 0 && y < H && x >= 0 && x < W && !OCC[y][x];
   D.use.forEach((sl, i) => {
@@ -367,7 +371,7 @@ function buildPhases(s, a) {
   if (a.k === 'serving') return servingPhases(s, a);
   if (a.k === 'work' || a.k === 'school') return commutePhases(s, a);
   if (a.k === 'leave') return [{ k: 'walk', goals: [[0, SIDEWALK], [W - 1, SIDEWALK]] }, { k: 'fn', fn: s2 => { despawn(s2); } }];
-  if (a.k === 'mop') { const p = a.p; return [{ k: 'walk', goals: [[p.x, p.y], ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [p.x + dx, p.y + dy])] }, { k: 'do', dur: 8, anim: 'use', e: '🧽', faceTo: [p.x + .5, p.y + .5], end: () => { G.puddles = G.puddles.filter(x => x !== p); worldDirty = true; } }]; }
+  if (a.k === 'mop') { const p = a.p; return [{ k: 'walk', lv: p.lv | 0, goals: [[p.x, p.y], ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [p.x + dx, p.y + dy])] }, { k: 'do', dur: 8, anim: 'use', e: '🧽', faceTo: [p.x + .5, p.y + .5], end: () => { G.puddles = G.puddles.filter(x => x !== p); worldDirty = true; } }]; }
   if (a.k === 'toss') {
     const f = G.food.find(x => x.id === a.food); if (!f) return null;
     return [{ k: 'walk', goals: foodAccess(f) }, { k: 'do', dur: 3, e: '🗑️', faceTo: [f.x + .5, f.y + .5], end: () => { G.food = G.food.filter(x => x !== f); worldDirty = true; } }];
@@ -410,7 +414,7 @@ function nearestObj(s, itId, pred) {
   for (const o of G.objs) {
     const D = OBJ[o.t]; if (!D.it || !D.it.includes(itId) || o.hidden) continue; if (pred && !pred(o)) continue;
     if (D.el && !G.power) continue;
-    const [cx, cy] = objCenter(o), d = Math.hypot(cx - s.x, cy - s.y);
+    const [cx, cy] = objCenter(o), d = Math.hypot(cx - s.x, cy - s.y) + Math.abs(objLv(o) - (s.lv | 0)) * 9;
     if (d < bd) { bd = d; best = o; }
   }
   return best;
@@ -418,7 +422,7 @@ function nearestObj(s, itId, pred) {
 function findSeat(s, near, maxD, faceTarget) {
   let best = null, bd = 1e9;
   for (const o of G.objs) {
-    const D = OBJ[o.t]; if (!D.seat || o.hidden) continue;
+    const D = OBJ[o.t]; if (!D.seat || o.hidden || objLv(o) !== (s.lv | 0)) continue;
     D.use.forEach((sl, i) => {
       if (!slotFree(o, i, s)) return;
       const p = slotPos(o, sl), d = Math.hypot(p[0] - near[0], p[1] - near[1]); if (d > maxD) return;
@@ -575,17 +579,18 @@ function specialPhases(s, a, o, I) {
 function foodAccess(f) {
   const o = f.on && objById(f.on);
   if (o) return aroundTiles(o);
-  return [[f.x, f.y], [f.x + 1, f.y], [f.x - 1, f.y], [f.x, f.y + 1], [f.x, f.y - 1]];
+  return [[f.x, f.y], [f.x + 1, f.y], [f.x - 1, f.y], [f.x, f.y + 1], [f.x, f.y - 1]].map(t => { t.lv = f.lv | 0; return t; });
 }
 function placeFood(near, data) {
   // hitta en fri yta (bänk/bord/spis) nära
   const [nx, ny] = Array.isArray(near) ? near : objCenter(near);
-  const surf = G.objs.filter(o => OBJ[o.t].surf && !G.food.some(f => f.on === o.id) && Math.hypot(objCenter(o)[0] - nx, objCenter(o)[1] - ny) < 7)
+  const surf = G.objs.filter(o => OBJ[o.t].surf && objLv(o) === LV && !G.food.some(f => f.on === o.id) && Math.hypot(objCenter(o)[0] - nx, objCenter(o)[1] - ny) < 7)
     .sort((a, b) => Math.hypot(objCenter(a)[0] - nx, objCenter(a)[1] - ny) - Math.hypot(objCenter(b)[0] - nx, objCenter(b)[1] - ny))
     .filter(o => o.t !== 'spis' || true)[0];
   let f;
   if (surf) { const [cx, cy] = objCenter(surf); f = { id: ++G.nid, x: Math.floor(cx - .01), y: Math.floor(cy - .01), on: surf.id, z: OBJ[surf.t].surf, t: G.t, ...data }; }
   else { const [tx, ty] = Array.isArray(near) ? [Math.floor(nx), Math.floor(ny)] : [Math.floor(nx), Math.floor(ny) + 1]; f = { id: ++G.nid, x: tx, y: ty, on: 0, z: 0, t: G.t, ...data }; }
+  if (surf ? objLv(surf) : LV) f.lv = surf ? objLv(surf) : LV;
   G.food.push(f); return f;
 }
 function servingPhases(s, a) {
@@ -602,7 +607,7 @@ function eatPhases(s, a) {
   // stol vid bord föredras
   let best = null, bd = 1e9;
   for (const o of G.objs) {
-    if (!OBJ[o.t].seat || o.hidden) continue;
+    if (!OBJ[o.t].seat || o.hidden || objLv(o) !== (s.lv | 0)) continue;
     OBJ[o.t].use.forEach((sl, i) => {
       if (!slotFree(o, i, s)) return;
       const p = slotPos(o, sl), f = slotFace(o, sl), ahead = [Math.floor(p[0] + f[0] * .8), Math.floor(p[1] + f[1] * .8)];
@@ -634,7 +639,7 @@ function socialPhases(s, a) {
   if (asleep(t) || asleep(s)) { a.failMsg = '💤'; if (a.user !== false && s.role === 'hh') toast(`${t.name} sover just nu – prata senare.`, '💤', s); return null; }
   const D = SOCIAL.find(x => x.id === a.it);
   return [
-    { k: 'walk', goals: () => { const tx = Math.floor(t.x), ty = Math.floor(t.y), g = []; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) g.push([tx + dx, ty + dy]); return g; } },
+    { k: 'walk', goals: () => { const tx = Math.floor(t.x), ty = Math.floor(t.y), g = []; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const q = [tx + dx, ty + dy]; q.lv = t.lv | 0; g.push(q); } return g; } },
     { k: 'do', dur: 8, anim: 'talk', faceTo: () => [t.x, t.y],
       start: (s2) => {
         if (!t.cur || ['walk', 'idle'].includes(t.anim) || (t.cur && t.cur.k === 'go')) { t.lockUntil = G.t + 8; t.path = null; t.anim = 'talk'; }
@@ -642,7 +647,7 @@ function socialPhases(s, a) {
       },
       tick: (s2, a2, dt) => {
         if (Math.random() < dt * .35) bubble(chance(.5) ? s2 : t, pick([D.e, '💬', '🗨️', pick(['☀️', '🐶', '🍕', '⚽', '🎵', '📺', '🚗', '🌧️'])]), 1.8, 'say');
-        if (Math.hypot(t.x - s2.x, t.y - s2.y) > 2.5 || !present(t)) { failAction(s2, '😕'); return; }
+        if (Math.hypot(t.x - s2.x, t.y - s2.y) > 2.5 || !present(t) || (t.lv | 0) !== (s2.lv | 0)) { failAction(s2, '😕'); return; }
         if (asleep(t)) { failAction(s2, '💤'); return; }
       },
       end: (s2) => doSocial(s2, t, D) }
@@ -865,7 +870,7 @@ function autoChoose(s) {
   const isGuest = s.role === 'guest';
   for (const o of G.objs) {
     const D = OBJ[o.t]; if (!D.it || o.hidden) continue;
-    const [cx, cy] = objCenter(o), dist = Math.hypot(cx - s.x, cy - s.y);
+    const [cx, cy] = objCenter(o), dist = Math.hypot(cx - s.x, cy - s.y) + Math.abs(objLv(o) - (s.lv | 0)) * 6;
     for (const id of D.it) {
       const I = IT[id]; if (!I.auto) continue;
       if (!itAllowed(s, id, o)) continue;
@@ -959,7 +964,7 @@ function urgent(s) {
 function simStep(dt) {
   G.t += dt;
   const m0 = Math.floor(G.t - dt), m1 = Math.floor(G.t);
-  for (const s of [...G.sims]) tickSim(s, dt);
+  for (const s of [...G.sims]) tickSimLv(s, dt);
   if (typeof tickPets === 'function') tickPets(dt);
   if (m1 !== m0) minuteTick();
 }
@@ -993,7 +998,7 @@ function tickSim(s, dt) {
   // nödsituationer
   if (s.needs.blasa <= 0 && s.cur?.it !== 'toa') {
     s.needs.blasa = 100; s.needs.hygien = 0; addMood(s, 'olycka'); clearQueue(s);
-    G.puddles.push({ x: clamp(Math.floor(s.x), 0, W - 1), y: clamp(Math.floor(s.y), 0, SIDEWALK) }); worldDirty = true;
+    G.puddles.push({ x: clamp(Math.floor(s.x), 0, W - 1), y: clamp(Math.floor(s.y), 0, SIDEWALK), lv: s.lv | 0 }); worldDirty = true;
     bubble(s, '😳', 4); toast(`Oj då! ${s.name} hann inte till toaletten.`, '💦', s); notify(`${s.name} hann inte till toaletten!`);
     if (s.role === 'guest') queue(s, A.leave());
   }

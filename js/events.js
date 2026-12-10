@@ -296,7 +296,7 @@ function evCount() { return G && G.ev ? G.ev.q.length : 0; }
 function leakPuddles() {
   const wet = G.objs.filter(o => ['toa', 'dusch', 'badkar', 'handfat'].some(k => o.t.startsWith(k)));
   const tiles = [];
-  for (const o of wet) for (const [x, y] of aroundTiles(o)) if (inWalk(x, y) && !OCC[y][x] && !G.puddles.some(p => p.x === x && p.y === y)) tiles.push([x, y]);
-  for (const [x, y] of tiles.sort(() => Math.random() - .5).slice(0, 2)) G.puddles.push({ x, y });
+  for (const o of wet) { const l = objLv(o), O = (LVC[l] || {}).OCC || OCC; for (const [x, y] of aroundTiles(o)) if (inWalk(x, y) && !O[y][x] && !G.puddles.some(p => p.x === x && p.y === y && (p.lv | 0) === l)) tiles.push([x, y, l]); }
+  for (const [x, y, l] of tiles.sort(() => Math.random() - .5).slice(0, 2)) G.puddles.push(l ? { x, y, lv: l } : { x, y });
   worldDirty = true;
 }

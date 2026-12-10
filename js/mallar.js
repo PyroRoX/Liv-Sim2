@@ -86,7 +86,7 @@ function tplAreaPrims(a, b) {
 }
 function tplAreaObjs(a, b) {
   const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]), x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]);
-  return G.objs.filter(o => !o.hidden && objTiles(o).every(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1));
+  return G.objs.filter(o => !o.hidden && onLv(o, LV) && !OBJ[o.t].lift && objTiles(o).every(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1));
 }
 
 // ---- ställa ut -----------------------------------------------------------------------------------------
