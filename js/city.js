@@ -546,68 +546,7 @@ function placePrims(list) {
     for (const [tx, ty] of [[x - 1, y + 2], [x - 1, y + 6], [x + w + 1.2, y + 1.5], [x + w + 1.2, y + 5.5], [x + 1, y + d + 5.5], [x + w - 1, y + d + 5.5]]) P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 80, c => tree(c, tx, ty, 1.1, (tx + ty) % 3 === 0 ? 1 : 0));
     P1(list, ref, x + 2, y + d + 2.9, x + 2.5, y + d + 3.4, 25, c => drawBox(c, x + 2, y + d + 2.9, 0, x + 2.5, y + d + 3.4, 20, '#3f7a4a', { top: '#2f5a3a' }));
   }
-  // Torget
-  {
-    const P = PLACES.torg, { x, y, w, d } = P, ref = { k: 'place', id: 'torg' };
-    const cols = ['#e2553f', '#3fa7d6', '#5fbf6f', '#f2a541', '#a05bd6', '#ff7eb6'], goods = [['#e2553f', '#5fbf6f', '#f2a541'], ['#f6d04d', '#fff'], ['#ff7eb6', '#e2553f', '#a05bd6'], ['#8a5a3b', '#d9a34a'], ['#5fbf6f', '#2f8f63'], ['#3fa7d6', '#f6d04d']];
-    for (let i = 0; i < 6; i++) {
-      const sx = x + .8 + (i % 3) * 4.6, sy = y + 1 + Math.floor(i / 3) * 6.5;
-      P1(list, ref, sx, sy, sx + 2.6, sy + 1.6, 50, c => {
-        const open = isOpen(P);
-        drawBox(c, sx, sy, 0, sx + 2.6, sy + 1.4, 16, '#b5734a', { top: '#c98d5a' });
-        if (open) for (let k = 0; k < 8; k++) { const [px, py] = iso(sx + .3 + (k % 4) * .65, sy + .4 + Math.floor(k / 4) * .55, 18); c.beginPath(); c.arc(px, py, 3.4, 0, 7); c.fillStyle = goods[i][k % goods[i].length]; c.fill(); c.strokeStyle = OUT; c.lineWidth = .8; c.stroke(); }
-        for (const px of [sx, sx + 2.5]) for (const py of [sy, sy + 1.3]) drawBox(c, px, py, 16, px + .08, py + .08, 36, '#8a5a3b');
-        for (let j = 0; j < 6; j++) poly(c, [iso(sx - .1 + j * .47, sy - .15, 42), iso(sx - .1 + (j + 1) * .47, sy - .15, 42), iso(sx - .1 + (j + 1) * .47, sy + 1.6, 34), iso(sx - .1 + j * .47, sy + 1.6, 34)], j % 2 ? '#fff' : cols[i]);
-        if (open) person(c, sx + 1.3, sy + .2, i + 11, R.time, { s: .9 });
-      });
-    }
-    // fontän med staty och klocktorn
-    const fx = x + 7.5, fy = y + 6.5;
-    P1(list, ref, fx - 1.5, fy - 1.5, fx + 1.5, fy + 1.5, 70, c => {
-      drawBox(c, fx - 1.5, fy - 1.5, 0, fx + 1.5, fy + 1.5, 9, '#cfc6d8', { top: '#7cc7ef' });
-      drawBox(c, fx - .4, fy - .4, 9, fx + .4, fy + .4, 24, '#b9b2a6'); const [sx, sy] = iso(fx, fy, 24);
-      c.fillStyle = '#7fa69a'; c.beginPath(); c.roundRect(sx - 5, sy - 22, 10, 22, 4); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke(); c.beginPath(); c.arc(sx, sy - 27, 5.5, 0, 7); c.fill(); c.stroke();
-      for (let i = 0; i < 4; i++) { const a = R.time * 2 + i * Math.PI / 2, [jx, jy] = iso(fx + Math.cos(a) * .9, fy + Math.sin(a) * .9, 12 + Math.abs(Math.sin(R.time * 4 + i)) * 6); c.beginPath(); c.arc(jx, jy, 2.4, 0, 7); c.fillStyle = '#d6f1fb'; c.fill(); }
-    });
-    const tx = x + w - 1.6, ty = y + 1.2;
-    P1(list, ref, tx - .7, ty - .7, tx + .7, ty + .7, 190, c => {
-      drawBox(c, tx - .7, ty - .7, 0, tx + .7, ty + .7, 140, '#c98d62'); for (const z of [40, 80]) windowY(c, tx - .25, tx + .25, ty + .7, z, z + 18, litWin(z));
-      const [cx, cy] = iso(tx, ty + .7, 118); c.beginPath(); c.arc(cx, cy, 12, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.5; c.stroke();
-      const hr = hourOf(), mn = Math.floor(G.t) % 60; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.sin(hr / 12 * Math.PI * 2) * 6, cy - Math.cos(hr / 12 * Math.PI * 2) * 6); c.moveTo(cx, cy); c.lineTo(cx + Math.sin(mn / 60 * Math.PI * 2) * 9.5, cy - Math.cos(mn / 60 * Math.PI * 2) * 9.5); c.stroke();
-      const [ax, ay] = iso(tx, ty, 140); c.beginPath(); c.moveTo(ax - 32, ay + 8); c.lineTo(ax, ay - 40); c.lineTo(ax + 32, ay + 8); c.lineTo(ax, ay + 22); c.closePath(); c.fillStyle = '#3f6f7a'; c.fill(); c.stroke();
-    });
-    for (const [bx, by, v] of [[x + 5, y + 3.6, 0], [x + 9, y + 9.4, 0], [x + 3.4, y + 5.6, 1], [x + 11.6, y + 5.6, 1]]) P1(list, ref, bx, by, bx + (v ? .4 : 1.3), by + (v ? 1.3 : .4), 20, c => bench(c, bx, by, v));
-    for (const [px, py] of [[x + .5, y + d - .5], [x + w - .5, y + d - .5], [x + .5, y + .5]]) { P1(list, ref, px - .3, py - .3, px + .3, py + .3, 70, c => lamp(c, px, py)); cityC.glow.push([px, py, 58, 110, '255,225,150', 'lamp']); }
-    P1(list, ref, x + 1, y + d - 2.4, x + 3, y + d - 1, 30, c => { for (let i = 0; i < 6; i++) { const bx = x + 1.1 + (i % 3) * .6, by = y + d - 2.3 + Math.floor(i / 3) * .6; drawBox(c, bx, by, 0, bx + .45, by + .45, 8, '#9a9aa6'); const [px, py] = iso(bx + .22, by + .22, 10); for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(px - 3 + k * 3, py - 3 - (k % 2) * 2, 3, 0, 7); c.fillStyle = ['#ff7eb6', '#f6d04d', '#e2553f', '#a05bd6', '#fff', '#f2a541'][(i + k) % 6]; c.fill(); } } });
-    P1(list, ref, x, y, x + .1, y + .1, 120, c => { sign(c, x + w / 2, y + d, 56, '🧺 TORGET', '#fff', '#b5734a', 14); closedSign(c, P); hereMark(c, 'torg', x + w / 2, y + d / 2, 90); });
-  }
-  // Stadsparken
-  {
-    const P = PLACES.park, { x, y, w, d } = P, ref = { k: 'place', id: 'park' };
-    const px = x + 3.5, py = y + 3;
-    P1(list, ref, px - 3, py - 2, px + 3, py + 2.5, 8, c => {
-      const [cx, cy] = iso(px, py, 0); c.beginPath(); c.ellipse(cx, cy, 120, 60, 0, 0, 7); c.fillStyle = '#c9b98a'; c.fill(); c.beginPath(); c.ellipse(cx, cy, 112, 55, 0, 0, 7); c.fillStyle = '#5ec8f0'; c.fill(); c.strokeStyle = '#3fa7d6'; c.lineWidth = 1.5; c.stroke();
-      c.strokeStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(cx + Math.sin(R.time * .7) * 20, cy + 6, 30, 7, 0, 0, Math.PI); c.stroke();
-      for (let i = 0; i < 3; i++) { const a = R.time * .25 + i * 2.1, [dx, dy] = iso(px + Math.cos(a) * 1.6, py + Math.sin(a) * 1.1, 0); c.fillStyle = i === 0 ? '#fff' : '#f6d04d'; c.beginPath(); c.ellipse(dx, dy - 3, 6, 4, 0, 0, 7); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); c.beginPath(); c.arc(dx + 4, dy - 8, 3, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2a541'; c.fillRect(dx + 6, dy - 8, 3, 1.6); }
-      for (const [rx, ry] of [[px - 2.3, py + 1.4], [px + 2.4, py - 1]]) { const [sx, sy] = iso(rx, ry, 0); c.strokeStyle = '#4f8f3f'; c.lineWidth = 2; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(sx + k * 2, sy); c.lineTo(sx + k * 3, sy - 14); c.stroke(); } }
-    });
-    const fx = x + 9, fy = y + 8;
-    P1(list, ref, fx - 1, fy - 1, fx + 1, fy + 1, 50, c => { drawBox(c, fx - 1, fy - 1, 0, fx + 1, fy + 1, 9, '#cfc6d8', { top: '#7cc7ef' }); drawBox(c, fx - .15, fy - .15, 9, fx + .15, fy + .15, 24, '#cfc6d8'); drawBox(c, fx - .5, fy - .5, 22, fx + .5, fy + .5, 25, '#cfc6d8', { top: '#9fd8f0' }); const [jx, jy] = iso(fx, fy, 30 + Math.sin(R.time * 5) * 2); c.beginPath(); c.arc(jx, jy, 4, 0, 7); c.fillStyle = '#d6f1fb'; c.fill(); });
-    // paviljong
-    const gx = x + 14, gy = y + 3.5;
-    P1(list, ref, gx - 1.5, gy - 1.5, gx + 1.5, gy + 1.5, 90, c => { drawBox(c, gx - 1.5, gy - 1.5, 0, gx + 1.5, gy + 1.5, 5, '#f4f1ea'); for (const [a, b] of [[-1.3, -1.3], [1.2, -1.3], [-1.3, 1.2], [1.2, 1.2]]) drawBox(c, gx + a, gy + b, 5, gx + a + .12, gy + b + .12, 50, '#fff'); const [ax, ay] = iso(gx, gy, 50); c.beginPath(); c.moveTo(ax - 58, ay + 6); c.lineTo(ax, ay - 34); c.lineTo(ax + 58, ay + 6); c.lineTo(ax, ay + 34); c.closePath(); c.fillStyle = '#3f7a4a'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke(); c.beginPath(); c.moveTo(ax - 58, ay + 6); c.lineTo(ax, ay + 34); c.lineTo(ax + 58, ay + 6); c.lineTo(ax + 58, ay + 10); c.lineTo(ax, ay + 38); c.lineTo(ax - 58, ay + 10); c.closePath(); c.fillStyle = '#2f5a3a'; c.fill(); c.stroke(); });
-    // lekplats: gungor, rutschkana och sandlåda
-    const lx = x + 1.5, ly = y + 14.5;
-    P1(list, ref, lx, ly, lx + 2.4, ly + .8, 45, c => YARD.swing(c, [lx, ly]));
-    P1(list, ref, lx + 3.4, ly - .5, lx + 4.4, ly + 2, 50, c => { drawBox(c, lx + 3.5, ly - .4, 0, lx + 4.3, ly + .4, 38, '#f6d04d'); poly(c, [iso(lx + 3.5, ly + .4, 38), iso(lx + 4.3, ly + .4, 38), iso(lx + 4.3, ly + 2, 2), iso(lx + 3.5, ly + 2, 2)], '#e2553f'); });
-    P1(list, ref, lx + 1, ly + 1.4, lx + 2.6, ly + 2.4, 10, c => { drawBox(c, lx + 1, ly + 1.4, 0, lx + 2.6, ly + 2.4, 5, '#c98d5a', { top: '#f2d78a' }); drawBox(c, lx + 1.6, ly + 1.7, 5, lx + 1.9, ly + 1.9, 9, '#e2553f'); });
-    if (true) P1(list, ref, x + 11, y + 9.6, x + 12.4, y + 10.4, 50, c => { if (!isOpen(P) || seasonOf()[0] === 'vinter') return; drawBox(c, x + 11, y + 9.6, 8, x + 12.4, y + 10.4, 24, '#fff'); const [wx, wy] = iso(x + 11.4, y + 10.4, 8); c.beginPath(); c.arc(wx, wy, 5, 0, 7); c.fillStyle = '#3b3b48'; c.fill(); umbrella(c, x + 11.7, y + 10, '#ff7eb6', 44); c.font = '11px sans-serif'; c.textAlign = 'center'; const [ix, iy] = iso(x + 11.7, y + 10.4, 18); c.fillText('🍦', ix, iy); });
-    for (const [bx, by, v] of [[x + 6.5, y + 5.5, 1], [x + 10.5, y + 6, 0], [x + 6.5, y + 9, 1], [x + 12, y + 5.6, 0], [x + 3, y + 8.5, 0], [x + 14, y + 9.2, 0]]) P1(list, ref, bx, by, bx + (v ? .4 : 1.3), by + (v ? 1.3 : .4), 20, c => bench(c, bx, by, v));
-    const tr = []; for (let i = 0; i < 60 && tr.length < 18; i++) { const tx = x + .8 + hash(i, 91) * (w - 1.6), ty = y + .8 + hash(91, i) * (d - 1.6); if (Math.abs(tx - (x + 9)) < 1.6 || Math.abs(ty - (y + 8)) < 1.6) continue; if (Math.hypot((tx - px) / 3.4, (ty - py) / 2.4) < 1.15) continue; if (Math.hypot(tx - gx, ty - gy) < 2.2 || (tx < x + 6 && ty > y + 13) || (tx > x + 10.5 && tx < x + 13 && ty > y + 9 && ty < y + 11) || (tx > x + 9.8 && tx < x + 17.6 && ty > y + 10.4 && ty < y + 15.6)) continue; if (tr.some(([a, b]) => Math.hypot(a - tx, b - ty) < 1.6)) continue; tr.push([tx, ty]); }
-    tr.forEach(([tx, ty], i) => P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 90, c => tree(c, tx, ty, .9 + hash(i, 5) * .5, i % 4 === 0 ? 1 : 0)));
-    for (const [qx, qy] of [[x + 7.6, y + 6.6], [x + 10.4, y + 9.4], [x + 7.6, y + 9.4], [x + 10.4, y + 6.6]]) { P1(list, ref, qx - .2, qy - .2, qx + .2, qy + .2, 70, c => lamp(c, qx, qy)); cityC.glow.push([qx, qy, 58, 110, '255,225,150', 'lamp']); }
-    P1(list, ref, x + 9, y + d, x + 9.1, y + d + .1, 60, c => { sign(c, x + 9, y + d - .2, 18, '🌳 STADSPARKEN', '#fff', '#3f7a4a', 13); closedSign(c, P); hereMark(c, 'park', x + 9, y + 8, 80); });
-  }
+  // Torget och Stadsparken är områden i byggsystemet (BLD_LAYOUTS i utomhus.js)
   // Skolan (dekor)
   {
     const { x, y, w, d } = SKOLHUS, ref = { k: 'place', id: 'skola' }, Hh = 128;
@@ -629,15 +568,7 @@ function placePrims(list) {
 }
 // gatuträd, lyktstolpar och skogsbrynet runt stan
 function streetPrims(list) {
-  const ref = { k: 'deco' }, inPlayer = (x, y) => x >= -1 && x <= W && y >= -1 && y <= 12;
-  for (const ry of RY) for (let x = CB.x0 + 3; x < CB.x1; x += 7) { if (isRoadX(x) || isWalkX(x) || isRoadX(x + 1)) continue; const y = ry + 4.85; if (inPlayer(x, y)) continue; P1(list, ref, x - .2, y - .2, x + .2, y + .2, 70, c => lamp(c, x, y)); cityC.glow.push([x, y, 58, 110, '255,225,150', 'lamp']); }
-  for (const rx of RX) for (let y = CB.y0 + 2; y < CB.y1; y += 6) { if (isRoadY(y) || isWalkY(y) || isRoadY(y + 1)) continue; for (const x of [rx - .55, rx + 4.55]) { if (inPlayer(x, y)) continue; P1(list, ref, x - .3, y - .3, x + .3, y + .3, 80, c => tree(c, x, y, .9)); } }
-  for (let y = GY0 + 1; y < GY1 - 1; y += 2) for (let x = GX0 + 1; x < GX1 - 1; x += 2) {
-    const inside = x >= CB.x0 - 1 && x <= CB.x1 + 1 && y >= CB.y0 - 1 && y <= CB.y1 + 1; if (inside || isRoadX(x) || isRoadY(y) || isRoadX(x + 1) || isRoadY(y + 1) || isRoadX(x - 1) || isRoadY(y - 1)) continue;
-    if (typeof inServiceLot === 'function' && inServiceLot(x, y)) continue;
-    if (hash(x * 5, y * 3) < .45) continue; const tx = x + hash(x, y), ty = y + hash(y, x);
-    P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 90, c => tree(c, tx, ty, 1 + hash(x, y * 2) * .4, hash(y, x * 2) > .45 ? 1 : 0));
-  }
+  // gatuträd, lyktor och skog är nu området 'natur' i byggsystemet (utomhus.js)
 }
 // trafik som rör sig genom stan
 const TRAFFIC = Array.from({ length: 14 }, (_, i) => ({ road: i % 7, sp: .9 + hash(i, 4) * .8, off: hash(4, i) * 200, dir: i % 2 ? 1 : -1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48', '#f6d02a'][(i * 3) % 8] }));
@@ -1135,13 +1066,6 @@ function emptyLots(list) {
     });
     for (let k = 0; k < 4; k++) { const tx = L.x0 + 1.5 + hash(i, k) * (L.x1 - L.x0 - 3), ty = L.y0 + 1.5 + hash(k, i) * (L.y1 - L.y0 - 3); P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 90, c => tree(c, tx, ty, .9 + hash(k, k + i) * .5, (k + i) % 3 === 0 ? 1 : 0)); }
   });
-  // torget: korvkiosk, glassvagn och träd i hörnen
-  const T = PLACES.torg, ref2 = { k: 'place', id: 'torg' };
-  P1(list, ref2, T.x + 11.5, T.y + 10.5, T.x + 13.8, T.y + 12, 70, c => {
-    drawBox(c, T.x + 11.5, T.y + 10.5, 0, T.x + 13.8, T.y + 12, 34, '#f4f1ea'); winY(c, T.x + 11.8, T.x + 13.5, T.y + 12, 14, 28, isOpen(T) ? '#ffd98a' : '#9a9aa6');
-    drawBox(c, T.x + 11.4, T.y + 10.4, 34, T.x + 13.9, T.y + 12.4, 38, '#e2553f'); sign(c, T.x + 12.65, T.y + 12, 52, '🌭 KORV', '#fff', '#e2553f', 9);
-  });
-  for (const [tx, ty] of [[T.x + .8, T.y + 12.6], [T.x + 6, T.y + 13], [T.x + 9.5, T.y + 13]]) P1(list, ref2, tx - .3, ty - .3, tx + .3, ty + .3, 90, c => { drawBox(c, tx - .45, ty - .45, 0, tx + .45, ty + .45, 10, '#b9b2a6'); tree(c, tx, ty, 1); });
   // ljussken från platserna
   const G2 = cityC.glow, K = PLACES.klubb, F = PLACES.kafe, Y = PLACES.gym, B = PLACES.bibliotek;
   G2.push([K.x + K.w / 2, K.y + K.d + .5, 40, 170, 'neon', 'klubb'], [F.x + F.w / 2, F.y + F.d + .5, 24, 110, '255,205,130', 'kafe'], [Y.x + Y.w / 2, Y.y + Y.d + .3, 30, 170, '255,240,190', 'gym'], [B.x + B.w / 2, B.y + B.d + 1.2, 40, 130, '255,220,150', 'bibliotek']);

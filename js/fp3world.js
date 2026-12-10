@@ -231,7 +231,23 @@ function f3WRoof(so, x, y, w, d, z, type, rc) {
   }
 }
 // en byggnad ur byggnadssystemet (byggnader.js): samma rum, väggar och möbler som i 2D
+// utomhus: markytor och föremål utan snabb ritning (träd och lyktor kommer redan som instanser)
+function f3WYard(B, grp) {
+  if (B.ground && B.ground.length) {
+    const so = f3WSolid();
+    B.ground.forEach(([u0, v0, u1, v1, kind], i) => { const z = .25 + i * .04, col = (BLD_GROUND[kind] || BLD_GROUND.grus)[0]; so.face([[B.x + u0, B.y + v1, z], [B.x + u1, B.y + v1, z], [B.x + u1, B.y + v0, z], [B.x + u0, B.y + v0, z]], [0, 0, 1], col); });
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.userData.own = 1; const mesh = so.mesh(m); if (mesh) grp.add(mesh);
+  }
+  const yard = new THREE.Group();
+  for (const o of B.oy || []) {
+    const D = OBJ[o.t]; if (!D || D.fast || typeof DRAW === 'undefined') continue;
+    const Bd = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { }
+    yard.add(Bd.group);
+  }
+  f3WMerge(yard, grp);
+}
 function f3WBuilding(B) {
+  if (B.walls === false) { const g = new THREE.Group(); f3WYard(B, g); return g; }
   const grp = new THREE.Group(), so = f3WSolid(), gl = f3WSolid(), H = B.H, top = H * B.floors, white = '#f4f1ea', T = .14;
   const roomAt = (u, v) => bldRoom(B, u, v);
   // golv och tak i varje rum på varje våning
@@ -325,6 +341,7 @@ function f3WBuilding(B) {
     Bd.group.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, zb / TZ, 0)); furn.add(Bd.group);
   }
   f3WMerge(furn, grp);
+  f3WYard(B, grp);
   grp.userData = { glass: mG, bulb: bm, lit: B.lit };
   return grp;
 }

@@ -201,7 +201,7 @@ const F3_ANIM = new Set(['fireplace', 'stove2', 'firepit', 'aquarium', 'lavalamp
 function f3Obj(o, hideId) {
   const D = OBJ[o.t]; if (!D) return;
   let e = F3.objs.get(o.id);
-  const key = [o.t, o.c, o.r, o.x, o.y, o.on ? 1 : 0, o.water != null && o.water < 25 ? 1 : 0].join('|');
+  const key = [o.t, o.c, o.r, o.x, o.y, o.on ? 1 : 0, o.water != null && o.water < 25 ? 1 : 0, o.txt || '', o.fg || ''].join('|');
   const anim = F3_ANIM.has(D.draw) || (D.el && o.on);
   if (!e || e.key !== key || (anim && R.time - e.t > (D.draw === 'grandclock' || D.draw === 'wallclock' ? 1 : .15))) {
     if (e) { F3.scene.remove(e.g); f3Dispose(e.g); if (e.blob) F3.scene.remove(e.blob); }

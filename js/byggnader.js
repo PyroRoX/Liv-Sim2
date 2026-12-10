@@ -284,11 +284,15 @@ Object.assign(IT, {
 // 2. Byggnaderna som data
 // ============================================================================================
 // def = { id, ref, x, y, w, d, H, ext, rooms:[{u0,v0,u1,v1,floor,paint}], parts:[{ax,c,a0,a1,doors}],
-//         doors:[{side,at,hw,glass}], win:{w,step,z0,z1}, objs:[[t,u,v,r]], objs2, floors, sign, roof, lit, seed }
+//         doors:[{side,at,hw,glass}], win:{w,step,z0,z1}, objs:[[t,u,v,r]], objs2, floors, sign, roof, lit, seed,
+//         yard:[[t,u,v,r,c,extra]], ground:[[u0,v0,u1,v1,kind]], walls }
+// yard = föremål utomhus (träd, bänkar, skyltar …) som alltid syns, även när huset är stängt.
+// ground = markytor (grus, sand, plattor, trall …). walls: false = ett område utan hus (park, torg, skog).
 // u/v är lokala rutor från byggnadens hörn (x, y). Framsidan (gatan) är +v (söder).
 const BLD_WIN = { w: .9, step: 1.6, z0: 26, z1: 60 };
 function bldMake(o) {
-  const d = Object.assign({ H: WALL_H, floors: 1, win: BLD_WIN, parts: [], doors: [], objs: [], objs2: [], seed: 1 }, o);
+  const d = Object.assign({ H: WALL_H, floors: 1, win: BLD_WIN, parts: [], doors: [], objs: [], objs2: [], yard: [], ground: [], seed: 1 }, o);
+  if (d.walls === false) { d.rooms = d.rooms || []; return d; }
   if (!d.rooms) d.rooms = [{ u0: 0, v0: 0, u1: d.w, v1: d.d, floor: d.floor || '#c99a6b', paint: d.paint || '#f4f1ea' }];
   for (const r of d.rooms) { r.floor = r.floor || d.floor || '#c99a6b'; r.paint = r.paint || d.paint || '#f4f1ea'; }
   return d;
@@ -297,6 +301,7 @@ const bldRoom = (B, u, v) => { for (let i = B.rooms.length - 1; i >= 0; i--) { c
 // alla väggar i världskoordinater: { ax, c, a0, a1, side, holes:[[b0,b1,z0,z1,kind]] }
 function bldWalls(B) {
   if (B._walls) return B._walls;
+  if (B.walls === false) return (B._walls = []);
   const { x, y, w, d } = B, out = [], win = B.win;
   const joints = side => B.parts.filter(p => side === 'n' ? p.ax === 'y' && p.a0 <= .01 : side === 's' ? p.ax === 'y' && p.a1 >= d - .01 : side === 'w' ? p.ax === 'x' && p.a0 <= .01 : p.ax === 'x' && p.a1 >= w - .01).map(p => p.c);
   const sides = { n: ['x', y, x, x + w, w], s: ['x', y + d, x, x + w, w], w: ['y', x, y, y + d, d], e: ['y', x + w, y, y + d, d] };
@@ -323,12 +328,24 @@ function bldWalls(B) {
 // möblerna som riktiga föremål ur katalogen (samma ritkod som hemma)
 function bldObjs(B, list2) {
   const out = []; let k = 0;
-  for (const [t, u, v, r = 0, cc] of (list2 || B.objs)) {
+  for (const [t, u, v, r = 0, cc, extra] of (list2 || B.objs)) {
     const D = OBJ[t]; if (!D) continue;
-    out.push({ id: -(5000 + (B.seed % 997) * 100 + (k++)) - (list2 ? 50 : 0), t, x: B.x + u, y: B.y + v, r, c: cc != null ? cc : (B.seed + k * 7) % D.cols.length, on: false });
+    out.push({ id: -(5000 + (B.seed % 997) * 100 + (k++)) - (list2 ? 50 : 0), t, x: B.x + u, y: B.y + v, r, c: cc != null ? cc : (B.seed + k * 7) % D.cols.length, on: false, ...extra });
   }
   return out;
 }
+// utomhusföremålen (egna id-nummer så att många träd inte krockar med möblerna)
+function bldYard(B) {
+  return (B.yard || []).map(([t, u, v, r = 0, cc, extra], k) => {
+    const D = OBJ[t]; if (!D) return null;
+    return { id: -(1e6 + (B.seed % 997) * 1e5 + k), t, x: B.x + u, y: B.y + v, r, c: cc != null ? cc : (B.seed + k * 7) % D.cols.length, on: false, ...extra };
+  }).filter(Boolean);
+}
+// markytorna: färg och mönster per sort
+const BLD_GROUND = {
+  grus: ['#d9cbb0', 'prick'], sand: ['#f2d78a', 'prick'], plattor: ['#cfc6b8', 'rutor'], asfalt: ['#7a7a86', null], parkering: ['#7a7a86', 'linjer'],
+  trall: ['#b5865a', 'brader'], matta: ['#7fbf6a', null], gras: ['#8fd26a', null]
+};
 
 // ---- planlösningar ---------------------------------------------------------------------------------------
 const PS = (P, extra) => ({ x: P.x, y: P.y, w: P.w, d: P.d, ...extra });
@@ -437,9 +454,9 @@ function bldAll() {
   if (BLD.list && BLD.key === cityC.key + '|' + BLD.shopSig) return BLD.list;
   const L = [];
   try { for (const h of households()) { L.push(bldHome(h)); L.push(bldGarage(h)); } } catch (e) { console.warn('bldHome', e); }
-  for (const k in BLD_LAYOUTS) { try { const B = BLD_LAYOUTS[k](); B.id = B.id || k; B.ref = { k: 'place', id: k === 'verkstad' ? 'taxi' : k }; L.push(B); } catch (e) { console.warn('bld', k, e); } }
+  for (const k in BLD_LAYOUTS) { try { const B = BLD_LAYOUTS[k](); B.id = B.id || k; B.ref = B.ref || { k: 'place', id: k === 'verkstad' ? 'taxi' : k }; L.push(B); } catch (e) { console.warn('bld', k, e); } }
   if (typeof SHOP_UNITS !== 'undefined') SHOP_UNITS.forEach((_, i) => { try { L.push(bldShop(i)); } catch (e) { } });
-  for (const B of L) { B.ref = B.ref || { k: 'place', id: B.id }; B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); }
+  for (const B of L) { B.ref = B.ref || { k: 'place', id: B.id }; B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); B.oy = bldYard(B); }
   BLD.key = cityC.key + '|' + BLD.shopSig; BLD.ver = (BLD.ver || 0) + 1;
   return (BLD.list = L);
 }
@@ -450,6 +467,15 @@ const BLD = { list: null, key: '', shopSig: '', ver: 0 };
 // ============================================================================================
 function bldPrims(B, list0) {
   const T = .06, ref = B.ref, H = B.H || WALL_H, list = { push: (...a) => { for (const p of a) { p.bld = 1; p.bo = ref.id; list0.push(p); } } }, always = { push: p => { p.bld = 1; list0.push(p); } };
+  // utomhus: syns alltid. Föremål med en snabb ritning (träd, lyktor) blir en enda bild – och riktiga träd/lyktor i 3D
+  for (const o of B.oy || []) {
+    const D = OBJ[o.t]; if (!D) continue;
+    const [w, d] = objDims(o), cx = o.x + w / 2, cy = o.y + d / 2;
+    if (D.glow && typeof cityC !== 'undefined' && cityC.glow) cityC.glow.push([cx, cy, ...D.glow]);
+    if (D.fast) { const r = Math.min(.3, w / 2, d / 2); list0.push({ x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r, z0: 0, z1: D.fz || 90, ref, draw: c => D.fast(c, o) }); continue; }
+    const Bd = Builder(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { continue; }
+    for (const p of Bd.prims) { p.ref = ref; always.push(p); }
+  }
   for (const wl of bldWalls(B)) {
     if (wl.fl) continue;                                   // bara bottenvåningen syns uppskuren
     const full = wl.side === 'n' || wl.side === 'w', h = full ? H : WALL_CUT;
@@ -489,7 +515,7 @@ function bldPrims(B, list0) {
     }
   }
   // möblerna
-  for (const o of B.o1) {
+  for (const o of B.walls === false ? [] : B.o1) {
     const D = OBJ[o.t]; if (!D || D.draw === 'rug') continue;
     const Bd = Builder(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { continue; }
     const outside = o.x >= B.x + B.w || o.y >= B.y + B.d || o.x + .5 < B.x || o.y + .5 < B.y;   // t.ex. basketkorgen på uppfarten syns alltid
@@ -500,9 +526,15 @@ function bldPrims(B, list0) {
     const dr = B.doors.find(q => q.side === 's'), sx = B.x + (dr ? dr.at + dr.hw + .35 : B.w / 2), sy = B.y + B.d + .35, [txt, fg, bg] = B.sign;
     always.push({ x0: sx - .06, x1: sx + .06, y0: sy - .06, y1: sy + .06, z0: 0, z1: 70, ref, draw: c => { drawBox(c, sx - .04, sy - .04, 0, sx + .04, sy + .04, 48, '#3b3b48'); sign(c, sx, sy, 62, txt, fg, bg, 11); if (B.ref.k === 'place' && PLACES[B.ref.id] && typeof closedSign === 'function' && B.id !== 'verkstad') { try { if (!isOpen(PLACES[B.ref.id])) sign(c, sx, sy, 42, 'Stängt', '#fff', '#8d8d99', 9); } catch (e) { } } } });
   }
+  // områden utan hus: nålen som visar att familjen är här
+  if (B.walls === false && B.ref.k === 'place' && typeof hereMark === 'function') {
+    const mx = B.x + B.w / 2, my = B.y + B.d / 2;
+    always.push({ x0: mx - .1, x1: mx + .1, y0: my - .1, y1: my + .1, z0: 0, z1: 120, ref, draw: c => hereMark(c, B.ref.id, mx, my, 90) });
+  }
 }
 // stängd byggnad: hel låda med fönster, dörrar och tak (som den syns utifrån när ingen i familjen är där)
 function bldClosed(B, list0) {
+  if (B.walls === false) return;
   const { x, y, w, d } = B, H = B.H || WALL_H, Ht = H * B.floors, S = B.house && B.house.S, seed = B.seed;
   const rt = B.roof ? B.roof[0] : 'flat', rc = B.roof ? B.roof[1] : shade(B.ext, -.2), hiRise = rt === 'flat' ? 10 : rt === 'steep' ? Math.min(70, d * 11) : Math.min(48, d * 7.5);
   const shut = S && (S.roofType === 'hip' || S.seed % 3 === 1) ? shade(S.roof, .05) : null, fbox = S && (S.flowers || S.roses) ? (S.roses ? ['#e2553f', '#c0392b'] : ['#f6d04d', '#ff7eb6', '#fff']) : null;
@@ -545,12 +577,28 @@ function bldOpenSet() {
   }
   return open;
 }
+// markytor (alltid synliga)
+function bldGround(c, B, vx0, vx1, vy0, vy1) {
+  for (const [u0, v0, u1, v1, kind] of B.ground) {
+    const X0 = B.x + u0, Y0 = B.y + v0, X1 = B.x + u1, Y1 = B.y + v1, [ax] = iso(X0, Y1), [bx] = iso(X1, Y0), [, ty] = iso(X0, Y0), [, by] = iso(X1, Y1);
+    if (bx < vx0 || ax > vx1 || by < vy0 || ty > vy1) continue;
+    const [col, pat] = BLD_GROUND[kind] || BLD_GROUND.grus;
+    poly(c, [iso(X0, Y0), iso(X1, Y0), iso(X1, Y1), iso(X0, Y1)], col, null);
+    c.strokeStyle = 'rgba(0,0,0,.09)'; c.fillStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 1; c.beginPath();
+    if (pat === 'rutor') { for (let x = Math.ceil(X0); x < X1; x++) { c.moveTo(...iso(x, Y0)); c.lineTo(...iso(x, Y1)); } for (let y = Math.ceil(Y0); y < Y1; y++) { c.moveTo(...iso(X0, y)); c.lineTo(...iso(X1, y)); } }
+    else if (pat === 'brader') { for (let y = Y0 + .25; y < Y1; y += .25) { c.moveTo(...iso(X0, y)); c.lineTo(...iso(X1, y)); } }
+    else if (pat === 'linjer') { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; for (let x = X0 + 1.2; x < X1; x += 1.2) { c.moveTo(...iso(x, Y0 + .2)); c.lineTo(...iso(x, Y0 + 2)); } }
+    else if (pat === 'prick') { for (let i = 0; i < (X1 - X0) * (Y1 - Y0) * 3; i++) { const [px, py] = iso(X0 + hash(i, 17) * (X1 - X0), Y0 + hash(17, i) * (Y1 - Y0)); c.rect(px, py, 1.6, 1.6); } c.fill(); }
+    c.stroke();
+  }
+}
 // golven ritas på marken innan allt annat (som golvet hemma)
 function bldFloors(c) {
   const z = R.cam.z, vx0 = R.cam.x - R.cw / 2 / z - 200, vx1 = R.cam.x + R.cw / 2 / z + 200, vy0 = R.cam.y - R.ch / 2 / z - 200, vy1 = R.cam.y + R.ch / 2 / z + 200;
   const open = bldOpenSet();
   for (const B of bldAll()) {
-    if (!open.has(B.ref.id)) continue;
+    if (B.ground.length) bldGround(c, B, vx0, vx1, vy0, vy1);
+    if (!open.has(B.ref.id) || B.walls === false) continue;
     const [ax] = iso(B.x, B.y + B.d), [bx] = iso(B.x + B.w, B.y), [, ty] = iso(B.x, B.y), [, by] = iso(B.x + B.w, B.y + B.d);
     if (bx < vx0 || ax > vx1 || by < vy0 || ty > vy1) continue;
     for (const r of B.rooms) {

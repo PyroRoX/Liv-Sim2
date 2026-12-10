@@ -53,7 +53,7 @@ Senast uppdaterad: 2026-12-10
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (194 totalt)
+## 5. Möbler (215 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
@@ -65,7 +65,9 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 | 🎨 Hobby | 24 | träningsredskap, trumset, karaoke, drejskiva, arkad, biljard, teleskop, odlingslåda m.m. (`hobbygear.js`) |
 | 🧸 Barn | 10 | |
 | 🪴 Dekor | 22 | |
-| 🌳 Utomhus | 19 | |
+| 🌳 Utomhus | 24 | bland annat gatlykta, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`) |
+| 🌲 Natur | 13 | lövträd, gran, björk, stor ek, buske, blomrabatt, häck, sten, stenblock, stubbe, damm, ormbunke och vass (`utomhus.js`) |
+| 🪧 Skyltar | 3 | skylt på stolpe, väggskylt och gatupratare. Tryck på skylten och välj "Skriv på skylten" för att ändra text och textfärg (`utomhus.js`) |
 | 🐾 Husdjur | 9 | (`pets.js`) |
 | 🏢 Företag | 39 | bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
 | 🔧 Garage | 4 | cykel, förrådshylla, frysbox och basketkorg (`byggnader.js`) |
@@ -87,6 +89,10 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Ombyggt: alla grannhus och deras garage, klubben, kaféet, gymmet, biblioteket, skolan (2 våningar), polisen, sjukhuset, taxistationen med verkstad och butikerna
 - **Garage:** varje grannhus har ett eget garage med garageport (i 2D och 3D), fönster, betonggolv, arbetsbänk, förrådshylla, däck och en cykel eller frysbox. Familjer som gillar basket har en basketkorg på uppfarten. Porten vetter alltid mot uppfarten och planlösningen speglas automatiskt.
 - Dörrtyper: vanlig dörr, glasdörr och garageport (`port: 1`)
+- **Utomhus i byggsystemet (`utomhus.js`):** en layout kan ha `yard` (föremål ute som alltid syns, till exempel träd, bänkar och skyltar), `ground` (markytor: grus, sand, plattor, trall, asfalt, parkering, gräsmatta) och `walls: false` (ett område utan hus).
+  - Stadsparken och Torget är nu områden i byggsystemet, byggda av vanliga föremål ur katalogen, och syns likadant i 2D och 3D
+  - Gatuträd, gatlyktor och skogen runt stan är området `natur`, med samma träd och lyktor som i Natur-menyn
+  - Träd och lyktor ritas snabbt som en enda bild ute i stan och blir riktiga 3D-träd och 3D-lyktor
 - Inte med än: den lilla scenen som öppnas vid besök på en plats (`venueDraw`)
 
 ## 7. Trafik och fordon
@@ -144,6 +150,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+
+- **2026-12-10** – Utomhus i byggsystemet: parken, torget, gatuträden och skogen är nu data. Nya möbelkategorier Natur (13) och Skyltar (3, med egen text), samt 10 nya utomhussaker.
 
 - **2026-12-10** – Grannhus och företag visar tak i 2D tills någon i familjen går dit, och då syns inredningen.
 - **2026-12-10** – Dörren: familjen går och släpper in gäster, inbjudna släpps in automatiskt, festgäster går in fritt och den som sover måste stiga upp för att öppna.
