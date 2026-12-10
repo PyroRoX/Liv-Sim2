@@ -43,7 +43,7 @@ function inneSlot(o, k) {
   const D = OBJ[o.t], [w, d] = objDims(o);
   if (D.use && D.use.length) {
     const sl = D.use[k % D.use.length], [x, y] = tf(o, ...(sl.p || sl.a)), f = sl.f ? tfDir(o, ...sl.f) : [0, 1];
-    return { x, y, dir: f, pose: sl.pose === 'sit' ? 'sit' : 'stand' };
+    return { x, y, dir: f, pose: sl.pose === 'sit' ? 'sit' : 'stand', z: D.sz || 20 };
   }
   const [x, y] = tf(o, D.w / 2, D.d + .45); return { x, y, dir: tfDir(o, 0, -1), pose: 'stand' };
 }
@@ -71,11 +71,25 @@ function inneDoor(B) {
   const dr = B.doors.find(q => q.side === 's');
   return dr ? { x: B.x + dr.at, y: B.y + B.d - .4, dir: [0, 1], pose: 'stand' } : { x: B.x + B.w / 2, y: B.y + B.d - .4, dir: [0, 1], pose: 'stand' };
 }
-// folket på platsen: en egen plats var, nära möbler som passar platsen
+// folket på platsen: en egen plats var, nära möbler som passar platsen. Var 30:e spelminut (olika för var och en)
+// byter de plats och går dit; den man umgås med står kvar.
+const INNE_NPC_MIN = 30;
 function innePlaceNpc(B, id, V) {
+  INNE.ph = INNE.ph || new Map();
+  const soc = V.target === id && V.act && V.act.startsWith('soc:'), old = INNE.ph.get(id);
+  const ph = soc && old != null ? old : Math.floor((G.t + hash(id, 9) * INNE_NPC_MIN) / INNE_NPC_MIN); INNE.ph.set(id, ph);
   const objs = inneObjs(B).filter(o => OBJ[o.t].use && !['toa', 'toa2', 'dusch', 'dusch2'].includes(o.t)), i = (V.ppl || []).indexOf(id);
-  if (objs.length && hash(id, 2) < .6) { const o = objs[(id * 3 + i) % objs.length]; return inneSlot(o, id + 1); }
-  return inneFree(B, innePoint(B, id * 31));
+  if (objs.length && hash(id + ph * 17, 2) < .6) { const o = objs[(Math.max(0, i) + ph * 3) % objs.length]; return inneSlot(o, id + 1 + ph); }
+  return inneFree(B, innePoint(B, id * 31 + ph * 7));
+}
+// flytta en figur längs sin väg; ger true om den fortfarande går
+function inneStep(P, step) {
+  while (P.path.length && step > 0) {
+    const [nx, ny] = P.path[0], dx = nx - P.x, dy = ny - P.y, dist = Math.hypot(dx, dy);
+    if (dist <= step) { P.x = nx; P.y = ny; step -= dist; P.path.shift(); if (dist > .001) P.dir = [dx / dist, dy / dist]; }
+    else { P.x += dx / dist * step; P.y += dy / dist * step; P.dir = [dx / dist, dy / dist]; step = 0; }
+  }
+  return P.path.length > 0;
 }
 // ---- vägsökning inne i byggnaden: rutnät med kvartsrutor, väggar (utom dörrar) och möbler är hinder ------------
 const INNE_C = .25;
@@ -137,7 +151,7 @@ const INNE_NPC_ANIM = { klubb: n => Math.sin(n.id + R.time * .2) > -.4 ? 'dance'
 function innePrims(list) {
   const seen = new Set(), dt = Math.min(.1, R.time - (INNE.t || R.time)); INNE.t = R.time;
   const speed = 1.6 * Math.max(1, Math.min(3, Math.sqrt(gameRate() || 1)));
-  const drawn = new Set();
+  const drawn = new Set(), nseen = new Set(); INNE.npc = INNE.npc || new Map();
   for (const s of hh()) {
     if (!inneHere(s)) continue;
     const V = s.trip, B = inneB(V.p); if (!B) continue;
@@ -146,32 +160,31 @@ function innePrims(list) {
     if (!P || P.p !== V.p) { const d = inneDoor(B); P = { p: V.p, x: d.x, y: d.y + .5 }; INNE.pos.set(s.id, P); }
     const T = inneTarget(s, B), tk = T.x.toFixed(2) + ',' + T.y.toFixed(2);
     if (P.tk !== tk) { P.tk = tk; P.path = innePath(B, P.x, P.y, T); }
-    let step = speed * dt;
-    while (P.path.length && step > 0) {
-      const [nx, ny] = P.path[0], dx = nx - P.x, dy = ny - P.y, dist = Math.hypot(dx, dy);
-      if (dist <= step) { P.x = nx; P.y = ny; step -= dist; P.path.shift(); if (dist > .001) P.dir = [dx / dist, dy / dist]; }
-      else { P.x += dx / dist * step; P.y += dy / dist * step; P.dir = [dx / dist, dy / dist]; step = 0; }
-    }
-    const walking = P.path.length > 0;
+    const walking = inneStep(P, speed * dt);
     if (INNE.follow === s.id) inneCam(P.x, P.y);
     const D = V.act ? (V.act.startsWith('soc:') ? CSOC[V.act.slice(4)] : CACTS[V.act]) : null;
     const anim = walking ? 'walk' : D ? (D.anim === 'walk' ? null : D.anim || 'talk') : null;
     const pose = walking ? 'stand' : T.pose, dir = walking ? P.dir : T.dir;
-    inneFig(list, s, P.x, P.y, pose, anim, dir, s.emo, true);
+    inneFig(list, s, P.x, P.y, pose, anim, dir, s.emo, true, T.z);
     // folket där familjen är
     if (drawn.has(V.p)) continue; drawn.add(V.p);
     const pk = placeKey(V.p);
     for (const id of V.ppl || []) {
       const n = npcById(id); if (!n) continue;
-      const q = innePlaceNpc(B, id, V), soc = V.target === id && V.act && V.act.startsWith('soc:');
-      const an = soc ? (V.act === 'soc:dansa_med' ? 'dance' : 'talk') : q.pose === 'sit' ? (D && D.all ? D.anim : 'talk') : (INNE_NPC_ANIM[pk] || (() => 'talk'))(n);
-      inneFig(list, n, q.x, q.y, q.pose, an, soc ? [P.x - q.x, P.y - q.y] : q.dir, 'glad', false);
+      const q = innePlaceNpc(B, id, V), soc = V.target === id && V.act && V.act.startsWith('soc:'), nk = V.p + '|' + id, qk = q.x.toFixed(2) + ',' + q.y.toFixed(2);
+      let N = INNE.npc.get(nk); nseen.add(nk);
+      if (!N) { N = { x: q.x, y: q.y, tk: qk, path: [], dir: q.dir }; INNE.npc.set(nk, N); }      // står redan på plats när man kommer
+      if (N.tk !== qk) { N.tk = qk; N.path = innePath(B, N.x, N.y, q); }
+      const nw = inneStep(N, speed * .7 * dt);
+      const an = nw ? 'walk' : soc ? (V.act === 'soc:dansa_med' ? 'dance' : 'talk') : q.pose === 'sit' ? (D && D.all ? D.anim : 'talk') : (INNE_NPC_ANIM[pk] || (() => 'talk'))(n);
+      inneFig(list, n, N.x, N.y, nw ? 'stand' : q.pose, an, nw ? N.dir : soc ? [P.x - q.x, P.y - q.y] : q.dir, 'glad', false, q.z);
     }
   }
   for (const id of INNE.pos.keys()) if (!seen.has(id)) INNE.pos.delete(id);
+  for (const k of INNE.npc.keys()) if (!nseen.has(k)) INNE.npc.delete(k);
 }
-function inneFig(list, s, x, y, pose, anim, dir, emo, fam) {
-  const S = STAGES[s.stage] ? STAGES[s.stage].s : 1, z0 = pose === 'sit' ? 20 : 0;
+function inneFig(list, s, x, y, pose, anim, dir, emo, fam, sz) {
+  const S = STAGES[s.stage] ? STAGES[s.stage].s : 1, z0 = pose === 'sit' ? sz || 20 : 0;
   const fake = { ...s, pose, anim, dir, carry: null, bub: null, crying: false, sleepUntil: 0, emo: emo || 'glad', gx: 0, gy: 0 };
   list.push({ x0: x - .15, x1: x + .15, y0: y - .15, y1: y + .15, z0, z1: z0 + 64 * S, ref: { k: 'deco' }, draw: c => {
     const [sx, sy] = iso(x, y, z0); drawSim(c, fake, sx, sy, S);

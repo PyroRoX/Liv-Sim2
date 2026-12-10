@@ -154,7 +154,7 @@ function worldParticles(c) {
   for (const s of G.sims) {
     if (typeof present === 'function' && !present(s)) continue;
     const it = s.cur && s.cur.it; if (!(s.anim === 'eat' || STEAMY.has(it))) continue;
-    const S = (STAGES[s.stage] || {}).s || 1, z0 = s.pose === 'sit' ? 20 : 0, [hx, hy] = iso(s.x + (s.gx || 0), s.y + (s.gy || 0), z0 + 40 * S);
+    const S = (STAGES[s.stage] || {}).s || 1, z0 = s.pose === 'sit' ? sitZ(s) : 0, [hx, hy] = iso(s.x + (s.gx || 0), s.y + (s.gy || 0), z0 + 40 * S);
     for (let i = 0; i < 3; i++) {
       const ph = (T * .6 + i / 3) % 1, x = hx + 7 * S + Math.sin(T * 2 + i * 2) * 3 * ph, y = hy - ph * 18;
       c.strokeStyle = `rgba(255,255,255,${(1 - ph) * .55})`; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y + 4); c.quadraticCurveTo(x + 3, y, x, y - 4); c.stroke();

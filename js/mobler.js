@@ -45,7 +45,7 @@ Object.assign(OBJ, {
   spegel: { n: 'Helkroppsspegel', cat: 'sovrum', pr: 260, w: 1, d: 1, b: 1, draw: 'mirror', cols: ['#c98d5a', '#f4f1ea', '#3b3b48'], use: [{ a: [.5, 1.5], p: [.5, 1.3], f: [0, -1], pose: 'stand' }], it: ['klader', 'spegla'], d2: 'Prova kläder och öva charm framför spegeln.' },
   koffert: { n: 'Koffert Resväska', cat: 'sovrum', pr: 240, w: 1, d: 1, b: 2, draw: 'trunk', cols: ['#8a5a3a', '#2f6f5f', '#7a1f3d'], surf: 15, d2: 'Gammal sjömanskista att förvara saker i.' },
   // kök
-  barstol: { n: 'Barstol Hög', cat: 'kok', pr: 150, w: 1, d: 1, b: 0, draw: 'barstool', cols: ['#e2553f', '#3b3b48', '#f6d04d', '#5fbf6f'], use: SEAT_IN(.5), it: ['sitta'], seat: 1, d2: 'Hög pall till köksön eller baren.' },
+  barstol: { n: 'Barstol Hög', cat: 'kok', pr: 150, w: 1, d: 1, b: 0, draw: 'barstool', cols: ['#e2553f', '#3b3b48', '#f6d04d', '#5fbf6f'], use: SEAT_IN(.5), it: ['sitta'], seat: 1, sz: 28, d2: 'Hög pall till köksön eller baren.' },
   mikro: { n: 'Mikrovågsugn Plingen', cat: 'kok', pr: 320, w: 1, d: 1, b: 0, draw: 'microwave', cols: ['#f4f1ea', '#3b3b48', '#e2553f'], el: 1, surf: 24, use: STAND_FRONT, it: ['mikra'], d2: 'Snabb mat när man har bråttom. Pling!' },
   koksoe: { n: 'Köksö Samling', cat: 'kok', lv: 2, pr: 900, w: 2, d: 1, b: 2, draw: 'island', cols: ['#f4f1ea', '#2f6f5f', '#3b3b48'], surf: 24, d2: 'Rymlig köksö med marmorskiva och hyllor.' },
   // badrum

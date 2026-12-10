@@ -595,11 +595,13 @@ function wallPrims(list) {
 }
 
 // ---- figurer ---------------------------------------------------------------------------
+// sitthöjd: möbler kan ha egen höjd (sz), annars 20 (vanlig stol)
+function sitZ(s) { const o = s.cur && s.cur.obj != null && typeof objById === 'function' ? objById(s.cur.obj) : null; return (o && OBJ[o.t] && OBJ[o.t].sz) || 20; }
 function simPrim(s, list) {
   if (!present(s)) return;
   const S = STAGES[s.stage].s;
   let z0 = 0;
-  if (s.pose === 'sit') z0 = 20; else if (s.pose === 'lie') z0 = s.stage === 'bebis' ? 13 : 16; else if (s.pose === 'bath') z0 = 6; else if (s.pose === 'run') z0 = 7; else if (s.pose === 'tramp') z0 = 12;
+  if (s.pose === 'sit') z0 = sitZ(s); else if (s.pose === 'lie') z0 = s.stage === 'bebis' ? 13 : 16; else if (s.pose === 'bath') z0 = 6; else if (s.pose === 'run') z0 = 7; else if (s.pose === 'tramp') z0 = 12;
   const r = .15, [sx, sy] = iso(s.x + (s.gx || 0), s.y + (s.gy || 0), z0);
   const hgt = s.pose === 'lie' ? 16 : 64 * S;
   list.push({ x0: s.x - r, x1: s.x + r, y0: s.y - r, y1: s.y + r, z0, z1: z0 + hgt, sim: s, ref: { k: 'sim', id: s.id },
@@ -810,7 +812,7 @@ function homeLit() {
 function drawOverlay(c, s, sel) {
   if (!present(s)) return;
   const S = STAGES[s.stage].s, head = s.pose === 'lie' ? 24 : s.pose === 'sit' ? 66 * S + 6 : 76 * S;
-  const zb = s.pose === 'sit' ? 20 : s.pose === 'lie' ? 16 : 0;
+  const zb = s.pose === 'sit' ? sitZ(s) : s.pose === 'lie' ? 16 : 0;
   const [sx, sy] = worldToScreen(s.x, s.y, zb + head);
   const z = R.cam.z;
   if (s === sel && UI.mode === 'live') {

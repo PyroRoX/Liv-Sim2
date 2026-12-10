@@ -85,10 +85,11 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Staden förändras med byggen, renoveringar, flyttbilar och nyhetstidningen **Lokalbladet**
 - Pilar över byggnaderna, och dubbeltryck på en plats för att gå dit
 - Familjen syns ute i stan
-- **Inne i byggnaderna (`inne.js`):** den som är på en plats syns i den öppna byggnaden. Hen går in genom dörren och går till rätt möbel för det hen gör, till exempel dansgolvet och baren på klubben, kafébordet, gungan i parken eller köksstolen hos grannen. Folket på platsen står och sitter runt omkring.
+- **Inne i byggnaderna (`inne.js`):** den som är på en plats syns i den öppna byggnaden. Hen går in genom dörren och går till rätt möbel för det hen gör, till exempel dansgolvet och baren på klubben, kafébordet, gungan i parken eller köksstolen hos grannen. Folket på platsen står och sitter runt omkring och byter plats då och då (ungefär var 30:e spelminut) – de går dit längs vägsökningen. Den man umgås med står kvar.
   - Platsens meny är en panel bredvid byggnaden (längst ner på mobilen), och kameran åker dit. 🎬 visar den gamla scenen i ett eget fönster.
   - **Tryck på möblerna** i byggnaden där familjen är: dansgolvet ger "Dansa", en barstol ger "Ta en drink", "Barmat" och "Sitta och vila", och så vidare. "🚶 Gå hit" fungerar på allt. Figuren går till just den möbeln.
   - **Vägsökning:** figurerna går runt möbler och väggar och använder dörrarna, i alla byggnader och i parken och på torget.
+  - **Sitthöjd per möbel:** höga möbler som barstolen har en egen sitthöjd, så figuren sitter uppe på sitsen (både hemma och i stan).
   - **Kameran följer** figuren tills man själv drar i kartan.
 - **Rykte i stan och stadens historia** (`spar.js`)
 
@@ -164,6 +165,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-10** – Småfixar inne i byggnaderna: figurer sitter på rätt höjd på barstolar, och folket på platserna går runt och byter plats.
 - **2026-12-10** – Inne i stadens byggnader: tryck på möblerna för att göra saker, vägsökning runt möbler och väggar och en kamera som följer med.
 
 - **2026-12-10** – Familjen syns och rör sig inne i byggnaderna i stan, och platsens meny är en panel bredvid. Familjens hus kan sparas som en layout och man kan flytta in i hus som är layouter. Nytt hus: Radhuset.
