@@ -626,7 +626,7 @@ function inredaTip(force) {
   t = document.createElement('div'); t.id = 'itip'; t.className = 'glass strong'; t.setAttribute('role', 'status');
   t.textContent = 'Välj en möbel i katalogen, eller tryck på en möbel i huset för att flytta eller sälja den.';
   document.body.appendChild(t);
-  const c = $('#catalog'); if (c && !c.hidden) t.style.bottom = (innerHeight - c.getBoundingClientRect().top + 8) + 'px';
+  const c = $('#catalog'); if (catSide()) t.style.bottom = '16px'; else if (c && !c.hidden) t.style.bottom = (innerHeight - c.getBoundingClientRect().top + 8) + 'px';
   const bye = () => { clearTimeout(t._tm); t.classList.add('out'); setTimeout(() => t.remove(), 200); };
   t.onclick = bye; t._tm = setTimeout(bye, 6000);
 }
@@ -671,6 +671,7 @@ function rb(id, ic, lab, cls = '', dis = false) { return `<button id="${id}" cla
 function placeTbar() { // verktygsraden ligger alltid precis ovanför katalogen
   const t = $('#tbar'), c = $('#catalog'); if (!t || t.hidden) return;
   t.style.top = ''; t.style.left = ''; t.style.transform = ''; t.style.maxWidth = ''; t.style.bottom = c && !c.hidden ? (innerHeight - c.getBoundingClientRect().top + 8) + 'px' : '';
+  if (catSide()) { const cl = c.getBoundingClientRect().left; t.style.bottom = 'calc(8px + var(--safe-b))'; t.style.left = (cl / 2) + 'px'; t.style.transform = 'translateX(-50%)'; t.style.maxWidth = (cl - 16) + 'px'; return; }
   // ryms den inte ovanför katalogen (liggande mobil)? lägg den precis under toppraden i stället
   const hud = $('#hud'), hb = hud ? hud.getBoundingClientRect().bottom : 0;
   if (t.getBoundingClientRect().top < hb + 4) { t.style.bottom = 'auto'; t.style.top = (hb + 4) + 'px'; t.style.left = '8px'; t.style.transform = 'none'; t.style.maxWidth = 'calc(55vw)'; }
@@ -701,8 +702,11 @@ function ghostAt(wx, wy) {
   return { t, x: Math.floor(wx - w / 2 + .5), y: Math.floor(wy - d / 2 + .5), r, c: UI.buy.move ? UI.buy.move.c : UI.buy.col };
 }
 // ---- smart placering ----
+// liggande mobil: katalogen står som en smal kolumn till höger i stället för längst ner
+function catSide() { const c = $('#catalog'); return !!c && !c.hidden && matchMedia('(orientation:landscape) and (max-height:520px)').matches; }
 function viewCenterWorld() {
   const r = R.cv.getBoundingClientRect(), cat = $('#catalog'), top = 110;
+  if (catSide()) return screenToWorld((cat.getBoundingClientRect().left - r.left) / 2, (top + R.ch) / 2);
   const bottom = cat && !cat.hidden ? cat.getBoundingClientRect().top - r.top - 150 : R.ch;
   return screenToWorld(R.cw / 2, Math.max(top + 40, (top + bottom) / 2));
 }
@@ -711,8 +715,10 @@ function ensureGhostVisible() {
   const [px, py] = iso(UI.buy.at[0], UI.buy.at[1], 20), z = R.cam.z;
   const sx = (px - R.cam.x) * z + R.cw / 2, sy = (py - R.cam.y) * z + R.ch / 2;
   const r = R.cv.getBoundingClientRect(), t = $('#tbar'), c = $('#catalog');
-  const bottom = ((t && !t.hidden) ? t.getBoundingClientRect().top : (c && !c.hidden) ? c.getBoundingClientRect().top : r.bottom) - r.top - 30, top = 130;
-  if (sx > 40 && sx < R.cw - 90 && sy > top && sy < bottom) return;
+  const side = catSide(), bottom = ((t && !t.hidden) ? t.getBoundingClientRect().top : (c && !c.hidden && !side) ? c.getBoundingClientRect().top : r.bottom) - r.top - 30, top = side ? 70 : 130;
+  const right = side ? c.getBoundingClientRect().left - r.left - 30 : R.cw - 90;
+  if (sx > 40 && sx < right && sy > top && sy < bottom) return;
+  if (side) { R.camT = { x: px - (right / 2 - R.cw / 2) / z, y: py - ((top + bottom) / 2 - R.ch / 2) / z }; return; }
   R.camT = { x: px, y: py - ((top + bottom) / 2 - R.ch / 2) / z };
 }
 function setRot(r) { if (UI.buy.move) UI.buy.move.r = r; else UI.buy.rot = r; }

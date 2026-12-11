@@ -621,3 +621,23 @@ html body #lvbar button:disabled{opacity:.3}
 html body #lvbar button:active:not(:disabled){background:var(--glass-bg-hi)}
 html body #lvbar b{font-size:10px;font-weight:800;line-height:1.1;text-align:center;max-width:38px;white-space:normal;padding:1px 0}
 body[data-mode=buy] #modes [data-m=phone],body[data-mode=build] #modes [data-m=phone]{display:none}
+/* Inreda steg 6: liggande mobil – katalogen som smal kolumn till höger */
+@media (orientation:landscape) and (max-height:520px){
+  :root{--catw:280px}
+  html body #catalog{left:auto;right:calc(var(--edge,8px) + env(safe-area-inset-right,0px));top:calc(var(--hudb,44px) + var(--edge,8px));bottom:calc(var(--edge,8px) + var(--safe-b));width:var(--catw);max-height:none;padding:16px 6px 6px;gap:6px;transition:width .18s ease}
+  html body #catalog[data-st=max]{--catw:min(436px,calc(100vw - 240px));width:var(--catw);max-height:none}
+  html body #catalog[data-st=min]{bottom:auto;padding:4px 6px}
+  html body #catalog .seg button{padding:0 6px;font-size:13px}
+  html body #catalog .citems{flex:1 1 auto;min-height:0;flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;align-content:flex-start;touch-action:pan-y}
+  html body #catalog[data-st=norm] .citems{touch-action:pan-y}
+  body[data-mode=buy] #undobar,body[data-mode=build] #undobar,body[data-mode=buy] #lvbar,body[data-mode=build] #lvbar{right:calc(280px + var(--edge,8px) * 2 + env(safe-area-inset-right,0px))}
+  body:has(#catalog[data-st=max])[data-mode] #undobar,body:has(#catalog[data-st=max])[data-mode] #lvbar{right:calc(min(436px,calc(100vw - 240px)) + var(--edge,8px) * 2 + env(safe-area-inset-right,0px))}
+  #itip{left:calc((100vw - 296px) / 2)}
+  html body #catalog .seg button{white-space:nowrap;padding:0 4px;font-size:13px}
+  html body #catalog .ctabs{flex:none}
+  html body #catalog .subm{flex:none}
+  #tbar.flt{flex-wrap:wrap;justify-content:center;row-gap:4px}
+  #tbar.flt .thead{flex:1 0 100%;justify-content:center}
+  #tbar.flt .thead b{max-width:40vw}
+}
+@media (orientation:landscape) and (max-height:520px) and (prefers-reduced-motion:reduce){html body #catalog{transition:none}}
