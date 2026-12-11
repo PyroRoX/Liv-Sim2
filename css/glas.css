@@ -1,0 +1,74 @@
+/* Liv_Sim 2 – glasgränssnitt (glassmorphism).
+   Laddas efter style.css och skriver över utseendet, inte spellogiken. All stil utgår från variablerna nedan
+   och klassen .glass, så att toppbar, paneler, knappar, notiser och menyer delar samma glas. */
+:root{
+  --glass-bg:rgba(255,255,255,.22);          /* paneler och knappar ute i världen */
+  --glass-bg-hi:rgba(255,255,255,.36);       /* aktiv knapp och hovring */
+  --glass-bg-strong:rgba(255,255,255,.66);   /* textrika ytor: menyer, kataloger, öppen panel */
+  --glass-fallback:rgba(255,255,255,.85);    /* när webbläsaren saknar backdrop-filter */
+  --glass-border:1px solid rgba(255,255,255,.4);
+  --glass-edge:rgba(43,43,58,.10);           /* tunn kant på ljusa ytor inne i menyer */
+  --glass-blur:blur(14px) saturate(140%);
+  --glass-shadow:0 4px 16px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.5);
+  --glass-glow:0 0 0 1px rgba(91,108,255,.55),0 0 12px rgba(91,108,255,.35),inset 0 1px 0 rgba(255,255,255,.6);
+  --glass-ink:#2b2b3a;
+  --glass-ink-shadow:0 1px 1px rgba(255,255,255,.55);
+  --radius:13px;--radius-lg:16px;--pill:999px;
+  --gap:6px;--edge:8px;--btn:38px;--icon:19px;
+  /* de gamla tjocka mörka kanterna och "3D-skuggan" blir mjuka överallt */
+  --line:rgba(43,43,58,.16);--sh:var(--glass-shadow);--ink:var(--glass-ink);--paper:rgba(255,255,255,.66);--card:rgba(255,255,255,.5)
+}
+.glass{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--radius);color:var(--glass-ink);text-shadow:var(--glass-ink-shadow)}
+.glass.strong{background:var(--glass-bg-strong)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--glass-bg:var(--glass-fallback);--glass-bg-hi:rgba(255,255,255,.92);--glass-bg-strong:rgba(255,255,255,.94)}
+}
+
+/* ---- knappar -------------------------------------------------------------------------------------- */
+button{color:var(--glass-ink);background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);border-radius:var(--radius);box-shadow:var(--glass-shadow);text-shadow:var(--glass-ink-shadow);min-height:var(--btn);transition:background-color .18s,box-shadow .18s,transform .12s,opacity .18s}
+@media (hover:hover){button:hover:not(:disabled){transform:none;background:var(--glass-bg-hi);box-shadow:var(--glass-shadow);filter:none}}
+button:active:not(:disabled){transform:scale(.96);box-shadow:0 2px 8px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.5)}
+button.on,button.sel{background:var(--glass-bg-hi);box-shadow:var(--glass-glow)}
+button.primary{background:rgba(91,108,255,.82);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.2);border-color:rgba(255,255,255,.35)}
+@media (hover:hover){button.primary:hover:not(:disabled){background:rgba(91,108,255,.92)}}
+button.ghost{background:rgba(255,255,255,.12);box-shadow:none}
+input,textarea,select{background:rgba(255,255,255,.55);border:1px solid var(--glass-edge);border-radius:var(--radius);color:var(--glass-ink)}
+.pill{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);color:var(--glass-ink);text-shadow:var(--glass-ink-shadow)}
+.chips button,.tchips button,#ptabs button,#pie button{box-shadow:0 2px 8px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.5);border-radius:var(--pill)}
+#ptabs button{border-radius:var(--radius)}#pie button{border-radius:var(--radius)}
+
+/* ---- ute i världen: toppen, porträtten, lägesknapparna ---------------------------------------------- */
+#hud{padding:calc(var(--edge) + var(--safe-t)) calc(var(--edge) + env(safe-area-inset-right,0px)) var(--edge) calc(var(--edge) + env(safe-area-inset-left,0px));gap:var(--gap)}
+.hl,.hr,#speed{gap:var(--gap)}
+#hname{color:var(--glass-ink);-webkit-text-stroke:0;text-shadow:var(--glass-ink-shadow);font-size:16px;background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--pill);padding:6px 14px}
+#money,#clock,#warn span{border:var(--glass-border);box-shadow:var(--glass-shadow)}
+#clock{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-radius:var(--pill);color:var(--glass-ink);text-shadow:var(--glass-ink-shadow)}
+#clock b{font-size:17px}
+#speed{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--pill);padding:3px;gap:2px}
+#speed button{background:transparent;border:1px solid transparent;box-shadow:none;border-radius:var(--pill);min-height:32px;-webkit-backdrop-filter:none;backdrop-filter:none}
+#speed button.on{background:var(--glass-bg-hi);box-shadow:var(--glass-glow)}
+.hr button{width:var(--btn);height:var(--btn);border-radius:var(--pill)}
+#ff{background:var(--glass-bg-hi);border:var(--glass-border)}
+.pbtn{background:rgba(255,255,255,.3);box-shadow:0 0 0 3px var(--mc),var(--glass-shadow);border:var(--glass-border)}
+.pbtn.sel{background:rgba(255,255,255,.6)}
+.pbtn i{background:rgba(43,43,58,.72);text-shadow:none}
+.pbtn.alert::after{border:1px solid #fff}
+#modes button{border-radius:var(--radius-lg)}
+#undobar button{background:var(--glass-bg)}
+
+/* ---- paneler och menyer ----------------------------------------------------------------------------- */
+#panel,#catalog,#tbar,#pie,.toast{background:var(--glass-bg-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);color:var(--glass-ink)}
+#panel,#catalog{border-radius:var(--radius-lg)}#tbar,#pie{border-radius:var(--radius)}
+.toast{border-radius:var(--radius);text-shadow:var(--glass-ink-shadow)}
+#modal{background:rgba(30,25,45,.28)}
+.mbox{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:var(--glass-border);box-shadow:0 10px 40px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.6);border-radius:18px;color:var(--glass-ink)}
+.mbox button{background:rgba(255,255,255,.5);border:1px solid var(--glass-edge);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 4px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.6)}
+.mbox button.on{background:rgba(255,255,255,.85);box-shadow:var(--glass-glow)}
+.mbox button.primary{background:rgba(91,108,255,.85);border-color:transparent}
+.mbox>.row.end:last-child{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--glass-edge)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .mbox{background:rgba(255,255,255,.95)}#panel,#catalog,#tbar,#pie,.toast{background:rgba(255,255,255,.94)}
+}
+@media (prefers-reduced-motion:reduce){
+  button,.glass{transition:none}
+}
