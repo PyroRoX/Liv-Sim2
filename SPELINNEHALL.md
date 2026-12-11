@@ -24,6 +24,7 @@ Senast uppdaterad: 2026-12-11
   - **Karaktärspanel:** en liten glasflik nere till vänster med porträtt, namn, humörikon och en tunn humörstapel, och det personen gör just nu som en liten chip ("+2" om fler saker står i kön). Tryck på fliken så glider hela panelen upp, tryck på namnet igen så fälls den ihop.
   - **Visa i gränssnittet** (menyn ☰): glasströmbrytare för att dölja tid och väder, pengar, hastighet, zoom, porträttraden, karaktärspanelen, handlingskön och tankebubblorna. Valen sparas i webbläsaren och delarna tonas in och ut.
   - **Fokusläge:** ögat 👁 i toppbaren (eller tangenten F) döljer allt utom ögat och telefonen. Tryck igen för att få tillbaka allt.
+  - **Anpassat efter skärm:** toppbaren tar högst två rader i stående läge och en rad annars. På pekskärmar i mobilstorlek zoomar man med två fingrar och zoomknapparna ger plats. Den utfällda panelen krockar inte med porträttraden eller telefonen, och väggknappen och telefonen har linjeikoner. Kontrollerat på 360×640, 390×844, 667×375, 844×390, 768×1024, 1024×768, 1280×720 och 1920×1080.
   - **Teknik:** all stil styrs av CSS-variabler (`--glass-bg`, `--glass-border`, `--glass-blur`, `--radius`, `--gap`) och klassen `.glass`. Textrika menyer får tätare glas för läsbarhet. Webbläsare utan oskärpa får en nästan ogenomskinlig reserv.
 
 ## 2. Familj och figurer
@@ -325,6 +326,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – Glasgränssnitt steg 5: finputs för liggande och stående. Toppbaren ryms på alla skärmar, panelen och porträttraden krockar inte, verktygsraden i Inreda hamnar rätt, och väggar och telefon har linjeikoner.
 - **2026-12-11** – Glasgränssnitt steg 4: menyavsnittet "Visa i gränssnittet" där varje del kan döljas, och ett fokusläge (ögat eller F) som döljer allt utom ögat och telefonen. Valen sparas.
 - **2026-12-11** – Glasgränssnitt steg 3: karaktärspanelen är ihopfälld en liten glasflik med porträtt, namn, humör och aktuell handling, och glider upp till hela panelen vid tryck.
 - **2026-12-11** – Glasgränssnitt steg 2: ny toppbar i en glasrad med porträtt, namn, pengar, kompakt tid, hastighet, Hem/Inreda, väggar, zoom och meny. Telefonen är nu en egen rund knapp nere till höger.

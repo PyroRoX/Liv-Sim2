@@ -10,7 +10,22 @@
     try { glasTop(); } catch (e) { console.warn(e); }
   };
 
+  // väggknappen: linjeikon per vägghöjd (main.js skriver en emoji vid klick, den ersätts direkt här)
+  const WALL_IC = {
+    kap: '<path d="M4 20v-7h16v7z"/><path d="M4 13V7l4-3h8l4 3v6" stroke-dasharray="2 2.6"/>',
+    upp: '<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M4 15h16M10 5v5M15 10v5M10 15v5"/>',
+    ned: '<path d="M3 20h18"/><rect x="4" y="15" width="16" height="5" rx="1.2"/><path d="M4 11h16" stroke-dasharray="2 2.6" opacity=".55"/>',
+    tak: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M15.5 6.2V4h2.2v3.9"/><path d="M10 20v-5h4v5"/>'
+  };
+  const WALL_N = { kap: 'genomskurna', upp: 'uppe', ned: 'nere', tak: 'tak på' };
+  function glasWalls() {
+    const b = $('#walls'), m = (typeof R !== 'undefined' && R.wallMode) || 'kap'; if (!b) return;
+    if (b.dataset.w === m && b.querySelector('svg')) return;
+    b.dataset.w = m; b.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${WALL_IC[m] || WALL_IC.kap}</svg>`;
+    b.title = 'Väggar: ' + (WALL_N[m] || m) + ' (tryck för att byta)';
+  }
   function glasTop() {
+    glasWalls();
     const s = typeof selSim === 'function' ? selSim() : null;
     // porträtt + förnamn; familjenamnet står litet och i verktygstipset
     const nk = s ? s.id + '|' + s.stage + '|' + JSON.stringify(s.look) + '|' + s.name + '|' + G.name : G.name;
@@ -138,4 +153,7 @@
   addEventListener('DOMContentLoaded', () => setTimeout(applyV, 0));
   const _sm = setMode;
   setMode = function () { _sm.apply(this, arguments); try { applyV(); } catch (e) { } };
+  // katalogen glider upp (0,32 s); verktygsraden mättes mitt i rörelsen och hamnade för lågt – mät igen efteråt
+  const cat = document.getElementById('catalog');
+  if (cat) cat.addEventListener('animationend', () => { if (typeof placeTbar === 'function') placeTbar(); });
 })();

@@ -120,7 +120,7 @@ input,textarea,select{background:rgba(255,255,255,.55);border:1px solid var(--gl
 #lvbar b{color:var(--glass-ink)}
 
 /* stående: två rader – karaktär, pengar, tid / fart, lägen, zoom, meny */
-@media (max-width:760px){
+@media (max-width:760px) and (orientation:portrait){
   #hud{height:auto;flex-wrap:wrap;row-gap:4px;padding:3px 4px}
   #hud .hc{display:contents}
   #hud .hl{order:1;flex:1 1 auto}
@@ -183,7 +183,7 @@ input,textarea,select{background:rgba(255,255,255,.55);border:1px solid var(--gl
 /* utfälld: glider upp */
 #panel.open{animation:glasup .18s ease-out}
 @keyframes glasup{from{opacity:.4;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media (max-width:760px){
+@media (max-width:760px) and (orientation:portrait){
   #panel.open{left:var(--edge);right:var(--edge);width:auto}
   #modes{bottom:calc(var(--edge) + var(--safe-b))}
   body.pnl-open #modes{bottom:calc(var(--ph,0px) + 2*var(--edge) + var(--safe-b))}
@@ -210,3 +210,36 @@ button.gsw.on{background:rgba(91,108,255,.75);box-shadow:var(--glass-glow)}
 button.gsw.on::before{transform:translateX(20px)}
 button.gsw::after{content:'';position:absolute;inset:-8px -4px}
 @media (prefers-reduced-motion:reduce){button.gsw::before,#hud,.g-fade{transition:none}}
+
+/* ---- finputs (steg 5) ------------------------------------------------------------------------------------ */
+#modes .ic{width:26px;height:26px;stroke-width:1.8}
+#walls .ic{width:20px;height:20px}
+/* toppbaren får aldrig tvinga fram en extra rad: karaktärsdelen krymper i stället (namnet kortas) */
+#hud .hl{flex:1 1 0;min-width:0}
+#hname{flex:0 1 auto;min-width:0}
+#money,#hport,#warn{flex:none}
+#hud .hc,#hud .hr{flex:none}
+/* pekskärm i mobilstorlek: zooma med två fingrar, så zoomknapparna får ge plats */
+@media (pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:520px){#zseg{display:none}}
+@media (max-width:380px) and (orientation:portrait){#hname{display:none}}
+/* smal liggande telefon: en rad, lite tätare */
+@media (max-height:520px) and (orientation:landscape) and (max-width:760px){
+  #hname{display:none}
+  #hud{gap:4px}#hud .hl,#hud .hc,#hud .hr{gap:4px}
+  #speed button{width:28px}.hseg button{width:30px}#hud .hr>button{width:32px}
+  #clock{padding:0 8px}#money{padding:0 8px}
+}
+/* utfälld panel och porträttraden får inte krocka */
+@media (max-width:760px) and (orientation:portrait){
+  body.pnl-open #simbar{max-height:calc(100vh - var(--ph,0px) - 102px - 3*var(--edge) - var(--safe-t) - var(--safe-b))}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #panel.open{left:calc(var(--edge) + 60px + env(safe-area-inset-left,0px));max-width:calc(100vw - 2*var(--edge) - 60px - 52px - 2*var(--gap))}
+}
+/* smal telefon: fliken behöver ingen pil (hela fliken fäller ut) och chippet kortas */
+@media (max-width:420px){
+  #panel:not(.open) #ptoggle{display:none}
+  #panel:not(.open) .pinfo{min-width:64px}
+  #panel:not(.open) #queue .qi{max-width:120px}#panel:not(.open) #queue .qi small{max-width:78px}
+}
+@media (max-height:520px) and (orientation:landscape){#tbar>.sub{display:none}#tbar{flex-direction:row;flex-wrap:nowrap;align-items:center}#tbar>*{flex:none;width:auto}}
