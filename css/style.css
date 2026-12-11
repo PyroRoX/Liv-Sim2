@@ -609,3 +609,15 @@ body.fp #tilt{display:none}
 #tbar .rb.on i{background:rgba(91,108,255,.18);border-color:rgba(91,108,255,.7);box-shadow:var(--glass-glow)}
 #tbar .rb.on{background:transparent;box-shadow:none}
 #tbar.flt .tstat{white-space:nowrap}
+/* Inreda steg 5: ångra/gör om och våningsväljaren */
+html body #undobar{top:calc(var(--hudb,52px) + var(--edge,8px));right:calc(var(--edge,8px) + env(safe-area-inset-right,0px));gap:6px;padding:0;background:none;border:none;box-shadow:none}
+html body #undobar button{position:relative;width:36px;height:36px;min-height:36px;padding:0;font-size:17px;line-height:1;border-radius:50%;background:var(--glass-bg-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);color:var(--glass-ink)}
+html body #undobar button::after{content:'';position:absolute;inset:-4px}
+html body #undobar button:disabled{opacity:.4}
+html body #lvbar{top:calc(var(--hudb,52px) + var(--edge,8px) + 44px);right:calc(var(--edge,8px) + env(safe-area-inset-right,0px));width:40px;box-sizing:border-box;padding:3px 0;gap:0;border-radius:var(--pill)}
+html body #lvbar button{position:relative;width:34px;height:32px;min-height:32px;padding:0;font-size:12px;line-height:1;border-radius:var(--pill);border:none;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--glass-ink)}
+html body #lvbar button::after{content:'';position:absolute;inset:-6px -3px}
+html body #lvbar button:disabled{opacity:.3}
+html body #lvbar button:active:not(:disabled){background:var(--glass-bg-hi)}
+html body #lvbar b{font-size:10px;font-weight:800;line-height:1.1;text-align:center;max-width:38px;white-space:normal;padding:1px 0}
+body[data-mode=buy] #modes [data-m=phone],body[data-mode=build] #modes [data-m=phone]{display:none}

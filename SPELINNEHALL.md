@@ -85,6 +85,7 @@ Senast uppdaterad: 2026-12-11
   - Möbelkorten är små (76×92 px, bild 48 px), 4–5 per rad på en stående mobil. Namnet står på en rad och kortas med …; håll inne på kortet för att se hela namnet och beskrivningen. Nivån (Bas, Bra, Fin …) visas som en liten färgprick i hörnet, och det valda kortet har en tunn blå kant.
   - Katalogen har ett **draghandtag** överst och tre lägen: ihopfälld (bara Köpa/Bygga och ▴), normal (en rad kort) och utfälld (rutnät, högst 60 % av skärmen). Byt läge genom att dra eller trycka på handtaget, svepa uppåt/nedåt på korten, eller med —. Läget sparas till nästa gång.
   - När man ställer ut eller flyttar en möbel fälls katalogen ihop av sig själv och kommer tillbaka efteråt. Då visas en flytande rad med runda knappar: Rotera, Sälj, Förråd, Mall, Flera, Avbryt och Klar/Köp.
+  - Ångra/gör om är två små runda glasknappar under toppraden till höger, och våningsväljaren är en smal lodrät pill (▲, våningens namn, ▼) under dem. Telefonknappen döljs medan man inreder.
   - Raden Köpa/Bygga har en liten **⋯-meny** med "Spara ett område som mall", "Spara hela huset" och Hjälp. Ingen hjälpruta ovanför katalogen längre: första gången man inreder visas en liten tipsbubbla som försvinner efter några sekunder eller vid tryck.
 - Vägsökning, och dubbeltryck för att gå både inomhus och utomhus
 - **Våningar, hissar och trappor (`vaningar.js`, `world.js`):** huset kan ha upp till tre våningar (bottenvåning och två till).
@@ -353,6 +354,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Inreda steg 5: ångra/gör om är små runda glasknappar (36 px) under toppraden, våningsväljaren är en smal lodrät pill på 40 px, och telefonknappen döljs medan man inreder.
 - **2026-12-11** – Inreda steg 4: katalogen har ett draghandtag och tre lägen (ihopfälld, normal, utfälld rutnät) som sparas. Den fälls ihop automatiskt medan man ställer ut eller flyttar en möbel, och verktygen visas då som runda glasknappar (Rotera, Sälj, Avbryt, Klar).
 - **2026-12-11** – Inreda steg 3: mindre möbelkort med namnet på en rad (håll inne för hela namnet), litet pris, nivån som en prick i hörnet och tunn kant runt det valda kortet. Får plats 4–5 kort i bredd på en stående mobil.
 - **2026-12-11** – Inreda steg 2: Köpa/Bygga är en smal flikpill med mjuk markering, ny knapp — som fäller ihop katalogen, och kategorierna är låga chips med ikon och text bredvid. Förråd visar antalet som en bricka.
