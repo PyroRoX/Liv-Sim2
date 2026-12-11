@@ -676,3 +676,19 @@ body[data-mode=buy] #modes [data-m=phone],body[data-mode=build] #modes [data-m=p
 #tel-view .mbox .lan-types .lan-trap{background:rgba(255,90,70,.16)}#tel-view .mbox .lan-types i{color:#7fd89c}#tel-view .mbox .lan-types .lan-trap i{color:#ff9b8a}
 #tel-view .mbox .lan-lofte{background:rgba(80,200,120,.18)}
 #tel-view .mbox .lan-parts .up,#tel-view .mbox .lan-log .up{color:#7fd89c}#tel-view .mbox .lan-parts .down,#tel-view .mbox .lan-log .down,#tel-view .mbox .lan-neg{color:#ff9b8a}
+/* ---- Räkningar och budget ---- */
+.rak-bill{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:4px 0;border-radius:12px;background:#0000000a;min-height:44px}
+.rak-bill>div{flex:1;display:flex;flex-direction:column;min-width:0}.rak-bill small{font-size:11.5px;opacity:.7}
+.rak-bill .rak-e{font-size:20px;width:26px;text-align:center}.rak-bill .rak-amt{white-space:nowrap}
+.rak-bill button{min-height:44px;padding:4px 12px;font-size:13px}
+.rak-bill.late{background:#fde3df;box-shadow:inset 3px 0 0 #d2463a}.rak-bill.late small{color:#b23a26;opacity:1}
+.rak-ag{white-space:nowrap}.rak-ag.on{background:#cdeed6}
+.bcard.rak-red{border-color:#d2463a}.bcard.rak-red>b{color:#d2463a}
+.lan-tabs .cbad.soft{background:#8a8f9c}
+.rak-bars{display:flex;flex-direction:column;gap:6px;margin:6px 0}.rak-bars>div{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;font-size:13px}
+.rak-bar{height:12px;border-radius:6px;background:#0000000f;display:flex;overflow:hidden}.rak-bar i{display:block;height:100%}
+.rak-bar .in{background:#3fae66}.rak-bar .fix{background:#e0782b}.rak-bar .food{background:#e8b04a}
+.rak-left .tot{border-top:0;margin-top:0;padding-top:0}.rak-left.neg b{color:#d2463a}
+#tel-view .mbox .rak-bill{background:rgba(255,255,255,.08)}#tel-view .mbox .rak-bill.late{background:rgba(255,90,70,.2);box-shadow:inset 3px 0 0 #ff7b6b}
+#tel-view .mbox .rak-bill.late small{color:#ffb3a8}#tel-view .mbox .rak-ag.on{background:rgba(80,200,120,.35)}
+#tel-view .mbox .rak-bar{background:rgba(255,255,255,.12)}#tel-view .mbox .rak-left.neg b{color:#ff9b8a}

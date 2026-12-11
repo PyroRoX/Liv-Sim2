@@ -57,7 +57,7 @@ function natMinute() {
   const ak = wxNow('aska');
   if (ak && m % 20 === 0) for (const s of home) if (s.stage === 'barn' && !hasTrait(s, 'aktiv')) addMood(s, 'askradd');
   if (ak && !N.out && !ak.outDone && chance(.006)) { ak.outDone = 1; N.out = G.t + 60 + rnd(120); N.pw = G.power; G.power = false; worldDirty = true; for (const o of G.objs) if (OBJ[o.t] && OBJ[o.t].el) o.on = 0; if (home.length) toast('⚡ Blixten slog ner – strömmen gick! Tänd några ljus och vänta.', '🕯️'); for (const s of home) if (isAdult(s) && hasTrait(s, 'romantisk')) addMood(s, 'stromlost'); }
-  if (N.out && G.t >= N.out) { N.out = 0; if (N.pw !== false && (G.bills || []).length < 3) G.power = true; worldDirty = true; if (home.length) toast('💡 Strömmen är tillbaka!', '💡'); }
+  if (N.out && G.t >= N.out) { N.out = 0; if (N.pw !== false && (typeof billPowerOk === 'function' ? billPowerOk() : (G.bills || []).length < 3)) G.power = true; worldDirty = true; if (home.length) toast('💡 Strömmen är tillbaka!', '💡'); }
   // värmebölja och isgata
   if (wxNow('hetta') && m % 30 === 0) for (const s of home) { needAdd(s, 'hygien', -4); if (isAdult(s) && !hasTrait(s, 'aktiv') && chance(.3)) addMood(s, 'varmt'); }
   if (wxNow('isgata')) for (const s of home) if (s.path && s.path.length && roomAt(Math.floor(s.x), Math.floor(s.y)) === 0 && chance(.004)) { addMood(s, 'halkade'); bubble(s, '💫', 3); toast(`${s.name} halkade på isgatan! Aj aj.`, '🧊', s); }

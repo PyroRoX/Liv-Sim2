@@ -459,6 +459,8 @@ function lanModal(tab) {
       ${Object.entries(L.lofte).map(([k, o]) => `<p class="sub lan-lofte">✅ Lånelöfte ${LT[k].n.toLowerCase()}: upp till <b>${kr(o.amt)}</b>, gäller till dag ${o.until + 1}. Använd det när ni bjuder i Mäklaren${k === 'bil' ? ' eller hos bilhandlaren' : ''}.</p>`).join('')}
       <h4>Det här påverkar betyget</h4><ul class="lan-parts">${S.parts.map(([n, v]) => `<li><span>${esc(n)}</span><b class="${v >= 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v}</b></li>`).join('')}</ul>
       <div class="row lan-acts"><button data-go="spar">🐷 Spara & fonder</button><button data-go="bill">🧾 Räkningar${(G.bills || []).length ? ` (${G.bills.length})` : ''}</button><button data-go="skrap">🎟️ Skraplott</button><button data-go="anst">📞 Ring banken</button></div>`;
+  } else if (LN.tab === 'rak' && typeof rakTab === 'function') { body = rakTab();
+  } else if (LN.tab === 'bud' && typeof budTab === 'function') { body = budTab();
   } else if (LN.tab === 'loans') {
     body = loans.length ? loans.map(l => {
       const T = LT[l.typ], d = lanDue(l), ltv = l.obj && !l.obj.car && l.val ? lanLtv(l) : null;
@@ -484,16 +486,18 @@ function lanModal(tab) {
     body = L.notes.length ? `<ul class="lan-log">${L.notes.slice().reverse().map(x => `<li class="${x.read ? '' : 'new'}"><span>${x.e}</span><div>${esc(x.txt)}<small>Dag ${x.d + 1}</small></div></li>`).join('')}</ul>` : '<p class="sub">Inga notiser.</p>';
     for (const n of L.notes) n.read = 1;
   }
-  const tabs = [['over', 'Översikt'], ['loans', `Mina lån${loans.length ? ` (${loans.length})` : ''}`], ['ans', 'Ansök'], ['calc', 'Kalkylator'], ['hist', 'Historik'], ['not', `Notiser${lanUnread() ? ` <i class="cbad">${lanUnread()}</i>` : ''}`]];
+  const nb = (G.bills || []).length, nl = (G.bills || []).filter(b => b.due < dayOf()).length;
+  const tabs = [['over', 'Översikt'], ['rak', `Räkningar${nb ? ` <i class="cbad ${nl ? '' : 'soft'}">${nb}</i>` : ''}`], ['bud', 'Budget'], ['loans', `Mina lån${loans.length ? ` (${loans.length})` : ''}`], ['ans', 'Ansök'], ['calc', 'Kalkylator'], ['hist', 'Historik'], ['not', `Notiser${lanUnread() ? ` <i class="cbad">${lanUnread()}</i>` : ''}`]];
   modal(`<h2>🏦 Banken</h2><div class="chips lan-tabs">${tabs.map(([k, n]) => `<button data-lt="${k}" class="${LN.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="lan-body">${body}</div><div class="row end"><button id="lan-x">Stäng</button></div>`, 'lan-modal');
   lanWire();
 }
 function lanWire() {
   $('#lan-x').onclick = closeModal;
+  if (typeof rakWire === 'function') rakWire();
   $$('#mbox [data-lt]').forEach(b => b.onclick = () => lanModal(b.dataset.lt));
   $$('#mbox [data-go]').forEach(b => b.onclick = () => {
     const k = b.dataset.go;
-    if (k === 'spar') bankModal(); else if (k === 'bill') { payBills(); lanModal(); } else if (k === 'skrap') scratchModal();
+    if (k === 'spar') bankModal(); else if (k === 'bill') lanModal('rak'); else if (k === 'skrap') scratchModal();
     else if (k === 'anst') { const why = lanCanDefer(); if (why) { toast(why, '📞'); return; } lanAnstModal(); }
   });
   $$('#mbox [data-am]').forEach(b => b.onclick = () => { const [id, v] = b.dataset.am.split(':'), l = lanLoans().find(x => x.id === +id); if (!l) return; if (lanPay(l, v === 'all' ? l.left : +v)) sfx('money'); lanModal(); });

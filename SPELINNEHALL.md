@@ -318,6 +318,15 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Ambulans** vid olyckor och svår sjukdom (`akut.js`)
 - **Ekonomi:** sparkonto, fond, skraplotter, lönesamtal, varsel, a-kassa och Kronofogden (`economy.js`)
 
+## 9a. Räkningar och budget (`rakningar.js`, inställningar i `rakdata.js`)
+- **Återkommande räkningar (6):** boendeavgift (Ekbacken Bostäder AB), el (Nordel Energi, dyrare på vintern), mobilabonnemang (Ringo Mobil, per person från tonåren), bredband (Fiberlina), hemförsäkring (Trygga Försäkringar) och streaming (Flimmer, bara med tv). De kommer i brevlådan varje måndag kl 9 och förfaller på fredagen. De ersätter den gamla räkningen var tredje dag.
+- **Engångsräkningar (6 typer):** tandläkare, reparation, böter, parkeringsavgift, köp på faktura och gamla räkningar. Händelser som skickar räkningar: Tandvärk, Vattenläcka, Parkeringsavgift och Fortkörning.
+- **Banken – fliken Räkningar:** obetalt och förfallet, Betala alla, varje obetald räkning med avsändare, förfallodag och knappen Betala (förfallna i rött), autogiro av/på för varje återkommande räkning och de senast betalda. Fliken visar antal obetalda räkningar.
+- **Autogiro:** betalar räkningen på förfallodagen om pengarna räcker, annars kommer en notis.
+- **Banken – fliken Budget:** inkomster per person, fasta utgifter (räkningarna och lånen), mat och vardag och vad som blir kvar varje vecka, med staplar för in och ut.
+- **Strömmen:** stängs av när elräkningen är mer än 3 dagar sen (i stället för vid tre obetalda räkningar) och kommer tillbaka när den är betald.
+- **Inställningar:** alla belopp, tider, avsändare och texter ligger i `rakdata.js`.
+
 ## 9b. Lånesystemet och Banken-appen (`lan.js`)
 - **Tidsskala:** ett låneår är ett spelår (28 dagar = 4 veckor). Lånen dras automatiskt varje fredag, fyra gånger per år. Räntor anges per år.
 - **Banken (app i mobilen):** flikarna Översikt (saldo, sparat, total skuld, kreditbetyg med stapel, nästa dragning, styrränta, lånelöften, vad som påverkar betyget och knappar till sparkonto/fond, räkningar, skraplott och Ring banken), Mina lån, Ansök, Kalkylator, Historik och Notiser. Appikonen visar antal olästa banknotiser.
@@ -382,6 +391,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Räkningar steg 1: sex återkommande räkningar varje vecka med förfallodag, engångsräkningar från fyra nya händelser, autogiro, flikarna Räkningar och Budget i Banken, och strömmen stängs av bara när elräkningen är för sen. Allt justerbart i `rakdata.js`.
 - **2026-12-11** – Lånesystem: Banken-appen i mobilen med kreditbetyg 0–1000, styrränta med nyheter, sju lånetyper (bolån, tomtlån, byggkredit, billån, privatlån, snabblån och restskuld), lånelöfte till budgivningen i Mäklaren, billån hos bilhandlaren, byggkredit på egna tomter, dragningar varje fredag, påminnelse → inkasso → betalningsanmärkning → Kronofogden med exekutiv auktion, anstånd, gemensam ansökan, köpare som också lånar, åtta stämningar och händelsen Bråk om pengarna.
 - **2026-12-11** – Samtal 3: 24 nya samtalsval, 33 olika reaktioner efter personlighet och humör, och 12 scenarion med val (kär vän, trasig lånad sak, drömmar, bråk, ny stil, vadslagning, fest, kärleksråd, goda nyheter, ensamhet, monster under sängen och tonårsfest).
 - **2026-12-11** – Inreda steg 6: finputs för stående och liggande. På en liggande mobil står katalogen som en smal kolumn till höger med rutnät, verktygsraden ligger nere till vänster och ångra/våning flyttar sig så att inget krockar.
