@@ -163,6 +163,8 @@ function nlMeet(a, b, w = 1, ctx) {
   const fam = ['familj', 'gift', 'partner', 'forlovad'].includes(r.st) || nlSameHome(a, b);
   // lika personligheter (c över ~0.7) drar uppåt, olika skaver nedåt
   let d = ((c - .7) * 14 + (Math.random() - .5) * 3) * w;
+  // minnen färgar mötet (steg 3, npcminne.js)
+  if (typeof nlAnchor === 'function') d += nlAnchor(a, b) / 30 * w;
   if (fam) d = Math.max(d, 0) * .5 + .6;
   // gräl: heta temperament, olika personligheter och dåligt humör
   const hum = Math.min(a.nb ? a.nb.humor : 60, b.nb ? b.nb.humor : 60);
@@ -236,7 +238,9 @@ function nlDecay() {
     const [x, y] = k.split('|').map(Number), a = simById(x) || npcById(x), b = simById(y) || npcById(y);
     if (!a || !b) continue;
     const hhPair = a.role === 'hh' || b.role === 'hh';
-    if (!hhPair && r.f) r.f = Math.sign(r.f) * Math.max(0, Math.abs(r.f) - (.6 + Math.abs(r.f) * .02));
+    // gillar glider mot det man minns om varandra (noll om inga minnen finns)
+    const to = typeof nlAnchor === 'function' ? nlAnchor(a, b) : 0, gap = r.f - to;
+    if (!hhPair && gap) r.f = to + Math.sign(gap) * Math.max(0, Math.abs(gap) - (.6 + Math.abs(gap) * .02));
     r.k = Math.max(0, (r.k || 0) - .4);
     if (!hhPair && r.r) r.r = Math.max(0, r.r * .97 - .2);
     nlCheck(a, b, r);
@@ -299,7 +303,7 @@ function nlTabHtml() {
       <div class="nlnow">${esc(nlDoing(n) || '🙂 Hemma')}</div>
       <div class="nlp">${NL_DRAG.map(([k, nm, e]) => `<span title="${nm} ${P[k]}">${e}${nlBar(P[k], '#7b6cff')}</span>`).join('')}</div>
       <div class="nlp">${[['ekonomi', '💰'], ['socialt', '💬'], ['humor', '😊']].map(([k, e]) => `<span title="${k} ${Math.round(N[k])}">${e}${nlBar(N[k], N[k] > 55 ? '#5fbf6f' : N[k] > 30 ? '#f6c84d' : '#e2553f')}</span>`).join('')}</div>
-      ${rl ? `<div class="nlrel">${rl}</div>` : ''}</div></div>`;
+      ${rl ? `<div class="nlrel">${rl}</div>` : ''}${typeof nlRowExtra === 'function' ? nlRowExtra(n) : ''}</div></div>`;
   }).join('');
   const L = nl().log.slice(0, 14).map(e => `<div><span>${e.e}</span><p>${esc(e.txt)}</p><small>${clockStr(e.t)} · dag ${dayOf(e.t) + 1}</small></div>`).join('');
   return `<p class="sub">Grannarna lever sina egna liv: de jobbar, fikar, tränar och umgås efter personlighet, behov och slump. 🗣️ social · 🤝 ärlig · 🚀 ambitiös · 🌋 temperament · 🔍 nyfiken</p>

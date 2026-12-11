@@ -180,6 +180,13 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Trösklar ger händelser:** vänner, bästa vänner, ovänner, fiender, förälskade, glidit isär och slutat vara osams. Familj i samma hushåll räknas inte som vänner eller förälskade.
   - **Glider mot noll:** värdena minskar långsamt om man inte träffats på två dagar.
   - **Ny flik "👀 Vardagen" i Grannskapet:** visar vad varje granne gör just nu, drag, behov, vänner och ovänner samt de senaste händelserna. Relationskortet visar personlighet, hur väl man känner varandra och kemin.
+  - **Minnen** (`npcminne.js`): varje granne sparar upp till 12 minnen om andra, till exempel "Ella lånade pengar och betalade aldrig".
+    - **15 sorters minnen:** första mötet, gräl, vänner, bästa vänner, förälskelse, ovänner, fiender, blev sams, tröst, lån, betalade tillbaka, betalade aldrig, lögner, och det familjen gjort mot grannen (snällt eller elakt).
+    - **Styrka som bleknar:** svaga minnen försvinner på någon vecka. Starka sitter i ungefär en månad.
+    - **Påverkar relationen:** minnena blir en grundinställning som gillar-värdet glider mot i stället för mot noll, och de färgar varje nytt möte.
+    - **Lån mellan grannar:** den som är pank lånar av en vän. Ärliga betalar tillbaka, oärliga glömmer gärna bort det.
+    - **Tröst och lögner:** vänner tröstar den som mår dåligt, och oärliga ljuger ibland och kan bli avslöjade.
+    - **Syns i spelet:** under varje granne i fliken Vardagen, och som "Vad X minns om dig" med grundinställning i relationskortet.
   - Allt sparas i spelet (localStorage).
 - Grannar promenerar på trottoarerna med hund, barnvagn eller paraply. Det finns också cyklister och djur (`folkliv.js`).
 - **Figurerna på gatan** har armar som pendlar, ansikte och en gångriktning. Man ser dem framifrån eller bakifrån beroende på vart de går (`city.js`)
@@ -268,6 +275,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – NPC-liv steg 3, minnen: grannarna minns upp till 12 saker om andra. Minnena har styrka som bleknar, och starka minnen styr relationen i veckor. Nytt: lån mellan grannar (som ibland aldrig betalas tillbaka), tröst och lögner. Minnena syns i Vardagen och i relationskortet.
 - **2026-12-11** – NPC-liv steg 1–2: grannarna har personlighet (fem drag), behov och en egen vardag som väljs varje timme. Alla har relationer med alla (gillar/känner), där lika personligheter dras till varandra och olika skaver. Trösklar ger vänner, bästa vänner, ovänner, fiender och förälskelser, och relationer glider mot noll utan möten. Ny flik: 👀 Vardagen.
 - **2026-12-11** – Humör och kramar: stämningar staplas med avtagande effekt så att humöret inte fastnar på 90–100. Gränserna för jobbprestation, skola, hälsa och husdjurstrick är sänkta i samma takt. Samma samtalshandling med samma person blir tjatig, så att livsmålen inte leder till kram efter kram.
 - **2026-12-11** – Balansering av samtalen: lägre grundchans så att främlingar och riskabla val kan misslyckas, initiativ väljs per sort med paus mellan samma sort (inte bara tröst längre), relationer svalnar först efter en vecka och långsammare, och figurerna skickar själva sms till vänner.
