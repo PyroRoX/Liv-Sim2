@@ -835,7 +835,7 @@ function drawOverlay(c, s, sel) {
     c.beginPath(); c.moveTo(sx, y + 9 * z); c.lineTo(sx - 7 * z, y - 2 * z); c.lineTo(sx + 7 * z, y - 2 * z); c.closePath();
     c.fillStyle = moodColor(s.mood); c.fill(); c.strokeStyle = OUT; c.lineWidth = 2; c.stroke();
   }
-  if (s.bub && performance.now() < s.bub.real) {
+  if (s.bub && performance.now() < s.bub.real && !(UI.noBub && s.bub.k !== 'say')) {
     const bz = Math.max(.75, Math.min(1.3, z)), bx = sx + 18 * bz, by = sy - 26 * bz;
     c.save(); c.translate(bx, by); c.scale(bz, bz);
     c.fillStyle = '#fff'; c.strokeStyle = OUT; c.lineWidth = 2;

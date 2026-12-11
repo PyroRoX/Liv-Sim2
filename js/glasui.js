@@ -65,4 +65,77 @@
     const t = document.getElementById('ptoggle'); if (t) t.click();
   });
   addEventListener('resize', () => setTimeout(glasPanelSize, 50));
+
+  // ---- dölja och visa (steg 4): varje grupp kan döljas, plus fokusläge med ögat -----------------------------
+  const UIV_KEY = 'livsim2-uivis';
+  const UIV = [ // id, namn, ikon, element som döljs
+    ['tid', 'Tid och väder', '🕗', ['#clock']],
+    ['peng', 'Pengar', '💰', ['#money']],
+    ['fart', 'Hastighet', '⏩', ['#speed', '#ff']],
+    ['zoom', 'Zoom', '🔍', ['#zseg']],
+    ['port', 'Porträttraden', '👪', ['#simbar']],
+    ['pnl', 'Karaktärspanel', '🪪', ['#panel']],
+    ['ko', 'Handlingskö', '📋', ['#queue']],
+    ['tank', 'Tankebubblor', '💭', []],
+  ];
+  // i fokusläget göms allt utom ögat och telefonen
+  const FOCUS_SEL = ['#hud .hl', '#hud .hc', '#hud .hseg', '#walls', '#menub', '#simbar', '#panel', '#catalog', '#tbar', '#warn'];
+  let V = { hide: {}, focus: false };
+  try { V = Object.assign(V, JSON.parse(localStorage.getItem(UIV_KEY) || '{}')); V.hide = V.hide || {}; } catch (e) { }
+  const saveV = () => { try { localStorage.setItem(UIV_KEY, JSON.stringify(V)); } catch (e) { } };
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // tona ut (150–200 ms) och ta sedan bort ur flödet, så att toppbaren drar ihop sig
+  function fade(el, hide) {
+    if (!el) return;
+    clearTimeout(el._gT);
+    if (hide) {
+      if (el.classList.contains('g-off')) return;
+      el.classList.add('g-fade');
+      el._gT = setTimeout(() => el.classList.add('g-off'), reduce() ? 0 : 180);
+    } else {
+      if (!el.classList.contains('g-fade') && !el.classList.contains('g-off')) return;
+      el.classList.remove('g-off'); void el.offsetWidth; el.classList.remove('g-fade');
+    }
+  }
+  function applyV() {
+    const hid = new Set();
+    for (const [id, , , sels] of UIV) if (V.hide[id]) sels.forEach(x => hid.add(x));
+    if (V.focus) FOCUS_SEL.forEach(x => hid.add(x));
+    // ett element kan träffas av flera väljare (zoomen är också en .hseg): dölj om någon av dem säger dölj
+    const st = new Map();
+    for (const sel of new Set([...UIV.flatMap(u => u[3]), ...FOCUS_SEL])) document.querySelectorAll(sel).forEach(el => st.set(el, st.get(el) || hid.has(sel)));
+    st.forEach((h, el) => fade(el, h));
+    UI.noBub = !!(V.hide.tank || V.focus);
+    document.body.classList.toggle('ui-focus', !!V.focus);
+    const eb = document.getElementById('eyeb');
+    if (eb) { eb.classList.toggle('on', !!V.focus); eb.title = V.focus ? 'Visa gränssnittet igen' : 'Fokusläge – dölj allt utom ögat och telefonen'; }
+    try { glasPanelSize(); } catch (e) { }
+  }
+  window.uiVisSet = (id, hide) => { if (id === 'focus') V.focus = !!hide; else V.hide[id] = !!hide; saveV(); applyV(); };
+  const eyeb = document.getElementById('eyeb');
+  if (eyeb) eyeb.addEventListener('click', () => { uiVisSet('focus', !V.focus); if (typeof sfx === 'function') sfx('click'); if (V.focus) toast('Fokusläge: tryck på ögat för att visa allt igen', '👁️'); });
+  // tangent: F växlar fokusläget (inte när man skriver i ett fält)
+  addEventListener('keydown', e => {
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && document.getElementById('modal').hidden) uiVisSet('focus', !V.focus);
+  });
+  // menyavsnittet "Visa i gränssnittet"
+  const _mm = mainMenu;
+  mainMenu = function () {
+    _mm.apply(this, arguments);
+    const h = [...document.querySelectorAll('.mbox h3')].find(x => x.textContent.trim() === 'Inställningar'); if (!h) return;
+    h.insertAdjacentHTML('beforebegin', `<h3>👁️ Visa i gränssnittet</h3><div class="settings uivis">
+      ${UIV.map(([id, n, e]) => `<div><span>${e} ${n}</span><button class="gsw ${V.hide[id] ? '' : 'on'}" data-uiv="${id}" role="switch" aria-checked="${!V.hide[id]}" aria-label="${n}"></button></div>`).join('')}
+      <div><span>👁️ Fokusläge</span><button class="gsw ${V.focus ? 'on' : ''}" data-uiv="focus" role="switch" aria-checked="${!!V.focus}" aria-label="Fokusläge"></button></div>
+      <p class="sub">Fokusläget döljer allt utom ögat uppe till höger och telefonen. Tangenten F växlar också.</p></div>`);
+    document.querySelectorAll('[data-uiv]').forEach(b => b.onclick = () => {
+      const id = b.dataset.uiv, show = !b.classList.contains('on');
+      if (id === 'focus') uiVisSet('focus', show); else uiVisSet(id, !show);
+      b.classList.toggle('on', show); b.setAttribute('aria-checked', show); if (typeof sfx === 'function') sfx('click');
+    });
+  };
+  // hud() och panel() ritar om innehåll men behåller elementen; gömda element behåller sina klasser.
+  // Kör en gång när allt har laddats (panelen kan skapas om) och vid lägesbyten.
+  addEventListener('DOMContentLoaded', () => setTimeout(applyV, 0));
+  const _sm = setMode;
+  setMode = function () { _sm.apply(this, arguments); try { applyV(); } catch (e) { } };
 })();
