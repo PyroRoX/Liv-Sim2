@@ -551,21 +551,64 @@ const placeLit = id => () => !PLACES[id] || isOpen(PLACES[id]);
 // ---- budgethus: en återanvändbar mall för ett trevåningshus med två trapphus och 12 små lägenheter ----------
 // P = platsen (x, y), o = { nr, street, ext, seed, apts }. Varje trapphus: vänster lägenhet, trappan, höger lägenhet.
 // Lägenheternas data (id, balkong, vem som bor där) kommer från o.apts (granvagen.js).
-const BUDGET_U = { aw: 5.4, sw: 2.4, d: 8 };
+const BUDGET_U = { aw: 5, sw: 2.4, d: 8 };
+// ---- en etta (1 rum och kök) på 5 × 8 rutor: liten hall med krokar, kök längs väggen, rum mot gatan och en toa.
+// Ritad som vänster lägenhet (dörren från trapphuset på östra väggen), högerlägenheten är spegelvänd (bldMirrorU).
+// Allt ligger på hela rutor, så att lägenheten kan flyttas in i hemmets byggsystem (lotFromBld) och möbleras om
+// med Inreda och få nya tapeter och golv med Bygga. o = { floor: {kok, toa, hall, rum}, paint: {…} } (steg 4: variation).
+function bldEtta(o = {}) {
+  const F = o.floor || {}, Pt = o.paint || {}, rum = { floor: F.rum || '#e9c08a', paint: Pt.rum || '#fbf3e4' };
+  return { w: 5, d: 8,
+    rooms: [{ u0: 0, v0: 0, u1: 3, v1: 4, floor: F.kok || '#f6eddc', paint: Pt.kok || '#fde8a0' }, { u0: 3, v0: 0, u1: 5, v1: 3, floor: F.toa || '#c9efe1', paint: Pt.toa || '#bcd9f7' },
+      { u0: 3, v0: 3, u1: 5, v1: 5, floor: F.hall || rum.floor, paint: Pt.hall || '#fbf3e4' }, { u0: 0, v0: 4, u1: 3, v1: 5, ...rum }, { u0: 0, v0: 5, u1: 5, v1: 8, ...rum }],
+    parts: [{ ax: 'y', c: 3, a0: 0, a1: 3 }, { ax: 'y', c: 3, a0: 3, a1: 5, doors: [[3.05, 3.95]] },   // kök | toa, kök | hall (dörr) och rum | hall
+      { ax: 'x', c: 3, a0: 3, a1: 5, doors: [[4.05, 4.95]] }, { ax: 'x', c: 4, a0: 0, a1: 3 }, { ax: 'x', c: 5, a0: 3, a1: 5, doors: [[3.05, 3.95]] }],   // toa | hall, kök | rum, hall | rum
+    doors: [{ side: 'e', at: 4.5, hw: .45 }],
+    wins: [{ side: 's', at: 1.5, hw: .4 }, { side: 's', at: 3.5, hw: .4 }, { side: 'n', at: 1.5, hw: .4 }, { side: 'n', at: 3.5, hw: .3 }],
+    objs: [
+      // kök: bänk, diskbänk, spis och kyl längs väggen, två överskåp, ett litet bord med två stolar
+      ['bank', 0, 0, 1], ['diskho', 0, 1, 1], ['spis', 0, 2, 1], ['kyl', 0, 3, 1], ['overskap', 0, 0, 1], ['overskap', 0, 1, 1], ['matbord', 2, 1, 0], ['stol', 2, 0, 0], ['stol', 2, 2, 2],
+      // toa: toalett, handfat med spegel och en liten dusch
+      ['toa', 3, 0, 0], ['handfat', 4, 0, 0], ['vaggspegel', 4, 0, 0], ['dusch', 3, 2, 1],
+      // hall: krokar på väggen
+      ['kladkrokar', 3, 3, 0],
+      // rummet: säng 90 cm, liten tv på bänk, tvåsitssoffa, lampa och garderob
+      ['sang90', 0, 4, 0], ['tv_liten', 2, 4, 0], ['soffa', 1, 7, 2], ['golvlampa', 0, 7, 0], ['garderob', 4, 7, 3]] };
+}
+// spegelvänd en layout i sidled (vänster <-> höger). Saker som bara går att nå från ena sidan (sängen) vänds ett halvt varv.
+function bldMirrorU(def) {
+  const w = def.w, D = JSON.parse(JSON.stringify(def)), fl = { e: 'w', w: 'e' };
+  const side = q => fl[q.side] ? { ...q, side: fl[q.side] } : { ...q, at: w - q.at };
+  D.rooms = (D.rooms || []).map(r => ({ ...r, u0: w - r.u1, u1: w - r.u0 }));
+  D.parts = (D.parts || []).map(p => p.ax === 'y' ? { ...p, c: w - p.c } : { ...p, a0: w - p.a1, a1: w - p.a0, ...(p.doors ? { doors: p.doors.map(([b0, b1]) => [w - b1, w - b0]) } : {}) });
+  D.doors = (D.doors || []).map(side); D.wins = (D.wins || []).map(side);
+  const oneSide = O => O.use && O.use.every(q => (Array.isArray(q.a[0]) ? q.a : [q.a]).every(a => a[0] > O.w || a[0] < 0));
+  D.objs = (D.objs || []).filter(a => OBJ[a[0]]).map(([t, u, v, r = 0, c, ex]) => {
+    const O = OBJ[t], ow = r & 1 ? O.d : O.w, r2 = r & 1 ? (r + 2) & 3 : oneSide(O) ? r ^ 2 : r;
+    return [t, w - u - ow, v, r2, c, ex];
+  });
+  return D;
+}
 function bldBudget(P, o) {
   const { aw, sw, d } = BUDGET_U, unit = aw * 2 + sw, ents = o.ents || ['A', 'B'], w = unit * ents.length, H = WALL_H, ext = o.ext || '#b8b4ac';
   const rooms = [], parts = [], doors = [], wins = [], yard = [], ground = [], aptAt = {}, objsN = [[], [], []], voids = [];
-  const apts = o.apts || [];
+  const apts = o.apts || [], plan = o.plan || (q => q.sd === 'h' ? bldMirrorU(bldEtta()) : bldEtta());
   ents.forEach((e, k) => {
     const b = k * unit, sL = b + aw, sR = b + aw + sw;
-    rooms.push({ u0: b, v0: 0, u1: sL, v1: d, floor: '#c9a27a', paint: '#efe9d8' }, { u0: sL, v0: 0, u1: sR, v1: d, floor: '#b9b5ad', paint: '#d8d4c4' }, { u0: sR, v0: 0, u1: sR + aw, v1: d, floor: '#c9a27a', paint: '#efe9d8' });
-    parts.push({ ax: 'y', c: sL, a0: 0, a1: d, doors: [[4.6, 5.5]] }, { ax: 'y', c: sR, a0: 0, a1: d, doors: [[4.6, 5.5]] });
+    rooms.push({ u0: sL, v0: 0, u1: sR, v1: d, floor: '#b9b5ad', paint: '#d8d4c4' });
+    parts.push({ ax: 'y', c: sL, a0: 0, a1: d, doors: [[4.05, 4.95]] }, { ax: 'y', c: sR, a0: 0, a1: d, doors: [[4.05, 4.95]] });
     if (k) parts.push({ ax: 'y', c: b, a0: 0, a1: d });
     // porten mitt på trapphuset, trapphusfönster på våning 2 och 3 ovanför porten och på baksidan
     doors.push({ side: 's', at: sL + sw / 2, hw: .55 });
     wins.push({ side: 's', at: sL + sw / 2, hw: .35, fl: [1, 2] }, { side: 'n', at: sL + sw / 2, hw: .35 });
-    // två små fönster per lägenhet fram och bak (speglat mellan vänster och höger)
-    for (const [u0, sd] of [[b, 'v'], [sR, 'h']]) for (const lu of [1.35, 4.05]) { wins.push({ side: 's', at: u0 + lu, hw: .4 }, { side: 'n', at: u0 + lu, hw: .4 }); }
+    // lägenheterna: samma planlösning på alla våningar (rum, mellanväggar och fönster), möblerna per våning
+    for (const [sd, u0] of [['v', b], ['h', sR]]) {
+      const Lp = plan(apts.find(q => q.id === e + '1' + sd) || { sd });
+      for (const r of Lp.rooms) rooms.push({ ...r, u0: r.u0 + u0, u1: r.u1 + u0 });
+      for (const p of Lp.parts) parts.push(p.ax === 'y' ? { ...p, c: p.c + u0 } : { ...p, a0: p.a0 + u0, a1: p.a1 + u0, ...(p.doors ? { doors: p.doors.map(([b0, b1]) => [b0 + u0, b1 + u0]) } : {}) });
+      for (const q of Lp.wins) if (q.side === 's' || q.side === 'n') wins.push({ ...q, at: q.at + u0 });
+      for (let f = 0; f < 3; f++) { const q = apts.find(z => z.id === e + (f + 1) + sd), Lf = f && q ? plan(q) : Lp; for (const [t, u, v, r, c, ex] of Lf.objs) objsN[f].push([t, u + u0, v, r, c, { ...(ex || {}), apt: e + (f + 1) + sd }]); }
+    }
     // entrén: betongtak med lampa, husnummer och en gångväg av plattor
     const nr = `${o.nr}${e}`;
     yard.push(['entretak', sL + sw / 2 - 1, d, 0, 0, { fac: 1, off: (o.broken || []).includes(e) }], ['husnummer', sL - .9, d, 0, 0, { fac: 1, txt: nr, zb: 60 }]);
@@ -577,14 +620,14 @@ function bldBudget(P, o) {
     for (let f = 0; f < 3; f++) {
       const L = objsN[f], A = id => apts.find(q => q.id === id) || {};
       L.push([f < 2 ? 'trapplopp' : 'trappracke', sL, 0, 0, 0, { ent: e }]);
-      for (const [sd, x0, r] of [['v', sL, 1], ['h', sR - 1, 3]]) { const q = A(e + (f + 1) + sd); L.push(['lghdorr', x0, 4.55, r, q.dc || 0, { apt: q.id, txt: String(q.lnr || ''), name: q.name || (q.id ? 'Ledig' : '') }]); }
+      for (const [sd, x0, r] of [['v', sL, 1], ['h', sR - 1, 3]]) { const q = A(e + (f + 1) + sd); L.push(['lghdorr', x0, 4, r, q.dc || 0, { apt: q.id, txt: String(q.lnr || ''), name: q.name || (q.id ? 'Ledig' : '') }]); }
       if (!f) L.push(['postfack', sL, 5.9, 1, 0, { ent: e }], ['anslagstavla', sL, 6.95, 1, 0, { ent: e }]);
     }
   });
   // gavelfönster
-  for (const sd of ['w', 'e']) for (const at of [2.2, 5.8]) wins.push({ side: sd, at, hw: .4 });
+  for (const sd of ['w', 'e']) for (const at of [6.5]) wins.push({ side: sd, at, hw: .4 });
   // balkonger på våning 2 och 3, över rummets fönster
-  for (const A of apts) if (A.bal && A.fl > 1) { const u0 = aptAt[A.id], lu = A.sd === 'v' ? 3.05 : .35; yard.push(['balkong', u0 + lu, d, 0, A.balC || 0, { fac: 1, zb: (A.fl - 1) * H + 2 }]); }
+  for (const A of apts) if (A.bal && A.fl > 1) { const u0 = aptAt[A.id], lu = 1.5; yard.push(['balkong', u0 + lu, d, 0, A.balC || 0, { fac: 1, zb: (A.fl - 1) * H + 2 }]); }
   // slitage: regnränder under fönster, klotter och en trasig vägglampa
   for (const [u, fl] of o.stains || []) yard.push(['fasadflack', u - .5, d, 0, 0, { fac: 1, zb: fl * H + 2, bg: ext }]);
   for (const [u, txt, c] of o.tags || []) yard.push(['klotter', u, d, 0, c || 0, { fac: 1, zb: 3, bg: ext, txt }]);

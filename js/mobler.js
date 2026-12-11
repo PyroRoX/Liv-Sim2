@@ -67,7 +67,15 @@ Object.assign(OBJ, {
   solstol: { n: 'Solstol Riviera', cat: 'ute', pr: 280, w: 1, d: 2, b: 1, draw: 'sunlounger', cols: ['#3fa7d6', '#e2553f', '#5fbf6f', '#f6d04d'], use: [{ a: [1.5, 1], p: [.5, 1.05], f: [0, -1], pose: 'lie' }], it: ['sola'], d2: 'Ligg i solen och slappna av.' },
   parasoll: { n: 'Parasoll Skugga', cat: 'ute', pr: 220, w: 1, d: 1, b: 2, draw: 'parasol', cols: ['#e2553f', '#3fa7d6', '#5fbf6f', '#f6d04d'], walk: 1, d2: 'Randigt parasoll som ger skön skugga.' },
   eldstad: { n: 'Eldstad Lägerglöd', cat: 'ute', lv: 2, pr: 560, w: 1, d: 1, b: 2, draw: 'firepit', cols: ['#8a8a94', '#6b3f26'], light: 1, use: [{ a: [.5, 1.5], p: [.5, 1.4], f: [0, -1], pose: 'stand' }], it: ['brasa'], d2: 'Samlas runt elden när det blir kväll.' },
-  fagelbad: { n: 'Fågelbad Plask', cat: 'ute', pr: 190, w: 1, d: 1, b: 2, draw: 'birdbath', cols: ['#cfc8bc', '#9fb3a0'], d2: 'Små fåglar kommer och badar.' }
+  fagelbad: { n: 'Fågelbad Plask', cat: 'ute', pr: 190, w: 1, d: 1, b: 2, draw: 'birdbath', cols: ['#cfc8bc', '#9fb3a0'], d2: 'Små fåglar kommer och badar.' },
+  // enkla saker för en liten lägenhet (budgethuset på Granvägen): krokar i hallen, spegel på toan, överskåp och en liten tv
+  sang90: { n: 'Säng 90 cm Kompis', cat: 'sovrum', pr: 350, w: 1, d: 2, b: 1, draw: 'bed', cols: ['#9fb4c8', '#c98d7a', '#a8c49a', '#d8c08a'],
+    use: [{ a: [[1.5, 1.2], [-.5, 1.2]], p: [.5, 1.05], f: [0, -1], pose: 'lie' }], it: ['sova', 'tupplur'], d2: 'En smal säng för en. Går att bädda från båda sidor.' },
+  kladkrokar: { n: 'Klädkrokar Hallen', cat: 'sovrum', pr: 60, w: 1, d: 1, b: 1, draw: 'hooks', cols: ['#c98d5a', '#f4f1ea', '#3b3b48'], walk: 1, wall: 1, d2: 'En list med krokar på väggen. Här hänger jackan och halsduken.' },
+  vaggspegel: { n: 'Väggspegel Liten', cat: 'badrum', pr: 90, w: 1, d: 1, b: 1, draw: 'wallmirror', cols: ['#f4f1ea', '#c98d5a', '#3b3b48'], walk: 1, wall: 1, d2: 'En liten spegel med hylla. Häng den ovanför handfatet.' },
+  overskap: { n: 'Överskåp Kök', cat: 'kok', pr: 140, w: 1, d: 1, b: 1, draw: 'wallcab', cols: ['#f4f1ea', '#efe0a8', '#b98a5a', '#bfe0c0'], walk: 1, wall: 1, d2: 'Ett skåp på väggen för tallrikar och glas.' },
+  tv_liten: { n: 'Tv Liten på bänk', cat: 'vardagsrum', pr: 380, w: 1, d: 1, b: 1, draw: 'smalltv', cols: ['#b98a5a', '#f4f1ea', '#3b3b48'],
+    use: [{ a: [.5, 2.5], p: [.5, 2.5], f: [0, -1], pose: 'stand' }], it: ['tv', 'tvspel'], el: 1, d2: 'En liten tv på en enkel bänk. Billig och lagom till en etta.' }
 });
 
 // hjälp: liten flamma
@@ -307,6 +315,34 @@ Object.assign(DRAW, {
     } }]);
     B.custom(.22, .3, .56, .45, 74, 84, (c, P) => { poly(c, [P(.22, .75, 74), P(.78, .75, 74), P(.5, .75, 84)], shade(wood, .1), OUT, 1); });
     B.ball(.5, .55, 83, .04, GOLD);
+  },
+  hooks(B, o, D, col) {
+    B.box(.1, 0, 50, .8, .05, 5, col);
+    for (const u of [.22, .5, .78]) B.box(u - .025, .05, 49, .05, .06, 3, '#3b3b48');
+    // en jacka och en halsduk på krokarna
+    B.box(.14, .06, 26, .2, .07, 24, '#4a6a8a', [B.rect('front', .24, .13, .24, .13, 28, 48, shade('#4a6a8a', -.25), { s: 0 })]);
+    B.box(.46, .06, 36, .08, .05, 14, '#e2553f');
+  },
+  wallmirror(B, o, D, col) {
+    B.box(.24, 0, 38, .52, .05, 26, col, [{ f: 'front', fn: (c, P) => {
+      poly(c, [P(.28, .05, 41), P(.72, .05, 41), P(.72, .05, 61), P(.28, .05, 61)], '#cfe6f3', null);
+      c.fillStyle = 'rgba(255,255,255,.55)'; poly(c, [P(.34, .05, 46), P(.4, .05, 46), P(.52, .05, 58), P(.46, .05, 58)], c.fillStyle, null);
+    } }]);
+    B.box(.26, .05, 35, .48, .12, 2.5, col);
+    B.box(.32, .08, 37.5, .06, .06, 5, '#7fd3c9'); B.box(.62, .08, 37.5, .05, .05, 7, '#ff7eb6');
+  },
+  wallcab(B, o, D, col) {
+    B.box(.04, 0, 44, .92, .36, 22, col, [B.rect('front', .5, .36, .5, .36, 45, 65, shade(col, -.25), { s: 0 }),
+      B.rect('front', .4, .36, .44, .36, 47, 51, '#8a8a94', { s: 0 }), B.rect('front', .56, .36, .6, .36, 47, 51, '#8a8a94', { s: 0 })]);
+  },
+  smalltv(B, o, D, col) {
+    const on = o.on && G.power;
+    B.box(.1, .25, 0, .8, .5, 14, col, [B.rect('front', .14, .75, .86, .75, 3, 11, shade(col, -.2), { s: 0 })]);
+    B.box(.44, .45, 14, .12, .08, 3, DARK);
+    B.box(.18, .45, 17, .64, .07, 24, DARK, [{ f: 'front', fn: (c, P) => {
+      const tt = Math.floor(R.time * 1.5) % 4;
+      poly(c, [P(.22, .52, 19), P(.78, .52, 19), P(.78, .52, 39), P(.22, .52, 39)], on ? ['#5fb4ff', '#ff9f6b', '#7ee09a', '#c68bff'][tt] : '#232330', null);
+    } }, { f: 'back', fn: () => { } }]);
   },
   wallclock(B, o, D, col) {
     const mins = minOfDay(G.t), h = (mins / 60) % 12, m = mins % 60;

@@ -148,10 +148,10 @@ function f3WBoxes(list, roofs = []) {
 // enkel byggare för lådor med färg per sida (allt i ett hus blir en enda geometri)
 function f3WSolid() {
   const pos = [], nor = [], col = [], C = new THREE.Color();
-  const face = (p, n, c) => { C.setStyle(c).convertSRGBToLinear(); for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(p[i][0], p[i][2] / TZ, p[i][1]); nor.push(n[0], n[2], n[1]); col.push(C.r, C.g, C.b); } };
+  const face = (p, n, c) => { if (c == null) return; C.setStyle(c).convertSRGBToLinear(); for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(p[i][0], p[i][2] / TZ, p[i][1]); nor.push(n[0], n[2], n[1]); col.push(C.r, C.g, C.b); } };
   return {
     face,
-    // colFn(nx, ny, nz) -> färg; nz = uppåt
+    // colFn(nx, ny, nz) -> färg (null = ingen sida där); nz = uppåt
     box(x0, y0, z0, x1, y1, z1, colFn) {
       if (!(x1 > x0 && y1 > y0 && z1 > z0)) return;
       const cf = typeof colFn === 'function' ? colFn : () => colFn;
@@ -313,7 +313,7 @@ function f3WBuilding(B) {
       });
     }
   }
-  for (let fl = 1; fl < B.floors; fl++) for (const pc of pcs) so.box(B.x + pc.u0 - .03, B.y + pc.v0 - .03, fl * H - 2, B.x + pc.u1 + .03, B.y + pc.v1 + .03, fl * H + 2, shade(B.ext, -.22));
+  for (let fl = 1; fl < B.floors; fl++) for (const pc of pcs) so.box(B.x + pc.u0 - .03, B.y + pc.v0 - .03, fl * H - 2, B.x + pc.u1 + .03, B.y + pc.v1 + .03, fl * H + 2, (nx, ny, nz) => nz ? null : shade(B.ext, -.22));   // bara listen på fasaden, inget lock över golvet
   for (const pc of pcs) so.box(B.x + pc.u0 - .04, B.y + pc.v0 - .04, top - 3, B.x + pc.u1 + .04, B.y + pc.v1 + .04, top, white);
   // tak och skorsten
   if (B.roof && pcs.length > 1) for (const pc of pcs) f3WRoof(so, B.x + pc.u0, B.y + pc.v0, pc.u1 - pc.u0, pc.v1 - pc.v0, top, B.roof[0], B.roof[1]);

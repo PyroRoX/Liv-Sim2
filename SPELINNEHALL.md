@@ -124,15 +124,15 @@ Senast uppdaterad: 2026-12-11
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (235 totalt)
+## 5. Möbler (240 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
 |---|---|---|
-| 🛏️ Sovrum | 13 | `data.js`, `mobler.js` |
-| 🍳 Kök | 19 | spisen går att laga mat på |
-| 🚿 Badrum | 12 | |
-| 🛋️ Vardagsrum | 23 | |
+| 🛏️ Sovrum | 15 | `data.js`, `mobler.js`. Bland annat säng 90 cm Kompis (går att bädda från båda sidor) och klädkrokar för hallen |
+| 🍳 Kök | 20 | spisen går att laga mat på. Överskåp som hängs på väggen |
+| 🚿 Badrum | 13 | liten väggspegel med hylla |
+| 🛋️ Vardagsrum | 24 | liten tv på enkel bänk |
 | 🎨 Hobby | 24 | träningsredskap, trumset, karaoke, drejskiva, arkad, biljard, teleskop, odlingslåda m.m. (`hobbygear.js`) |
 | 🧸 Barn | 10 | |
 | 🪴 Dekor | 22 | |
@@ -174,6 +174,12 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Trapphusen (steg 2):** två trapphus med en betongtrappa i två halvtrappor och vilplan mellan varje våning, och ett räcke runt trappan högst upp. På varje våning finns två lägenhetsdörrar (vänster och höger) med namnskylt, nummer (1001, 1002, 1101 … 1202) och titthål, och "Ledig" på tomma lägenheter. I 2D syns numret på dörrmattan. Bottenvåningen har postboxar och en anslagstavla, och varje trapphus har taklampa och fönster på våning 2 och 3.
   - **Våningsväljare:** när någon i familjen är på Granvägen 4 visas Botten, Våning 2 och Våning 3. Bara våningen man väljer ritas, uppskuren ovanpå de stängda våningarna under. Väljaren följer med när den valda figuren går i trappan.
   - **Gå i trapporna:** familjen och folket på platsen går in genom porten, tar trappan upp och ner (två halvtrappor per våning, i 2D och 3D) och går in i lägenheterna. Grannar möts i trapphuset när de går mellan våningarna.
+  - **Lägenheterna (steg 3):** alla 12 är en etta på ca 28 m² (5 × 8 rutor) med samma planlösning, spegelvänd för högerlägenheterna:
+    - liten hall med klädkrokar och dörren ut till trapphuset
+    - kök längs väggen med köksbänk, diskbänk, spis, kylskåp, två överskåp och ett litet bord med två stolar, med fönster mot gården
+    - rum mot gatan med säng 90 cm, liten tv på bänk, tvåsitssoffa, golvlampa, garderob och två fönster
+    - toa med toalett, handfat med spegel, en liten dusch och ett litet fönster
+    - Syns i 2D på varje våning och i 3D. Layouten ligger på hela rutor, så att samma lägenhet kan flyttas in i hemmet och möbleras om med Inreda och få nya tapeter och golv med Bygga (används när man hyr, steg 5).
   - **Saker att göra:** kolla posten, läsa anslagstavlan (tvättstugan, städdagen, grillkväll, en borttappad katt …), gå upp i trapphuset, knacka på hos en granne, småprata i trapphuset (ofta träffar man någon ny) och titta in i en ledig lägenhet. Tryck på en dörr, postboxarna eller anslagstavlan för att välja.
 - **Bygga i stan (`stadsbygge.js`):** på en tomt ni äger väljer ni "Bygg ett hus här…": ett färdigt hus, ett sparat hus eller en sparad mall. Ett uthus kan stå bredvid huset.
   - Huset vänds automatiskt mot gatan
@@ -198,6 +204,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Fler fält i en layout: `dcol` (dörrfärg) och `winAt(side, u, fl)` (färg på varje fönster, till exempel tänt där någon är hemma). Föremål i `yard` med `fac: 1` sitter på fasaden (balkonger, lampor, klotter) och döljs när byggnaden är öppen
   - **Våningar i stadens byggnader:** `objsN: [[…], [...], [...]]` = möbler per våning, `flNames` = namnen i våningsväljaren och `voids` = hål i bjälklaget för trapporna (3D). Ett föremål med `climb` (punkter längs trappan) går upp en våning. Figurerna hittar rätt trappa genom att se vilka delar av varje våning som hänger ihop. En aktivitet kan välja egen plats med `inneAt` (`inne.js`).
   - **Mall för budgethus:** `bldBudget(plats, { nr, street, ents, apts, ... })` bygger ett trevåningshus med två trapphus och fyra lägenheter per våning. Granvägen 4 använder mallen
+  - **Lägenhetsmall:** `bldEtta()` är ettan som layout (rum, mellanväggar, dörr, fönster och möbler på hela rutor) och `bldMirrorU(layout)` spegelvänder en layout i sidled. `bldBudget` tar planlösningen per lägenhet från `plan` (Granvägen: `gvAptDef`), och samma layout går att flytta in i hemmet med `lotFromBld`. I 3D kan `box` hoppa över sidor (färgen `null`).
   - **Radhuset** är det första huset att flytta till som är skrivet som en layout (med möbler)
   - **Villa Solgläntan:** stor villa på 16×9 med tre sovrum, ett plan (familjens tomt har inget övre plan ännu)
   - **Vinkelhuset:** L-format hus med bakdörr i vinkeln
@@ -444,6 +451,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Budgethuset Granvägen 4, steg 3: en färdig etta (hall med krokar, kök, rum och toa) i alla 12 lägenheter, spegelvänd för högerlägenheterna och byggd så att den kan möbleras om med Inreda och Bygga. Nya möbler: säng 90 cm, klädkrokar, väggspegel, överskåp och liten tv på bänk. 3D: listen mellan våningarna lade sig som ett lock över golven, nu är den bara på fasaden.
 - **2026-12-11** – Budgethuset Granvägen 4, steg 2: två trapphus med trappor, vilplan, lägenhetsdörrar med namn och nummer, postboxar och anslagstavla. Våningsväljare (Botten, Våning 2, Våning 3) som bara ritar våningen som visas, figurer som går i trapporna i 2D och 3D, och sex nya saker att göra i trapphuset.
 - **2026-12-11** – Budgethuset Granvägen 4, steg 1: ett grått trevåningshus med två portar (4A och 4B), balkonger, klotter, regnränder, trasiga lampor, miljöhus, cykelställ, gräsmatta med bänk och fönster som lyser på kvällen där någon är hemma. Ny återanvändbar mall för budgethus i byggsystemet.
 - **2026-12-11** – Räkningar steg 7: tidslinje för varje skuld, varningsikon i toppraden, svårighetsgraderna Lätt, Normal och Realistisk (i menyn och i Räkningar), förklaringar och tips i spelet, och knappar på minst 44 px.
