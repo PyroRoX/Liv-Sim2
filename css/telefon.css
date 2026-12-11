@@ -127,3 +127,11 @@ body.tel-modal #tel-body{visibility:hidden}
 #tel-view .mbox .sw button.on{border-color:#fff}
 #tel-view .mbox .tel-lt{background-color:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:none!important}
 #tel-view .mbox .tel-dk{color:#fff!important}
+/* notisbrickor (steg 4) */
+.tel-badge{position:absolute;top:-5px;right:-6px;z-index:1;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e5484d;color:#fff;font:800 11px/20px Nunito,sans-serif;text-align:center;box-shadow:0 0 0 2px rgba(30,30,42,.55),0 2px 4px rgba(0,0,0,.3);pointer-events:none;animation:telpop .22s ease-out}
+.tel-dock .tel-badge{top:-4px;right:-5px}
+#tel button.tel-row{position:relative}#tel button.tel-row:has(.tel-rbadge){padding-right:46px}
+.tel-rbadge{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e5484d;color:#fff;font:800 12px/22px Nunito,sans-serif;text-align:center;pointer-events:none}
+#modes .nlbadge{background:#e5484d;min-width:20px;height:20px;line-height:18px;text-align:center;font-weight:800;border:2px solid #fff;border-radius:10px;padding:0 5px}
+@keyframes telpop{from{transform:scale(.4)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.tel-badge{animation:none}}

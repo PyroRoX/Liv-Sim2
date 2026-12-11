@@ -42,6 +42,15 @@ const TEL_APPS = [
 ];
 const TEL_DOCK0 = ['samtal', 'sms', 'karta', 'jobb'];
 const TEL_PER_PAGE = 20, TEL_MAX_PAGES = 4;
+// röda notisbrickor: bara siffror som spelet redan räknar ut (rad-id → antal)
+const TEL_ROWN = {
+  'ph-news': () => nlUnread(),
+  'ph-bill': () => (G.bills || []).length,
+  'ph-gq': () => gqOpen().length,
+  'ph-sms': () => { const s = selSim(); return s ? sxContacts(s).filter(c => c.r.lc != null && G.t - c.r.lc > 7 * 1440 && c.r.f >= 35 && c.o.role !== 'hh').length : 0; },
+};
+function telRowN(r) { try { return (G && TEL_ROWN[r] && TEL_ROWN[r]()) || 0; } catch (e) { return 0; } }
+function telAppN(id) { const a = telApp(id); return a && a.rows ? a.rows.reduce((t, r) => t + telRowN(r), 0) : 0; }
 function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt' ? { id: 'ovrigt', n: 'Övrigt', c: '#7c8597', rows: [] } : null); }
 
 (function () {
@@ -123,6 +132,21 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
       <div class="tel-dots">${L.pages.length > 1 ? L.pages.map((_, i) => `<i class="${i === TEL.page ? 'on' : ''}"></i>`).join('') : ''}</div>
       <div class="tel-dock">${L.dock.map(id => appBtn(id, true)).join('')}</div>`;
     const done = body.querySelector('.tel-done'); if (done) done.onclick = () => { TEL.edit = false; telHome(); };
+    telBadges();
+  }
+  const bTxt = n => n > 99 ? '99+' : String(n);
+  function setBadge(el, n, cls) {
+    let d = el.querySelector(':scope > .' + cls);
+    if (!n) { if (d) d.remove(); return; }
+    if (!d) { d = document.createElement('b'); d.className = cls; el.appendChild(d); }
+    if (d.textContent !== bTxt(n)) d.textContent = bTxt(n);
+  }
+  function telBadges() {
+    if (!TEL.open) return;
+    for (const b of document.querySelectorAll('#tel .tel-app[data-app]')) {
+      const ic = b.querySelector('.tel-ic'); if (ic) setBadge(ic, TEL.edit ? 0 : telAppN(b.dataset.app), 'tel-badge');
+    }
+    for (const r of document.querySelectorAll('#tel .tel-list > .tel-row[id]')) if (r.id !== 'ph-news') setBadge(r, telRowN(r.id), 'tel-rbadge');
   }
 
   // ---- inne i en app -------------------------------------------------------------------------------------------
@@ -142,6 +166,7 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
       b.onclick = () => { TEL.via = id; try { x.fn(); } finally { TEL.via = null; } }; list.appendChild(b);
     }
     if (!list.children.length) list.innerHTML = '<p class="tel-empty">Inget här just nu.</p>';
+    telBadges();
     body.querySelector('.tel-back').onclick = () => telHome();
     // kort zoom från ikonen
     if (from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -366,7 +391,17 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
 
   // statusraden följer klockan och pengarna
   const _hud = hud;
-  hud = function () { _hud.apply(this, arguments); if (TEL.open) telStatus(); };
+  let badgeT = 0;
+  hud = function () {
+    _hud.apply(this, arguments); if (TEL.open) telStatus();
+    const now = performance.now(); if (now - badgeT > 700) { badgeT = now; telBadges(); if (typeof nlBadge === 'function') nlBadge(); }
+  };
+  // telefonknappens bricka visar allt som väntar i telefonen (förut bara nyheterna)
+  if (typeof nlBadge === 'function') nlBadge = function () {
+    const b = document.querySelector('#modes button[data-m="phone"]'); if (!b || !G) return;
+    const n = Object.keys(TEL_ROWN).reduce((t, r) => t + telRowN(r), 0);
+    setBadge(b, n, 'nlbadge');
+  };
 
   // telefonknappen växlar, Escape går tillbaka och stänger
   addEventListener('DOMContentLoaded', () => {
