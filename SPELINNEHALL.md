@@ -81,6 +81,7 @@ Senast uppdaterad: 2026-12-11
 
 ## 4. Hemmet och bygga
 - **Inreda-meny** med köp och bygg: väggar, golv, dörrar, fönster och rum. Bygget godkänns innan det betalas (`world.js`, `ui.js`).
+  - Raden Köpa/Bygga har en liten **⋯-meny** med "Spara ett område som mall", "Spara hela huset" och Hjälp. Ingen hjälpruta ovanför katalogen längre: första gången man inreder visas en liten tipsbubbla som försvinner efter några sekunder eller vid tryck.
 - Vägsökning, och dubbeltryck för att gå både inomhus och utomhus
 - **Våningar, hissar och trappor (`vaningar.js`, `world.js`):** huset kan ha upp till tre våningar (bottenvåning och två till).
   - **▲▼-knapparna** till höger byter våning. I Inreda skapar ▲ en ny våning ovanför den översta, och tomma våningar försvinner igen när man går tillbaka till Leva.
@@ -105,7 +106,7 @@ Senast uppdaterad: 2026-12-11
   - **Fest:** inbjudna festgäster går in själva utan att ringa på.
   - **Alla sover:** rutan ger bara "Stig upp och släpp in" (värden vaknar och blir lite grinig) eller "Fortsätt sova".
 - **📐 Mallar (`mallar.js`):** spara något du byggt och ställ ut det igen var som helst.
-  - Spara ett helt område (knappen "📐 Spara ett område som mall" i Köpa, tryck sedan på två hörn) eller en enskild möbel (tryck på möbeln och välj "📐 Mall").
+  - Spara ett helt område (⋯-menyn bredvid Köpa/Bygga → "📐 Spara ett område som mall", tryck sedan på två hörn) eller en enskild möbel (tryck på möbeln och välj "📐 Mall").
   - Färger, vridning och skylttext följer med. Mallen kan vridas, döpas om och tas bort, och kostar lika mycket som sakerna i den.
   - Fliken "📐 Mallar" i Köpa är dold tills den första mallen finns. Mallarna sparas i webbläsaren och finns i alla spel.
   - "📋 Kod" kopierar mallen som rader till `yard`/`objs` i en layout, så att något byggt i spelet kan bli en ny byggnad i koden.
@@ -178,7 +179,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Villa Höjden:** villa i två våningar med hiss. Nere finns kök, vardagsrum och toalett, och uppe tre sovrum och badrum runt en hall.
   - Layouter kan ha övervåningar: `up: [{ rooms, parts, wins, objs, cuts }]`. Byggs en sådan i stan blir den en byggnad med flera våningar.
   - Ett L-format hus kan sparas och byggas tillbaka med formen kvar
-  - **🏠 Spara hela huset** (i Köpa, bredvid "Spara ett område som mall") sparar ditt hus. Det finns sedan att flytta till under 🚚 Flytta, i alla dina spel. "📋 Kod" kopierar huset som en layout till `BLD_LAYOUTS`, så att det kan bli ett grannhus eller ett företag.
+  - **🏠 Spara hela huset** (i ⋯-menyn bredvid Köpa/Bygga) sparar ditt hus. Det finns sedan att flytta till under 🚚 Flytta, i alla dina spel. "📋 Kod" kopierar huset som en layout till `BLD_LAYOUTS`, så att det kan bli ett grannhus eller ett företag.
 
 ## 6b. Tomter och bostadsmarknad (`bostad.js`)
 - **Tomter (21):** 8 nya tomter i stadens västra och östra kant och vid en ny sjö i nordväst, med sandstrand, brygga, eka och vass. Vissa tomter har hus och andra är tomma.
@@ -348,6 +349,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Inreda steg 1: rutan med hjälptext och spara-knappar ovanför Köpa/Bygga är borttagen. "Spara ett område som mall", "Spara hela huset" och Hjälp ligger i en ⋯-meny bredvid flikarna, och hjälptexten visas som en tipsbubbla första gången.
 - **2026-12-11** – Bostadsmarknad: 8 nya tomter och en sjö med strand, lägen som styr priset, tomter och hus till salu över tid, budgivning mot andra köpare och appen Mäklaren i mobilen. Egna tomter kan bebyggas med hus eller uthus. Egna hus och hemmet kan renoveras och säljas, och man kan flytta mellan sina hus.
 - **2026-12-11** – Skippa jobbet: en ledig dag utan lön via panelens Jobb-flik eller telefonens Jobb-app, med risk att chefen märker det (sänkt prestation) eller att man får sparken om man skippar ofta.
 - **2026-12-11** – Telefonen: Kontakter ligger nu i Samtal med personer i kategorier och ett personkort med stora knappar. Appen Kontakter är borttagen och Grannskapet finns i Nyheter. Fixat att Hem, Inreda och telefonknappen slutade fungera efter att man öppnat en chatt i Meddelanden.

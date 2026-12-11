@@ -173,8 +173,6 @@ const tplCode = T => '[' + T.items.map(it => JSON.stringify([it.t, it.dx, it.dy,
     // spara en enskild möbel (t.ex. en skylt med text) eller ett helt område
     if (UI.buy.move && !OBJ[UI.buy.move.t].fixed && !$('#t-tpl')) {
       const x = $('#t-x'); if (x) { x.insertAdjacentHTML('beforebegin', '<button id="t-tpl" title="Spara som mall">📐 Mall</button>'); $('#t-tpl').onclick = () => { const o = UI.buy.move; dropMove(); tplAsk([o], OBJ[o.t].n + (o.txt ? ' – ' + o.txt : '')); buyToolbar(); }; }
-    } else if (!UI.buy.item && !UI.buy.move && !$('#t-area')) {
-      tb.insertAdjacentHTML('beforeend', '<div class="trow"><button id="t-area">📐 Spara ett område som mall</button></div>'); $('#t-area').onclick = tplAreaStart; placeTbar();
     }
   };
   const _tap = tapAt;

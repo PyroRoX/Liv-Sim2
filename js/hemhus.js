@@ -246,13 +246,8 @@ function husSave() {
     husRegister(); closeModal(); sfx('pop'); toast('Huset är sparat. Du hittar det under 🚚 Flytta.', '🏠');
   };
 }
-// knappen bredvid "Spara ett område som mall"
+// "Spara hela huset" ligger i ⋯-menyn bredvid Köpa/Bygga (ui.js)
 {
-  const _tb = buyToolbar;
-  buyToolbar = function () {
-    _tb.apply(this, arguments);
-    const a = $('#t-area'); if (a && !$('#t-house')) { a.insertAdjacentHTML('afterend', '<button id="t-house">🏠 Spara hela huset</button>'); $('#t-house').onclick = husSave; }
-  };
   // ta bort ett sparat hus i flyttrutan
   const _mm = moveModal;
   moveModal = function () {

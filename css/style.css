@@ -531,3 +531,13 @@ body.fp #tilt{display:none}
 .bo-hist small{color:var(--mute);margin-left:4px}
 .bo-bids{flex-wrap:wrap;gap:6px;margin:6px 0}.bo-bids input{width:110px;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid var(--line,#ccc)}
 .bo-tabs{margin:6px 0 2px}
+/* Inreda: ⋯-meny och tipsbubbla */
+.submore{width:40px;height:40px;flex:none;padding:0;font-size:20px;font-weight:900;line-height:1}
+#submore{position:fixed;z-index:30;display:flex;flex-direction:column;gap:2px;padding:6px;min-width:220px;animation:itin .16s ease}
+#submore button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:none;box-shadow:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:10px;font-size:14px;font-weight:700;text-align:left;color:var(--glass-ink)}
+#submore button:hover,#submore button:focus-visible{background:var(--glass-bg-hi)}
+#itip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(200px + var(--safe-b));z-index:8;max-width:min(340px,calc(100vw - 24px));padding:8px 14px;font-size:13px;font-weight:600;line-height:1.35;text-align:center;cursor:pointer;animation:itin .18s ease;transition:opacity .18s ease}
+#itip.out{opacity:0}
+@keyframes itin{from{opacity:0}to{opacity:1}}
+@media (max-width:760px){.submore{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){#submore,#itip{animation:none;transition:none}}

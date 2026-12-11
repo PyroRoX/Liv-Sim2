@@ -497,7 +497,8 @@ function setMode(m) {
   $('#panel').hidden = m !== 'live';
   if (m === 'buy') buildCatalog(); if (m === 'build') buildTools();
   document.body.dataset.mode = m;
-  if (m === 'live') toolbar('');
+  subMoreClose(); const tip = $('#itip'); if (tip) tip.remove();
+  if (m === 'live') toolbar(''); else inredaTip();
   sfx('click');
 }
 function lvBadge(t) { const lv = lvOf(t), L = LVL[lv]; return `<i class="lvb" style="--c:${L.c}">${'★'.repeat(lv)} ${L.n}</i>`; }
@@ -510,11 +511,44 @@ function lvBonus(t) {
   return p.join(' · ');
 }
 function subMenu() {
-  return `<div class="subm"><div class="seg"><button data-s="buy" class="${UI.mode === 'buy' ? 'on' : ''}">🛋️ Köpa</button><button data-s="build" class="${UI.mode === 'build' ? 'on' : ''}">🔨 Bygga</button></div><button class="subx" title="Tillbaka till Leva">✖</button></div>`;
+  return `<div class="subm"><div class="seg"><button data-s="buy" class="${UI.mode === 'buy' ? 'on' : ''}">🛋️ Köpa</button><button data-s="build" class="${UI.mode === 'build' ? 'on' : ''}">🔨 Bygga</button></div><button class="submore" title="Fler val" aria-label="Fler val" aria-haspopup="menu">⋯</button><button class="subx" title="Tillbaka till Leva">✖</button></div>`;
 }
 function wireSubMenu() {
   $$('.subm [data-s]').forEach(b => b.onclick = () => { if (UI.mode !== b.dataset.s) setMode(b.dataset.s); });
   $('.subm .subx').onclick = () => setMode('live');
+  $('.subm .submore').onclick = e => { e.stopPropagation(); subMoreToggle(e.currentTarget); };
+}
+// ⋯-menyn bredvid Köpa/Bygga: mallar, spara huset och hjälp
+function subMoreClose() { const m = $('#submore'); if (m) m.remove(); document.removeEventListener('pointerdown', subMoreOut, true); }
+function subMoreOut(e) { const m = $('#submore'); if (m && !m.contains(e.target) && !e.target.closest('.submore')) subMoreClose(); }
+function subMoreToggle(btn) {
+  if ($('#submore')) { subMoreClose(); return; }
+  const m = document.createElement('div'); m.id = 'submore'; m.className = 'glass strong'; m.setAttribute('role', 'menu');
+  m.innerHTML = `<button data-a="area" role="menuitem">📐 Spara ett område som mall</button><button data-a="house" role="menuitem">🏠 Spara hela huset</button><button data-a="help" role="menuitem">❓ Hjälp</button>`;
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.right - w)) + 'px';
+  m.style.top = (r.top - h - 6 > 6 ? r.top - h - 6 : r.bottom + 6) + 'px';
+  m.onclick = e => {
+    const a = e.target.closest('[data-a]'); if (!a) return; subMoreClose();
+    if (a.dataset.a === 'help') { inredaTip(true); return; }
+    if (UI.mode !== 'buy') setMode('buy');
+    if (a.dataset.a === 'area') tplAreaStart(); else husSave();
+  };
+  setTimeout(() => document.addEventListener('pointerdown', subMoreOut, true));
+  sfx('click');
+}
+// liten tipsbubbla första gången man inreder (och via ⋯ → Hjälp)
+function inredaTip(force) {
+  const K = 'livsim2-inredatips';
+  if (!force) { try { if (localStorage.getItem(K)) return; localStorage.setItem(K, '1'); } catch (e) { return; } }
+  let t = $('#itip'); if (t) t.remove();
+  t = document.createElement('div'); t.id = 'itip'; t.className = 'glass strong'; t.setAttribute('role', 'status');
+  t.textContent = 'Välj en möbel i katalogen, eller tryck på en möbel i huset för att flytta eller sälja den.';
+  document.body.appendChild(t);
+  const c = $('#catalog'); if (c && !c.hidden) t.style.bottom = (innerHeight - c.getBoundingClientRect().top + 8) + 'px';
+  const bye = () => { clearTimeout(t._tm); t.classList.add('out'); setTimeout(() => t.remove(), 200); };
+  t.onclick = bye; t._tm = setTimeout(bye, 6000);
 }
 function homeButton() { if (UI.mode === 'buy' || UI.mode === 'build') setMode('live'); else setMode(UI.lastHome || 'buy'); }
 function buildCatalog() {
@@ -535,7 +569,7 @@ function buildCatalog() {
 function buyToolbar() {
   if (UI.mode !== 'buy') return;
   const it = UI.buy.move ? UI.buy.move.t : UI.buy.item;
-  if (!it) { toolbar('<span class="sub">Välj en möbel i katalogen, eller tryck på en möbel i huset för att flytta eller sälja den.</span>'); return; }
+  if (!it) { toolbar(''); return; }
   const D = OBJ[it];
   const touch = !matchMedia('(hover:hover)').matches;
   toolbar(`<div class="trow">${lvBadge(it)}<b>${esc(D.n)}</b> ${UI.buy.move ? '' : '<span class="sub">' + kr(D.pr) + '</span>'}${lvBonus(it) ? `<span class="sub lvtxt">${lvBonus(it)}</span>` : ''}</div>
