@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-10
+Senast uppdaterad: 2026-12-11
 
 ---
 
@@ -46,7 +46,7 @@ Senast uppdaterad: 2026-12-10
   - **Relationskort:** tryck på en person i Relationer-fliken. Kortet visar vänskap och romantik, stämning, rykte, intressen man vet om (👍/👎/❓, 💞 gemensamma), groll, skulder, hemligheter, bästis, dejter och kyssar, de senaste samtalen och sms. Därifrån kan man skicka sms, ringa eller bjuda ut på dejt.
   - **Andra tar initiativ (7 sorter):** ber om ursäkt, kommer arg och vill prata, vill låna 300 kr (betalar tillbaka beroende på personlighet), har skvaller, behöver tröst, bjuder ut på dejt och vill ses på fika. Man svarar med val som får följder. Vänner skickar också sms ibland.
   - **Riktiga dejter (6 ställen):** fika, promenad i parken, bio, restaurang, konsert och museum. Ett val mitt under dejten (prata om något ni gillar, skämta, prata om drömmar, försöka kyssa, kolla mobilen) påverkar betyget: 😍 fantastisk, 🙂 trevlig eller 😬 stel. Det kan bli första kyssen och att man blir ihop, och den som dejtar någon annan kan bli avslöjad av ett rykte.
-  - **Sms (7 sorter):** hur mår du, skämt, rolig bild, flört, saknar dig, förlåt och pepp. Svaren kommer efter en stund, och den som skriver för mycket eller sent på natten får sämre svar. "Meddelanden" ligger i telefonen. Relationer man inte hör av sig till på fyra dagar svalnar.
+  - **Sms (7 sorter):** hur mår du, skämt, rolig bild, flört, saknar dig, förlåt och pepp. Svaren kommer efter en stund, och den som skriver för mycket eller sent på natten får sämre svar. "Meddelanden" ligger i telefonen. Relationer man inte hör av sig till på en vecka svalnar långsamt, men figurerna skickar också sms själva.
   - **Rykte bland grannarna:** varje person kan bli omtyckt 😊, skvallerbytta 🗣️, bråkstake 😤 eller charmör 😘. Ryktet påverkar hur främlingar tar emot en.
   - **Gruppsamtal:** när tre eller fler är nära varandra (till exempel vid middagsbordet) kan man välja ett ämne. Alla som gillar ämnet kommer närmare varandra, en person kan ta över samtalet och den som ogillar ämnet känner sig utanför. Figurerna startar också gruppsamtal själva.
   - **Gester (5 nya):** skratt, armarna i kors, tröstande arm, arg och ryck på axlarna, i 2D och i 3D-vyn. Pratbubblorna visar ämnets ikon och stämningen.
@@ -255,6 +255,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – Balansering av samtalen: lägre grundchans så att främlingar och riskabla val kan misslyckas, initiativ väljs per sort med paus mellan samma sort (inte bara tröst längre), relationer svalnar först efter en vecka och långsammare, och figurerna skickar själva sms till vänner.
 - **2026-12-10** – Samtal 2: relationskort i Relationer-fliken, andra tar initiativ (ursäkter, gräl, lån, skvaller, tröst, dejtinbjudningar, fika), riktiga dejter med val och betyg, sms i telefonen och relationer som svalnar, rykte bland grannarna per person, gruppsamtal och fem nya gester i 2D och 3D.
 - **2026-12-10** – Djupa samtal: 74 sociala handlingar i nio kategorier med en meny i två steg (förslag + kategorier), chansikoner (😊/😐/😬), ämnen och intressen man lär sig, stämning i samtalet, följdfrågor, stöd, mer romantik, lån och skulder, bästisar, samt drama med skvaller som sprids, groll tills man ber om ursäkt, hemligheter, svartsjuka och rykten. Fungerar också i stan.
 - **2026-12-10** – Kvarteret lever: gatans saker i 3D (pulkor, backe, filtar, drakar, högar, tvättlinor, grillar, studsmattor och pölar), prata med folk på gatan (vinka, säga hej, klappa hunden), grannarnas vardag (till bilen och bussen, matkassar, posten och rollatorpromenader), vädret på gatan (regnställ i vattenpölar, fotspår i snön, halka och stormlöv) och kvarterets händelser (grannfest, städdag, bus eller godis, luciatåg och en ny lekpark som byggs).

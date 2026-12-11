@@ -236,7 +236,7 @@ function sxChance(a, b, D, r, disp) {
   if (D.mean) return 1;
   if (D.p) { const v = D.p(a, b, r); if (v != null) return clamp(v, .05, .98); }
   const ch = (a.skills && a.skills.charm) || 0, g = D.g;
-  let p = .9 - (D.risk || 0) + ch * .025 + ((a.mood || 0) + (b.mood || 0)) / 400 + r.f / 300;
+  let p = .74 - (D.risk || 0) + ch * .025 + ((a.mood || 0) + (b.mood || 0)) / 800 + r.f / 250;
   if (g === 'Romantisk') {
     p += (r.r || 0) / 200 - .05 + (hasTrait(a, 'romantisk') ? .12 : 0) + (hasTrait(b, 'romantisk') ? .05 : 0);
     if (b.emo === 'arg' || b.emo === 'ledsen') p -= .25;
@@ -260,7 +260,7 @@ function sxChance(a, b, D, r, disp) {
   p += (SX_VBP[g] || {})[sxVibe(r)] || 0;
   if (sxGrudge(r, b)) p -= .25;
   if (r.f <= -40) p -= .15;
-  return clamp(p, .05, .98);
+  return clamp(p, .05, .95);
 }
 const SX = { last: null };
 socialSuccess = function (a, b, D, r) {

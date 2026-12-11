@@ -132,7 +132,7 @@ function sxRelModal(s, o) {
   if (r.love) facts.push('❤️ Har sagt "Jag älskar dig"');
   if (r.dejter) facts.push(`🌹 ${r.dejter} dejt${r.dejter > 1 ? 'er' : ''}${r.dbest ? ' · bästa: ' + r.dbest : ''}`);
   if (r.kissed) facts.push('💋 Har kysst varandra');
-  if (r.lc != null && G.t - r.lc > 3 * 1440 && o.role !== 'hh') facts.push(`⏳ Har inte hörts av på ${Math.floor((G.t - r.lc) / 1440)} dagar – relationen svalnar`);
+  if (r.lc != null && G.t - r.lc > 5 * 1440 && o.role !== 'hh') facts.push(`⏳ Har inte hörts av på ${Math.floor((G.t - r.lc) / 1440)} dagar – relationen svalnar`);
   const VERB = Object.fromEntries(SOCIAL.map(D => [D.id, D]));
   const hist = (r.hist || []).slice(0, 6).map(h => { const D = VERB[h.id]; const who = h.by === s.id ? s.name : h.by === o.id ? o.name : '?'; return `<li>${D ? D.e : '💬'} <b>${esc(who)}</b>: ${esc(D ? D.n : h.id)} ${h.ok ? '✔️' : '✖️'} <small>${clockStr(h.t)}${dayOf(h.t) !== dayOf() ? ' · dag ' + (dayOf(h.t) + 1) : ''}</small></li>`; }).join('');
   const sms = (r.sms || []).slice(-3).map(m => `<li>${m.from === s.id ? '➡️' : '⬅️'} ${esc(m.txt)}</li>`).join('');
@@ -291,6 +291,16 @@ function sxSmsSend(s, o, k) {
   sxPend().pend.push({ k: 'sms', at: G.t + 2 + rnd(25), from: o.id, to: s.id, mk: k, ok: ok ? 1 : 0, spam: used.n > 3 ? 1 : 0 });
   emit(s, 'sms', { t: o.id });
 }
+// figurerna skickar själva sms till vänner de inte hört av sig till på länge
+function sxSmsAuto() {
+  const h = hourOf(); if (h < 9 || h >= 22) return;
+  for (const s of hh()) {
+    if (stageIdx(s) < 2 || asleep(s) || s.needs.socialt > 85 || !chance(.07 * (hasTrait(s, 'social') ? 1.6 : 1) * (hasTrait(s, 'enstoring') ? .4 : 1))) continue;
+    const c = sxContacts(s).filter(c => c.o.role !== 'hh' && c.r.f >= 20 && sxSmsUsed(c.r).n < 2).sort((a, b) => (a.r.lc || 0) - (b.r.lc || 0))[0]; if (!c) continue;
+    const ks = SX_SMS.filter(M => ['hej', 'skamt', 'bild', 'saknar', 'flort'].includes(M.k) && (!M.req || M.req(c.r, s, c.o)) && (M.k !== 'flort' || hasTrait(s, 'romantisk')));
+    sxSmsSend(s, c.o, pick(ks).k); const P = sxPend().pend; P[P.length - 1].auto = 1;
+  }
+}
 function sxSmsReply(p) {
   const o = sxP(p.from), s = sxP(p.to), M = SX_SMS.find(x => x.k === p.mk); if (!o || !s || !M) return;
   const r = rel(s, o), D = SOCIAL.find(x => x.id === M.D);
@@ -303,7 +313,7 @@ function sxSmsReply(p) {
     if (M.k === 'skamt' || M.k === 'bild') { sxMood(s, 'skrattade'); }
     if (M.k === 'flort' || M.k === 'saknar') sxMood(s, 'sx_sms');
   } else { r.f = clamp(r.f - (p.spam ? 3 : 2), -100, 100); if (D.r) r.r = clamp(r.r - 3, 0, 100); }
-  if (sxIsHH(s)) toast(`📱 ${o.name}: "${txt}"`, p.ok ? '💬' : '😶', s);
+  if (sxIsHH(s) && !p.auto) toast(`📱 ${o.name}: "${txt}"`, p.ok ? '💬' : '😶', s);
   if ($('#sxsms') && UI.sxSms === o.id) sxSmsModal(s, o.id);
 }
 function sxContacts(s) {
@@ -322,7 +332,7 @@ function sxSmsModal(s, cid) {
   if (stageIdx(s) < 2) { toast(`${s.name} har ingen egen mobil än.`, '📱'); return; }
   if (!cid) {
     const cs = sxContacts(s);
-    const rows = cs.map(({ o, r }) => { const last = r.sms && r.sms.length ? r.sms[r.sms.length - 1] : null, cold = r.lc != null && G.t - r.lc > 4 * 1440 && o.role !== 'hh'; return `<button class="sxct" data-c="${o.id}"><span class="rp" data-pid="${o.id}"></span><b>${esc(o.name)} ${esc(o.sur || '')}</b><small>${relLabel(r)}${cold ? ' · ⏳ har inte hörts på länge' : ''}${last ? ' · ' + esc((last.from === s.id ? 'Du: ' : '') + last.txt).slice(0, 40) : ''}</small></button>`; }).join('');
+    const rows = cs.map(({ o, r }) => { const last = r.sms && r.sms.length ? r.sms[r.sms.length - 1] : null, cold = r.lc != null && G.t - r.lc > 7 * 1440 && o.role !== 'hh'; return `<button class="sxct" data-c="${o.id}"><span class="rp" data-pid="${o.id}"></span><b>${esc(o.name)} ${esc(o.sur || '')}</b><small>${relLabel(r)}${cold ? ' · ⏳ har inte hörts på länge' : ''}${last ? ' · ' + esc((last.from === s.id ? 'Du: ' : '') + last.txt).slice(0, 40) : ''}</small></button>`; }).join('');
     modal(`<div id="sxsms"></div><h2>💬 Meddelanden · ${esc(s.name)}</h2>${rows ? `<div class="sxcts">${rows}</div>` : '<p class="sub">Inga kontakter än. Hälsa på folk så får du deras nummer!</p>'}<div class="row end"><button id="ok" class="primary">Stäng</button></div>`);
     $$('.sxcts .rp').forEach(el => { const o = sxP(+el.dataset.pid); if (o) el.appendChild(portrait(o, 34)); });
     $$('[data-c]').forEach(b => b.onclick = () => sxSmsModal(s, +b.dataset.c));
@@ -353,7 +363,7 @@ function sxSmsModal(s, cid) {
   phoneMenu = function () {
     _pm.apply(this, arguments);
     const ph = $('.phone'), s = selSim(); if (!ph || !s) return;
-    const n = sxContacts(s).filter(c => c.r.lc != null && G.t - c.r.lc > 4 * 1440 && c.r.f >= 35 && c.o.role !== 'hh').length;
+    const n = sxContacts(s).filter(c => c.r.lc != null && G.t - c.r.lc > 7 * 1440 && c.r.f >= 35 && c.o.role !== 'hh').length;
     ph.insertAdjacentHTML('afterbegin', `<button id="ph-sms"><span>💬</span>Meddelanden<small>${n ? n + ' vän' + (n > 1 ? 'ner' : '') + ' saknar dig' : 'Sms till vänner'}</small></button>`);
     $('#ph-sms').onclick = () => sxSmsModal(s);
   };
@@ -425,9 +435,14 @@ function sxInitiative() {
     if (c && chance(.5)) { const r = c.r; r.sms = r.sms || []; r.sms.push({ from: c.o.id, txt: pick(['Hej! Vad gör du? 😊', 'Såg något som fick mig att tänka på dig 😄', 'Ses snart? ☕', 'Ha en fin dag! ☀️']), t: G.t }); r.lc = G.t; r.f = clamp(r.f + 1, -100, 100); toast(`📱 ${c.o.name} skickade ett sms till ${me.name}.`, '💬', me); }
     return;
   }
-  let w = Math.random() * cands.reduce((a, c) => a + c[2], 0), pickC = cands[0];
-  for (const c of cands) { w -= c[2]; if (w <= 0) { pickC = c; break; } }
-  const [id, o] = pickC, I = SX_INI[id];
+  // välj först sort (så att sorter med många möjliga personer inte tar över), sedan person
+  S.iniLast = S.iniLast || {};
+  const types = [...new Set(cands.map(c => c[0]))].filter(id => !S.iniLast[id] || G.t - S.iniLast[id] > (id === 'ursakt' || id === 'grall' ? 360 : 2 * 1440));
+  if (!types.length) return;
+  let w = Math.random() * types.reduce((a, id) => a + cands.find(c => c[0] === id)[2], 0), id = types[0];
+  for (const t of types) { w -= cands.find(c => c[0] === t)[2]; if (w <= 0) { id = t; break; } }
+  const mine = cands.filter(c => c[0] === id), o = (mine.find(c => !sxIsHH(c[1]) && chance(.7)) || pick(mine))[1], I = SX_INI[id];
+  S.iniLast[id] = G.t;
   evFire('sx_ini_' + id, me, { nid: o.id, ...(I.mk ? I.mk(me, o) : {}) });
 }
 // lån som betalas tillbaka (eller inte)
@@ -446,9 +461,9 @@ function sxCool() {
     const ids = k.split('|').map(Number), a = sxP(ids[0]), b = sxP(ids[1]); if (!a || !b) continue;
     const hs = [a, b].filter(sxIsHH); if (!hs.length || hs.length === 2) continue;
     if (r.lc == null) { r.lc = G.t; continue; }
-    const days = (G.t - r.lc) / 1440; if (days < 4) continue;
+    const days = (G.t - r.lc) / 1440; if (days < 7) continue;
     const f0 = r.f;
-    if (r.f > 10) r.f = Math.max(10, r.f - (r.bff ? .8 : 1.5));
+    if (r.f > 10) r.f = Math.max(10, r.f - (r.bff ? .4 : .8));
     if (!sxPartner(r) && r.r > 0) r.r = Math.max(0, r.r - 1);
     const s = hs[0], o = s === a ? b : a;
     if ((f0 >= 70 && r.f < 70) || (f0 >= 35 && r.f < 35)) { sxMood(s, 'sx_saknad'); toast(`${s.name} och ${o.name} har glidit isär lite. Skicka ett sms eller ring! 📱`, '⏳', s); }
@@ -565,7 +580,7 @@ if (typeof socialOptions === 'function') {
       }
       for (const x of G.sims) if (SX_GEST.has(x.anim) && !x.cur && G.t > (x._sxGU || 0)) x.anim = null;
       if (Math.floor(G.t) % 30 === 0) sxInitiative();
-      if (Math.floor(G.t) % 60 === 0) sxOweTick();
+      if (Math.floor(G.t) % 60 === 0) { sxOweTick(); sxSmsAuto(); }
       if (Math.floor(G.t) % 1440 === 180) { sxCool(); for (const x of [...G.sims, ...G.npcs]) if (x.rk) for (const k in x.rk) x.rk[k] *= .93; }
     } catch (e) { console.warn(e); }
   };
