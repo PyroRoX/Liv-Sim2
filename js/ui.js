@@ -501,7 +501,7 @@ function setMode(m) {
   if (m === 'live') toolbar(''); else inredaTip();
   sfx('click');
 }
-function lvBadge(t) { const lv = lvOf(t), L = LVL[lv]; return `<i class="lvb" style="--c:${L.c}">${'★'.repeat(lv)} ${L.n}</i>`; }
+function lvBadge(t) { const lv = lvOf(t), L = LVL[lv]; return `<i class="lvb" style="--c:${L.c}" title="Nivå: ${L.n}">${'★'.repeat(lv)} ${L.n}</i>`; }
 function lvBonus(t) {
   const L = LVL[lvOf(t)], D = OBJ[t], p = [];
   if (D.it && D.it.length || D.seat) { if (L.need > 1) p.push(`+${Math.round((L.need - 1) * 100)} % behov`); if (L.sk > 1 && D.it && D.it.some(i => IT[i] && IT[i].skill)) p.push(`+${Math.round((L.sk - 1) * 100)} % färdighet`); }
@@ -518,7 +518,31 @@ function wireSubMenu() {
   $('.subm .subx').onclick = () => setMode('live');
   $('.subm .submore').onclick = e => { e.stopPropagation(); subMoreToggle(e.currentTarget); };
   $('.subm .submin').onclick = () => catMin(!UI.catMin);
-  $('#catalog').classList.toggle('mini', !!UI.catMin);
+  const c = $('#catalog'); c.classList.toggle('mini', !!UI.catMin);
+  if (!c._lp) { c._lp = 1; catLongPress(c); }
+}
+// håll inne på ett kort för att se hela namnet (namnet kortas med … på kortet)
+function catLongPress(c) {
+  let tm = 0, hit = null, x0 = 0, y0 = 0;
+  const end = () => { clearTimeout(tm); tm = 0; };
+  c.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.citem'); end(); hit = null; if (!b) return;
+    x0 = e.clientX; y0 = e.clientY;
+    tm = setTimeout(() => { hit = b; catTip(b); }, 450);
+  });
+  c.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) end(); });
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  c.addEventListener('contextmenu', e => { if (e.target.closest('.citem')) e.preventDefault(); });
+  c.addEventListener('click', e => { if (hit && e.target.closest('.citem') === hit) { e.stopPropagation(); e.preventDefault(); } hit = null; }, true);
+}
+function catTip(b) {
+  let t = $('#ctip'); if (t) t.remove();
+  t = document.createElement('div'); t.id = 'ctip'; t.className = 'glass strong'; t.textContent = b.title || [...b.querySelectorAll('b,small')].map(x => x.textContent).join(' – '); document.body.appendChild(t);
+  const r = b.getBoundingClientRect(), w = t.offsetWidth;
+  t.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+  t.style.top = Math.max(6, r.top - t.offsetHeight - 6) + 'px';
+  const bye = () => { t.remove(); document.removeEventListener('pointerdown', bye, true); };
+  setTimeout(bye, 2500); setTimeout(() => document.addEventListener('pointerdown', bye, true), 50);
 }
 // fäll ihop katalogen till bara raden med Köpa/Bygga
 function catMin(on) {
