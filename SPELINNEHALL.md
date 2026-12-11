@@ -187,6 +187,15 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
     - **Lån mellan grannar:** den som är pank lånar av en vän. Ärliga betalar tillbaka, oärliga glömmer gärna bort det.
     - **Tröst och lögner:** vänner tröstar den som mår dåligt, och oärliga ljuger ibland och kan bli avslöjade.
     - **Syns i spelet:** under varje granne i fliken Vardagen, och som "Vad X minns om dig" med grundinställning i relationskortet.
+  - **Rykten** (`npcrykte.js`): ett rykte handlar om en person (och ibland en till), är sant eller påhittat och har en saftighet 🌶️.
+    - **10 sorters rykten:** gräl, fiendskap, obetalda lån, lögner, förälskelse, tröst, flört fast man är upptagen, familjens elaka och snälla handlingar, samt påhitt (snatteri, fusk på jobbet, pratar skit om grannarna).
+    - **Föds ur verkliga händelser:** ryktena kommer från minnen. Påhitt kommer bara från oärliga grannar, och bara om någon de är ovänner med.
+    - **Sprids när folk träffas:** helst mellan vänner, oftare av sociala personer, och helst om dem man ogillar.
+    - **Förvrängs på vägen:** tre versioner, där oärliga och heta temperament gör historien värre, till exempel "grälade" → "skrek på" → "slogs nästan".
+    - **Tro eller tvivel:** den som tror på ryktet ändrar sin syn på personen det handlar om, även om det är någon i familjen. Man tror ogärna illa om sina vänner. Den som känner personen väl kan genomskåda ett påhitt och minns då att talaren sprider lögner.
+    - **Svartsjuka:** en partner som hör om flört eller förälskelse blir sårad.
+    - **Till familjen:** grannar viskar rykten till familjen under samtal.
+    - **Syns i spelet:** ryktena som många tror på hamnar i kvarterets logg. Fliken Vardagen listar ryktena, och relationskortet visar vad en granne hört om dig.
   - Allt sparas i spelet (localStorage).
 - Grannar promenerar på trottoarerna med hund, barnvagn eller paraply. Det finns också cyklister och djur (`folkliv.js`).
 - **Figurerna på gatan** har armar som pendlar, ansikte och en gångriktning. Man ser dem framifrån eller bakifrån beroende på vart de går (`city.js`)
@@ -275,6 +284,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – NPC-liv steg 4, rykten: rykten föds ur verkliga händelser (eller påhitt om ovänner), sprids mellan vänner, förvrängs på vägen och ändrar vad folk tycker om personen, även familjen. Påhitt kan genomskådas, partner blir svartsjuka och grannar viskar rykten till familjen.
 - **2026-12-11** – NPC-liv steg 3, minnen: grannarna minns upp till 12 saker om andra. Minnena har styrka som bleknar, och starka minnen styr relationen i veckor. Nytt: lån mellan grannar (som ibland aldrig betalas tillbaka), tröst och lögner. Minnena syns i Vardagen och i relationskortet.
 - **2026-12-11** – NPC-liv steg 1–2: grannarna har personlighet (fem drag), behov och en egen vardag som väljs varje timme. Alla har relationer med alla (gillar/känner), där lika personligheter dras till varandra och olika skaver. Trösklar ger vänner, bästa vänner, ovänner, fiender och förälskelser, och relationer glider mot noll utan möten. Ny flik: 👀 Vardagen.
 - **2026-12-11** – Humör och kramar: stämningar staplas med avtagande effekt så att humöret inte fastnar på 90–100. Gränserna för jobbprestation, skola, hälsa och husdjurstrick är sänkta i samma takt. Samma samtalshandling med samma person blir tjatig, så att livsmålen inte leder till kram efter kram.
