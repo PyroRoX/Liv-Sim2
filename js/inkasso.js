@@ -7,7 +7,7 @@
 'use strict';
 
 const rakSt = b => b.st || 'open';
-function rakChip(b) { const C = RAK.chain[rakSt(b)] || RAK.chain.open; return rakSt(b) === 'open' ? '' : `<i class="rak-chip" style="background:${C.c}">${C.n}</i>`; }
+function rakChip(b) { const C = RAK.chain[rakSt(b)] || RAK.chain.open; return rakSt(b) === 'open' ? '' : `<i class="rak-chip" style="background:${C.c}" title="${C.n}">${C.s || C.n}</i>`; }
 function rakWhen(b) {
   const d = dayOf(), st = rakSt(b);
   if (st === 'plan') return `${b.plan.parts} delbetalningar kvar · ${kr(b.plan.per)}/fredag`;

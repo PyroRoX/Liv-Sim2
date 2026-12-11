@@ -38,9 +38,11 @@ const RAK = {
 
   // svårighetsgrad: f = avgifter och räntor gånger, t = tider gånger
   diff: {
-    latt: { n: 'Lätt', f: .5, t: 1.5 },
-    normal: { n: 'Normal', f: 1, t: 1 },
-    real: { n: 'Realistisk', f: 1.3, t: .75 }
+    // f = avgifter och ränta, t = tid att betala, anm = år med betalningsanmärkning, evict = kan bli avhyst,
+    // items = högst så många saker vid Kronofogdens besök, res = förbehållsbeloppet (det man får behålla av lönen)
+    latt: { n: 'Lätt', e: '🌱', f: .5, t: 1.5, anm: 1, evict: false, items: 3, res: 1.25, d: 'Halva avgifterna, mer tid att betala, betalningsanmärkning i ett år, Kronofogden tar högst tre saker och ingen avhysning.' },
+    normal: { n: 'Normal', e: '⚖️', f: 1, t: 1, anm: 2, evict: true, items: 6, res: 1, d: 'Avgifter och tider ungefär som i verkligheten, men anmärkningen syns i två år.' },
+    real: { n: 'Realistisk', e: '🧱', f: 1.3, t: .75, anm: 3, evict: true, items: 6, res: .9, d: 'Högre avgifter, kortare tid, anmärkning i tre år och ett snålare förbehållsbelopp. För den som vill ha det svårt.' }
   },
 
   txt: {
@@ -93,7 +95,7 @@ Object.assign(RAK, {
 
 // ---- steg 3: Kronofogden, utmätning och avhysning ------------------------------------------------------------------
 Object.assign(RAK.chain, {
-  bf: { n: 'Betalningsföreläggande', e: '⚖️', c: '#9b2c2c' },
+  bf: { n: 'Betalningsföreläggande', s: 'Föreläggande', e: '⚖️', c: '#9b2c2c' },
   domstol: { n: 'Tingsrätten', e: '🏛️', c: '#6b2c9b' },
   kfm: { n: 'Kronofogden', e: '🏛️', c: '#5a1f1f' }
 });

@@ -330,7 +330,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Bestrida:** varje krav kan bestridas en gång. Ett riktigt krav kvarstår (med lite längre tid att betala). Ibland kommer en felaktig dubbelfakturering av en räkning som redan är betald, och den återkallas med alla avgifter när man bestrider den.
 - **Appen Post (ny i mobilen):** alla brev och sms om räkningar och skulder i myndighets- och företagsstil, med notisbricka för olästa. I varje brev visas att betala, status och sista dag, knapparna Betala, Avbetalningsplan och Bestrid, och en förklaring ("Vad är ett inkassokrav?" m.fl.). Flera brev samma morgon ger en enda notis.
 - **Räkningar-fliken** visar skulden med ränta och avgifter och en färgad statusetikett (Förfallen, Påminnelse, Inkassokrav, Avbetalningsplan, Bestridd).
-- **Kronofogden (`kronofogden.js`):** två dagar efter sista påminnelsen ansöker inkassobolaget om betalningsföreläggande (avgift 300 kr, sju dagar att betala eller bestrida). Betalar man inte kommer ett utslag (600 kr) och en betalningsanmärkning som syns i tre spelår, sänker kreditbetyget och stoppar nya lån.
+- **Kronofogden (`kronofogden.js`):** två dagar efter sista påminnelsen ansöker inkassobolaget om betalningsföreläggande (avgift 300 kr, sju dagar att betala eller bestrida). Betalar man inte kommer ett utslag (600 kr) och en betalningsanmärkning som syns i två spelår (ett på Lätt, tre på Realistisk), sänker kreditbetyget och stoppar nya lån.
 - **Bestrida ett föreläggande:** målet går till tingsrätten. Efter två dagar kommer en dom: ett riktigt krav blir dyrare (rättegångskostnad 1 000 kr) och går till Kronofogden med anmärkning, en felaktig dubbelfakturering ogillas.
 - **Löneutmätning:** varje fredag tar Kronofogden det som blir över av lönen efter förbehållsbeloppet (900 kr per vuxen, 450 kr per barn och boendeavgiften), med ett beslutsbrev första gången.
 - **Kronofogdens besök:** räcker inte lönen bokas ett besök (brev två dagar innan, kl 10). Händelsen "Kronofogden på besök" har tre val: samarbeta, betala det som finns på kontot eller bli arg. Saker värda minst 300 kr (högst sex), även i förrådet, och en obelånad bil säljs på auktion för halva värdet. Sängar, bord, stolar, kök, badrum, garderober, skrivbord och barnens saker får stå kvar. Ett protokoll kommer i Post.
@@ -358,7 +358,13 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Sälja saker på Säljtorget:** de sex dyraste sakerna hemma eller i förrådet för halva priset (inte det man behöver för att leva eller växter i trädgården).
   - **Dra ner på kostnader (4):** säga upp streaming eller bredband, spara el (20 % lägre elräkning) och billigare mobilabonnemang.
   - **Skuldfri!:** när alla skulder efter inkasso, Kronofogden eller skuldsanering är betalda kommer en fest med konfetti, ett minne i albumet, en nyhet och känslan Skuldfri!
-- **Inställningar:** alla belopp, tider, avsändare, brevtexter och förklaringar ligger i `rakdata.js` (`RAK.kfm`, `RAK.evict`, `RAK.folj`, `RAK.trap`, `RAK.ut`).
+- **Gränssnittet (`rakui.js`):**
+  - **Tidslinje för varje skuld:** under varje obetald räkning (och i breven) går det att fälla ut kedjan Faktura → Förfallen → Påminnelse → Inkasso → Betalningsföreläggande → Kronofogden, med dag för varje steg som har hänt, ungefär när nästa steg kommer och vad det kostar. Avbetalningsplan, bestridande och tingsrätten visas som "kedjan står still".
+  - **Varningsikon i toppraden:** gul "Snart" när en räkning förfaller i dag eller i morgon, orange "Förfallen", röd "Inkasso", pulserande röd "Kronofogden" eller "Bostaden" vid uppsägning, och grön under skuldsanering. Ett tryck öppnar rätt flik i Banken.
+  - **Svårighetsgrad (3):** Lätt (halva avgifterna, 50 % mer tid, anmärkning i ett år, Kronofogden tar högst tre saker, ingen avhysning), Normal (anmärkning i två år) och Realistisk (30 % högre avgifter, kortare tid, anmärkning i tre år, snålare förbehållsbelopp). Väljs i menyn under "Räkningar och skulder" eller i Räkningar.
+  - **Förklaringar:** "Så fungerar räkningar och skulder" överst i Räkningar, förklaringen för varje steg i tidslinjen och ett tips första gången en räkning förfaller, går till inkasso och hamnar hos Kronofogden.
+  - **Finputs:** alla knappar i Banken, Post och kassan är minst 44 px höga, långa avsändare kortas med "…", statusen "Föreläggande" får plats och glasstilen gäller även i mobilen.
+- **Inställningar:** alla belopp, tider, avsändare, brevtexter, svårighetsgrader och förklaringar ligger i `rakdata.js` (`RAK.diff`, `RAK.kfm`, `RAK.evict`, `RAK.folj`, `RAK.trap`, `RAK.ut`).
 
 ## 9b. Lånesystemet och Banken-appen (`lan.js`)
 - **Tidsskala:** ett låneår är ett spelår (28 dagar = 4 veckor). Lånen dras automatiskt varje fredag, fyra gånger per år. Räntor anges per år.
@@ -424,6 +430,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Räkningar steg 7: tidslinje för varje skuld, varningsikon i toppraden, svårighetsgraderna Lätt, Normal och Realistisk (i menyn och i Räkningar), förklaringar och tips i spelet, och knappar på minst 44 px.
 - **2026-12-11** – Räkningar steg 6: vägar ut. Fliken Vägar ut i Banken med delbetalning till Kronofogden, kommunens budget- och skuldrådgivning, skuldsanering, fyra extrajobb, att sälja saker, att dra ner på kostnader och belöningen Skuldfri!
 - **2026-12-11** – Räkningar steg 5: lån och fällor. Snabblån visar totalkostnaden och lockar med förlängning, sms-reklam för lån när pengarna tar slut, faktura och delbetalning i Nätbutiken och den nya fliken Vänner & familj i Banken för att låna utan ränta.
 - **2026-12-11** – Räkningar steg 4: följder av skulder. Betalningsanmärkningen nekar vissa jobb, bostadsföreningar och mobilabonnemang, oro och stress som växer med skulderna, tre nya sociala val (låna pengar, erkänna skulderna, ljuga om ekonomin), händelsen Gräl om räkningarna och rykten när grannarna ser Kronofogden.

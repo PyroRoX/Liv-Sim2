@@ -8,6 +8,7 @@
 const kfmC = () => RAK.kfm;
 const kfmBills = () => rakOpen().filter(b => rakSt(b) === 'kfm');
 const kfmDebt = () => rakSum(kfmBills());
+const kfmYears = () => rakDiff().anm || kfmC().anmYears;
 const kfmMal = b => b.mal || (b.mal = `${String(b.d0 % 90 + 10)}-${String(310007 + b.id * 4093).slice(-6)}`);
 const rakAnmOn = () => G && G.rak && (G.rak.anm || []).some(a => a.until > dayOf());
 function rakAnmUntil() { return Math.max(0, ...((G.rak && G.rak.anm) || []).map(a => a.until)); }
@@ -28,14 +29,14 @@ function kfmApply(v) {
 function kfmIncome() { return hh().filter(isAdult).reduce((a, s) => a + (typeof lanWeekPay === 'function' ? lanWeekPay(s) : 0), 0); }
 function kfmReserve() {
   const R = kfmC().reserve, H = hh();
-  return H.reduce((a, s) => a + (isAdult(s) ? R.adult : R.child), 0) + rakAmt('hyra');
+  return Math.round(H.reduce((a, s) => a + (isAdult(s) ? R.adult : R.child), 0) * (rakDiff().res || 1)) + rakAmt('hyra');
 }
 function kfmTake() { return Math.max(0, Math.min(kfmDebt(), kfmIncome() - kfmReserve())); }
 
 // ---- betalningsanmärkning ----------------------------------------------------------------------------------
 function kfmAnm(b) {
   const R = rak(); R.anm = R.anm || [];
-  const until = dayOf() + kfmC().anmYears * 28;
+  const until = dayOf() + kfmYears() * 28;
   R.anm.push({ d: dayOf(), until, mal: kfmMal(b), amt: rakOwe(b) });
   if (typeof lan === 'function') { const L = lan(); L.anm = Math.max(L.anm || 0, until); }
   logEv(`Familjen fick en betalningsanmärkning (mål ${kfmMal(b)}).`);
@@ -43,7 +44,7 @@ function kfmAnm(b) {
 }
 function kfmToKfm(b, key, o) {
   b.st = 'kfm'; b.from = kfmC().from; kfmAnm(b);
-  rakLetter(b, key, { ...rakFacts(b), ...o, mal: kfmMal(b), years: kfmC().anmYears, from: key === 'dom' ? 'Tingsrätten' : kfmC().from });
+  rakLetter(b, key, { ...rakFacts(b), ...o, mal: kfmMal(b), years: kfmYears(), from: key === 'dom' ? 'Tingsrätten' : kfmC().from });
 }
 
 // ---- varje morgon ---------------------------------------------------------------------------------------------
@@ -80,7 +81,7 @@ function kfmDay() {
   if (R.kv && kfmDebt() <= 0) R.kv = null;
   // allt betalt
   if (kfmDebt() > 0) R.kfmOn = 1;
-  else if (R.kfmOn) { R.kfmOn = 0; R.lone = 0; rakLetter({ id: 0, from: C.from }, 'kfmDone', { years: C.anmYears, from: C.from }); }
+  else if (R.kfmOn) { R.kfmOn = 0; R.lone = 0; rakLetter({ id: 0, from: C.from }, 'kfmDone', { years: kfmYears(), from: C.from }); }
   evictDay();
 }
 {
@@ -123,7 +124,7 @@ function kfmSeizable() {
 function kfmSeize() {
   const C = kfmC(), took = []; let sum = 0;
   for (const it of kfmSeizable()) {
-    if (sum >= kfmDebt() || took.length >= C.maxItems) break;
+    if (sum >= kfmDebt() || took.length >= (rakDiff().items || C.maxItems)) break;
     const v = Math.round(OBJ[it.t].pr * C.auction), o = it.o;
     if (o) { for (const s of G.sims) if (s.cur && s.cur.obj === o.id) cancelCur(s); removeObj(o); }
     else G.inv = G.inv.filter(e => e !== it.inv);
@@ -185,6 +186,7 @@ function evictDay() {
   for (const b of hb) if (rakSt(b) === 'ink' && !b.evw) { b.evw = 1; if (!R.ev) rakLetter(b, 'evWarn', { due: rakDue(b.due), from: E.from }); }
   if (R.ev && !hb.length) { R.ev = null; rakLetter({ id: 0, from: E.from }, 'evStop', { from: E.from }); return; }
   if (!hb.length) return;
+  if (rakDiff().evict === false) { R.ev = null; return; }   // på Lätt blir ingen avhyst
   const oldest = Math.min(...hb.map(b => b.due));
   if (!R.ev && d - oldest >= rakT(E.notice)) {
     R.ev = { st: 'upps', until: d + rakT(E.chance) };
