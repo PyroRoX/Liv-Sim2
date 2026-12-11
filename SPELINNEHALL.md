@@ -342,11 +342,17 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Sociala val (3):** Be om att låna pengar (en vän lånar ut 300–1 500 kr beroende på vänskapen, betalas tillbaka med Betala tillbaka), Erkänna skulderna (lättnad och stöd, eller besvikelse och skvaller) och Ljuga om ekonomin (fungerar en tid, men lögnen kan komma fram och då sjunker vänskapen).
   - **Gräl om räkningarna:** händelse där partnern hittar ett brev från inkasso eller Kronofogden. Välj att erkänna och göra en plan, säga att det är ett misstag eller skylla på den andra.
   - **Rykten:** när Kronofogden kommer eller familjen avhyses ser två grannar det och börjar prata ("Kronofogden var hemma hos …"). Ryktet sprids i kvarteret, ger familjen rykte om skulder, och alla lögner om ekonomin kommer fram.
-- **Inställningar:** alla belopp, tider, avsändare, brevtexter och förklaringar ligger i `rakdata.js` (`RAK.kfm`, `RAK.evict`, `RAK.folj`).
+- **Lån och fällor (`fallor.js`):**
+  - **Förlängning av snabblån:** på torsdagen innan dragningen, om pengarna inte räcker, kommer ett sms från Klirr Kredit: "Förläng en vecka för bara 295 kr". Svarar man JA i Post slipper man fredagens dragning, men avgiften läggs på skulden (högst tre gånger).
+  - **Sms-reklam för lån:** när pengarna nästan är slut kommer sms från Klirr Kredit, Pengar24 eller SMSkassan med ett exempel på totalkostnaden och knappen "Svara LÅN" som öppnar ansökan.
+  - **Nätbutiken (Butik-appen):** till kassan med tre sätt att betala: betala nu, faktura från Kvickbetal (betala om 7 dagar, aviavgift 29 kr) eller delbetalning på fyra fredagar (uppläggningsavgift 95 kr, 19 kr per avi och 19,9 % ränta, från 500 kr). Kassan visar hur mycket mer delbetalningen kostar. Faktura och delbetalning går även när pengarna inte räcker, men nekas med betalningsanmärkning, skulder hos Kronofogden eller för mycket obetalt hos Kvickbetal. Fakturorna kommer i Räkningar och följer samma kedja som andra räkningar.
+  - **Vänner & familj (flik i Banken):** be vänner (vänskap minst 30) eller släkt om ett lån utan ränta. Familjen lånar ut mer (upp till 3 000 kr) och ger tio dagar, vänner upp till 1 500 kr och fem dagar. Chansen visas med 😊/😐/😬. Skulderna kan swishas tillbaka direkt i fliken, och betalar man för sent blir de sura.
+  - **Förklaringar:** "Varför är snabblån en fälla?" och "Vad är köp på faktura och delbetalning?" i breven.
+- **Inställningar:** alla belopp, tider, avsändare, brevtexter och förklaringar ligger i `rakdata.js` (`RAK.kfm`, `RAK.evict`, `RAK.folj`, `RAK.trap`).
 
 ## 9b. Lånesystemet och Banken-appen (`lan.js`)
 - **Tidsskala:** ett låneår är ett spelår (28 dagar = 4 veckor). Lånen dras automatiskt varje fredag, fyra gånger per år. Räntor anges per år.
-- **Banken (app i mobilen):** flikarna Översikt (saldo, sparat, total skuld, kreditbetyg med stapel, nästa dragning, styrränta, lånelöften, vad som påverkar betyget och knappar till sparkonto/fond, räkningar, skraplott och Ring banken), Mina lån, Ansök, Kalkylator, Historik och Notiser. Appikonen visar antal olästa banknotiser.
+- **Banken (app i mobilen):** flikarna Översikt (saldo, sparat, total skuld, kreditbetyg med stapel, nästa dragning, styrränta, lånelöften, vad som påverkar betyget och knappar till sparkonto/fond, räkningar, skraplott och Ring banken), Mina lån, Ansök, Vänner & familj, Kalkylator, Historik och Notiser. Appikonen visar antal olästa banknotiser.
 - **Kreditbetyg 0–1000 (5 nivåer):** Utmärkt, Bra, Okej, Svag och Dålig. Det går upp av fast jobb, lång anställning, betalningar i tid, sparpengar och låg skuld. Det går ner av sena betalningar, många lån samtidigt, hög skuld mot lönen, arbetslöshet och betalningsanmärkning. Betyget styr räntan (upp till +4 %) och om lånet beviljas.
 - **Lånetyper (7):**
   - Bolån: minst 10 % kontantinsats, högst 4,5 × årslönen, löptid 10–50 år. Amortering 2 %/år över 70 % belåning, 1 %/år vid 50–70 % och frivillig under 50 %. Huset är säkerhet.
@@ -354,7 +360,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Byggkredit: när man bygger på en egen tomt utan att ha råd. Betalas ut i etapper, bara ränta, och blir ett bolån efter två dagar (tillsammans med tomtlånet).
   - Billån: 20 % kontantinsats, högst 7 år, bilen är säkerhet. Erbjuds direkt hos bilhandlaren.
   - Privatlån: utan säkerhet, upp till 30 000 kr och 12 år.
-  - Snabblån: upp till 3 000 kr direkt även med dåligt betyg, ränta över 30 % och 15 % avgift, två veckor. Appen varnar först.
+  - Snabblån (från Klirr Kredit): upp till 3 000 kr direkt även med dåligt betyg eller anmärkning, ränta över 30 % och 15 % avgift, två veckor. Appen varnar först och visar vad man lånar, vad man betalar tillbaka och kostnaden, jämfört med ett privatlån.
   - Restskuld: det som blir kvar när en såld säkerhet inte räckte.
 - **Ränta:** styrräntan ändras slumpvis ett par gånger per spelår med en nyhet ("Riksbanken höjer styrräntan"). Kundens ränta = styrränta + påslag för lånetypen (bolån +1,5, tomtlån +3, billån +4, privatlån +7, snabblån +30) + påslag för kreditbetyget. Rörlig ränta följer styrräntan. Bunden 1, 3 eller 5 år är lite dyrare och binds om automatiskt, med en notis två dagar innan.
 - **Ansökan:** välj typ, belopp, löptid, bindning och om man söker tillsammans med sambo eller make/maka (båda lönerna räknas). Veckokostnad, total räntekostnad och kvar att leva på visas direkt. Svaret blir Beviljat, Beviljat med lägre belopp eller Avslag, med skäl.
@@ -408,6 +414,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Räkningar steg 5: lån och fällor. Snabblån visar totalkostnaden och lockar med förlängning, sms-reklam för lån när pengarna tar slut, faktura och delbetalning i Nätbutiken och den nya fliken Vänner & familj i Banken för att låna utan ränta.
 - **2026-12-11** – Räkningar steg 4: följder av skulder. Betalningsanmärkningen nekar vissa jobb, bostadsföreningar och mobilabonnemang, oro och stress som växer med skulderna, tre nya sociala val (låna pengar, erkänna skulderna, ljuga om ekonomin), händelsen Gräl om räkningarna och rykten när grannarna ser Kronofogden.
 - **2026-12-11** – Räkningar steg 3: Kronofogden med betalningsföreläggande, bestridande till tingsrätten, utslag och betalningsanmärkning, löneutmätning med förbehållsbelopp, besök med utmätning av saker (inte det man behöver för att leva) och avhysning med varning, uppsägning och sista chans.
 - **2026-12-11** – Räkningar steg 2: påminnelse- och inkassokedjan med dröjsmålsränta, påminnelseavgift, inkassokrav från Nordkredit Inkasso AB, avbetalningsplan, bestridande (med felaktiga dubbelfaktureringar) och den nya appen Post med brev, sms och förklaringar.

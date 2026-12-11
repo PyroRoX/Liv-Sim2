@@ -171,3 +171,23 @@ RAK.letters.mobNej = (b, o) => ({ typ: 'brev', subj: 'Ansökan nekad – betalni
 RAK.letters.boNej = (b, o) => ({ typ: 'brev', subj: 'Ansökan nekad – betalningsanmärkning', body: `Föreningen har gått igenom ansökan om medlemskap för ${o.hus}.\n\nVid kreditupplysningen finns en betalningsanmärkning. Föreningen kan därför inte godkänna er som medlemmar, och budet kan inte läggas.\n\nNi kan söka igen när anmärkningen är borta (efter dag ${o.until}).\n\n${o.from}` });
 RAK.info.anm = ['Vad betyder en betalningsanmärkning?', 'En betalningsanmärkning syns i kreditupplysningar i tre år. Banker, mobiloperatörer, bostadsföreningar och vissa arbetsgivare kontrollerar den. Därför kan man nekas lån, abonnemang, bostad och vissa jobb tills den är borta, även om skulden redan är betald.'];
 Object.assign(RAK.letterInfo, { jobNej: 'anm', mobNej: 'anm', boNej: 'anm' });
+
+// ---- steg 5: lån och fällor (fallor.js) --------------------------------------------------------------------------
+RAK.trap = {
+  snabb: { from: 'Klirr Kredit', ext: 295, extMax: 3 },     // förlängning av snabblån: avgift och hur många gånger
+  ads: { from: ['Klirr Kredit', 'Pengar24', 'SMSkassan'], money: 400, every: 7, chance: .6 },   // sms-reklam när pengarna tar slut
+  faktura: { from: 'Kvickbetal', days: 7, fee: 29, max: 6000 },                                 // köp nu – betala om en vecka
+  del: { from: 'Kvickbetal', parts: 4, fee: 95, avi: 19, rate: 19.9, min: 500 },                        // delbetala på fyra fredagar
+  van: { friend: 30, friendMax: 1500, famMax: 3000, famDays: 5, wait: 3 }                      // låna av vänner (vänskap minst 30) och familj
+};
+Object.assign(RAK.letters, {
+  smsAd: (b, o) => ({ typ: 'sms', subj: 'Pengar direkt!', body: `Ont om pengar? Låna upp till ${kr(o.max)} på 5 minuter hos ${o.from}. Inga krångliga frågor, pengarna på kontot direkt!\n\nExempel: lånar du ${kr(o.max)} i två veckor betalar du tillbaka ${kr(o.back)}.\n\nSvara LÅN för att ansöka.` }),
+  extOffer: (b, o) => ({ typ: 'sms', subj: 'Svårt att betala?', body: `Hej! På fredag ska ${kr(o.due)} dras för ditt snabblån. Svårt att få ihop det? Förläng lånet en vecka för bara ${kr(o.fee)}!\n\nSkulden är just nu ${kr(o.left)}. Svara JA för att förlänga.` }),
+  extOk: (b, o) => ({ typ: 'sms', subj: 'Lånet är förlängt', body: `Ditt snabblån är förlängt en vecka. Avgiften ${kr(o.fee)} har lagts på skulden, som nu är ${kr(o.left)}. Ingen dragning denna fredag.` }),
+  fakOk: (b, o) => ({ typ: 'brev', subj: 'Orderbekräftelse – faktura', body: `Tack för ditt köp av ${o.vara} i Nätbutiken!\n\nDu har valt att betala med faktura från ${o.from}. Att betala: ${kr(o.amt)} (varav aviavgift ${kr(o.fee)}). Betala senast ${o.due}.\n\nBetalar du för sent tillkommer påminnelseavgift och dröjsmålsränta, och skulden kan gå till inkasso.\n\n${o.from}` }),
+  delOk: (b, o) => ({ typ: 'brev', subj: 'Avtal om delbetalning', body: `Tack för ditt köp av ${o.vara} i Nätbutiken!\n\nDu delbetalar på ${o.parts} fredagar.\nPris: ${kr(o.pris)}\nUppläggningsavgift: ${kr(o.fee)}\nAviavgift: ${kr(o.avi)} per del\nRänta (${o.rate} % per år): ${kr(o.ranta)}\nTotalt att betala: ${kr(o.tot)} (${kr(o.tot - o.pris)} mer än priset)\n\n${o.parts} fakturor på ${kr(o.per)} kommer i Post, en för varje fredag.\n\n${o.from}` }),
+  vanLan: (b, o) => ({ typ: 'sms', subj: 'Pengarna är skickade', body: `Jag har swishat ${kr(o.amt)}. ${o.fam ? 'Ingen brådska, men betala tillbaka när du kan, inom tio dagar.' : 'Betala tillbaka inom fem dagar, okej?'}` })
+});
+RAK.info.snabb = ['Varför är snabblån en fälla?', 'Snabblån och sms-lån är lätta att få, men avgifterna och räntan är mycket höga. Kan man inte betala lockar långivaren med förlängning, som kostar en ny avgift utan att skulden blir mindre. Jämför alltid totalkostnaden: vad du betalar tillbaka jämfört med vad du lånar. Ett banklån eller hjälp från familjen är nästan alltid billigare.'];
+RAK.info.faktura = ['Vad är köp på faktura och delbetalning?', 'Med faktura får du varan nu och betalar senare. Det är gratis om du betalar i tid, men blir dyrt annars: påminnelseavgift, ränta och inkasso. Delbetalning gör varje betalning mindre, men avgifter och ränta gör att det totalt kostar mer än priset. Det är lätt att handla för mer än man har råd med.'];
+Object.assign(RAK.letterInfo, { smsAd: 'snabb', extOffer: 'snabb', extOk: 'snabb', fakOk: 'faktura', delOk: 'faktura' });

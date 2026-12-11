@@ -712,3 +712,19 @@ body[data-mode=buy] #modes [data-m=phone],body[data-mode=build] #modes [data-m=p
 /* ---- följder av skulder ---- */
 .job button.fol-nej { opacity: .75; }
 .fol-krav { color: #b45309; font-weight: 600; }
+
+/* ---- lån och fällor ---- */
+.trp-cost { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.trp-cost > div { background: rgba(255,255,255,.55); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
+.trp-cost > div.neg { grid-column: 1 / -1; background: rgba(226,85,63,.12); }
+.trp-cost span { font-size: 12px; opacity: .75; } .trp-cost b { font-size: 16px; }
+.trp-cost .neg b, .trp-neg { color: #c2410c; font-weight: 700; }
+.trp-pay { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.trp-pay button { min-height: 56px; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; }
+.trp-pay button small { font-weight: 400; opacity: .8; }
+.trp-van { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.5); margin-bottom: 6px; }
+.trp-van > div { display: flex; flex-direction: column; min-width: 0; } .trp-van small { opacity: .75; }
+.trp-van button { min-height: 44px; white-space: nowrap; }
+#tel-view .trp-cost > div, #tel-view .trp-van { background: rgba(255,255,255,.08); }
+#tel-view .trp-cost > div.neg { background: rgba(226,85,63,.18); }
+#tel-view .trp-cost .neg b, #tel-view .trp-neg { color: #fb923c; }
