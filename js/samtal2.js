@@ -348,7 +348,7 @@ function sxSmsModal(s, cid) {
     const rows = cs.map(({ o, r }) => { const last = r.sms && r.sms.length ? r.sms[r.sms.length - 1] : null, cold = r.lc != null && G.t - r.lc > 7 * 1440 && o.role !== 'hh'; return `<button class="sxct" data-c="${o.id}"><span class="rp" data-pid="${o.id}"></span><b>${esc(o.name)} ${esc(o.sur || '')}</b><small>${relLabel(r)}${cold ? ' · ⏳ har inte hörts på länge' : ''}${last ? ' · ' + esc((last.from === s.id ? 'Du: ' : '') + last.txt).slice(0, 40) : ''}</small></button>`; }).join('');
     modal(`<div id="sxsms"></div><h2>💬 Meddelanden · ${esc(s.name)}</h2>${rows ? `<div class="sxcts">${rows}</div>` : '<p class="sub">Inga kontakter än. Hälsa på folk så får du deras nummer!</p>'}<div class="row end"><button id="ok" class="primary">Stäng</button></div>`);
     $$('.sxcts .rp').forEach(el => { const o = sxP(+el.dataset.pid); if (o) el.appendChild(portrait(o, 34)); });
-    $$('[data-c]').forEach(b => b.onclick = () => sxSmsModal(s, +b.dataset.c));
+    $$('#mbox [data-c]').forEach(b => b.onclick = () => sxSmsModal(s, +b.dataset.c));
     $('#ok').onclick = closeModal; return;
   }
   const o = sxP(cid); if (!o) return sxSmsModal(s);
@@ -363,8 +363,8 @@ function sxSmsModal(s, cid) {
     <div class="row end"><button id="back">‹ Kontakter</button><button id="ok" class="primary">Stäng</button></div>`);
   const th = $('.sxthr'); if (th) th.scrollTop = th.scrollHeight;
   $('#ok').onclick = closeModal; $('#back').onclick = () => sxSmsModal(s);
-  $$('[data-m]').forEach(b => b.onclick = () => { sxSmsSend(s, o, b.dataset.m); sfx('pop'); sxSmsModal(s, o.id); });
-  $$('[data-x]').forEach(b => b.onclick = () => {
+  $$('#mbox [data-m]').forEach(b => b.onclick = () => { sxSmsSend(s, o, b.dataset.m); sfx('pop'); sxSmsModal(s, o.id); });
+  $$('#mbox [data-x]').forEach(b => b.onclick = () => {
     const x = b.dataset.x;
     if (x === 'ring') { queue(s, A.call(o.id), true); toast(`${s.name} ringer ${o.name}.`, '📱'); closeModal(); }
     if (x === 'bjud') { if (atHouse(o)) { toast(`${o.name} är redan här.`, '🏠'); return; } if (hourOf() >= 22 || hourOf() < 8) { toast('Det är för sent att bjuda hem någon nu.', '🌙'); return; } inviteNpc(o, 30 + rnd(20)); r.lc = G.t; toast(`${o.name} kommer över om en stund!`, '🏠'); closeModal(); }

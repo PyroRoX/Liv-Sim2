@@ -26,16 +26,15 @@ const TEL_IC = {
   mobler: '<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3z"/>'
 };
 const TEL_APPS = [
-  { id: 'samtal', n: 'Samtal', c: '#34b36a', rows: ['ph-new', 'ph-party'] },
+  { id: 'samtal', n: 'Samtal', c: '#34b36a', top: [{ id: 'ph-kont', ic: 'kontakter', n: 'Kontakter', sub: 'Familj, vänner och bekanta', fn: () => telContacts() }], rows: ['ph-new', 'ph-party'] },
   { id: 'sms', n: 'Meddelanden', c: '#3b82f6', rows: ['ph-sms'] },
   { id: 'karta', n: 'Karta', c: '#14a3a3', rows: ['ph-city', 'ph-trip'] },
   { id: 'jobb', n: 'Jobb', c: '#8b5e34', rows: ['ph-job'] },
-  { id: 'kontakter', n: 'Kontakter', c: '#e0629a', rows: ['ph-hood'] },
   { id: 'bank', n: 'Bank', c: '#2f8f5b', rows: ['ph-bank', 'ph-bill', 'ph-scratch'] },
   { id: 'butik', n: 'Butik', c: '#f08a24', rows: ['ph-shop', 'ph-car'], extra: [{ id: 'ph-mobler', ic: 'mobler', n: 'Möbler', sub: 'Öppnar Inreda', fn: () => { telClose(); setMode('buy'); } }] },
   { id: 'mat', n: 'Mat', c: '#e5484d', rows: ['ph-pizza'] },
   { id: 'kalender', n: 'Kalender', c: '#6b6ff0', open: () => calModal() },
-  { id: 'nyheter', n: 'Nyheter', c: '#5a55c9', rows: ['ph-news', 'ph-lb', 'ph-rep', 'ph-arch'] },
+  { id: 'nyheter', n: 'Nyheter', c: '#5a55c9', rows: ['ph-news', 'ph-hood', 'ph-lb', 'ph-rep', 'ph-arch'] },
   { id: 'service', n: 'Hemservice', c: '#5b7a99', rows: ['ph-clean', 'ph-fix', 'ph-gq', 'ph-tree'] },
   { id: 'husdjur', n: 'Husdjur', c: '#b07a4a', rows: ['ph-pet'] },
   { id: 'installningar', n: 'Inställningar', c: '#6b7280', open: () => mainMenu() },
@@ -159,12 +158,14 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
     body.innerHTML = `<div class="tel-head"><button class="tel-back" aria-label="Tillbaka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${icon(a, 30)}<b>${esc(a.n)}</b></div><div class="tel-list"></div>`;
     const list = body.querySelector('.tel-list');
     const rows = id === 'ovrigt' ? Object.keys(BTN).filter(k => !TEL_APPS.some(x => (x.rows || []).includes(k))) : (a.rows || []);
-    for (const r of rows) if (BTN[r]) list.appendChild(telRow(BTN[r]));
-    for (const x of a.extra || []) {
+    const xRow = x => {
       const b = document.createElement('button'); b.id = x.id; b.className = 'tel-row';
       b.innerHTML = `<span><svg class="tel-mini" viewBox="0 0 24 24" aria-hidden="true">${TEL_IC[x.ic] || ''}</svg></span>${esc(x.n)}<small>${esc(x.sub || '')}</small>`;
       b.onclick = () => { TEL.via = id; try { x.fn(); } finally { TEL.via = null; } }; list.appendChild(b);
-    }
+    };
+    for (const x of a.top || []) xRow(x);
+    for (const r of rows) if (BTN[r]) list.appendChild(telRow(BTN[r]));
+    for (const x of a.extra || []) xRow(x);
     if (!list.children.length) list.innerHTML = '<p class="tel-empty">Inget här just nu.</p>';
     telBadges();
     body.querySelector('.tel-back').onclick = () => telHome();
@@ -435,3 +436,77 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
     document.getElementById('s-telp').onclick = () => { TEL.set.pause = !TEL.set.pause; telSave(); mainMenu(); };
   };
 })();
+
+// ---- Kontakter (i Samtal-appen): alla man känner, sorterade i kategorier ------------------------------------
+// Bara spelets befintliga handlingar: sms, ringa, bjuda hem och hälsa på (samma regler som i Grannskapet).
+const TEL_KCAT = [
+  ['karlek', '❤️', 'Kärlek'], ['familj', '👪', 'Familj'], ['basta', '⭐', 'Bästa vänner'], ['van', '😊', 'Vänner'],
+  ['bekant', '👋', 'Bekanta'], ['ex', '💔', 'Ex'], ['oven', '⚡', 'Ovänner']
+];
+function telKCat(o, r) {
+  if (r.st === 'gift' || r.st === 'forlovad' || r.st === 'partner') return 'karlek';
+  if (r.st === 'familj' || o.role === 'hh') return 'familj';
+  if (r.f <= -15) return 'oven';
+  if (r.st === 'ex') return 'ex';
+  if (r.f >= 70) return 'basta';
+  if (r.f >= 35) return 'van';
+  return 'bekant';
+}
+function telKList(s) {
+  const out = [];
+  for (const k in G.rels) {
+    const ids = k.split('|'); if (!ids.includes(String(s.id))) continue;
+    const r = G.rels[k]; if (!r.met && !r.st) continue;
+    const o = sxP(+ids.find(x => x !== String(s.id)));
+    if (!o || o.role === 'service' || o.stage === 'bebis') continue;
+    out.push({ o, r, cat: telKCat(o, r) });
+  }
+  return out.sort((a, b) => (b.r.f || 0) - (a.r.f || 0));
+}
+function telContacts(pid) {
+  const s = selSim(); if (!s) return;
+  const pc = (el, o, size) => { if (el && o && typeof portrait === 'function') el.appendChild(portrait(o, size)); };
+  const stg = o => STAGES[o.stage] ? ' · ' + STAGES[o.stage].n : '';
+  if (pid == null) {
+    const L = telKList(s);
+    const secs = TEL_KCAT.map(([k, e, n]) => {
+      const rows = L.filter(x => x.cat === k); if (!rows.length) return '';
+      return `<h3 class="tk-h">${e} ${n} <small>${rows.length}</small></h3>` + rows.map(({ o, r }) => {
+        const npc = !G.sims.some(x => x.id === o.id), here = npc ? (typeof atHouse === 'function' && atHouse(o)) : o.state === 'here';
+        return `<button class="tk-row" data-k="${o.id}"><span class="tk-p" data-pid="${o.id}"></span><span class="tk-t"><b>${esc(o.name)} ${esc(o.sur || '')}</b><small>${relLabel(r)}${stg(o)}${here ? ' · här just nu' : ''}</small></span></button>`;
+      }).join('');
+    }).join('');
+    modal(`<h2>👥 Kontakter</h2><p class="sub">${esc(s.name)} känner ${L.length} ${L.length === 1 ? 'person' : 'personer'}.</p>${secs || '<p class="sub">Inga kontakter än. Hälsa på folk så får du deras nummer!</p>'}`);
+    $$('#mbox .tk-p').forEach(el => pc(el, sxP(+el.dataset.pid), 40));
+    $$('#mbox .tk-row').forEach(b => b.onclick = () => { sfx('click'); telContacts(+b.dataset.k); });
+    return;
+  }
+  const o = sxP(pid); if (!o) return telContacts();
+  const r = rel(s, o), npc = !G.sims.some(x => x.id === o.id), f = r.f || 0;
+  const here = npc && typeof atHouse === 'function' && atHouse(o);
+  const can = s.role === 'hh' && s.state === 'here' && stageIdx(s) >= 2;
+  const why = s.state !== 'here' ? `${s.name} är inte hemma` : `${s.name} är för liten`;
+  const acts = [
+    ['sms', '💬', 'Skicka sms', stageIdx(s) >= 2 && stageIdx(o) >= 2, stageIdx(s) < 2 ? 'Ingen egen mobil än' : 'Skriv ett meddelande'],
+    npc && ['call', '📞', 'Ring', can, can ? 'Ett längre samtal' : why],
+    npc && ['inv', '🏠', 'Bjud hem', !here, here ? 'Är redan här' : 'Kommer om en stund'],
+    npc && ['visit', '🚶', 'Hälsa på', can && !here && f >= 15, !can ? why : here ? 'Är redan här' : f < 15 ? 'Ni behöver känna varandra bättre' : 'Gå hem till ' + o.name]
+  ].filter(Boolean);
+  const bar = f >= 0 ? `left:50%;width:${f / 2}%;background:#5fbf6f` : `left:${50 + f / 2}%;width:${-f / 2}%;background:#e2553f`;
+  const info = npc && typeof npcInfo === 'function' ? npcInfo(o, r).replace(/^\s*·\s*/, '') : '';
+  modal(`<div class="tk-card"><span class="tk-big" data-pid="${o.id}"></span><h2>${esc(o.name)} ${esc(o.sur || '')}</h2>
+    <p class="sub">${relLabel(r)}${stg(o)}${here ? ' · här just nu' : ''}</p>
+    <div class="fbar tk-bar"><span style="${bar}"></span></div>${info ? `<p class="sub tk-info">${info}</p>` : ''}</div>
+    <div class="tk-acts">${acts.map(([k, e, n, ok, sub]) => `<button class="tk-act" data-x="${k}" ${ok ? '' : 'disabled'}><span>${e}</span><b>${n}</b><small>${esc(sub)}</small></button>`).join('')}</div>
+    <div class="row end"><button id="tk-back">‹ Kontakter</button></div>`);
+  pc(document.querySelector('#mbox .tk-big'), o, 72);
+  document.getElementById('tk-back').onclick = () => telContacts();
+  $$('#mbox .tk-act').forEach(b => b.onclick = () => {
+    const x = b.dataset.x; sfx('click');
+    if (x === 'sms') { sxSmsModal(s, o.id); return; }
+    if (x === 'call') { queue(s, A.call(o.id), true); toast(`${s.name} ringer ${o.name}.`, '📱'); }
+    if (x === 'inv') { inviteNpc(o, 25 + rnd(20)); toast(`${o.name} kommer över om en liten stund.`, '📞'); }
+    if (x === 'visit') { queue(s, A.trip('besok', { data: { nid: o.id } }), true); toast(`${s.name} går och hälsar på ${o.name}.`, '🚶'); }
+    closeModal(); telClose();
+  });
+}
