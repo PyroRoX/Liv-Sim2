@@ -692,3 +692,19 @@ body[data-mode=buy] #modes [data-m=phone],body[data-mode=build] #modes [data-m=p
 #tel-view .mbox .rak-bill{background:rgba(255,255,255,.08)}#tel-view .mbox .rak-bill.late{background:rgba(255,90,70,.2);box-shadow:inset 3px 0 0 #ff7b6b}
 #tel-view .mbox .rak-bill.late small{color:#ffb3a8}#tel-view .mbox .rak-ag.on{background:rgba(80,200,120,.35)}
 #tel-view .mbox .rak-bar{background:rgba(255,255,255,.12)}#tel-view .mbox .rak-left.neg b{color:#ff9b8a}
+/* ---- Inkassokedjan och Post ---- */
+.rak-chip{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;border-radius:8px;padding:1px 6px;margin-top:2px;text-align:center}
+.post-list{display:flex;flex-direction:column;gap:5px}
+.post-item{display:flex;align-items:center;gap:10px;text-align:left;min-height:52px;padding:6px 10px;border-radius:12px;font-weight:400}
+.post-item>span{font-size:20px}.post-item>div{flex:1;display:flex;flex-direction:column;min-width:0}.post-item small{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-item>i{font-style:normal;font-size:11px;opacity:.6}.post-item.new b::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-left:6px;vertical-align:1px}
+.post-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:6px}.post-head small{opacity:.65;margin-left:auto}
+.post-paper{background:#fffdf6;color:#2a2633;border-radius:6px 6px 14px 14px;padding:12px 14px;box-shadow:0 2px 8px #0002;font-size:13.5px;line-height:1.45}
+.post-paper h4{margin:0 0 6px;font-size:15px}.post-paper p{margin:0;white-space:pre-wrap}
+.post-paper.sms{background:#e7f0ff;border-radius:16px 16px 16px 4px}
+.post-due{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 4px}.post-due>div{display:flex;flex-direction:column;padding:6px 8px;border-radius:10px;background:#0000000a}
+.post-due span{font-size:11px;opacity:.7}.post-acts{display:flex;flex-wrap:wrap;gap:6px}.post-acts button{min-height:44px;flex:1 1 30%}
+.post-info{margin-top:8px;font-size:13px}.post-info summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.post-info p{margin:4px 0 0}
+#tel-view .mbox.post-modal>h2{display:none}
+#tel-view .mbox .post-due>div{background:rgba(255,255,255,.1)}#tel-view .mbox .post-paper{background:rgba(255,255,255,.1);box-shadow:none}#tel-view .mbox .post-paper.sms{background:rgba(80,140,255,.22)}
+.post-item b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

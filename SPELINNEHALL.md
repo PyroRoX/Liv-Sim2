@@ -27,7 +27,7 @@ Senast uppdaterad: 2026-12-11
   - **Anpassat efter skärm:** toppbaren tar högst två rader i stående läge och en rad annars. På pekskärmar i mobilstorlek zoomar man med två fingrar och zoomknapparna ger plats. Den utfällda panelen krockar inte med porträttraden eller telefonen, och väggknappen och telefonen har linjeikoner. Kontrollerat på 360×640, 390×844, 667×375, 844×390, 768×1024, 1024×768, 1280×720 och 1920×1080.
   - **Teknik:** all stil styrs av CSS-variabler (`--glass-bg`, `--glass-border`, `--glass-blur`, `--radius`, `--gap`) och klassen `.glass`. Textrika menyer får tätare glas för läsbarhet. Webbläsare utan oskärpa får en nästan ogenomskinlig reserv.
 - **Telefonen** (`js/telefon.js`, `css/telefon.css`): en mobil ritad med CSS (mörk ram, rundade hörn, genomskinlig glasskärm där spelvärlden skymtar igenom, statusrad med speltid, kamera-ö och pengar) som glider upp nertill i stående läge och till höger i liggande läge. Stängs med telefonknappen, en svep nedåt, ett tryck utanför eller Escape. Telefonknappen lyser och karaktärskortet göms medan den är öppen. Inställningen "Pausa spelet när telefonen är öppen" (av som standard).
-  - **Hemskärm:** 13 appar med egen färg och vit linjeikon i ett rutnät med 4 kolumner, och en docka längst ner (Samtal, Meddelanden, Karta, Jobb). Apparna: Samtal, Meddelanden, Karta, Jobb, Banken, Butik, Mat, Kalender, Nyheter, Hemservice, Husdjur, Inställningar och Mäklaren. Grannskapet finns i Nyheter.
+  - **Hemskärm:** 14 appar med egen färg och vit linjeikon i ett rutnät med 4 kolumner, och en docka längst ner (Samtal, Meddelanden, Karta, Jobb). Apparna: Samtal, Meddelanden, Karta, Jobb, Banken, Butik, Mat, Kalender, Nyheter, Hemservice, Husdjur, Inställningar, Mäklaren och Post. Grannskapet finns i Nyheter.
   - **Kontakter (i Samtal):** alla man känner, sorterade i kategorier (Kärlek, Familj, Bästa vänner, Vänner, Bekanta, Ex, Ovänner) med porträtt och relation. Tryck på en person för ett kort med vänskapsmätare och stora knappar: Skicka sms, Ring, Bjud hem och Hälsa på.
   - **Flytta appar:** håll inne en app så börjar alla gunga och den kan dras till en ny plats, till dockan (byter plats om den är full) eller till en ny sida genom att hållas vid kanten. Svep åt sidan för att byta sida, sidprickar visar var man är. Ordningen sparas.
   - **Appar:** öppnas med en kort zoom och har en rubrikrad med tillbakaknapp, ikon och namn, följt av kompakta listrader med telefonens funktioner.
@@ -325,7 +325,12 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Autogiro:** betalar räkningen på förfallodagen om pengarna räcker, annars kommer en notis.
 - **Banken – fliken Budget:** inkomster per person, fasta utgifter (räkningarna och lånen), mat och vardag och vad som blir kvar varje vecka, med staplar för in och ut.
 - **Strömmen:** stängs av när elräkningen är mer än 3 dagar sen (i stället för vid tre obetalda räkningar) och kommer tillbaka när den är betald.
-- **Inställningar:** alla belopp, tider, avsändare och texter ligger i `rakdata.js`.
+- **Kedjan när man inte betalar (`inkasso.js`):** dagen efter förfallodagen kommer ett sms och dröjsmålsränta börjar räknas (10,5 % per spelår). Två dagar senare kommer en betalningspåminnelse med påminnelseavgift (60 kr) och fem dagar att betala. Därefter kommer ett inkassokrav från Nordkredit Inkasso AB med inkassoavgift (180 kr), ärendenummer och åtta dagar att betala, och sedan en sista påminnelse inför Kronofogden.
+- **Avbetalningsplan:** på ett inkassokrav kan man dela upp skulden på fyra fredagar (avgift 170 kr). Missar man en del hävs planen och hela skulden ska betalas inom tre dagar. Ingen ny plan efter det.
+- **Bestrida:** varje krav kan bestridas en gång. Ett riktigt krav kvarstår (med lite längre tid att betala). Ibland kommer en felaktig dubbelfakturering av en räkning som redan är betald, och den återkallas med alla avgifter när man bestrider den.
+- **Appen Post (ny i mobilen):** alla brev och sms om räkningar och skulder i myndighets- och företagsstil, med notisbricka för olästa. I varje brev visas att betala, status och sista dag, knapparna Betala, Avbetalningsplan och Bestrid, och en förklaring ("Vad är ett inkassokrav?" m.fl.). Flera brev samma morgon ger en enda notis.
+- **Räkningar-fliken** visar skulden med ränta och avgifter och en färgad statusetikett (Förfallen, Påminnelse, Inkassokrav, Avbetalningsplan, Bestridd).
+- **Inställningar:** alla belopp, tider, avsändare, brevtexter och förklaringar ligger i `rakdata.js`.
 
 ## 9b. Lånesystemet och Banken-appen (`lan.js`)
 - **Tidsskala:** ett låneår är ett spelår (28 dagar = 4 veckor). Lånen dras automatiskt varje fredag, fyra gånger per år. Räntor anges per år.
@@ -391,6 +396,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Räkningar steg 2: påminnelse- och inkassokedjan med dröjsmålsränta, påminnelseavgift, inkassokrav från Nordkredit Inkasso AB, avbetalningsplan, bestridande (med felaktiga dubbelfaktureringar) och den nya appen Post med brev, sms och förklaringar.
 - **2026-12-11** – Räkningar steg 1: sex återkommande räkningar varje vecka med förfallodag, engångsräkningar från fyra nya händelser, autogiro, flikarna Räkningar och Budget i Banken, och strömmen stängs av bara när elräkningen är för sen. Allt justerbart i `rakdata.js`.
 - **2026-12-11** – Lånesystem: Banken-appen i mobilen med kreditbetyg 0–1000, styrränta med nyheter, sju lånetyper (bolån, tomtlån, byggkredit, billån, privatlån, snabblån och restskuld), lånelöfte till budgivningen i Mäklaren, billån hos bilhandlaren, byggkredit på egna tomter, dragningar varje fredag, påminnelse → inkasso → betalningsanmärkning → Kronofogden med exekutiv auktion, anstånd, gemensam ansökan, köpare som också lånar, åtta stämningar och händelsen Bråk om pengarna.
 - **2026-12-11** – Samtal 3: 24 nya samtalsval, 33 olika reaktioner efter personlighet och humör, och 12 scenarion med val (kär vän, trasig lånad sak, drömmar, bråk, ny stil, vadslagning, fest, kärleksråd, goda nyheter, ensamhet, monster under sängen och tonårsfest).

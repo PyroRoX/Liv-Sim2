@@ -7,7 +7,7 @@
 
 function rak() {
   if (!G.rak) G.rak = { nid: 1, auto: {}, hist: [], cyc: -1, day: -1, diff: 'normal' };
-  const R = G.rak;
+  const R = G.rak; if (!R.post) R.post = [];
   // gamla räkningar från före räkningssystemet
   for (const b of G.bills) if (!b.id) Object.assign(b, { id: R.nid++, k: 'gammal', n: 'Räkning', e: '🧾', from: RAK.once.gammal.from, d0: dayOf(b.at || G.t), due: dayOf(b.at || G.t) + RAK.dueDays });
   return R;
@@ -26,7 +26,9 @@ function rakCtx() {
 }
 const rakAmt = (k, c) => Math.max(10, Math.round(RAK.types[k].amt(c || rakCtx()) / 10) * 10);
 const rakOpen = () => (G && G.bills) || [];
-const rakSum = list => list.reduce((a, b) => a + b.amt, 0);
+// skulden på en räkning: belopp + dröjsmålsränta + avgifter (eller det som är kvar på en avbetalningsplan)
+const rakOwe = b => b.plan ? b.plan.left : b.amt + Math.round(b.int || 0) + (b.fees || 0);
+const rakSum = list => list.reduce((a, b) => a + (b.id ? rakOwe(b) : b.amt), 0);
 const rakLate = () => rakOpen().filter(b => b.due < dayOf());
 function rakDayShort(d) { const t = dayOf(); return d === t ? 'idag' : d === t + 1 ? 'i morgon' : `${WEEKDAYS[(d + 1) % 7].slice(0, 3).toLowerCase()} d${d + 1}`; }
 function rakDayStr(d) { const t = dayOf(); return d === t ? 'idag' : d === t + 1 ? 'i morgon' : d === t - 1 ? 'i går' : `${WEEKDAYS[(d + 1) % 7].toLowerCase()} dag ${d + 1}`; }
@@ -41,9 +43,10 @@ function rakAdd(k, amt, o = {}) {
 }
 function rakPay(b, quiet) {
   if (!G.bills.includes(b)) return false;
-  if (G.money < b.amt) { if (!quiet) { toast(`Det finns inte ${kr(b.amt)} på kontot.`, '💸'); sfx('fail'); } return false; }
-  spend(b.amt, false); G.bills = G.bills.filter(x => x !== b);
-  const R = rak(); R.hist.push({ id: b.id, k: b.k, n: b.n, e: b.e, from: b.from, amt: b.amt, d: dayOf(), late: dayOf() > b.due });
+  const owe = rakOwe(b);
+  if (G.money < owe) { if (!quiet) { toast(`Det finns inte ${kr(owe)} på kontot.`, '💸'); sfx('fail'); } return false; }
+  spend(owe, false); G.bills = G.bills.filter(x => x !== b);
+  const R = rak(); R.hist.push({ id: b.id, k: b.k, n: b.n, e: b.e, from: b.from, amt: owe, d: dayOf(), late: dayOf() > b.due, st: b.st });
   if (R.hist.length > 40) R.hist.shift();
   rakPower();
   return true;
@@ -53,7 +56,7 @@ payBills = function () {
   const open = rakOpen().slice().sort((a, b) => a.due - b.due), tot = rakSum(open);
   if (!open.length) { toast('Inga räkningar att betala just nu.', '📭'); return; }
   let paid = 0, n = 0;
-  for (const b of open) if (rakPay(b, true)) { paid += b.amt; n++; }
+  for (const b of open) { const v = rakOwe(b); if (rakPay(b, true)) { paid += v; n++; } }
   if (!n) { toast(`Räkningarna är på ${kr(tot)} – det har ni inte råd med just nu.`, '💸'); return; }
   toast(n === open.length ? `Alla räkningar är betalda (${kr(paid)}).` : `${n} av ${open.length} räkningar betalades (${kr(paid)}). Pengarna räckte inte till resten.`, '🧾');
   logEv(`Räkningar på ${kr(paid)} betalades.`);
@@ -81,6 +84,7 @@ function rakPost() {
   }
   // autogiro på förfallodagen, påminnelse dagen innan och notis när förfallodagen har passerat
   for (const b of rakOpen().slice()) {
+    if (b.st && b.st !== 'open') continue;
     if (b.due === d && R.auto[b.k]) { if (rakPay(b, true)) toast(RAK.txt.autoOk(b), '🏦'); else { toast(RAK.txt.autoFail(b), '⚠️'); if (typeof lanNote === 'function') lanNote('⚠️', RAK.txt.autoFail(b)); } }
     else if (b.due === d + 1 && !R.auto[b.k]) { if (typeof lanNote === 'function') lanNote('📅', RAK.txt.dueSoon(b)); }
     else if (b.due === d - 1) { if (typeof lanNote === 'function') lanNote('🔴', RAK.txt.overdue(b)); }
@@ -109,13 +113,13 @@ function rakTab() {
   const R = rak(), open = rakOpen().slice().sort((a, b) => a.due - b.due), late = open.filter(b => b.due < dayOf()), c = rakCtx();
   const row = b => {
     const lateD = dayOf() - b.due;
-    return `<div class="rak-bill ${lateD > 0 ? 'late' : ''}"><span class="rak-e">${b.e}</span><div><b>${esc(b.n)}</b><small>${esc(b.from)}</small><small>${lateD > 0 ? `Förfallen sedan ${lateD} d` : `Förfaller ${rakDayShort(b.due)}`}${R.auto[b.k] && lateD <= 0 ? ' · autogiro' : ''}</small></div><b class="rak-amt">${kr(b.amt)}</b><button data-rp="${b.id}" ${G.money < b.amt ? 'disabled' : ''}>Betala</button></div>`;
+    return `<div class="rak-bill ${lateD > 0 ? 'late' : ''}"><span class="rak-e">${b.e}</span><div><b>${esc(b.n)}</b><small>${esc(b.from)}</small><small>${typeof rakWhen === 'function' ? rakWhen(b) : lateD > 0 ? `Förfallen sedan ${lateD} d` : `Förfaller ${rakDayShort(b.due)}`}${R.auto[b.k] && lateD <= 0 ? ' · autogiro' : ''}</small></div><b class="rak-amt">${kr(rakOwe(b))}${typeof rakChip === 'function' ? rakChip(b) : ''}</b><button data-rp="${b.id}" ${G.money < rakOwe(b) ? 'disabled' : ''}>Betala</button></div>`;
   };
   const types = Object.entries(RAK.types).filter(([, T]) => !T.when || T.when(c));
   return `<div class="bank">
       <div class="bcard ${late.length ? 'rak-red' : ''}"><span>🧾 Obetalt</span><b>${kr(rakSum(open))}</b><small class="sub">${open.length} räkningar${late.length ? ` · ${late.length} förfallna` : ''}</small></div>
       <div class="bcard"><span>💰 Saldo</span><b>${kr(G.money)}</b><small class="sub">Nästa post ${rakDayStr(dayOf() + ((RAK.arrive - weekday() + 7) % 7 || 7))}</small></div></div>
-    ${open.length ? `<div class="row lan-acts"><button id="rak-all" class="primary" ${G.money < Math.min(...open.map(b => b.amt)) ? 'disabled' : ''}>Betala alla (${kr(rakSum(open))})</button></div>` : ''}
+    ${open.length ? `<div class="row lan-acts"><button id="rak-all" class="primary" ${G.money < Math.min(...open.map(rakOwe)) ? 'disabled' : ''}>Betala alla (${kr(rakSum(open))})</button></div>` : ''}
     <h4>Obetalda</h4>${open.length ? open.map(row).join('') : '<p class="sub">Inga obetalda räkningar. 🎉</p>'}
     <h4>Återkommande varje vecka</h4><p class="sub">Med autogiro betalas räkningen automatiskt på förfallodagen, om pengarna räcker.</p>
     ${types.map(([k, T]) => `<div class="rak-bill"><span class="rak-e">${T.e}</span><div><b>${esc(T.n)}</b><small>${esc(T.from)} · ca ${kr(rakAmt(k, c))}/vecka</small></div><button class="rak-ag ${R.auto[k] ? 'on' : ''}" data-ag="${k}" aria-pressed="${!!R.auto[k]}">${R.auto[k] ? 'Autogiro på' : 'Autogiro av'}</button></div>`).join('')}
