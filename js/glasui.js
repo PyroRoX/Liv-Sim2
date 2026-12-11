@@ -35,4 +35,34 @@
     c.classList.add('full'); e.stopImmediatePropagation();
     clearTimeout(t); t = setTimeout(() => c.classList.remove('full'), 5000);
   }, true);
+
+  // ---- karaktärspanelen (steg 3): liten glasflik som fälls ut till hela panelen -------------------------
+  const _panel = panel;
+  panel = function () {
+    _panel.apply(this, arguments);
+    try { glasPanel(); } catch (e) { console.warn(e); }
+  };
+  function glasPanel() {
+    const p = $('#panel'), q = $('#queue'); if (!p || !q) return;
+    const n = q.querySelectorAll('.qi').length;
+    q.dataset.more = n > 1 ? '+' + (n - 1) : '';
+    q.classList.toggle('none', !n);
+    glasPanelSize();
+  }
+  // telefonen och annat som ska ligga ovanför den utfällda panelen läser dess höjd
+  function glasPanelSize() {
+    const p = $('#panel'); if (!p) return;
+    const open = p.classList.contains('open') && !p.hidden;
+    document.body.classList.toggle('pnl-open', open);
+    const h = open ? Math.round(p.getBoundingClientRect().height) : 0;
+    if (glasPanelSize.h !== h) { glasPanelSize.h = h; document.documentElement.style.setProperty('--ph', h + 'px'); }
+  }
+  // tryck var som helst på fliken (utom porträttet, som väljer personen) fäller ut eller in panelen
+  const pnl = document.getElementById('panel');
+  if (pnl) pnl.addEventListener('click', e => {
+    if (e.target.closest('#pport, button')) return;
+    if (pnl.classList.contains('open') && !e.target.closest('#phead')) return;
+    const t = document.getElementById('ptoggle'); if (t) t.click();
+  });
+  addEventListener('resize', () => setTimeout(glasPanelSize, 50));
 })();

@@ -152,3 +152,41 @@ input,textarea,select{background:rgba(255,255,255,.55);border:1px solid var(--gl
   #modes{top:auto;bottom:calc(var(--edge) + var(--safe-b))}
   body[data-mode=buy] #modes,body[data-mode=build] #modes{bottom:calc(var(--edge) + var(--safe-b))}
 }
+
+/* ---- karaktärspanelen (steg 3): liten glasflik nere till vänster, fälls ut till hela panelen ------------- */
+#panel{left:calc(var(--edge) + env(safe-area-inset-left,0px));bottom:calc(var(--edge) + var(--safe-b))}
+#panel:not(.open){flex-direction:row;align-items:center;gap:8px;width:auto;right:auto;max-width:min(400px,calc(100vw - 2*var(--edge) - 52px - var(--gap)));
+  max-height:60px;padding:6px 6px 6px 6px;border-radius:30px;background:var(--glass-bg);cursor:pointer}
+#panel:not(.open) #phead{display:contents}
+#panel:not(.open) #pport{width:40px;height:40px;border-width:1px;border-color:rgba(255,255,255,.6)}
+#panel:not(.open) #pport canvas{width:40px!important;height:40px!important}
+#panel:not(.open) .pinfo{max-width:150px}
+#panel:not(.open) #pname{font-size:14px;line-height:1.15}
+#panel:not(.open) #pemo{font-size:12px;gap:5px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+#panel:not(.open) #pemo small{display:none}
+#panel:not(.open) .mood{width:56px;height:5px;border:0;background:rgba(43,43,58,.14)}
+#panel:not(.open) #ptoggle{width:30px;height:30px;min-height:30px;font-size:13px;flex:none}
+/* aktuell handling som liten chip; resten av kön syns som "+2" */
+#panel:not(.open) #queue{flex:0 1 auto;min-height:0;gap:4px;overflow:visible}
+#panel:not(.open) #queue.none,#panel:not(.open) #queue .sub{display:none}
+#panel:not(.open) #queue .qi:not(:first-child){display:none}
+#panel:not(.open) #queue .qi{flex-direction:row;width:auto;max-width:140px;min-height:30px;height:30px;padding:0 10px 0 8px;gap:5px;font-size:15px;border-radius:var(--pill)}
+#panel:not(.open) #queue .qi small{font-size:11px;margin:0;max-width:96px}
+#panel:not(.open) #queue[data-more]:not([data-more=""])::after{content:attr(data-more);font-size:11px;font-weight:800;opacity:.65;align-self:center}
+#panel:not(.open) #pport{order:1}#panel:not(.open) .pinfo{order:2;flex:0 1 auto;min-width:0}#panel:not(.open) #queue{order:3}#panel:not(.open) #ptoggle{order:4;margin-left:2px}
+#phead{cursor:pointer}
+#panel.open #phead,#panel.open #queue,#panel.open #ptabs{flex:none}#panel.open #pbody{flex:1 1 auto;min-height:0;overflow:auto}
+.qi{box-shadow:0 2px 8px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.5);border-radius:var(--radius)}
+.qi.now{background:var(--glass-bg-hi);box-shadow:var(--glass-glow)}
+.qi.auto{border-style:dashed;border-color:rgba(43,43,58,.25)}
+.mood{border:0;height:7px;background:rgba(43,43,58,.12)}
+/* utfälld: glider upp */
+#panel.open{animation:glasup .18s ease-out}
+@keyframes glasup{from{opacity:.4;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:760px){
+  #panel.open{left:var(--edge);right:var(--edge);width:auto}
+  #modes{bottom:calc(var(--edge) + var(--safe-b))}
+  body.pnl-open #modes{bottom:calc(var(--ph,0px) + 2*var(--edge) + var(--safe-b))}
+  body[data-mode=buy] #modes,body[data-mode=build] #modes{bottom:auto}
+}
+@media (prefers-reduced-motion:reduce){#panel.open{animation:none}}
