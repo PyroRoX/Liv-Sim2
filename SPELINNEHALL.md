@@ -26,7 +26,10 @@ Senast uppdaterad: 2026-12-11
   - **Fokusläge:** ögat 👁 i toppbaren (eller tangenten F) döljer allt utom ögat och telefonen. Tryck igen för att få tillbaka allt.
   - **Anpassat efter skärm:** toppbaren tar högst två rader i stående läge och en rad annars. På pekskärmar i mobilstorlek zoomar man med två fingrar och zoomknapparna ger plats. Den utfällda panelen krockar inte med porträttraden eller telefonen, och väggknappen och telefonen har linjeikoner. Kontrollerat på 360×640, 390×844, 667×375, 844×390, 768×1024, 1024×768, 1280×720 och 1920×1080.
   - **Teknik:** all stil styrs av CSS-variabler (`--glass-bg`, `--glass-border`, `--glass-blur`, `--radius`, `--gap`) och klassen `.glass`. Textrika menyer får tätare glas för läsbarhet. Webbläsare utan oskärpa får en nästan ogenomskinlig reserv.
-- **Telefonen** (`js/telefon.js`, `css/telefon.css`): en mobil ritad med CSS (mörk ram, rundade hörn, genomskinlig glasskärm där spelvärlden skymtar igenom, statusrad med speltid, kamera-ö och pengar) som glider upp nertill i stående läge och till höger i liggande läge. Stängs med telefonknappen, en svep nedåt, ett tryck utanför eller Escape. Telefonknappen lyser och karaktärskortet göms medan den är öppen. Inställningen "Pausa spelet när telefonen är öppen" (av som standard). Telefonens alla funktioner ligger tills vidare som kompakta listrader i telefonen.
+- **Telefonen** (`js/telefon.js`, `css/telefon.css`): en mobil ritad med CSS (mörk ram, rundade hörn, genomskinlig glasskärm där spelvärlden skymtar igenom, statusrad med speltid, kamera-ö och pengar) som glider upp nertill i stående läge och till höger i liggande läge. Stängs med telefonknappen, en svep nedåt, ett tryck utanför eller Escape. Telefonknappen lyser och karaktärskortet göms medan den är öppen. Inställningen "Pausa spelet när telefonen är öppen" (av som standard).
+  - **Hemskärm:** 13 appar med egen färg och vit linjeikon i ett rutnät med 4 kolumner, och en docka längst ner (Samtal, Meddelanden, Karta, Jobb). Apparna: Samtal, Meddelanden, Karta, Jobb, Kontakter, Bank, Butik, Mat, Kalender, Nyheter, Hemservice, Husdjur och Inställningar.
+  - **Flytta appar:** håll inne en app så börjar alla gunga och den kan dras till en ny plats, till dockan (byter plats om den är full) eller till en ny sida genom att hållas vid kanten. Svep åt sidan för att byta sida, sidprickar visar var man är. Ordningen sparas.
+  - **Appar:** öppnas med en kort zoom och har en rubrikrad med tillbakaknapp, ikon och namn, följt av kompakta listrader med telefonens funktioner.
 
 ## 2. Familj och figurer
 - **Skapa familj:** namn, ålder, kön, hudfärg, frisyr, kläder och egenskaper (`ui.js`)
@@ -327,6 +330,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – Telefonen steg 2: hemskärm med 13 appar, docka med fyra huvudappar och appar som kan flyttas runt (håll inne och dra, även till dockan och till nya sidor).
 - **2026-12-11** – Telefonen steg 1: telefonmenyn är en riktig mobil (ram, glasskärm, statusrad) som glider upp, med inställning för att pausa spelet medan den är öppen.
 - **2026-12-11** – Toppbaren: den stora glasplattan bakom är borta (bara knapparna har glas), och baren håller sig automatiskt till två rader stående och en rad liggande på alla skärmstorlekar. Notiser och porträtt läggs alltid precis under baren.
 - **2026-12-11** – Glasgränssnitt steg 5: finputs för liggande och stående. Toppbaren ryms på alla skärmar, panelen och porträttraden krockar inte, verktygsraden i Inreda hamnar rätt, och väggar och telefon har linjeikoner.
