@@ -170,6 +170,17 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
 ## 8. Folkliv och grannar
+- **NPC-liv – grannarna lever egna liv** (`npcliv.js`):
+  - **Personlighet:** varje granne har fem drag 0–100 (🗣️ social, 🤝 ärlig, 🚀 ambitiös, 🌋 temperament, 🔍 nyfiken), som bygger på egenskaperna plus slump.
+  - **Behov:** ekonomi, socialt och humör.
+  - **Vardag:** varje speltimme väljer grannen en av 12 handlingar utifrån behov, drag och slump. Handlingarna är sova, jobba, skola, vila hemma, umgås med en vän, kafé, park, klubb, gym, bibliotek, torget och söka jobb. Arbetslösa kan få jobb.
+  - **I stan:** grannarna syns på den plats de faktiskt är på. De som jobbar, är i skolan eller sover är inte ute.
+  - **Relationer mellan alla**, även granne–granne: "gillar" (-100 till 100) och "känner" (0–100). De växer när man träffas på samma ställe, på jobbet, hemma eller när man umgås.
+  - **Personkemi:** lika personligheter dras till varandra och olika skaver. Heta temperament grälar oftare, och ovänner undviker varandra.
+  - **Trösklar ger händelser:** vänner, bästa vänner, ovänner, fiender, förälskade, glidit isär och slutat vara osams. Familj i samma hushåll räknas inte som vänner eller förälskade.
+  - **Glider mot noll:** värdena minskar långsamt om man inte träffats på två dagar.
+  - **Ny flik "👀 Vardagen" i Grannskapet:** visar vad varje granne gör just nu, drag, behov, vänner och ovänner samt de senaste händelserna. Relationskortet visar personlighet, hur väl man känner varandra och kemin.
+  - Allt sparas i spelet (localStorage).
 - Grannar promenerar på trottoarerna med hund, barnvagn eller paraply. Det finns också cyklister och djur (`folkliv.js`).
 - **Figurerna på gatan** har armar som pendlar, ansikte och en gångriktning. Man ser dem framifrån eller bakifrån beroende på vart de går (`city.js`)
 - **Joggare** lutar sig framåt, lyfter knäna och pumpar med armarna
@@ -257,6 +268,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – NPC-liv steg 1–2: grannarna har personlighet (fem drag), behov och en egen vardag som väljs varje timme. Alla har relationer med alla (gillar/känner), där lika personligheter dras till varandra och olika skaver. Trösklar ger vänner, bästa vänner, ovänner, fiender och förälskelser, och relationer glider mot noll utan möten. Ny flik: 👀 Vardagen.
 - **2026-12-11** – Humör och kramar: stämningar staplas med avtagande effekt så att humöret inte fastnar på 90–100. Gränserna för jobbprestation, skola, hälsa och husdjurstrick är sänkta i samma takt. Samma samtalshandling med samma person blir tjatig, så att livsmålen inte leder till kram efter kram.
 - **2026-12-11** – Balansering av samtalen: lägre grundchans så att främlingar och riskabla val kan misslyckas, initiativ väljs per sort med paus mellan samma sort (inte bara tröst längre), relationer svalnar först efter en vecka och långsammare, och figurerna skickar själva sms till vänner.
 - **2026-12-10** – Samtal 2: relationskort i Relationer-fliken, andra tar initiativ (ursäkter, gräl, lån, skvaller, tröst, dejtinbjudningar, fika), riktiga dejter med val och betyg, sms i telefonen och relationer som svalnar, rykte bland grannarna per person, gruppsamtal och fem nya gester i 2D och 3D.
