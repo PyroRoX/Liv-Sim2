@@ -286,7 +286,7 @@ function carModal() {
     own = `<p class="sub">Er bil: <b>${esc(M.n)}</b> · ${age} dagar gammal · skick ${Math.round(C.cond)} % · ${C.dirt > 60 ? 'smutsig' : C.dirt > 25 ? 'lite dammig' : 'ren'}${C.out ? ' · ute och kör' : C.towed ? ' · på verkstan' : ''}</p>
       <div class="cplaces">${row('wash', '🧼', 'Biltvätten', '80 kr · blank som ny', C.dirt < 5 || !carHome())}${row('fix', '🔧', 'Service på verkstan', '400 kr · skick 100 %', C.cond > 95 || !carHome())}${row('sell', '💰', 'Sälj bilen', carValue(C).toLocaleString('sv') + ' kr', !carHome())}</div><h3>Byt bil</h3>`;
   }
-  const list = CAR_MODELS.map(M => { const cost = M.pr - (C ? carValue(C) : 0); return row('buy:' + M.m, C && C.m === M.m ? '✅' : '🚗', M.n, `${M.d} · ${cost.toLocaleString('sv')} kr${C ? ' med inbyte' : ''}`, (C && C.m === M.m) || G.money < cost); }).join('');
+  const list = CAR_MODELS.map(M => { const cost = M.pr - (C ? carValue(C) : 0); return row('buy:' + M.m, C && C.m === M.m ? '✅' : '🚗', M.n, `${M.d} · ${cost.toLocaleString('sv')} kr${C ? ' med inbyte' : ''}`, (C && C.m === M.m) || G.money + (typeof lanCarRoom === 'function' ? lanCarRoom(cost) : 0) < cost); }).join('');
   modal(`<h2>🚗 Bilhandlaren</h2>${own || '<p class="sub">Med egen bil kan de vuxna köra själva till jobbet. Bilen står parkerad vid trottoaren, blir smutsig och slits med tiden.</p>'}<div class="cplaces">${list}</div><div class="row end"><button id="car-x" class="primary">Stäng</button></div>`);
   $('#car-x').onclick = closeModal;
   $$('#mbox [data-c]').forEach(b => b.onclick = () => {
@@ -294,7 +294,7 @@ function carModal() {
     if (k.startsWith('buy:')) return buyCar(k.slice(4));
     if (k === 'wash' && spend(80)) { C.dirt = 0; toast('Bilen blänker efter biltvätten.', '🧼'); for (const s of hh()) if (present(s) && isAdult(s)) addMood(s, 'renbil'); }
     if (k === 'fix' && spend(400)) { C.cond = 100; toast('Bilen har fått service och går som en klocka.', '🔧'); }
-    if (k === 'sell') { const v = carValue(C); earn(v); F.car = null; toast(`Bilen såldes för ${v.toLocaleString('sv')} kr.`, '💰'); }
+    if (k === 'sell') { const v = carValue(C); earn(v); F.car = null; if (typeof lanOn === 'function' && lanOn({ car: 1 }).length) lanSettle(lanOn({ car: 1 }), 'när bilen såldes'); toast(`Bilen såldes för ${v.toLocaleString('sv')} kr.`, '💰'); }
     worldDirty = true; carModal();
   });
 }

@@ -641,3 +641,38 @@ body[data-mode=buy] #modes [data-m=phone],body[data-mode=build] #modes [data-m=p
   #tbar.flt .thead b{max-width:40vw}
 }
 @media (orientation:landscape) and (max-height:520px) and (prefers-reduced-motion:reduce){html body #catalog{transition:none}}
+/* ---- Banken: lån och kreditbetyg ---- */
+.mbox.lan-modal{width:min(560px,100%)}
+.lan-tabs{margin-bottom:8px}.lan-tabs .cbad{position:static;display:inline-block;margin-left:3px;vertical-align:1px}
+.lan-bar{height:6px;border-radius:4px;background:#0001;overflow:hidden}.lan-bar i{display:block;height:100%;border-radius:4px}
+.lan-parts{list-style:none;margin:4px 0 8px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:13px}
+.lan-parts li{display:flex;justify-content:space-between;gap:6px}.lan-parts .up,.lan-log .up{color:#2e9b4f}.lan-parts .down,.lan-log .down{color:#d2463a}
+.lan-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.lan-acts button{padding:5px 9px;font-size:12.5px}
+.lan-card{border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;background:#fffdf6}
+.lan-ch{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.lan-card .tsum{margin:6px 0 0;padding:6px 10px;font-size:13px}
+.lan-card .tsum small,.lan-form .tsum small{opacity:.7;font-weight:400}
+.lan-modal .tsum>div{gap:10px}.lan-modal .tsum>div>span{white-space:nowrap}.lan-modal .tsum>div>b{text-align:right}
+.lan-types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lan-types button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:8px;text-align:left;padding:8px 10px;border-radius:14px}
+.lan-types button>span{grid-row:1/4;font-size:24px}.lan-types small{font-size:11.5px;opacity:.75;font-weight:400}.lan-types i{font-style:normal;font-size:12px;color:#2e7d4f}
+.lan-types .lan-trap{background:#fff1ee}.lan-types .lan-trap i{color:#d2463a}
+.lan-form label{display:flex;flex-direction:column;gap:2px;margin:6px 0;font-size:13px}.lan-form label b{font-size:15px}
+.lan-form input[type=range]{width:100%}.lan-form .lan-joint{flex-direction:row;align-items:center;gap:6px}
+.lan-neg{color:#d2463a}
+.lan-warn{border:2px solid #e0782b;background:#fff4e8;border-radius:14px;padding:10px 12px}.lan-warn p{margin:6px 0}
+.lan-ans{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:6px}.lan-ans>b{font-size:17px}
+.lan-ans.lan-ok{background:#ecf8ee}.lan-ans.lan-lagre{background:#fff8e0}.lan-ans.lan-nej{background:#fdecea}
+.lan-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.lan-log li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;background:#0000000a;font-size:13px}
+.lan-log li.new{background:#fff3c4}.lan-log li>div{flex:1;display:flex;flex-direction:column}.lan-log small{opacity:.6;font-size:11px}
+.lan-lofte{background:#ecf8ee;border-radius:10px;padding:6px 8px}
+@media (max-width:520px){.lan-types,.lan-parts{grid-template-columns:1fr}}
+#tel-view .mbox.lan-modal>h2{display:none}
+#tel-view .mbox .lan-tabs{gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px 8px}
+#tel-view .mbox .lan-tabs::-webkit-scrollbar{display:none}
+#tel-view .mbox .lan-tabs button{min-height:32px;padding:3px 9px;font-size:12.5px;white-space:nowrap;flex:none}
+#tel-view .mbox .lan-card,#tel-view .mbox .lan-ans,#tel-view .mbox .lan-warn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+#tel-view .mbox .lan-log li{background:rgba(255,255,255,.07)}#tel-view .mbox .lan-log li.new{background:rgba(255,214,90,.2)}
+#tel-view .mbox .lan-types .lan-trap{background:rgba(255,90,70,.16)}#tel-view .mbox .lan-types i{color:#7fd89c}#tel-view .mbox .lan-types .lan-trap i{color:#ff9b8a}
+#tel-view .mbox .lan-lofte{background:rgba(80,200,120,.18)}
+#tel-view .mbox .lan-parts .up,#tel-view .mbox .lan-log .up{color:#7fd89c}#tel-view .mbox .lan-parts .down,#tel-view .mbox .lan-log .down,#tel-view .mbox .lan-neg{color:#ff9b8a}

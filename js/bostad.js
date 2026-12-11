@@ -103,7 +103,7 @@ function boPlayerBid(A, a) {
   if (!A || A.st !== 'open') return;
   const top = boTop(A), min = top ? top.a + boStep(top.a) : A.ask;
   if (a < min) { toast(`Budet måste vara minst ${kr(min)}.`, '🔨'); return; }
-  if (G.money < a) { toast(`Ni har inte råd att bjuda ${kr(a)}. Pengarna dras när ni vinner.`, '💸'); sfx('fail'); return; }
+  if ((typeof lanBidRoom === 'function' ? lanBidRoom(A) : G.money) < a) { toast(`Ni har inte råd att bjuda ${kr(a)}. Pengarna dras när ni vinner. Ett lånelöfte från Banken ger mer att bjuda med.`, '💸'); sfx('fail'); return; }
   A.bids.push({ w: 'fam', n: 'Ni', a, t: G.t }); A.out = 0;
   if (A.end - G.t < 180) A.end = G.t + 180;
   sfx('pop'); toast(`Ni bjöd ${kr(a)} på ${boTitle(A)}.`, '🔨');
@@ -129,6 +129,7 @@ function boClose(A) {
   A.st = 'klar'; A.done = G.t;
   const bids = A.bids.slice().sort((x, y) => y.a - x.a);
   let win = bids[0];
+  if (win && win.w === 'fam' && G.money < win.a && typeof lanFinance === 'function') lanFinance(A, win.a);
   if (win && win.w === 'fam' && G.money < win.a) { toast(`Ni hade inte råd med ${kr(win.a)} när budgivningen på ${boTitle(A)} avslutades. Den gick till nästa budgivare.`, '💸'); win = bids.find(b => b.w !== 'fam'); }
   A.win = win || null;
   if (!win) { boNoSale(A); boDirty(); return; }
@@ -275,7 +276,7 @@ function boSell(i, ask) {
 }
 function boAccept(A, dest) {
   const top = boTop(A); if (!top || A.st !== 'open') return;
-  const C = city(), B = bo(), i = A.slot;
+  const C = city(), B = bo(), i = A.slot, lanS = typeof lanOn === 'function' ? lanOn({ slot: i }) : [];
   if (i !== 'hem' && hh().some(s => s.awayKind === 'stad' && s.trip && s.trip.p === ownId(i))) { toast('Någon i familjen är där just nu.', '🚫'); return; }
   if (i === 'hem') {
     if (dest == null) return;
@@ -288,6 +289,7 @@ function boAccept(A, dest) {
   }
   A.st = 'klar'; A.done = G.t; A.win = top;
   earn(top.a); for (const s of hh()) addMood(s, 'salde_hus');
+  if (lanS.length) lanSettle(lanS, 'när bostaden såldes');
   toast(`Sålt! ${top.n} köpte ${boTitle(A)} för ${kr(top.a)}.`, '🤝');
   news('🤝', `${top.n} köpte ${boTitle(A).replace('ert hem', `familjen ${G.name}s hus`)} för ${kr(top.a)}.`);
   logEv(`Familjen sålde ${boTitle(A)} för ${kr(top.a)}.`);
@@ -331,6 +333,7 @@ function boMoveTo(i, keep, sold) {
   if (old) C.own[i] = { kind: 'hus', n: 'Ert gamla hus', e: '🏡', def: old, pr: E.pr, lotPr: E.lotPr || lotVal(i), cond: oldCond, day: dayOf(), side: E.side };
   else if (!def && !sold) C.own[i] = { kind: 'tomt', n: E.n, e: '🌱', pr: E.lotPr || E.pr, lotPr: E.lotPr || E.pr, day: E.day, side: E.side };
   else delete C.own[i];
+  if (typeof lanMoved === 'function') lanMoved(i, sold);
   boDirty();
   return true;
 }
@@ -435,6 +438,7 @@ function mkModal(tab, adId) {
 }
 function mkAd(id) {
   const A = bo().ads.find(x => x.id === id); if (!A) return mkModal('sale');
+  const room = typeof lanBidRoom === 'function' ? lanBidRoom(A) : G.money, lo = typeof lanOffer === 'function' && lanOffer(A);
   const F = adFacts(A), I = BO_LOC[A.loc], top = boTop(A), min = top ? top.a + boStep(top.a) : A.ask, open = A.st === 'open';
   A.out = 0; if (A.by === 'fam') A.nb = 0;
   const row = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
@@ -442,8 +446,8 @@ function mkAd(id) {
   let actions = '';
   if (open && A.by !== 'fam') {
     const steps = [min, r500(Math.max(min, (top ? top.a : A.ask) * 1.05)), r500(Math.max(min, (top ? top.a : A.ask) * 1.1))].filter((v, k, a) => a.indexOf(v) === k);
-    actions = `<p class="sub">${top && top.w === 'fam' ? '✅ Ni har det högsta budet.' : `Lägsta bud just nu: <b>${kr(min)}</b>.`} Ni har ${kr(G.money)}.</p>
-      <div class="row bo-bids">${steps.map(v => `<button data-b="${v}" ${G.money < v ? 'disabled' : ''} class="${v === min ? 'primary' : ''}">Bjud ${kr(v)}</button>`).join('')}</div>
+    actions = `<p class="sub">${top && top.w === 'fam' ? '✅ Ni har det högsta budet.' : `Lägsta bud just nu: <b>${kr(min)}</b>.`} Ni har ${kr(G.money)}.${lo ? ` Med lånelöftet kan ni bjuda upp till <b>${kr(room)}</b>.` : ' Ansök om lånelöfte i Banken för att kunna bjuda mer.'}</p>
+      <div class="row bo-bids">${steps.map(v => `<button data-b="${v}" ${room < v ? 'disabled' : ''} class="${v === min ? 'primary' : ''}">Bjud ${kr(v)}</button>`).join('')}</div>
       <div class="row bo-bids"><input id="bo-amt" type="number" inputmode="numeric" step="500" min="${min}" value="${min}"><button id="bo-own">Eget bud</button></div>`;
   } else if (open && A.by === 'fam') {
     const dests = A.slot === 'hem' ? ownHouses() : [];

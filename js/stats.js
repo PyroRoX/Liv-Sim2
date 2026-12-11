@@ -2,7 +2,7 @@
 'use strict';
 
 function cnt() { G.stats = G.stats || { earned: 0 }; if (!G.stats.c) G.stats.c = { meal: 0, social: 0, buy: 0, promo: 0, it: {}, trips: 0, babies: 0 }; return G.stats.c; }
-function worth() { const E = G.eco || {}; return Math.round(G.money + (E.save || 0) + (E.fund || 0) + lotValue() - (E.loan ? E.loan.left : 0)); }
+function worth() { const E = G.eco || {}; return Math.round(G.money + (E.save || 0) + (E.fund || 0) + lotValue() - (E.loan ? E.loan.left : 0) - (typeof lanDebt === 'function' ? lanDebt() : 0)); }
 function histPush() {
   G.hist = G.hist || [];
   const mood = hh().length ? Math.round(hh().reduce((a, s) => a + (s.mood || 50), 0) / hh().length) : 50;

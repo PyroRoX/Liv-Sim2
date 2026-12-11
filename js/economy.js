@@ -69,7 +69,7 @@ function bankModal() {
       <div class="bcard"><span>💰 Plånboken</span><b>${kr(G.money)}</b></div>
       <div class="bcard"><span>🐷 Sparkonto <small>0,4 % ränta/dag</small></span><b>${kr(E.save)}</b><div class="row"><button data-b="s1">+1 000</button><button data-b="s5">+5 000</button><button data-b="sout" ${E.save ? '' : 'disabled'}>Ta ut allt</button></div></div>
       <div class="bcard"><span>📈 Fond <small>kan gå upp och ner</small></span><b>${fundTxt}</b><div class="row"><button data-b="f1">Köp 1 000</button><button data-b="f5">Köp 5 000</button><button data-b="fout" ${E.fund ? '' : 'disabled'}>Sälj allt</button></div></div>
-      <div class="bcard"><span>🧾 Lån</span>${L ? `<b>${kr(L.left)} kvar</b><small class="sub">${kr(L.daily)} dras varje dag</small><div class="row"><button data-b="lpay" ${G.money >= L.left ? '' : 'disabled'}>Betala av allt</button></div>` : `<b>Inget lån</b><small class="sub">Du kan låna upp till ${kr(lm)}. Man betalar tillbaka 15 % extra under 20 dagar.</small><div class="row">${[10000, 30000, 80000].filter(v => v <= lm).map(v => `<button data-b="l${v}">Låna ${kr(v)}</button>`).join('')}</div>`}</div>
+      <div class="bcard"><span>🧾 Lån och kredit</span>${typeof lanDebt === 'function' ? `<b>${kr(lanDebt())} i skuld</b><small class="sub">Kreditbetyg ${lanGrade().n}</small>` : ''}<div class="row"><button data-b="lan">Öppna Banken</button></div></div>
     </div>
     <h3>Senaste veckan</h3><div class="bchart">${days.map(([d, i, o]) => `<div><span class="bi" style="height:${Math.round(i / mx * 70)}px" title="In ${kr(i)}"></span><span class="bo" style="height:${Math.round(o / mx * 70)}px" title="Ut ${kr(o)}"></span><small>${WEEKDAYS[weekday(d * 1440)].slice(0, 2)}</small></div>`).join('')}</div>
     <p class="sub">Inkomster ${kr(sumIn)} · utgifter ${kr(sumOut)} · ${sumIn - sumOut >= 0 ? 'plus' : 'minus'} ${kr(Math.abs(sumIn - sumOut))}</p>
@@ -78,6 +78,7 @@ function bankModal() {
   $('#bmove').onclick = () => moveModal();
   $$('[data-b]').forEach(b => b.onclick = () => {
     const k = b.dataset.b;
+    if (k === 'lan') { if (typeof lanModal === 'function') lanModal('lan'); return; }
     if (k === 's1' || k === 's5') { const v = k === 's1' ? 1000 : 5000; if (G.money < v) { toast('Det finns inte så mycket i plånboken.', '💸'); return; } G.money -= v; E.save += v; }
     if (k === 'sout') { G.money += E.save; E.save = 0; }
     if (k === 'f1' || k === 'f5') { const v = k === 'f1' ? 1000 : 5000; if (G.money < v) { toast('Det finns inte så mycket i plånboken.', '💸'); return; } G.money -= v; E.fund += v; E.fundIn += v; }

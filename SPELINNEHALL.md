@@ -27,12 +27,12 @@ Senast uppdaterad: 2026-12-11
   - **Anpassat efter skärm:** toppbaren tar högst två rader i stående läge och en rad annars. På pekskärmar i mobilstorlek zoomar man med två fingrar och zoomknapparna ger plats. Den utfällda panelen krockar inte med porträttraden eller telefonen, och väggknappen och telefonen har linjeikoner. Kontrollerat på 360×640, 390×844, 667×375, 844×390, 768×1024, 1024×768, 1280×720 och 1920×1080.
   - **Teknik:** all stil styrs av CSS-variabler (`--glass-bg`, `--glass-border`, `--glass-blur`, `--radius`, `--gap`) och klassen `.glass`. Textrika menyer får tätare glas för läsbarhet. Webbläsare utan oskärpa får en nästan ogenomskinlig reserv.
 - **Telefonen** (`js/telefon.js`, `css/telefon.css`): en mobil ritad med CSS (mörk ram, rundade hörn, genomskinlig glasskärm där spelvärlden skymtar igenom, statusrad med speltid, kamera-ö och pengar) som glider upp nertill i stående läge och till höger i liggande läge. Stängs med telefonknappen, en svep nedåt, ett tryck utanför eller Escape. Telefonknappen lyser och karaktärskortet göms medan den är öppen. Inställningen "Pausa spelet när telefonen är öppen" (av som standard).
-  - **Hemskärm:** 13 appar med egen färg och vit linjeikon i ett rutnät med 4 kolumner, och en docka längst ner (Samtal, Meddelanden, Karta, Jobb). Apparna: Samtal, Meddelanden, Karta, Jobb, Bank, Butik, Mat, Kalender, Nyheter, Hemservice, Husdjur, Inställningar och Mäklaren. Grannskapet finns i Nyheter.
+  - **Hemskärm:** 13 appar med egen färg och vit linjeikon i ett rutnät med 4 kolumner, och en docka längst ner (Samtal, Meddelanden, Karta, Jobb). Apparna: Samtal, Meddelanden, Karta, Jobb, Banken, Butik, Mat, Kalender, Nyheter, Hemservice, Husdjur, Inställningar och Mäklaren. Grannskapet finns i Nyheter.
   - **Kontakter (i Samtal):** alla man känner, sorterade i kategorier (Kärlek, Familj, Bästa vänner, Vänner, Bekanta, Ex, Ovänner) med porträtt och relation. Tryck på en person för ett kort med vänskapsmätare och stora knappar: Skicka sms, Ring, Bjud hem och Hälsa på.
   - **Flytta appar:** håll inne en app så börjar alla gunga och den kan dras till en ny plats, till dockan (byter plats om den är full) eller till en ny sida genom att hållas vid kanten. Svep åt sidan för att byta sida, sidprickar visar var man är. Ordningen sparas.
   - **Appar:** öppnas med en kort zoom och har en rubrikrad med tillbakaknapp, ikon och namn, följt av kompakta listrader med telefonens funktioner.
   - **Fönster i telefonen:** det som en app öppnar (banken, meddelanden, staden, jobb, grannskapet, butiken, nyheter, grannuppdrag, husdjur, kalendern och menyn) visas inne i telefonens skärm i mörk glasstil, med appens rubrikrad och en tillbakaknapp som går tillbaka till appen. Fönster som spelet själv öppnar visas som vanligt.
-  - **Notisbrickor:** röda brickor med antal på apparna (Bank: obetalda räkningar, Nyheter: olästa nyheter, Hemservice: grannar som väntar på hjälp, Meddelanden: vänner som saknar dig) och på raderna inne i apparna. Telefonknappen visar summan av allt som väntar.
+  - **Notisbrickor:** röda brickor med antal på apparna (Banken: olästa banknotiser, Nyheter: olästa nyheter, Hemservice: grannar som väntar på hjälp, Meddelanden: vänner som saknar dig) och på raderna inne i apparna. Telefonknappen visar summan av allt som väntar.
   - **Anpassar sig efter skärmen:** på låga skärmar (liggande mobil) blir ikoner, rader, docka och rubrikrad mindre, och apparna går att scrolla om de inte får plats.
 
 ## 2. Familj och figurer
@@ -316,7 +316,29 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Skippa jobbet:** på en arbetsdag innan figuren åkt kan man trycka "🛋️ Skippa idag" i panelens Jobb-flik eller "Skippa jobbet idag" i telefonens Jobb-app. Figuren stannar hemma, blir avslappnad och får ingen lön den dagen. När arbetsdagen tar slut avgörs om det märktes: man kan komma undan, bli ertappad (prestationen sjunker, humöret sjunker) eller, om man skippat ofta de senaste två veckorna, få sparken. Risken ökar med varje skolkdag och med låg prestation. Ambitiösa får dåligt samvete (`economy.js`)
 - **Polis:** inbrott (som skyddas av larm, hund och vakna föräldrar), ficktjuvar, brottsplatser och utredningar (`brott.js`)
 - **Ambulans** vid olyckor och svår sjukdom (`akut.js`)
-- **Ekonomi:** bank med sparkonto, fond och lån, skraplotter, lönesamtal, varsel, a-kassa och Kronofogden (`economy.js`)
+- **Ekonomi:** sparkonto, fond, skraplotter, lönesamtal, varsel, a-kassa och Kronofogden (`economy.js`)
+
+## 9b. Lånesystemet och Banken-appen (`lan.js`)
+- **Tidsskala:** ett låneår är ett spelår (28 dagar = 4 veckor). Lånen dras automatiskt varje fredag, fyra gånger per år. Räntor anges per år.
+- **Banken (app i mobilen):** flikarna Översikt (saldo, sparat, total skuld, kreditbetyg med stapel, nästa dragning, styrränta, lånelöften, vad som påverkar betyget och knappar till sparkonto/fond, räkningar, skraplott och Ring banken), Mina lån, Ansök, Kalkylator, Historik och Notiser. Appikonen visar antal olästa banknotiser.
+- **Kreditbetyg 0–1000 (5 nivåer):** Utmärkt, Bra, Okej, Svag och Dålig. Det går upp av fast jobb, lång anställning, betalningar i tid, sparpengar och låg skuld. Det går ner av sena betalningar, många lån samtidigt, hög skuld mot lönen, arbetslöshet och betalningsanmärkning. Betyget styr räntan (upp till +4 %) och om lånet beviljas.
+- **Lånetyper (7):**
+  - Bolån: minst 10 % kontantinsats, högst 4,5 × årslönen, löptid 10–50 år. Amortering 2 %/år över 70 % belåning, 1 %/år vid 50–70 % och frivillig under 50 %. Huset är säkerhet.
+  - Tomtlån: 25 % kontantinsats, högst 15 år. Blir ett bolån när ett hus byggs på tomten.
+  - Byggkredit: när man bygger på en egen tomt utan att ha råd. Betalas ut i etapper, bara ränta, och blir ett bolån efter två dagar (tillsammans med tomtlånet).
+  - Billån: 20 % kontantinsats, högst 7 år, bilen är säkerhet. Erbjuds direkt hos bilhandlaren.
+  - Privatlån: utan säkerhet, upp till 30 000 kr och 12 år.
+  - Snabblån: upp till 3 000 kr direkt även med dåligt betyg, ränta över 30 % och 15 % avgift, två veckor. Appen varnar först.
+  - Restskuld: det som blir kvar när en såld säkerhet inte räckte.
+- **Ränta:** styrräntan ändras slumpvis ett par gånger per spelår med en nyhet ("Riksbanken höjer styrräntan"). Kundens ränta = styrränta + påslag för lånetypen (bolån +1,5, tomtlån +3, billån +4, privatlån +7, snabblån +30) + påslag för kreditbetyget. Rörlig ränta följer styrräntan. Bunden 1, 3 eller 5 år är lite dyrare och binds om automatiskt, med en notis två dagar innan.
+- **Ansökan:** välj typ, belopp, löptid, bindning och om man söker tillsammans med sambo eller make/maka (båda lönerna räknas). Veckokostnad, total räntekostnad och kvar att leva på visas direkt. Svaret blir Beviljat, Beviljat med lägre belopp eller Avslag, med skäl.
+- **Lånelöfte:** för bolån, tomtlån och billån. Gäller en vecka. I Mäklaren visas hur högt man kan bjuda, och när man vinner betalas lånet ut automatiskt.
+- **Betalningar:** extra amortering är gratis på rörliga lån. Bundna lån kostar en ränteskillnadsersättning. Om pengarna inte räcker på fredagen: påminnelse och avgift (betyg −20), sedan inkasso och stress (−60), sedan betalningsanmärkning (−150, inga nya lån på ett år). Betalar man ändå inte kommer Kronofogden och säljer huset eller bilen på exekutiv auktion till 70 % av värdet, eller tar möbler om det inte finns någon säkerhet. Det som saknas finns kvar som restskuld.
+- **Anstånd:** ring banken efter jobbförlust eller sjukdom och få 1–2 veckor utan amortering, högst en gång per spelår.
+- **Kopplingar:** att sälja ett hus eller en bil löser lånet automatiskt (överskott till kontot, underskott blir restskuld). Flyttar man till ett belånat hus följer lånet med. Renovering höjer värdet, och en ny värdering (300 kr) sänker belåningsgraden och amorteringskravet. Köparna i Mäklaren har egen lön och eget kreditbetyg, och deras maxbud begränsas av hur mycket banken lånar ut till dem.
+- **Humör:** 8 nya stämningar (Lånet beviljades, Skuldfri!, Oroar sig för skulderna, Betalningspåminnelse, Inkassobrev, Betalningsanmärkning, Har koll på ekonomin, Grälade om pengar). Stora skulder och sena betalningar tär också på sömnen.
+- **Händelse:** Bråk om pengarna (bara med partner och skulder): göra en budget, skylla på den andra eller ringa banken om anstånd.
+- Det gamla enkla banklånet flyttas automatiskt in som ett privatlån. Allt sparas i sparfilen.
 
 ## 10. Hälsa
 - Kondition, smittsamma sjukdomar, medicin, vårdcentral, läkarbesök och jogging (`health.js`)
@@ -360,6 +382,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Lånesystem: Banken-appen i mobilen med kreditbetyg 0–1000, styrränta med nyheter, sju lånetyper (bolån, tomtlån, byggkredit, billån, privatlån, snabblån och restskuld), lånelöfte till budgivningen i Mäklaren, billån hos bilhandlaren, byggkredit på egna tomter, dragningar varje fredag, påminnelse → inkasso → betalningsanmärkning → Kronofogden med exekutiv auktion, anstånd, gemensam ansökan, köpare som också lånar, åtta stämningar och händelsen Bråk om pengarna.
 - **2026-12-11** – Samtal 3: 24 nya samtalsval, 33 olika reaktioner efter personlighet och humör, och 12 scenarion med val (kär vän, trasig lånad sak, drömmar, bråk, ny stil, vadslagning, fest, kärleksråd, goda nyheter, ensamhet, monster under sängen och tonårsfest).
 - **2026-12-11** – Inreda steg 6: finputs för stående och liggande. På en liggande mobil står katalogen som en smal kolumn till höger med rutnät, verktygsraden ligger nere till vänster och ångra/våning flyttar sig så att inget krockar.
 - **2026-12-11** – Inreda steg 5: ångra/gör om är små runda glasknappar (36 px) under toppraden, våningsväljaren är en smal lodrät pill på 40 px, och telefonknappen döljs medan man inreder.

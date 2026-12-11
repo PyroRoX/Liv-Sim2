@@ -82,7 +82,7 @@ function ownDemolish(slot) {
 }
 function ownModal(slot) {
   const L = HOME_SLOTS[slot], [lw, ld] = lotSize(L), T = ownTomt(slot), all = ownChoices(T ? 0 : OWN_LOT_PRICE).filter(c => !T || !T.side || ownFitsSide(c, L, T.side.def));
-  const row = c => { const fit = ownFits(c, L), why = !fit ? `För stort (${c.def.w}×${c.def.d}) för tomten` : G.money < c.pr ? 'Inte tillräckligt med pengar' : ''; return `<button class="cplace ${why ? 'dis' : ''}" data-k="${esc(c.k)}" ${why ? 'disabled' : ''}><span>${c.e}</span><b>${esc(c.n)}</b><small>${esc(why || c.d || '')}</small><small><b>${c.pr.toLocaleString('sv')} kr</b> · ${c.def.w}×${c.def.d}</small></button>`; };
+  const row = c => { const fit = ownFits(c, L), why = !fit ? `För stort (${c.def.w}×${c.def.d}) för tomten` : G.money + (typeof lanBuildRoom === 'function' ? lanBuildRoom(slot, c.pr) : 0) < c.pr ? 'Inte tillräckligt med pengar' : ''; return `<button class="cplace ${why ? 'dis' : ''}" data-k="${esc(c.k)}" ${why ? 'disabled' : ''}><span>${c.e}</span><b>${esc(c.n)}</b><small>${esc(why || c.d || '')}</small><small><b>${c.pr.toLocaleString('sv')} kr</b> · ${c.def.w}×${c.def.d}</small></button>`; };
   const hus = all.filter(c => c.kind === 'hus'), mall = all.filter(c => c.kind === 'mall');
   modal(`<h2>🏗️ Bygg på tomten</h2><p class="sub">Tomten är ${lw}×${ld} rutor${T ? ' och är er' : ` och kostar ${OWN_LOT_PRICE.toLocaleString('sv')} kr`}. Välj vad som ska byggas. Det blir en plats i stan som familjen kan gå till.</p>
     <h4>Hus</h4><div class="cplaces">${hus.map(row).join('')}</div>
