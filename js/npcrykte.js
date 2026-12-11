@@ -119,7 +119,7 @@ function nlRyHear(R, sp, li) {
   if (v) {
     const d = v * (saft / 11) * (1 + ver * .25);
     rsub.f = clamp(rsub.f + d, -100, 100);
-    if (nlIsNpc(li)) { const m = nlRemember(li, sub, 'rykte', `Hörde att ${nlRyTxt(R, ver).replace(/^Man kan inte lita på ett ord (\S+) säger/, 'man inte kan lita på ett ord $1 säger').replace(/^Alla/, 'alla')}`, saft / 40 * (1 + ver * .3) * (partner ? 2 : 1)); if (m) m.v = Math.sign(v); }
+    if (nlIsNpc(li)) { const m = nlRemember(li, sub, 'rykte', `Hörde att ${nlRyTxt(R, ver).replace(/^Man kan inte lita på ett ord (\S+) säger/, 'man inte kan lita på ett ord $1 säger').replace(/^Alla/, 'alla')}`, saft / 55 * (1 + ver * .3) * (partner ? 2 : 1)); if (m) m.v = Math.sign(v); }
     if (nlIsNpc(li) && nlIsNpc(sub)) nlCheck(li, sub, rsub, 'efter ett rykte');
   }
   if (partner && nlIsNpc(li)) nlLog('💔', `${nlName(li)} har hört ryktet om ${sub.name} och ${nlP2(R.b) ? nlP2(R.b).name : 'någon annan'}.`, [li.id, sub.id], 'svartsjuka');

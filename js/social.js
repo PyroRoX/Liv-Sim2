@@ -241,8 +241,9 @@ function hoodDay() {
     }
   }
   // kärlek
+  // (NPC-liv steg 7 i npcvarld.js ersätter slumpade par med par som faktiskt blivit förälskade)
   const single = G.npcs.filter(n => isAdult(n) && !npcPartner(n) && !atHouse(n));
-  if (single.length >= 2 && chance(.12)) {
+  if (typeof nlLoveDay !== 'function' && single.length >= 2 && chance(.12)) {
     const a = pick(single), b = pick(single.filter(x => x !== a && Math.abs(stageIdx(x) - stageIdx(a)) <= 1));
     if (b) { const r = rel(a, b); r.met = 1; r.f = 60; r.r = 60; r.st = 'partner'; { const A = `${a.name} ${a.sur}`, B = `${b.name} ${b.sur}`; news('💕', nvar('par', [`${A} och ${B} har blivit ett par!`, `Kärlek i kvarteret: ${A} och ${B} har setts hand i hand i parken.`, `${A} och ${B} är tillsammans – de träffades ${pick(['på torget', 'i kön på kaféet', 'på gymmet', 'på biblioteket', 'på en grannfest'])}.`, `Det sägs att ${A} och ${B} har blivit kära. Grannarna har märkt det länge.`])); } }
   }
@@ -252,7 +253,7 @@ function hoodDay() {
     const b = p[0], r = rel(a, b);
     if (r.st === 'partner' && chance(.05)) { r.st = 'gift'; b.sur = a.sur; news('💒', nvar('gift', [`${a.name} och ${b.name} ${a.sur} har gift sig! Bröllopet hölls i kvarterets park.`, `Ris och jubel när ${a.name} och ${b.name} ${a.sur} gifte sig i stadens kyrka.`, `${a.name} och ${b.name} ${a.sur} sa ja till varandra en solig eftermiddag – festen pågick till midnatt.`, `Bröllop i kvarteret! ${a.name} och ${b.name} ${a.sur} är nu gifta och åker på smekmånad till ${pick(['Paris', 'Rom', 'Skagen', 'Lofoten'])}.`]));
       const s = hh().find(m => present(m) && (G.rels[relKey(m.id, a.id)] || {}).f >= 20); if (s) evFire('grannfest_inb', s, { nid: a.id }); }
-    else if (r.st === 'gift' && a.stage !== 'aldre' && b.stage !== 'aldre' && chance(kidsN < 4 ? .12 : .04) && G.npcs.length < 24) {
+    else if (r.st === 'gift' && a.stage !== 'aldre' && b.stage !== 'aldre' && (typeof nlHappy !== 'function' || nlHappy(r)) && chance(kidsN < 4 ? .12 : .04) && G.npcs.length < 24) {
       const kid = newSim({ stage: 'bebis', role: 'npc', sur: a.sur, parents: [a.id, b.id] }); delete kid.x; kid.age = 0; G.npcs.push(kid);
       { const k = kid.g === 'k' ? 'dotter' : 'son', g = 2800 + rnd(18) * 100; news('🍼', nvar('bebis', [`${a.name} och ${b.name} ${a.sur} har fått en liten ${k}, ${kid.name}!`, `Välkommen ${kid.name}! ${a.name} och ${b.name} ${a.sur} har fått en ${k} som vägde ${NKR(g)} gram.`, `Det har blivit en ${k} hos familjen ${a.sur}. Lilla ${kid.name} sover gott i vagnen.`, `${a.name} och ${b.name} ${a.sur} är föräldrar till ${kid.name}, kvarterets nyaste invånare.`])); }
     }
@@ -266,7 +267,7 @@ function hoodDay() {
     if (wantKids || chance(.6)) { const b = newSim({ stage: st === 'aldre' ? 'aldre' : pick(['ung', 'vuxen']), role: 'npc', sur, g: a.g === 'k' ? 'm' : 'k' }); delete b.x; G.npcs.push(b); const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 70; r.met = 1; fam.push(b);
       if (st !== 'aldre' && (wantKids || chance(.6))) for (let k = 0; k < (wantKids ? 1 + rnd(2) : 1); k++) { const c = newSim({ stage: pick(['barn', 'barn', 'tonaring']), role: 'npc', sur, parents: [a.id, b.id] }); delete c.x; c.age = rnd(STAGES[c.stage].days); G.npcs.push(c); fam.push(c); } }
     { const nn = fam.map(n => n.name).join(', '); news('📦', nvar('inflytt', [`Familjen ${sur} har flyttat in i kvarteret: ${nn}. Hälsa gärna!`, `Flyttbilen har varit här: ${nn} ${sur} är nya grannar i kvarteret.`, `Nya ansikten på gatan! Familjen ${sur} (${nn}) kommer från ${pick(['Göteborg', 'Umeå', 'Malmö', 'landet', 'Norrland', 'Stockholm'])}.`, `Välkomna ${nn} ${sur}! Familjen har flyttat in och lovar att bjuda på fika.`])); }
-  } else if (vis.length > 18 && chance(.15)) {
+  } else if (typeof nlWorldDay !== 'function' && vis.length > 18 && chance(.15)) { // med NPC-liv flyttar folk av ett skäl (npcvarld.js)
     const isKid = m => ['bebis', 'barn', 'tonaring'].includes(m.stage), kidFam = n => isKid(n) || G.npcs.some(m => isKid(m) && (m.parents || []).includes(n.id));
     const away = pick(G.npcs.filter(n => visible(n) && !atHouse(n) && !(kidsN < 6 && kidFam(n)) && !hh().some(s => (G.rels[relKey(s.id, n.id)] || {}).f >= 20) && !(typeof npcKin === 'function' && npcKin(n))));
     if (away) { const famIds = [away.id, ...G.npcs.filter(m => (m.parents || []).includes(away.id) || ['gift', 'partner'].includes((G.rels[relKey(m.id, away.id)] || {}).st)).map(m => m.id)];

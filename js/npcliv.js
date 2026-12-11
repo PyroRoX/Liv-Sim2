@@ -17,6 +17,7 @@ const NL_TRAIT = { // hur egenskaperna (traits) påverkar dragen
 };
 function nlInit(n) {
   if (!n) return n;
+  if (!n.asp && typeof nbInit === 'function' && G.npcs.includes(n) && !atHouse(n)) nbInit(n); // jobb och livsdröm från grannar.js
   if (!n.pers) {
     n.pers = {};
     for (const [k] of NL_DRAG) {
@@ -25,6 +26,7 @@ function nlInit(n) {
       n.pers[k] = Math.round(clamp(v, 0, 100));
     }
   }
+  if (n.nlIn == null) n.nlIn = G.t; // när grannen dök upp i kvarteret
   if (!n.nb) n.nb = { ekonomi: 45 + rnd(30), socialt: 45 + rnd(35), humor: 50 + rnd(25) };
   return n;
 }
@@ -168,14 +170,14 @@ function nlMeet(a, b, w = 1, ctx) {
   if (fam) d = Math.max(d, 0) * .5 + .6;
   // gräl: heta temperament, olika personligheter och dåligt humör
   const hum = Math.min(a.nb ? a.nb.humor : 60, b.nb ? b.nb.humor : 60);
-  const pq = ((a.pers.temperament + b.pers.temperament) / 200) * (1 - c) * .4 + Math.max(0, 40 - hum) / 400 - (r.f > 50 ? .05 : 0);
+  const pq = ((a.pers.temperament + b.pers.temperament) / 200) * (1 - c) * .26 + Math.max(0, 35 - hum) / 500 - (r.f > 50 ? .05 : 0);
   let gral = false;
   if (chance(pq)) { gral = true; d -= 5 + rnd(6); for (const x of [a, b]) if (x.nb) x.nb.humor = clamp(x.nb.humor - 8, 0, 100); }
   r.f = clamp(r.f + d, -100, 100);
   // romantik: bara vuxna (eller tonåringar med varandra), inte släkt och inte upptagna
   if (romOk(a, b) && !fam && r.st !== 'ex' && !gral) {
     const ch = nlChem(a, b), busy = x => partnersOf(x).some(id => id !== (x === a ? b.id : a.id));
-    if (!busy(a) && !busy(b) && ch > .55 && c > .5 && r.f > 20) r.r = Math.min(100, (r.r || 0) + (c - .4) * 7 * ch * w);
+    if (!busy(a) && !busy(b) && ch > .45 && c > .5 && r.f > 20) r.r = Math.min(100, (r.r || 0) + (c - .4) * 9 * ch * w);
   }
   r.lm = G.t;
   if (first && nlIsNpc(a) && nlIsNpc(b) && ctx) r.mt = ctx; // var de träffades första gången

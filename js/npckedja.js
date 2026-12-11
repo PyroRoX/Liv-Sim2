@@ -63,6 +63,7 @@ function nlPromote(n) {
 }
 // en relation går sönder
 function nlBreakUp(a, b, why) {
+  nlInit(a); nlInit(b);
   const r = rel(a, b), was = r.st; r.st = 'ex'; r.r = (r.r || 0) * .3; r.f = Math.min(r.f, -10);
   for (const [x, y] of [[a, b], [b, a]]) {
     if (!nlIsNpc(x)) continue;

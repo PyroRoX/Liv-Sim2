@@ -213,6 +213,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
       - Grannar som fått mycket hjälp tackar med bullar, blommor, tackkort eller pengar.
       - Grannar som blivit illa behandlade tackar nej till inbjudningar.
     - **Syns i spelet:** fliken Vardagen har avsnittet "⭐ Vad kvarteret tycker om familjen", relationskortet visar grannens bild av din figur, och det samlade ryktet på kortet bygger på grannarnas bild.
+  - **Världen ändras själv** (`npcvarld.js`): allt händer av ett skäl.
+    - **Blir ihop:** bara grannar som faktiskt blivit förälskade i varandra blir ett par ("De träffades på kaféet"). Den gamla slumpade parbildningen är borttagen.
+    - **Gör slut:** par som glidit isär gör slut. Efter en skilsmässa flyttar ofta den ena, men aldrig ifrån sina barn.
+    - **Byter jobb:** efter avundsjuka på jobbet, när man vantrivs, när man nått taket, eller för att prova något nytt.
+    - **Flyttar ut:** den som varit pank i en vecka flyttar till en billigare lägenhet, och den som har ovänner överallt flyttar. När kvarteret är fullt flyttar den som fått jobb i en annan stad, eller den som bott här i minst tre veckor utan att få en enda vän.
+    - **Flyttar in:** när någon flyttar kan ett syskon flytta in i stället, och syskonet känner redan till grannarna.
+    - **Får barn:** bara gifta par som mår bra tillsammans.
+    - **Logg:** bröllop, bebisar, inflyttningar, dödsfall, studenter och pensioneringar hamnar också i kvarterets logg.
   - Allt sparas i spelet (localStorage).
 - Grannar promenerar på trottoarerna med hund, barnvagn eller paraply. Det finns också cyklister och djur (`folkliv.js`).
 - **Figurerna på gatan** har armar som pendlar, ansikte och en gångriktning. Man ser dem framifrån eller bakifrån beroende på vart de går (`city.js`)
@@ -301,6 +309,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – NPC-liv steg 7, världen ändras själv: par bildas bara av förälskade grannar (inte slumpvis), olyckliga par gör slut, folk byter jobb, flyttar av ett skäl (pank, ovänner, jobb i annan stad, ensamhet) och syskon kan flytta in. Barn bara till lyckliga par. Gräl och ryktesminnen är nedtonade så att vänskap och ovänskap väger jämnt över tid.
 - **2026-12-11** – NPC-liv steg 6, spelarens rykte: hjälp, presenter, lögner, svek och elakhet blir minnen och rykten. Varje granne får sin egen bild av familjen, och ryktet visas per familj och åldersgrupp. Konsekvenser: lättare eller svårare samtal, tack från grannar och nej till inbjudningar. Nya handlingar: Ljuga och Ge en present.
 - **2026-12-11** – NPC-liv steg 5, händelsekedjor: jobbförlust, svartsjuka och befordran startar kedjor av följdhändelser (nedstämdhet, gräl med sambon, uppbrott, konfrontationer, avundsjuka kollegor) med logisk koppling mellan stegen. Kedjorna visas steg för steg i Vardagen. Rättat: händelsen "Chefen ringer" kraschade om figuren hunnit förlora jobbet.
 - **2026-12-11** – NPC-liv steg 4, rykten: rykten föds ur verkliga händelser (eller påhitt om ovänner), sprids mellan vänner, förvrängs på vägen och ändrar vad folk tycker om personen, även familjen. Påhitt kan genomskådas, partner blir svartsjuka och grannar viskar rykten till familjen.
