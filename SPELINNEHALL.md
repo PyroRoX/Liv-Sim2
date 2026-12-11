@@ -288,6 +288,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## 9. Jobb och ekonomi
 - **Karriärer (9):** kontor, restaurang, konst, tech, musik, sport, vård, polis och taxi (`data.js`, `akut.js`)
+- **Skippa jobbet:** på en arbetsdag innan figuren åkt kan man trycka "🛋️ Skippa idag" i panelens Jobb-flik eller "Skippa jobbet idag" i telefonens Jobb-app. Figuren stannar hemma, blir avslappnad och får ingen lön den dagen. När arbetsdagen tar slut avgörs om det märktes: man kan komma undan, bli ertappad (prestationen sjunker, humöret sjunker) eller, om man skippat ofta de senaste två veckorna, få sparken. Risken ökar med varje skolkdag och med låg prestation. Ambitiösa får dåligt samvete (`economy.js`)
 - **Polis:** inbrott (som skyddas av larm, hund och vakna föräldrar), ficktjuvar, brottsplatser och utredningar (`brott.js`)
 - **Ambulans** vid olyckor och svår sjukdom (`akut.js`)
 - **Ekonomi:** bank med sparkonto, fond och lån, skraplotter, lönesamtal, varsel, a-kassa och Kronofogden (`economy.js`)
@@ -334,6 +335,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Skippa jobbet: en ledig dag utan lön via panelens Jobb-flik eller telefonens Jobb-app, med risk att chefen märker det (sänkt prestation) eller att man får sparken om man skippar ofta.
 - **2026-12-11** – Telefonen: Kontakter ligger nu i Samtal med personer i kategorier och ett personkort med stora knappar. Appen Kontakter är borttagen och Grannskapet finns i Nyheter. Fixat att Hem, Inreda och telefonknappen slutade fungera efter att man öppnat en chatt i Meddelanden.
 - **2026-12-11** – Postbilen: ny 3D-modell i både 2D och 3D, med strålkastare, bakljus, bromsljus, blinkers och varningsblinkers som tänds rätt.
 - **2026-12-11** – Telefonen steg 5: telefonen anpassar ikoner och rader efter skärmhöjden, så allt får plats även på låga skärmar i liggande läge.

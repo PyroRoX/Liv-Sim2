@@ -139,6 +139,82 @@ function jobLoss(s, txt) {
   return `${txt} ${s.name} får ${kr(amt)} om dagen i a-kassa en vecka medan ${pron(s)} letar nytt jobb.`;
 }
 
+// ---- skippa jobbet: en ledig dag utan lön, och risk att det märks ---------------------------------------
+// Ju oftare man skippar (senaste två veckorna) och ju sämre prestation, desto större risk att chefen märker.
+// Vad som hände avgörs när arbetsdagen skulle ha tagit slut.
+Object.assign(MOODLETS, {
+  skippade_jobb: { n: 'Skippade jobbet', v: 10, emo: 'avslappnad', dur: 480 },
+  daligt_samvete: { n: 'Dåligt samvete', v: -8, emo: 'spand', dur: 360 },
+  ertappad: { n: 'Ertappad med att skolka', v: -14, emo: 'ledsen', dur: 600 },
+  kom_undan: { n: 'Kom undan', v: 6, emo: 'glad', dur: 240 }
+});
+{
+  const _jt = jobToday;
+  jobToday = function (s, t = G.t) { if (s.job && s.job.skip === dayOf(t)) return null; return _jt.apply(this, arguments); };
+}
+function skipRecent(s) { const d = dayOf(); return ((s.job && s.job.skips) || []).filter(x => x > d - 14 && x !== d).length; }
+function canSkipWork(s) {
+  if (!s || !s.job || s.role !== 'hh' || !CAREERS[s.job.c]) return false;
+  if (s.job.went === dayOf() || s.state === 'away') return false;
+  const J = jobToday(s); return !!J && J.k === 'work' && hourOf() < J.start + 1;
+}
+// risken att det märks (0–1) och om man kan få sparken
+function skipRisk(s) {
+  const n = skipRecent(s), perf = s.job.perf;
+  const notice = clamp(.28 + n * .17 + (perf < 40 ? .12 : 0), .1, .92);
+  const fire = n >= 2 ? clamp(.12 + (n - 2) * .15 + (perf < 40 ? .15 : 0), 0, .8) : 0;
+  return { n, notice, fire };
+}
+function skipWorkModal(s) {
+  if (!canSkipWork(s)) { toast(`${s.name} kan inte skippa jobbet just nu.`, '💼', s); return; }
+  const R = skipRisk(s), lvl = R.fire > 0 ? 'Hög' : R.notice > .5 ? 'Medel' : 'Låg', C = CAREERS[s.job.c], J = jobToday(s);
+  const lost = Math.round(C.pay[s.job.lvl] * J.hrs * (1 + s.job.perf / 400) * (1 + (s.job.raise || 0)));
+  modal(`<h2>🛋️ Skippa jobbet idag?</h2><p class="sub">${esc(s.name)} stannar hemma i stället för att jobba som ${esc(C.t[s.job.lvl])}. Ingen lön idag (ca ${kr(lost)}).</p>
+    <div class="tsum"><div><span>Risk att det märks</span><b>${lvl}</b></div>${R.n ? `<div><span>Skippat senaste två veckorna</span><b>${R.n} ${R.n === 1 ? 'gång' : 'gånger'}</b></div>` : ''}</div>
+    <p class="sub">Det kan gå bra. Men chefen kan märka det och då sjunker prestationen${R.fire > 0 ? ', och den som skippar ofta kan få sparken' : ''}.${hasTrait(s, 'ambitios') ? ` ${esc(s.name)} är ambitiös och kommer att få dåligt samvete.` : ''}</p>
+    <div class="row end"><button id="skno">Gå till jobbet</button><button id="skyes" class="primary">Skippa</button></div>`);
+  $('#skno').onclick = closeModal;
+  $('#skyes').onclick = () => { closeModal(); skipWork(s); if (typeof TEL !== 'undefined' && TEL.open && typeof telClose === 'function') telClose(); };
+}
+function skipWork(s) {
+  if (!canSkipWork(s)) return;
+  const d = dayOf(), J = jobToday(s), R = skipRisk(s);
+  s.q = s.q.filter(a => a.k !== 'work');
+  if (s.cur && s.cur.k === 'work') { const nc = s.cur.noCancel; s.cur.noCancel = false; cancelCur(s); if (s.cur) s.cur.noCancel = nc; }
+  s.job.skip = d; s.job.skips = ((s.job.skips || []).filter(x => x > d - 14)).concat(d);
+  s.job.skipRes = { at: d * 1440 + (J.start + J.hrs) * 60, notice: R.notice, fire: R.fire, n: R.n };
+  addMood(s, 'skippade_jobb');
+  if (hasTrait(s, 'ambitios')) addMood(s, 'daligt_samvete');
+  if (hasTrait(s, 'lat')) needAdd(s, 'noje', 15);
+  bubble(s, '🛋️', 3); sfx('pop');
+  toast(`${s.name} skippar jobbet idag. Förhoppningsvis märker ingen något…`, '🛋️', s);
+  logEv(`${s.name} skippade jobbet.`);
+  if (typeof panel === 'function') panel(true);
+}
+// efter arbetstiden: kom man undan?
+function skipResolve(s) {
+  const X = s.job && s.job.skipRes; if (!X || G.t < X.at) return;
+  s.job.skipRes = null;
+  const r = Math.random();
+  if (X.fire && r < X.fire) {
+    toast(jobLoss(s, `Chefen ringde. ${s.name} har varit borta för ofta och har fått sparken.`), '📞', s);
+    if (typeof chron === 'function') chron('📞', `${s.name} fick sparken efter att ha skolkat från jobbet.`, 6);
+    return;
+  }
+  if (r < X.notice) {
+    const drop = 10 + X.n * 5; s.job.perf = clamp(s.job.perf - drop, 0, 100); addMood(s, 'ertappad');
+    const how = pick([`Chefen ringde och undrade var ${s.name} var idag.`, `En kollega såg ${s.name} hemma när ${pron(s)} skulle ha jobbat.`, `Det blev mycket att göra på jobbet och alla märkte att ${s.name} saknades.`]);
+    toast(`${how} Prestationen sjönk med ${drop}.${X.n >= 1 ? ' Fortsätter det kan det sluta med sparken.' : ''}`, '😬', s);
+    return;
+  }
+  addMood(s, 'kom_undan');
+  toast(pick([`Ingen verkar ha märkt att ${s.name} skippade jobbet.`, `En kollega täckte upp för ${s.name}. Puh!`, `${s.name} kom undan den här gången.`]), '😅', s);
+}
+{
+  const _mt = minuteTick;
+  minuteTick = function () { _mt.apply(this, arguments); for (const s of hh()) if (s.job && s.job.skipRes) try { skipResolve(s); } catch (e) { console.warn(e); } };
+}
+
 // ---- flytta --------------------------------------------------------------------------------------------
 const HOMES = {
   tomt: { n: 'Tom tomt', e: '🌱', pr: 6000, d: 'Bara gräs och en brevlåda. Bygg ert drömhus själva!' },

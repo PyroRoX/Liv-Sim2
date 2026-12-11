@@ -29,7 +29,7 @@ const TEL_APPS = [
   { id: 'samtal', n: 'Samtal', c: '#34b36a', top: [{ id: 'ph-kont', ic: 'kontakter', n: 'Kontakter', sub: 'Familj, vänner och bekanta', fn: () => telContacts() }], rows: ['ph-new', 'ph-party'] },
   { id: 'sms', n: 'Meddelanden', c: '#3b82f6', rows: ['ph-sms'] },
   { id: 'karta', n: 'Karta', c: '#14a3a3', rows: ['ph-city', 'ph-trip'] },
-  { id: 'jobb', n: 'Jobb', c: '#8b5e34', rows: ['ph-job'] },
+  { id: 'jobb', n: 'Jobb', c: '#8b5e34', top: [{ id: 'ph-skip', ic: 'jobb', n: 'Skippa jobbet idag', sub: 'Ledig dag utan lön, men det kan märkas', when: () => typeof canSkipWork === 'function' && canSkipWork(selSim()), fn: () => skipWorkModal(selSim()) }], rows: ['ph-job'] },
   { id: 'bank', n: 'Bank', c: '#2f8f5b', rows: ['ph-bank', 'ph-bill', 'ph-scratch'] },
   { id: 'butik', n: 'Butik', c: '#f08a24', rows: ['ph-shop', 'ph-car'], extra: [{ id: 'ph-mobler', ic: 'mobler', n: 'Möbler', sub: 'Öppnar Inreda', fn: () => { telClose(); setMode('buy'); } }] },
   { id: 'mat', n: 'Mat', c: '#e5484d', rows: ['ph-pizza'] },
@@ -159,6 +159,7 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
     const list = body.querySelector('.tel-list');
     const rows = id === 'ovrigt' ? Object.keys(BTN).filter(k => !TEL_APPS.some(x => (x.rows || []).includes(k))) : (a.rows || []);
     const xRow = x => {
+      if (x.when && !x.when()) return;
       const b = document.createElement('button'); b.id = x.id; b.className = 'tel-row';
       b.innerHTML = `<span><svg class="tel-mini" viewBox="0 0 24 24" aria-hidden="true">${TEL_IC[x.ic] || ''}</svg></span>${esc(x.n)}<small>${esc(x.sub || '')}</small>`;
       b.onclick = () => { TEL.via = id; try { x.fn(); } finally { TEL.via = null; } }; list.appendChild(b);

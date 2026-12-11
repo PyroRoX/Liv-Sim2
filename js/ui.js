@@ -108,7 +108,7 @@ function tabHtml(s) {
       return `<p><b>${C.e} ${C.t[L]}</b> <span class="sub">· ${C.n} nivå ${L + 1}/6</span></p><p>${kr(C.pay[L])}/h · ${C.days.map(d => WEEKDAYS[d].slice(0, 3)).join(' ')} kl ${C.start}–${C.start + C.hrs}</p>
       <p>Prestation</p>${bar(s.job.perf, '#5fbf6f')}<p class="sub">Viktiga färdigheter: ${C.sk.map(k => SKILLS.find(x => x[0] === k)[2] + ' ' + SKILLS.find(x => x[0] === k)[1]).join(', ')}.${L < 5 ? ' Nästa: ' + C.t[L + 1] + ' (' + kr(C.pay[L + 1]) + '/h).' : ' Toppen är nådd!'}</p>
       <p>Arbetsinsats</p><div class="seg" id="effort">${[['lugn', '😌 Lugnt'], ['normal', '🙂 Normalt'], ['hard', '🔥 Hårt']].map(([k, n]) => `<button data-e="${k}" class="${s.job.effort === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <div class="row"><button id="jquit" class="ghost">Säg upp sig</button></div>`;
+      <div class="row">${typeof canSkipWork === 'function' && canSkipWork(s) ? '<button id="jskip" class="ghost">🛋️ Skippa idag</button>' : ''}<button id="jquit" class="ghost">Säg upp sig</button></div>`;
     }
     case 'onsk': return `<p><b>🌟 ${s.lp.toLocaleString('sv-SE')}</b> lyckopoäng</p><div class="wishes">${s.wishes.map(id => { const w = WISHES.find(x => x.id === id); return w ? `<div class="wish"><span>${w.e}</span><b>${w.t}</b><small>+${w.p}</small><button data-wx="${id}" title="Ta bort önskan">✕</button></div>` : ''; }).join('') || '<p class="sub">Inga önskningar just nu.</p>'}</div><div class="row"><button id="rshop" class="primary">🎁 Belöningsbutik</button></div><p class="sub">Livsmål: ${ASPIRATIONS[s.asp] ? ASPIRATIONS[s.asp].e + ' ' + ASPIRATIONS[s.asp].n : '–'}</p>`;
     case 'om': {
@@ -127,6 +127,7 @@ function tabHtml(s) {
 function wireTab(s) {
   $$('#pbody .rp').forEach(el => { const o = simById(+el.dataset.pid) || G.npcs.find(n => n.id === +el.dataset.pid); if (o) el.appendChild(portrait(o, 36)); });
   const jf = $('#jfind'); if (jf) jf.onclick = () => openJobPicker(s);
+  const jsk = $('#jskip'); if (jsk) jsk.onclick = () => skipWorkModal(s);
   const jq = $('#jquit'); if (jq) jq.onclick = () => { if (jq.dataset.c !== '1') { jq.dataset.c = '1'; jq.textContent = 'Säker?'; return; } quitJob(s); panel(true); };
   $$('#effort button').forEach(b => b.onclick = () => { s.job.effort = b.dataset.e; panel(true); });
   $$('[data-wx]').forEach(b => b.onclick = () => { s.wishes = s.wishes.filter(x => x !== b.dataset.wx); refillWishes(s); panel(true); });
