@@ -221,6 +221,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
     - **Flyttar in:** när någon flyttar kan ett syskon flytta in i stället, och syskonet känner redan till grannarna.
     - **Får barn:** bara gifta par som mår bra tillsammans.
     - **Logg:** bröllop, bebisar, inflyttningar, dödsfall, studenter och pensioneringar hamnar också i kvarterets logg.
+  - **Nyhetsflöde i mobilen – appen 📰 Kvarteret** (`npcnyheter.js`):
+    - **Vad som hänt sedan sist:** vänskaper, ovänskaper, förälskelser, nya par, uppbrott, rykten, händelsekedjor, jobb, flyttar, bröllop, bebisar och mer.
+    - **Sammanfattning överst,** till exempel "Sedan sist (för 3 dagar sedan): 2 nya bästisar · 2 nya ovänskaper · 1 rykte som går".
+    - **Ordning:** "🔔 Nytt" först och sedan "Tidigare", grupperat per dag (Idag, Igår, Dag 9 · Tisdag) med porträtt.
+    - **"🗣️ Det pratas om er":** rykten om familjen och hur många som hört dem och tror på dem.
+    - **Filter (5):** Allt, Relationer, Rykten, Livet, samt Familjen och vänner. Nyheter som rör familjen eller familjens vänner märks ut.
+    - **Olästa:** antalet visas på telefonknappen och på appen i telefonen.
+    - **Notiser:** viktiga händelser om familjens vänner kommer som notis, högst en varannan speltimme.
   - Allt sparas i spelet (localStorage).
 - Grannar promenerar på trottoarerna med hund, barnvagn eller paraply. Det finns också cyklister och djur (`folkliv.js`).
 - **Figurerna på gatan** har armar som pendlar, ansikte och en gångriktning. Man ser dem framifrån eller bakifrån beroende på vart de går (`city.js`)
@@ -309,6 +317,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – NPC-liv steg 8, nyhetsflöde: ny app 📰 Kvarteret i telefonen med allt som hänt sedan sist, en sammanfattning, "Det pratas om er", filter och märkning av det som rör familjen och vännerna. Antal olästa syns på telefonknappen, och viktiga händelser om vänner kommer som notis.
 - **2026-12-11** – NPC-liv steg 7, världen ändras själv: par bildas bara av förälskade grannar (inte slumpvis), olyckliga par gör slut, folk byter jobb, flyttar av ett skäl (pank, ovänner, jobb i annan stad, ensamhet) och syskon kan flytta in. Barn bara till lyckliga par. Gräl och ryktesminnen är nedtonade så att vänskap och ovänskap väger jämnt över tid.
 - **2026-12-11** – NPC-liv steg 6, spelarens rykte: hjälp, presenter, lögner, svek och elakhet blir minnen och rykten. Varje granne får sin egen bild av familjen, och ryktet visas per familj och åldersgrupp. Konsekvenser: lättare eller svårare samtal, tack från grannar och nej till inbjudningar. Nya handlingar: Ljuga och Ge en present.
 - **2026-12-11** – NPC-liv steg 5, händelsekedjor: jobbförlust, svartsjuka och befordran startar kedjor av följdhändelser (nedstämdhet, gräl med sambon, uppbrott, konfrontationer, avundsjuka kollegor) med logisk koppling mellan stegen. Kedjorna visas steg för steg i Vardagen. Rättat: händelsen "Chefen ringer" kraschade om figuren hunnit förlora jobbet.
