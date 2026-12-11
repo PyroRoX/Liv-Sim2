@@ -541,3 +541,19 @@ body.fp #tilt{display:none}
 @keyframes itin{from{opacity:0}to{opacity:1}}
 @media (max-width:760px){.submore{width:36px;height:36px}}
 @media (prefers-reduced-motion:reduce){#submore,#itip{animation:none;transition:none}}
+/* Inreda steg 2: smal flikrad och kategorichips */
+#catalog .subm{gap:6px}
+#catalog .seg{flex:1;height:36px;box-sizing:border-box;padding:2px;gap:2px;background:rgba(255,255,255,.35);border:1px solid var(--glass-edge);border-radius:var(--pill)}
+#catalog .seg button{height:30px;min-height:30px;padding:0 10px;font-size:14px;font-weight:700;border:1px solid transparent;border-radius:var(--pill);background:transparent;box-shadow:none;color:var(--glass-ink);-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .16s ease,color .16s ease}
+#catalog .seg button.on{background:rgba(91,108,255,.16);border-color:rgba(91,108,255,.45);color:#3442c9}
+#catalog .submore,#catalog .submin,#catalog .subx{width:36px;height:36px;min-height:36px;padding:0;border-radius:var(--pill);font-size:16px;line-height:1;position:relative}
+#catalog .submore{font-size:18px;font-weight:900}
+#catalog .submore::after,#catalog .submin::after,#catalog .subx::after{content:'';position:absolute;inset:-4px}
+#catalog .ctabs{gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 1px}
+#catalog .ctabs::-webkit-scrollbar{display:none}
+#catalog .ctabs button{flex:none;min-width:0;height:32px;min-height:32px;padding:0 11px 0 9px;display:inline-flex;flex-direction:row;align-items:center;gap:5px;font-size:16px;line-height:1;border-radius:var(--pill);border:1px solid var(--glass-edge);background:rgba(255,255,255,.4);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;position:relative;transition:background .16s ease,border-color .16s ease}
+#catalog .ctabs small{font-size:12.5px;font-weight:700;margin:0;white-space:nowrap}
+#catalog .ctabs button.on{background:rgba(91,108,255,.14);border-color:rgba(91,108,255,.6);box-shadow:none}
+#catalog .ctabs .cbad{font-style:normal;font-size:10.5px;font-weight:800;min-width:17px;height:17px;padding:0 5px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--pill);background:var(--acc);color:#fff;text-shadow:none}
+#catalog.mini>:not(.subm){display:none}
+@media (prefers-reduced-motion:reduce){#catalog .seg button,#catalog .ctabs button{transition:none}}

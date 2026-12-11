@@ -511,12 +511,20 @@ function lvBonus(t) {
   return p.join(' · ');
 }
 function subMenu() {
-  return `<div class="subm"><div class="seg"><button data-s="buy" class="${UI.mode === 'buy' ? 'on' : ''}">🛋️ Köpa</button><button data-s="build" class="${UI.mode === 'build' ? 'on' : ''}">🔨 Bygga</button></div><button class="submore" title="Fler val" aria-label="Fler val" aria-haspopup="menu">⋯</button><button class="subx" title="Tillbaka till Leva">✖</button></div>`;
+  return `<div class="subm"><div class="seg"><button data-s="buy" class="${UI.mode === 'buy' ? 'on' : ''}">🛋️ Köpa</button><button data-s="build" class="${UI.mode === 'build' ? 'on' : ''}">🔨 Bygga</button></div><button class="submore" title="Fler val" aria-label="Fler val" aria-haspopup="menu">⋯</button><button class="submin" title="${UI.catMin ? 'Visa katalogen' : 'Fäll ihop'}" aria-label="${UI.catMin ? 'Visa katalogen' : 'Fäll ihop'}">${UI.catMin ? '▴' : '—'}</button><button class="subx" title="Tillbaka till Leva" aria-label="Tillbaka till Leva">✕</button></div>`;
 }
 function wireSubMenu() {
   $$('.subm [data-s]').forEach(b => b.onclick = () => { if (UI.mode !== b.dataset.s) setMode(b.dataset.s); });
   $('.subm .subx').onclick = () => setMode('live');
   $('.subm .submore').onclick = e => { e.stopPropagation(); subMoreToggle(e.currentTarget); };
+  $('.subm .submin').onclick = () => catMin(!UI.catMin);
+  $('#catalog').classList.toggle('mini', !!UI.catMin);
+}
+// fäll ihop katalogen till bara raden med Köpa/Bygga
+function catMin(on) {
+  UI.catMin = !!on; const c = $('#catalog'); c.classList.toggle('mini', UI.catMin);
+  const b = $('.subm .submin'); if (b) { b.textContent = UI.catMin ? '▴' : '—'; b.title = b.ariaLabel = UI.catMin ? 'Visa katalogen' : 'Fäll ihop'; }
+  placeTbar(); sfx('click');
 }
 // ⋯-menyn bredvid Köpa/Bygga: mallar, spara huset och hjälp
 function subMoreClose() { const m = $('#submore'); if (m) m.remove(); document.removeEventListener('pointerdown', subMoreOut, true); }

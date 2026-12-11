@@ -81,6 +81,7 @@ Senast uppdaterad: 2026-12-11
 
 ## 4. Hemmet och bygga
 - **Inreda-meny** med köp och bygg: väggar, golv, dörrar, fönster och rum. Bygget godkänns innan det betalas (`world.js`, `ui.js`).
+  - Raden överst är smal: [Köpa | Bygga] som en tunn flikpill, ⋯, — (fäller ihop katalogen till bara raden, ▴ fäller ut igen) och ✕. Kategorierna är låga chips med ikon och text bredvid som man sveper i sidled, och Förråd visar antalet som en liten bricka.
   - Raden Köpa/Bygga har en liten **⋯-meny** med "Spara ett område som mall", "Spara hela huset" och Hjälp. Ingen hjälpruta ovanför katalogen längre: första gången man inreder visas en liten tipsbubbla som försvinner efter några sekunder eller vid tryck.
 - Vägsökning, och dubbeltryck för att gå både inomhus och utomhus
 - **Våningar, hissar och trappor (`vaningar.js`, `world.js`):** huset kan ha upp till tre våningar (bottenvåning och två till).
@@ -349,6 +350,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Inreda steg 2: Köpa/Bygga är en smal flikpill med mjuk markering, ny knapp — som fäller ihop katalogen, och kategorierna är låga chips med ikon och text bredvid. Förråd visar antalet som en bricka.
 - **2026-12-11** – Inreda steg 1: rutan med hjälptext och spara-knappar ovanför Köpa/Bygga är borttagen. "Spara ett område som mall", "Spara hela huset" och Hjälp ligger i en ⋯-meny bredvid flikarna, och hjälptexten visas som en tipsbubbla första gången.
 - **2026-12-11** – Bostadsmarknad: 8 nya tomter och en sjö med strand, lägen som styr priset, tomter och hus till salu över tid, budgivning mot andra köpare och appen Mäklaren i mobilen. Egna tomter kan bebyggas med hus eller uthus. Egna hus och hemmet kan renoveras och säljas, och man kan flytta mellan sina hus.
 - **2026-12-11** – Skippa jobbet: en ledig dag utan lön via panelens Jobb-flik eller telefonens Jobb-app, med risk att chefen märker det (sänkt prestation) eller att man får sparken om man skippar ofta.

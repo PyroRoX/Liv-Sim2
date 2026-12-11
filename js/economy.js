@@ -315,7 +315,7 @@ const HOME_BUILD = {
     const inv = G.inv || [];
     _cat();
     const tabs = $('.ctabs'); if (!tabs) return;
-    const b = document.createElement('button'); b.dataset.c = 'forrad'; b.className = UI.cat === 'forrad' ? 'on' : ''; b.innerHTML = `📦<small>Förråd (${inv.length})</small>`;
+    const b = document.createElement('button'); b.dataset.c = 'forrad'; b.className = UI.cat === 'forrad' ? 'on' : ''; b.innerHTML = `📦<small>Förråd</small>${inv.length ? `<em class="cbad">${inv.length}</em>` : ''}`; b.title = `Förråd (${inv.length})`;
     b.onclick = () => { UI.cat = 'forrad'; buildCatalog(); }; tabs.prepend(b);
     if (UI.cat !== 'forrad') return;
     const box = $('#citems'); box.innerHTML = '';
