@@ -203,6 +203,16 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
     - **Befordran:** befordrad → bjuder vännerna på middag. En ambitiös kollega som inte gillar hen blir avundsjuk och grälar om befordran.
     - **Lagom takt:** högst ett gräl per dag och person från sådana tillstånd, och nedstämdheten klingar av med tiden.
     - **Syns i spelet:** tillstånden visas som etiketter under varje granne, och fliken Vardagen visar kedjorna steg för steg: "Förlorade jobbet → Blev nedstämd → Grälade med Otto om pengarna → …".
+  - **Spelarens rykte och konsekvenser** (`npcrepu.js`):
+    - **2 nya samtalshandlingar:** 🤥 Ljuga ihop en historia och 🎁 Ge en present (150 kr). En lögn som går igenom kan avslöjas dagar senare.
+    - **Familjens handlingar blir minnen och rykten:** hjälp (grannuppdrag, tröst, läxhjälp), presenter, snällhet, elakhet, lögner, svek (skvaller om en vän bakom hens rygg, som vännen kan få höra) och obetalda skulder.
+    - **Rykte per person och per grupp:** varje granne har sin egen bild av varje familjemedlem utifrån sina minnen och de rykten hen tror på. Det finns 7 sorters bilder: 🤝 Hjälpsam, 🎁 Generös, 😊 Snäll, 😠 Elak, 🤥 Lögnare, 🐍 Svikare och 💸 Betalar inte sina skulder. Ryktet visas per familj och per åldersgrupp (ungdomar, vuxna, äldre), så det kan skilja sig.
+    - **Familjer håller ihop:** är man elak mot någon minns resten av familjen det. Hjälper man en familj minns alla det.
+    - **Konsekvenser:**
+      - Samtal går lättare med den som tycker man är hjälpsam och generös. Lögnare och svikare får svårt att låna, flörta och dela hemligheter.
+      - Grannar som fått mycket hjälp tackar med bullar, blommor, tackkort eller pengar.
+      - Grannar som blivit illa behandlade tackar nej till inbjudningar.
+    - **Syns i spelet:** fliken Vardagen har avsnittet "⭐ Vad kvarteret tycker om familjen", relationskortet visar grannens bild av din figur, och det samlade ryktet på kortet bygger på grannarnas bild.
   - Allt sparas i spelet (localStorage).
 - Grannar promenerar på trottoarerna med hund, barnvagn eller paraply. Det finns också cyklister och djur (`folkliv.js`).
 - **Figurerna på gatan** har armar som pendlar, ansikte och en gångriktning. Man ser dem framifrån eller bakifrån beroende på vart de går (`city.js`)
@@ -291,6 +301,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – NPC-liv steg 6, spelarens rykte: hjälp, presenter, lögner, svek och elakhet blir minnen och rykten. Varje granne får sin egen bild av familjen, och ryktet visas per familj och åldersgrupp. Konsekvenser: lättare eller svårare samtal, tack från grannar och nej till inbjudningar. Nya handlingar: Ljuga och Ge en present.
 - **2026-12-11** – NPC-liv steg 5, händelsekedjor: jobbförlust, svartsjuka och befordran startar kedjor av följdhändelser (nedstämdhet, gräl med sambon, uppbrott, konfrontationer, avundsjuka kollegor) med logisk koppling mellan stegen. Kedjorna visas steg för steg i Vardagen. Rättat: händelsen "Chefen ringer" kraschade om figuren hunnit förlora jobbet.
 - **2026-12-11** – NPC-liv steg 4, rykten: rykten föds ur verkliga händelser (eller påhitt om ovänner), sprids mellan vänner, förvrängs på vägen och ändrar vad folk tycker om personen, även familjen. Påhitt kan genomskådas, partner blir svartsjuka och grannar viskar rykten till familjen.
 - **2026-12-11** – NPC-liv steg 3, minnen: grannarna minns upp till 12 saker om andra. Minnena har styrka som bleknar, och starka minnen styr relationen i veckor. Nytt: lån mellan grannar (som ibland aldrig betalas tillbaka), tröst och lögner. Minnena syns i Vardagen och i relationskortet.
