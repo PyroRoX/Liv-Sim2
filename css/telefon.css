@@ -1,0 +1,49 @@
+/* Liv_Sim 2 – telefonen (js/telefon.js). Ritad med CSS: mörk ram, genomskinlig glasskärm, statusrad och kamera-ö. */
+:root{--tel-w:300px;--tel-h:560px;--tel-frame:#1e1e2a;--tel-r:34px;--tel-scr:rgba(40,44,70,.55);--tel-line:rgba(255,255,255,.14);--tel-dim:rgba(255,255,255,.66)}
+
+#telbg{position:fixed;inset:0;z-index:11;background:transparent}
+#telbg[hidden]{display:none}
+#tel{position:fixed;z-index:12;left:50%;bottom:calc(84px + var(--safe-b));width:var(--tel-w);
+  height:min(var(--tel-h),calc(100vh - var(--hudb,52px) - 84px - var(--edge,8px) - var(--safe-b)));height:min(var(--tel-h),calc(100dvh - var(--hudb,52px) - 84px - var(--edge,8px) - var(--safe-b)));
+  margin-left:calc(var(--tel-w) / -2);border:6px solid var(--tel-frame);border-radius:var(--tel-r);box-sizing:border-box;
+  box-shadow:0 18px 50px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.06);
+  transform:translateY(calc(100% + 100px));transition:transform .22s cubic-bezier(.2,.8,.25,1);touch-action:pan-x;color:#fff}
+#tel[hidden]{display:none}
+#tel.in{transform:none}
+#tel.out{transform:translateY(calc(100% + 100px))}
+.tel-scr{position:absolute;inset:0;border-radius:calc(var(--tel-r) - 6px);overflow:hidden;display:flex;flex-direction:column;
+  background:var(--tel-scr);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tel-scr{background:rgba(34,38,62,.94)}}
+/* statusrad: tid – kamera-ö – pengar */
+.tel-sb{flex:none;height:34px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px;font:800 12px Nunito,sans-serif;letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tel-sb b:last-child{text-align:right}
+.tel-cam{width:74px;height:20px;border-radius:12px;background:#0d0d14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.tel-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:4px 0 6px}
+.tel-body::-webkit-scrollbar{display:none}
+.tel-bar{flex:none;height:18px;display:grid;place-items:center}
+.tel-bar::before{content:'';width:110px;height:4px;border-radius:3px;background:rgba(255,255,255,.55)}
+
+/* kompakta listrader (vit text på glaset, tunna linjer, inga vita kort) */
+.tel-list{display:flex;flex-direction:column}
+#tel button.tel-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;
+  min-height:48px;padding:7px 16px;border-bottom:1px solid var(--tel-line);cursor:pointer;color:#fff;font:800 14px Nunito,sans-serif;line-height:1.2;text-align:left}
+#tel button.tel-row:active{background:rgba(255,255,255,.1)}
+@media (hover:hover){#tel button.tel-row:hover{background:rgba(255,255,255,.07)}}
+#tel button.tel-row>span:first-child{grid-row:1/3;font-size:20px;text-align:center}
+#tel button.tel-row small{display:block;grid-column:2;font:600 12px Nunito,sans-serif;color:var(--tel-dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tel .nlcnt{background:#e5484d}
+
+/* medan telefonen är öppen: karaktärskortet göms, telefonknappen ligger över bakgrunden och lyser */
+body.tel-open #panel{opacity:0!important;pointer-events:none!important;transition:opacity .18s}
+body.tel-open #modes{z-index:13}
+
+/* liggande: till höger om mitten, full höjd under toppbaren, bredvid telefonknappen */
+@media (orientation:landscape){
+  #tel{left:auto;margin-left:0;right:calc(var(--edge,8px) + 52px + 14px + env(safe-area-inset-right,0px));top:calc(var(--hudb,52px) + var(--edge,8px));bottom:calc(var(--edge,8px) + var(--safe-b));height:auto;max-height:var(--tel-h);
+    transform:translateY(calc(100% + 60px))}
+  #tel.in{transform:none}
+  #tel.out{transform:translateY(calc(100% + 60px))}
+}
+@media (orientation:landscape) and (min-height:700px){#tel{top:auto;height:var(--tel-h)}}
+@media (prefers-reduced-motion:reduce){#tel{transition:none}}
+body.tel-open #modes button[data-m="phone"]{background:rgba(91,108,255,.85);color:#fff;text-shadow:none;box-shadow:0 6px 20px rgba(0,0,0,.2),0 0 0 3px rgba(91,108,255,.35),0 0 16px rgba(91,108,255,.5)}
