@@ -70,7 +70,7 @@ function trCarsCross(X, cw) {
 }
 const TR_KIND = {
   car: { hl: 1.7, z: 56 }, ambulans: { hl: 2.4, z: 90 }, buss: { hl: 2.8, z: 64, sp: 2.2 },
-  sopbil: { hl: 2.4, z: 60, sp: 1.8 }, skolbuss: { hl: 2.6, z: 62, sp: 2.2 }, post: { hl: 1.8, z: 48, sp: 2.4 }, plog: { hl: 2.4, z: 52, sp: 2.6 }
+  sopbil: { hl: 2.4, z: 60, sp: 1.8 }, skolbuss: { hl: 2.6, z: 62, sp: 2.2 }, post: { hl: 1.8, z: 84, sp: 2.4 }, plog: { hl: 2.4, z: 52, sp: 2.6 }
 };
 // fler vanliga bilar än förut nu när de inte krockar
 for (let i = 0; i < 10; i++) TRAFFIC.push({ road: (i * 3) % 6, sp: .9 + hash(i, 21) * .7, dir: i % 2 ? -1 : 1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48', '#f6d02a', 'taxi', '#8fd3c7'][i] });
@@ -394,8 +394,9 @@ function trafficPrims(list) {
     const L = car.L, v = L.v, d = L.dir, x = v ? L.c : car.p, y = v ? car.p : L.c, hl = car.hl, hw = car.kind === 'buss' ? .8 : .75;
     P1(list, ref, x - (v ? hw : hl), y - (v ? hl : hw), x + (v ? hw : hl), y + (v ? hl : hw), car.z, c => {
       if (car.kind === 'car' || car.kind === 'ambulans') carDraw(c, x, y, !!v, car.col, d < 0, car.siren);
-      else vehDraw(c, x, y, v, d, car.kind);
+      else vehDraw(c, x, y, v, d, car.kind, car);
       if (car.fam) famTag(c, x, y, car.z + 18, car.fam);
+      if (typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[car.kind]) return; // egna lampor från modellen
       // bromsljus när bilen står still eller bromsar
       if (car.v < car.vmax * .5 && car.kind !== 'buss') {
         const rx = v ? x : x - d * (hl - .1), ry = v ? y - d * (hl - .1) : y;
@@ -478,6 +479,18 @@ function trafficPrims(list) {
       }
       for (const car of TR.cars) {
         const L = car.L, v = L.v, dd = L.dir, x = v ? L.c : car.p, y = v ? car.p : L.c, hl = car.hl;
+        const Ls = typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[car.kind] && CAR_LAMPS[car.kind][(dd < 0 ? 'n' : 'p') + (v ? 'y' : 'x')];
+        if (Ls) { // skenet från modellens egna lampor
+          const st = vehLampState(car), [bx, by] = worldToScreen(x, y, 0), LC2 = { head: '255,240,185', tail: '255,40,30', brake: '255,40,30', bl: '255,163,26', br: '255,163,26', roof: '255,180,60' };
+          spot(v ? x : x + dd * (hl + 1.6), v ? y + dd * (hl + 1.6) : y, 2, 46, '255,240,185', .32); // halvljuset på asfalten
+          for (const [k, dx, dy, r] of Ls) {
+            if (!vehLampOn(k, st) || !LC2[k]) continue;
+            const strong = k === 'brake' || k === 'bl' || k === 'br' || (k === 'tail' && st.brake), rr = (strong ? 9 : k === 'head' ? 8 : 5) * z, sx = bx + dx * z, sy = by + dy * z;
+            const g = c.createRadialGradient(sx, sy, 0, sx, sy, rr); g.addColorStop(0, `rgba(${LC2[k]},${(strong ? .7 : .5) * a})`); g.addColorStop(1, `rgba(${LC2[k]},0)`);
+            c.fillStyle = g; c.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
+          }
+          continue;
+        }
         const fx = v ? x : x + dd * (hl + 1.6), fy = v ? y + dd * (hl + 1.6) : y;
         spot(fx, fy, 2, 46, '255,240,185', .32);
         if (car.v < car.vmax * .5) spot(v ? x : x - dd * hl, v ? y - dd * hl : y, 14, 20, '255,40,30', .5);

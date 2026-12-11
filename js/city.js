@@ -333,6 +333,37 @@ function carSprite(c, x, y, vert, col, flip, siren) {
   if (glow()) { const f = flip ? -1 : 1, [hx, hy] = vert ? iso(x, y + 2.3 * f, 4) : iso(x + 2.3 * f, y, 4); c.save(); c.globalAlpha = .3; c.beginPath(); c.ellipse(hx, hy, 24, 12, 0, 0, 7); c.fillStyle = '#fff3b0'; c.fill(); c.restore(); }
   return true;
 }
+// ---- fordon med egen sprite och riktiga lampor (postbilen) ---------------------------------------------
+// Lampornas lägen kommer från modellen (CAR_LAMPS i js/carsprites.js), bara de som syns från det hållet.
+// Halvljus och bakljus lyser alltid (som i Sverige), bromsljusen när bilen bromsar eller står,
+// blinkers när den svänger och varningsblinkers när den står och lämnar post. Backljuset är släckt.
+function vehLampState(car) {
+  if (!car) return {};
+  const hz = car.kind === 'post' && car.dwell > 0, ph = Math.sin(R.time * 11) > 0;
+  return { brake: car.v < car.vmax * .5, bl: ph && (hz || car.blink === 'L'), br: ph && (hz || car.blink === 'R'), hz };
+}
+const LAMP_COL = { head: '#fffbe6', drl: '#f2f8ff', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
+function vehLampOn(k, st) { return k === 'head' || k === 'drl' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
+function vehLamps(c, id, key, px, py, st) {
+  const Ls = typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id] && CAR_LAMPS[id][key]; if (!Ls) return;
+  for (const [k, dx, dy, r] of Ls) {
+    if (!vehLampOn(k, st)) continue;
+    const big = k === 'brake' || k === 'bl' || k === 'br' || (k === 'tail' && st.brake);
+    c.save(); c.globalAlpha = big ? .38 : .2; c.beginPath(); c.arc(px + dx, py + dy, Math.min(r, 3) * (big ? 1.8 : 1.4), 0, 7); c.fillStyle = LAMP_COL[k]; c.fill();
+    c.globalAlpha = 1; c.beginPath(); c.arc(px + dx, py + dy, r * (k === 'tail' && !st.brake ? .75 : 1), 0, 7); c.fillStyle = k === 'tail' && st.brake ? LAMP_COL.brake : LAMP_COL[k]; c.fill(); c.restore();
+  }
+}
+function vehSprite(c, x, y, v, d, id, car) {
+  if (!CAR_IMG || !CAR_IMG.complete || !CAR_IMG.naturalWidth || !CAR_SPRITES[id]) return false;
+  const key = (d < 0 ? 'n' : 'p') + (v ? 'y' : 'x'), S = CAR_SPRITES[id][key]; if (!S) return false;
+  const [sx, sy, w, h, ax, ay] = S, k = CAR_SPRITE_RES, [px, py] = iso(x, y, 0), hl = (car && car.hl) || 1.8, hw = .78;
+  c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath();
+  const q = v ? [[x - hw, y - hl], [x + hw, y - hl], [x + hw, y + hl], [x - hw, y + hl]] : [[x - hl, y - hw], [x + hl, y - hw], [x + hl, y + hw], [x - hl, y + hw]];
+  q.forEach(([a, b], i) => { const [u, w2] = iso(a, b, 0); i ? c.lineTo(u, w2) : c.moveTo(u, w2); }); c.closePath(); c.fill(); c.restore();
+  c.drawImage(CAR_IMG, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
+  vehLamps(c, id, key, px, py, vehLampState(car));
+  return true;
+}
 function carDraw(c, x, y, vert, col, flip, siren) {
   if (carSprite(c, x, y, vert, col, flip, siren)) return;
   col = CAR_FALLBACK[col] || col;

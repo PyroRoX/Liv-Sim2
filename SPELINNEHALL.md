@@ -183,6 +183,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Trafikmotor** med egen fart per fordon, avstånd, köer, trafikljus, vänstersvängar och fotgängare vid övergångsställen (`trafik.js`)
 - Bilar ritade från lågpolymodeller som förrenderade sprites (`carsprites.js`, `tools/carsprites.js`)
 - **Fordon:** glassbil, brandkår som släcker bränder (man kan också släcka själv), familjens egen bil, matbilar vid torget, taxi, bärgning, bussar, polisbil och ambulans (`fordon.js`)
+- **Postbilen:** en egen 3D-modell (blå skåpbil med "Post" på sidorna) som kör i trafiken på vardagar och stannar vid husen. I 2D är den förrenderad i fyra riktningar och i 3D är den den riktiga modellen (`tools/models/postbil.glb`, `tools/modell3d.js`, `modeller3d.js`). Lamporna följer modellen: halvljus, varselljus, bakljus och gula takljus lyser alltid, bromsljusen (även det höga mitt bak) när den bromsar eller står, blinkers när den svänger och varningsblinkers när den står och lämnar post. Backljuset är släckt. På natten lyser skenet från lamporna.
 - Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
 ## 8. Folkliv och grannar
@@ -332,7 +333,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
-
+- **2026-12-11** – Postbilen: ny 3D-modell i både 2D och 3D, med strålkastare, bakljus, bromsljus, blinkers och varningsblinkers som tänds rätt.
 - **2026-12-11** – Telefonen steg 5: telefonen anpassar ikoner och rader efter skärmhöjden, så allt får plats även på låga skärmar i liggande läge.
 - **2026-12-11** – Telefonen steg 4: röda notisbrickor på apparna, raderna och telefonknappen.
 - **2026-12-11** – Telefonen steg 3: fönstren som apparna öppnar visas inne i telefonens skärm i mörk glasstil, med tillbakaknapp till appen.

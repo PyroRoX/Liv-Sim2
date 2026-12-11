@@ -24,7 +24,21 @@ const CARS = [
   { id: 'taxi', file: 'arunangshubanerjee-taxi-2087.glb', fit: 4.5, yaw: 0, special: true },
   { id: 'polis', file: 'arunangshubanerjee-police-car-2064.glb', fit: 4.6, yaw: 0, special: true },
   { id: 'ambulans', file: 'waqas-hader-110-ambulance-5477.glb', fit: 4.6, hk: .8, yaw: 180, special: true },
+  // postbilen: lamporna (material med emissive) sparas så att spelet kan tända dem rätt
+  { id: 'post', file: 'postbil.glb', fit: 4.9, special: true, lamps: true },
 ];
+// lampans sort från materialets namn (bara material som lyser, dvs. har emissive)
+function lampKind(m) {
+  const e = m.emissiveFactor; if (!e || !(e[0] + e[1] + e[2] > 0)) return null;
+  const n = (m.name || '').toLowerCase();
+  if (/framl|head/.test(n)) return 'head';
+  if (/broms|brake/.test(n)) return 'brake';
+  if (/backlj|revers/.test(n)) return 'rev';
+  if (/bakl|tail/.test(n)) return 'tail';
+  if (/blink|indic/.test(n)) return 'blink';
+  if (/tak|roof/.test(n)) return 'roof';
+  return 'drl'; // namnlösa vita lampor fram = varselljus
+}
 // riktningar: framåt i spelvärlden
 const DIRS = { px: [1, 0], nx: [-1, 0], py: [0, 1], ny: [0, -1] };
 
@@ -81,17 +95,18 @@ function loadGLB(file, body = {}, opt = {}) {
   };
   const texCache = {};
   const tex = (ti) => { if (ti == null) return null; const src = j.textures[ti].source; return texCache[src] || (texCache[src] = readPNG(view(j.images[src].bufferView))); };
-  const tris = [];
+  const tris = []; let partN = 0;
   const visit = (ni, M) => {
     const nd = j.nodes[ni], W = mmul(M, trs(nd));
     if (nd.mesh != null) for (const pr of j.meshes[nd.mesh].primitives) {
+      const part = ++partN, lamp = opt.lamps ? lampKind(j.materials[pr.material] || {}) : null;
       const m = j.materials[pr.material] || { name: '', pbrMetallicRoughness: {} }, name = m.name, pbr = m.pbrMetallicRoughness || {};
       const col = body[name] || (pbr.baseColorFactor || [1, 1, 1]).slice(0, 3);
       const T = tex(pbr.baseColorTexture && pbr.baseColorTexture.index);
       const tf = ([x, y, z]) => [W[0] * x + W[4] * y + W[8] * z + W[12], W[1] * x + W[5] * y + W[9] * z + W[13], W[2] * x + W[6] * y + W[10] * z + W[14]];
       const P = acc(pr.attributes.POSITION).map(tf), I = pr.indices != null ? acc(pr.indices) : P.map((_, i) => i);
       const UV = T && pr.attributes.TEXCOORD_0 != null ? acc(pr.attributes.TEXCOORD_0) : null;
-      for (let k = 0; k < I.length; k += 3) tris.push({ p: [P[I[k]], P[I[k + 1]], P[I[k + 2]]], col, mat: name, tex: UV ? T : null, uv: UV ? [UV[I[k]], UV[I[k + 1]], UV[I[k + 2]]] : null });
+      for (let k = 0; k < I.length; k += 3) tris.push({ p: [P[I[k]], P[I[k + 1]], P[I[k + 2]]], col, mat: name, part, lamp, tex: UV ? T : null, uv: UV ? [UV[I[k]], UV[I[k + 1]], UV[I[k + 2]]] : null });
     }
     for (const c of nd.children || []) visit(c, W);
   };
@@ -153,6 +168,19 @@ function render(tris, dir) {
       }
     }
   });
+  // synliga lampor: medelpunkt för lampans synliga pixlar (efter z-buffern)
+  const lampAcc = new Map();
+  for (let k = 0; k < w * h; k++) {
+    const ti = id[k]; if (ti < 0) continue; const t = W3[ti]; if (!t.lamp) continue;
+    let A = lampAcc.get(t.part); if (!A) { A = { kind: t.lamp, n: 0, x: 0, y: 0, side: 0 }; for (const q of t.p) A.side += q[0]; lampAcc.set(t.part, A); }
+    A.n++; A.x += k % w; A.y += Math.floor(k / w);
+  }
+  const lamps = [];
+  for (const A of lampAcc.values()) {
+    if (A.n < K * K) continue; // bara en strimma syns: räknas inte
+    let kind = A.kind; if (kind === 'blink') kind = A.side > 0 ? 'bl' : 'br'; // modellens +X är vänster sida
+    lamps.push([kind, +(((A.x / A.n + .5) - (-ox)) / SS / RES).toFixed(1), +(((A.y / A.n + .5) - (-oy)) / SS / RES).toFixed(1), +Math.max(1, Math.sqrt(A.n) / SS / RES * .6).toFixed(1)]);
+  }
   // kontur: silhuett (tjock) + djupsprång inuti (tunn)
   const rgba = new Float32Array(w * h * 4);
   const R = Math.round(1.6 * K), Ri = Math.max(1, Math.round(.6 * K));
@@ -183,7 +211,7 @@ function render(tris, dir) {
     const o = (y * W + x) * 4; if (a) { out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = a / (SS * SS); }
   }
   // ankare: bilens mittpunkt på marken (spelvärld 0,0,0)
-  return { w: W, h: H, data: out, ax: -ox / SS, ay: -oy / SS };
+  return { w: W, h: H, data: out, ax: -ox / SS, ay: -oy / SS, lamps };
 }
 
 // ---- PNG -----------------------------------------------------------------------------------------------
@@ -222,8 +250,12 @@ const SH = y + rowH, sheet = new Uint8ClampedArray(SHEET_W * SH * 4);
 for (const s of sprites) for (let r = 0; r < s.h; r++) sheet.set(s.data.subarray(r * s.w * 4, (r + 1) * s.w * 4), ((s.y + r) * SHEET_W + s.x) * 4);
 fs.writeFileSync(path.join(ROOT, 'img', 'cars.png'), png(SHEET_W, SH, sheet));
 const meta = {}; for (const s of sprites) (meta[s.car] = meta[s.car] || {})[s.d] = [s.x, s.y, s.w, s.h, +s.ax.toFixed(1), +s.ay.toFixed(1)];
+const lampMeta = {}; for (const s of sprites) if (s.lamps && s.lamps.length) (lampMeta[s.car] = lampMeta[s.car] || {})[s.d] = s.lamps;
+if (fs.existsSync(path.join(ROOT, 'js', 'carsprites.js'))) { const m = fs.readFileSync(path.join(ROOT, 'js', 'carsprites.js'), 'utf8').match(/const CAR_LAMPS = (\{.*\});/); if (m) for (const [k, v] of Object.entries(JSON.parse(m[1]))) if (!lampMeta[k]) lampMeta[k] = v; }
 fs.writeFileSync(path.join(ROOT, 'js', 'carsprites.js'),
-  `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0). Ändra inte för hand.\n` +
+  `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0) och postbilen (egen modell). Ändra inte för hand.\n` +
   `const CAR_SPRITE_RES = ${RES};\nconst CAR_SPRITES = ${JSON.stringify(meta)};\n` +
-  `// specialfordon som inte kör i vanliga trafiken av sig själva\nconst CAR_SPECIAL = ${JSON.stringify(CARS.filter(c => c.special).map(c => c.id))};\n`);
+  `// specialfordon som inte kör i vanliga trafiken av sig själva\nconst CAR_SPECIAL = ${JSON.stringify(CARS.filter(c => c.special).map(c => c.id))};\n` +
+  `// synliga lampor per riktning: [sort, dx, dy, radie] i spel-px från bilens mittpunkt på marken\n` +
+  `// sort: head, drl, tail, brake, rev, bl/br (blinkers vänster/höger), roof\nconst CAR_LAMPS = ${JSON.stringify(lampMeta)};\n`);
 console.log('sheet', SHEET_W, 'x', SH, sprites.length, 'sprites', sprites.map(s => s.w + 'x' + s.h).slice(0, 4).join(' '));

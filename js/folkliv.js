@@ -140,7 +140,8 @@ const VEH = {
   post: { len: 1.6, w: .62, h: 46, col: '#f6c02a', label: 'POST' },
   plog: { len: 2, w: .7, h: 50, col: '#f2913f', cab: '#f2913f', blade: 1, light: 1 }
 };
-function vehDraw(c, x, y, v, d, id) {
+function vehDraw(c, x, y, v, d, id, car) {
+  if (typeof vehSprite === 'function' && vehSprite(c, x, y, v, d, id, car)) return; // postbilen: förrenderad modell
   const K = VEH[id], L = K.len, Wd = K.w;
   const bx = (a0, a1, w0, w1) => v ? [x + w0, y + a0, x + w1, y + a1] : [x + a0, y + w0, x + a1, y + w1];
   const [sx0, sy0] = iso(x, y, 0); c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath(); c.ellipse(sx0, sy0 + 2, L * 30, L * 13, 0, 0, 7); c.fill(); c.restore();
