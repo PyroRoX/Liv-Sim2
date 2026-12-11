@@ -782,3 +782,10 @@ body[data-mode=buy] #modes [data-m=phone],body[data-mode=build] #modes [data-m=p
 .rak-diff button b { white-space: nowrap; font-size: 14px; }
 .rak-set .rak-diff button, .rak-set .rak-diff button b { color: var(--ink, #2a2a33); }
 .rak-diff button.on, .rak-set .rak-diff button.on, .rak-set .rak-diff button.on b { background: #6366f1 !important; color: #fff !important; border-color: #6366f1 !important; }
+/* våningsväljaren i stadens byggnader med flera våningar (inne.js) */
+#bldfl{position:fixed;top:calc(var(--hudb,52px) + var(--edge,8px) + 4px);left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass-bg-strong,rgba(255,255,255,.92));-webkit-backdrop-filter:var(--glass-blur,none);backdrop-filter:var(--glass-blur,none);box-shadow:0 3px 12px rgba(0,0,0,.18)}
+#bldfl[hidden]{display:none}
+#bldfl button{min-height:44px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap;border:none;background:transparent;box-shadow:none;color:var(--glass-ink,#3b2f4a)}
+#bldfl button.on{background:var(--acc,#7c5cff);color:#fff}
+body.ui-focus #bldfl{display:none!important}
+@media (max-width:620px){#bldfl{left:auto;right:calc(var(--edge,8px) + env(safe-area-inset-right,0px));transform:none}#bldfl button{padding:0 11px}}

@@ -124,7 +124,7 @@ Senast uppdaterad: 2026-12-11
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (230 totalt)
+## 5. Möbler (235 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
@@ -136,7 +136,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 | 🎨 Hobby | 24 | träningsredskap, trumset, karaoke, drejskiva, arkad, biljard, teleskop, odlingslåda m.m. (`hobbygear.js`) |
 | 🧸 Barn | 10 | |
 | 🪴 Dekor | 22 | |
-| 🌳 Utomhus | 31 | bland annat gatlykta, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`), miljöhus och cykelställ. Balkong, entrétak med lampa, vägglampa, klotter och fläckar på fasaden används bara på husen i stan och går inte att köpa (`byggnader.js`) |
+| 🌳 Utomhus | 36 | bland annat gatlykta, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`), miljöhus och cykelställ. Balkong, entrétak med lampa, vägglampa, klotter, fläckar på fasaden, trapplopp i betong, trappräcke, lägenhetsdörr, postboxar och anslagstavla används bara i husen i stan och går inte att köpa (`byggnader.js`) |
 | 🌲 Natur | 13 | lövträd, gran, björk, stor ek, buske, blomrabatt, häck, sten, stenblock, stubbe, damm, ormbunke och vass (`utomhus.js`) |
 | 🪧 Skyltar | 4 | skylt på stolpe, väggskylt, gatupratare och husnummer (bara på husen i stan). Tryck på skylten och välj "Skriv på skylten" för att ändra text och textfärg (`utomhus.js`) |
 | 🐾 Husdjur | 9 | (`pets.js`) |
@@ -170,7 +170,11 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Fem små balkonger med plåträcke på våning 2 och 3, med en plaststol eller ett torkställ med tvätt
   - Gården: gräsmatta, bänk, gångar av plattor till portarna, cykelställ med tre gamla cyklar, miljöhus med soptunnor och kartonger, buskar, träd, två gatlyktor och skylten "Granvägen 4"
   - På kvällen lyser fönstren i de lägenheter där någon är hemma (12 lägenheter med id som A2v = 4A, våning 2, vänster), och trapphusen lyser alltid
-  - Syns likadant i 3D. När familjen är där öppnas bottenvåningen med två trapphus och fyra lägenheter
+  - Syns likadant i 3D.
+  - **Trapphusen (steg 2):** två trapphus med en betongtrappa i två halvtrappor och vilplan mellan varje våning, och ett räcke runt trappan högst upp. På varje våning finns två lägenhetsdörrar (vänster och höger) med namnskylt, nummer (1001, 1002, 1101 … 1202) och titthål, och "Ledig" på tomma lägenheter. I 2D syns numret på dörrmattan. Bottenvåningen har postboxar och en anslagstavla, och varje trapphus har taklampa och fönster på våning 2 och 3.
+  - **Våningsväljare:** när någon i familjen är på Granvägen 4 visas Botten, Våning 2 och Våning 3. Bara våningen man väljer ritas, uppskuren ovanpå de stängda våningarna under. Väljaren följer med när den valda figuren går i trappan.
+  - **Gå i trapporna:** familjen och folket på platsen går in genom porten, tar trappan upp och ner (två halvtrappor per våning, i 2D och 3D) och går in i lägenheterna. Grannar möts i trapphuset när de går mellan våningarna.
+  - **Saker att göra:** kolla posten, läsa anslagstavlan (tvättstugan, städdagen, grillkväll, en borttappad katt …), gå upp i trapphuset, knacka på hos en granne, småprata i trapphuset (ofta träffar man någon ny) och titta in i en ledig lägenhet. Tryck på en dörr, postboxarna eller anslagstavlan för att välja.
 - **Bygga i stan (`stadsbygge.js`):** på en tomt ni äger väljer ni "Bygg ett hus här…": ett färdigt hus, ett sparat hus eller en sparad mall. Ett uthus kan stå bredvid huset.
   - Huset vänds automatiskt mot gatan
   - Det egna bygget blir en plats i stan med TV, laga mat, toa, vila, bjuda hem vänner och strosa runt. Det är privat: inga främlingar går in.
@@ -192,6 +196,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Familjens hus i samma system (`hemhus.js`):** familjens hus kan göras om till en layout (`bldFromLot`) och en layout kan byggas som familjens hus (`lotFromBld`). Väggar, dörrar, fönster, golv, väggfärger och möbler följer med, och huset blir exakt likadant tillbaka.
   - Explicita fönster i en layout: `wins: [{ side, at, hw, fl }]`, där `fl` väljer vilka våningar fönstret finns på
   - Fler fält i en layout: `dcol` (dörrfärg) och `winAt(side, u, fl)` (färg på varje fönster, till exempel tänt där någon är hemma). Föremål i `yard` med `fac: 1` sitter på fasaden (balkonger, lampor, klotter) och döljs när byggnaden är öppen
+  - **Våningar i stadens byggnader:** `objsN: [[…], [...], [...]]` = möbler per våning, `flNames` = namnen i våningsväljaren och `voids` = hål i bjälklaget för trapporna (3D). Ett föremål med `climb` (punkter längs trappan) går upp en våning. Figurerna hittar rätt trappa genom att se vilka delar av varje våning som hänger ihop. En aktivitet kan välja egen plats med `inneAt` (`inne.js`).
   - **Mall för budgethus:** `bldBudget(plats, { nr, street, ents, apts, ... })` bygger ett trevåningshus med två trapphus och fyra lägenheter per våning. Granvägen 4 använder mallen
   - **Radhuset** är det första huset att flytta till som är skrivet som en layout (med möbler)
   - **Villa Solgläntan:** stor villa på 16×9 med tre sovrum, ett plan (familjens tomt har inget övre plan ännu)
@@ -439,6 +444,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Budgethuset Granvägen 4, steg 2: två trapphus med trappor, vilplan, lägenhetsdörrar med namn och nummer, postboxar och anslagstavla. Våningsväljare (Botten, Våning 2, Våning 3) som bara ritar våningen som visas, figurer som går i trapporna i 2D och 3D, och sex nya saker att göra i trapphuset.
 - **2026-12-11** – Budgethuset Granvägen 4, steg 1: ett grått trevåningshus med två portar (4A och 4B), balkonger, klotter, regnränder, trasiga lampor, miljöhus, cykelställ, gräsmatta med bänk och fönster som lyser på kvällen där någon är hemma. Ny återanvändbar mall för budgethus i byggsystemet.
 - **2026-12-11** – Räkningar steg 7: tidslinje för varje skuld, varningsikon i toppraden, svårighetsgraderna Lätt, Normal och Realistisk (i menyn och i Räkningar), förklaringar och tips i spelet, och knappar på minst 44 px.
 - **2026-12-11** – Räkningar steg 6: vägar ut. Fliken Vägar ut i Banken med delbetalning till Kronofogden, kommunens budget- och skuldrådgivning, skuldsanering, fyra extrajobb, att sälja saker, att dra ner på kostnader och belöningen Skuldfri!

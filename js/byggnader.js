@@ -365,6 +365,57 @@ Object.assign(DRAW, {
   }
 });
 
+// trapphusets saker: trapplopp (två halvtrappor med vilplan, går upp en våning), räcke på översta våningen,
+// lägenhetsdörr med namnskylt och nummer, postboxar och anslagstavla
+Object.assign(OBJ, {
+  trapplopp: { n: 'Trapplopp i betong', cat: 'ute', pr: 0, w: 2.4, d: 4, b: 0, draw: 'stairwell', nobuy: 1, cols: ['#b9b5ad'], d2: 'Två halvtrappor med vilplan emellan. Går upp en våning.',
+    climb: [[.6, 4.35, 0], [.6, 4, 0], [.6, 1, .5], [.6, .5, .5], [1.8, .5, .5], [1.8, 1, .5], [1.8, 4, 1], [1.8, 4.35, 1]] },
+  trappracke: { n: 'Trappräcke', cat: 'ute', pr: 0, w: 2.4, d: 4, b: 0, draw: 'stairtop', nobuy: 1, cols: ['#8a8f96'], d2: 'Räcke runt trappan på översta våningen.' },
+  lghdorr: { n: 'Lägenhetsdörr', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'aptdoor', nobuy: 1, walk: 1, cols: ['#8a6a4a', '#6b7a8a', '#a8826a', '#7d6a55'], use: [{ a: [.5, .9], p: [.5, .9], f: [0, -1], pose: 'stand' }], d2: 'Dörr med namnskylt, nummer och titthål.' },
+  postfack: { n: 'Postboxar', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'mailboxes', nobuy: 1, cols: ['#9aa3b0'], use: [{ a: [.5, 1.1], p: [.5, 1.1], f: [0, -1], pose: 'stand' }], d2: 'En postbox för varje lägenhet.' },
+  anslagstavla: { n: 'Anslagstavla', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'noticeboard', nobuy: 1, cols: ['#b5865a'], use: [{ a: [.5, 1.1], p: [.5, 1.1], f: [0, -1], pose: 'stand' }], d2: 'Lappar om tvättstugan, städdagen och en borttappad katt.' }
+});
+Object.assign(DRAW, {
+  stairwell(B, o, D, col) {
+    const H = WALL_H, n = 6, sd = 3 / n, dk = shade(col, -.2);
+    for (let k = 0; k < n; k++) {
+      const z1 = (k + 1) * H / 2 / n;
+      B.box(.1, 4 - (k + 1) * sd, 0, 1.05, sd, z1, col, [B.rect('front', .1, 4 - k * sd, 1.15, 4 - k * sd, z1 - H / 2 / n + 1, z1 - 1, dk)], { top: shade(col, .1) });
+      B.box(1.25, 1 + k * sd, 0, 1.05, sd, H / 2 + z1, col, [], { top: shade(col, .1) });
+    }
+    B.box(.1, 0, 0, 2.2, 1, H / 2, col, [], { top: shade(col, .14) });                 // vilplanet
+    B.box(1.15, 1, 0, .1, 3, H / 2 + 6, shade(col, -.08));                               // mellanväggen
+    B.box(1.13, 1, H / 2 + 6, .14, 3, 3, '#8a8f96');                                    // ledstång
+  },
+  stairtop(B, o, D, col) {
+    if (!B.group) B.box(.1, 0, 0, 2.2, 4, 1, '#7a766f', [0, 1, 2, 3, 4, 5].map(k => B.rect('top', .12, .6 + k * .55, 2.28, .6 + k * .55, 1, 1, '#5f5b55', { lw: 1 })), { noStroke: 1 });
+    B.box(.1, 3.95, 0, 1.15, .06, 30, col); B.box(1.15, 0, 0, .06, 4, 30, col); B.box(.1, 0, 0, 2.2, .06, 30, col); B.box(.1, 0, 0, .06, 4, 30, col);
+  },
+  aptdoor(B, o, D, col) {
+    const td = !!B.group;     // 3D: dörrbladet med skylt. 2D (uppskuret): dörrmatta med numret framför dörren
+    if (td) {
+      const nm = o.name || '', nr = o.txt || '';
+      B.box(.06, 0, 0, .88, .05, 62, col, [{ f: 'front', fn: (c, P) => {
+        const [x, y] = P(.5, .05, 47), [xa] = P(.25, .05, 47), [xb] = P(.75, .05, 47), wpx = Math.abs(xb - xa);
+        c.fillStyle = '#f4f1ea'; c.fillRect(x - wpx / 2, y - 3, wpx, 6); c.fillStyle = '#2a2a33'; c.font = '800 4px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nm.toUpperCase(), x, y + .3, wpx - 1);
+        const [nx, ny] = P(.5, .05, 56); c.font = '800 5px Nunito, sans-serif'; c.fillStyle = '#e8b931'; c.fillText(nr, nx, ny);
+        const [hx, hy] = P(.5, .05, 40); c.beginPath(); c.arc(hx, hy, .9, 0, 7); c.fillStyle = '#2a2a33'; c.fill();
+      } }]);
+      B.box(.78, .05, 28, .1, .04, 3, '#d8d4c4');
+    } else {
+      B.box(.12, .2, 0, .76, .44, 1.5, '#6b5a4a', [{ f: 'top', fn: (c, P) => { const [x, y] = P(.5, .42, 1.5); c.fillStyle = '#e8d9b8'; c.font = '800 7px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.txt || '', x, y); } }], { top: '#7a6a58' });
+    }
+  },
+  mailboxes(B, o, D, col) {
+    B.box(.05, 0, 0, .9, .3, 64, col, [...[0, 1, 2].flatMap(r => [0, 1].map(k => B.rect('front', .1 + k * .42, .3, .5 + k * .42, .3, 14 + r * 16, 26 + r * 16, shade(col, -.15), { lw: 1 }))), B.rect('front', .1, .3, .9, .3, 52, 60, '#2f5a8a')], { top: shade(col, .1) });
+  },
+  noticeboard(B, o, D, col) {
+    B.box(.12, .02, 0, .05, .05, 34, '#5b5b66'); B.box(.83, .02, 0, .05, .05, 34, '#5b5b66');
+    const notes = [['#fff', .16, 44, .26, 12], ['#f6e58d', .46, 50, .2, 9], ['#bfe8f7', .7, 42, .16, 10], ['#ffd1dc', .3, 36, .22, 7], ['#fff', .6, 34, .18, 7]];
+    B.box(.05, 0, 32, .9, .08, 30, col, notes.map(([c2, u, z, w, h]) => B.rect('front', u, .08, u + w, .08, z, z + h, c2, { lw: .8 })), { top: shade(col, .12) });
+  }
+});
+
 // ============================================================================================
 // 2. Byggnaderna som data
 // ============================================================================================
@@ -383,14 +434,19 @@ function bldMake(o) {
   if (!d.rooms) d.rooms = [{ u0: 0, v0: 0, u1: d.w, v1: d.d, floor: d.floor || '#c99a6b', paint: d.paint || '#f4f1ea' }];
   for (const r of d.rooms) { r.floor = r.floor || d.floor || '#c99a6b'; r.paint = r.paint || d.paint || '#f4f1ea'; }
   // urtagen är inte hus: klipp bort dem ur rummen (ett rum kan bli flera rektanglar)
-  for (const [a0, b0, a1, b1] of d.cuts || []) d.rooms = d.rooms.flatMap(r => {
+  d.rooms = bldMinus(d.rooms, d.cuts || []);
+  return d;
+}
+// rektanglar {u0, v0, u1, v1} minus urtag [[u0, v0, u1, v1]] (ett rum kan bli flera rektanglar)
+function bldMinus(rects, cuts) {
+  for (const [a0, b0, a1, b1] of cuts) rects = rects.flatMap(r => {
     if (r.u1 <= a0 || r.u0 >= a1 || r.v1 <= b0 || r.v0 >= b1) return [r];
     const out = [], q = (u0, v0, u1, v1) => { if (u1 - u0 > 1e-6 && v1 - v0 > 1e-6) out.push({ ...r, u0, v0, u1, v1 }); };
     q(r.u0, r.v0, r.u1, Math.max(r.v0, b0)); q(r.u0, Math.min(r.v1, b1), r.u1, r.v1);
     const v0 = Math.max(r.v0, b0), v1 = Math.min(r.v1, b1); q(r.u0, v0, Math.max(r.u0, a0), v1); q(Math.min(r.u1, a1), v0, r.u1, v1);
     return out;
   });
-  return d;
+  return rects;
 }
 const bldRoom = (B, u, v) => { for (let i = B.rooms.length - 1; i >= 0; i--) { const r = B.rooms[i]; if (u >= r.u0 && u < r.u1 && v >= r.v0 && v < r.v1) return r; } return B.rooms[0]; };
 // husets form: rektangeln minus urtagen (cuts: [[u0,v0,u1,v1]] i lokala rutor). Ger delrektanglar (pieces, för tak och grund)
@@ -458,12 +514,22 @@ function bldWalls(B) {
   return (B._walls = out);
 }
 // möblerna som riktiga föremål ur katalogen (samma ritkod som hemma)
-function bldObjs(B, list2) {
+function bldObjs(B, list2, fl) {
   const out = []; let k = 0;
   for (const [t, u, v, r = 0, cc, extra] of (list2 || B.objs)) {
     const D = OBJ[t]; if (!D) continue;
-    out.push({ id: -(5000 + (B.seed % 997) * 100 + (k++)) - (list2 ? 50 : 0), t, x: B.x + u, y: B.y + v, r, c: cc != null ? cc : (B.seed + k * 7) % D.cols.length, on: false, ...extra });
+    const id = fl != null ? -(5000 + (B.seed % 997) * 100 + (k++)) - fl * 1e5 : -(5000 + (B.seed % 997) * 100 + (k++)) - (list2 ? 50 : 0);
+    out.push({ id, t, x: B.x + u, y: B.y + v, r, c: cc != null ? cc : (B.seed + k * 7) % D.cols.length, on: false, ...(fl ? { fl } : {}), ...extra });
   }
+  return out;
+}
+// våningar i stadens byggnader: objsN = möblerna per våning, flNames = namnen i våningsväljaren.
+// Den våning man tittar på (BLD.view) ritas uppskuren ovanpå en stängd underdel – bara den våningen ritas.
+const bldView = B => B.flNames ? Math.min(B.floors - 1, BLD.view[B.ref.id] | 0) : 0;
+// trapporna: föremål med D.climb (punkter [u, v, andel av våningshöjden]) går upp en våning
+function bldStairs(B) {
+  const out = [];
+  (B.oN || []).forEach((L, f) => { for (const o of L) { const D = OBJ[o.t]; if (D && D.climb) out.push({ o, f, pts: D.climb.map(([u, v, z]) => [...tf(o, u, v), z * (B.H || WALL_H)]) }); } });
   return out;
 }
 // utomhusföremålen (egna id-nummer så att många träd inte krockar med möblerna)
@@ -488,7 +554,7 @@ const placeLit = id => () => !PLACES[id] || isOpen(PLACES[id]);
 const BUDGET_U = { aw: 5.4, sw: 2.4, d: 8 };
 function bldBudget(P, o) {
   const { aw, sw, d } = BUDGET_U, unit = aw * 2 + sw, ents = o.ents || ['A', 'B'], w = unit * ents.length, H = WALL_H, ext = o.ext || '#b8b4ac';
-  const rooms = [], parts = [], doors = [], wins = [], yard = [], ground = [], aptAt = {};
+  const rooms = [], parts = [], doors = [], wins = [], yard = [], ground = [], aptAt = {}, objsN = [[], [], []], voids = [];
   const apts = o.apts || [];
   ents.forEach((e, k) => {
     const b = k * unit, sL = b + aw, sR = b + aw + sw;
@@ -505,6 +571,15 @@ function bldBudget(P, o) {
     yard.push(['entretak', sL + sw / 2 - 1, d, 0, 0, { fac: 1, off: (o.broken || []).includes(e) }], ['husnummer', sL - .9, d, 0, 0, { fac: 1, txt: nr, zb: 60 }]);
     ground.push([sL + .5, d, sR - .5, d + 9, 'plattor']);
     for (let fl = 0; fl < 3; fl++) for (const [sd, u0] of [['v', b], ['h', sR]]) aptAt[e + (fl + 1) + sd] = u0;
+    // trapphuset på varje våning: trappan (räcke högst upp), två lägenhetsdörrar med namn och nummer.
+    // Bottenvåningen har postboxar och anslagstavla. Vänster dörr vetter åt +x, höger åt -x (mot trappan).
+    voids.push([sL, 0, sR, 4]);
+    for (let f = 0; f < 3; f++) {
+      const L = objsN[f], A = id => apts.find(q => q.id === id) || {};
+      L.push([f < 2 ? 'trapplopp' : 'trappracke', sL, 0, 0, 0, { ent: e }]);
+      for (const [sd, x0, r] of [['v', sL, 1], ['h', sR - 1, 3]]) { const q = A(e + (f + 1) + sd); L.push(['lghdorr', x0, 4.55, r, q.dc || 0, { apt: q.id, txt: String(q.lnr || ''), name: q.name || (q.id ? 'Ledig' : '') }]); }
+      if (!f) L.push(['postfack', sL, 5.9, 1, 0, { ent: e }], ['anslagstavla', sL, 6.95, 1, 0, { ent: e }]);
+    }
   });
   // gavelfönster
   for (const sd of ['w', 'e']) for (const at of [2.2, 5.8]) wins.push({ side: sd, at, hw: .4 });
@@ -520,7 +595,7 @@ function bldBudget(P, o) {
     ['bank_ute', 2.4, d + 4.6, 0, 0], ['buske', .6, d + .2], ['buske', 4.6, d + .2], ['buske', w - 2, d + .2], ['trad', -1.2, d + 6, 0, 0, { s: 1.1 }], ['trad', w + 1.6, d + 6.5, 0, 0, { s: 1 }],
     ['gatlykta', 12.6, d + 7.4], ['gatlykta', w - 1.2, d + 7.4], ['skylt', 4.2, d + 8, 0, 1, { txt: `${o.street} ${o.nr}` }]);
   return bldMake({ ...PS(P), ext, paint: '#efe9d8', floor: '#c9a27a', roof: ['flat', '#5f5f6a'], seed: o.seed || 51, floors: 3, dcol: '#7d6a55',
-    win: { w: .8, step: 1.6, z0: 30, z1: 58 }, rooms, parts, doors, wins, yard, ground, objs: [], objs2: [],
+    win: { w: .8, step: 1.6, z0: 30, z1: 58 }, rooms, parts, doors, wins, yard, ground, objsN, voids, flNames: ['Botten', 'Våning 2', 'Våning 3'],
     winAt: o.winAt || null, lit: () => true });
 }
 const BLD_LAYOUTS = {
@@ -654,17 +729,21 @@ function bldAll() {
   try { for (const h of households()) { L.push(bldHome(h)); L.push(bldGarage(h)); } } catch (e) { console.warn('bldHome', e); }
   for (const k in BLD_LAYOUTS) { try { const B = BLD_LAYOUTS[k](); B.id = B.id || k; B.ref = B.ref || { k: 'place', id: k === 'verkstad' ? 'taxi' : k }; L.push(B); } catch (e) { console.warn('bld', k, e); } }
   if (typeof SHOP_UNITS !== 'undefined') SHOP_UNITS.forEach((_, i) => { try { L.push(bldShop(i)); } catch (e) { } });
-  for (const B of L) { B.ref = B.ref || { k: 'place', id: B.id }; B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); B.oy = bldYard(B); }
+  for (const B of L) { B.ref = B.ref || { k: 'place', id: B.id }; if (B.objsN) { B.oN = B.objsN.map((L, f) => bldObjs(B, L, f)); B.o1 = B.oN[0]; B.o2 = B.oN[1] || []; B.stairs = bldStairs(B); } else { B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); } B.oy = bldYard(B); }
   BLD.key = cityC.key + '|' + BLD.shopSig; BLD.ver = (BLD.ver || 0) + 1;
   return (BLD.list = L);
 }
-const BLD = { list: null, key: '', shopSig: '', ver: 0 };
+const BLD = { list: null, key: '', shopSig: '', ver: 0, view: {} };
 
 // ============================================================================================
 // 3. Ritning i 2D – som familjens eget hus (uppskuret)
 // ============================================================================================
 function bldPrims(B, list0) {
-  const T = .06, ref = B.ref, H = B.H || WALL_H, list = { push: (...a) => { for (const p of a) { p.bld = 1; p.bo = ref.id; list0.push(p); } } }, always = { push: p => { p.bld = 1; list0.push(p); } };
+  const T = .06, ref = B.ref, H = B.H || WALL_H, F = bldView(B), zl = F * H, always = { push: p => { p.bld = 1; list0.push(p); } };
+  // våningen man tittar på lyfts upp F våningar: sorteringen får höjden och ritningen görs med ZOFF
+  const lift = p => { if (!zl) return p; p.z0 += zl; p.z1 += zl; const d0 = p.draw; p.draw = c => { const z = ZOFF; ZOFF = z + zl; try { d0(c); } finally { ZOFF = z; } }; return p; };
+  const list = { push: (...a) => { for (const p of a) { p.bld = 1; p.bo = ref.id; list0.push(lift(p)); } } };
+  if (F > 0) bldClosed(B, list0, F);                       // våningarna under: stängda, med golvet ovanpå
   // utomhus: syns alltid. Föremål med en snabb ritning (träd, lyktor) blir en enda bild – och riktiga träd/lyktor i 3D
   for (const o of B.oy || []) {
     const D = OBJ[o.t]; if (!D) continue;
@@ -677,12 +756,13 @@ function bldPrims(B, list0) {
     for (const p of Bd.prims) { p.ref = ref; p.bob = o; if (fac) fac(p); else always.push(p); }
   }
   for (const wl of bldWalls(B)) {
-    if (wl.fl) continue;                                   // bara bottenvåningen syns uppskuren
+    if (wl.fl != null && wl.fl !== F) continue;            // bara våningen man tittar på syns uppskuren
     const full = wl.side === 'n' || wl.side === 'w', h = full ? H : WALL_CUT;
+    const holes = wl.fl != null ? wl.holes.map(q => [q[0], q[1], q[2] - zl, q[3] - zl, q[4]]) : wl.holes.filter(q => q[2] >= zl - 1 && q[2] < zl + H - 1).map(q => [q[0], q[1], q[2] - zl, q[3] - zl, q[4]]);
     // synlig sida: +y för väggar längs x, +x för väggar längs y
     const vis = wl.side === 's' || wl.side === 'e' ? B.ext : null;
     const colAt = a => vis || (wl.ax === 'x' ? bldRoom(B, a - B.x, wl.c - B.y + .05).paint : bldRoom(B, wl.c - B.x + .05, a - B.y).paint);
-    const gaps = wl.holes.filter(hh => hh[4] !== 'win');
+    const gaps = holes.filter(hh => hh[4] !== 'win');
     // dela väggen i bitar om högst en ruta (så sorteringen mot möblerna blir rätt)
     const cuts = [wl.a0]; for (const g of gaps.slice().sort((a, b) => a[0] - b[0])) cuts.push(g[0], g[1]); cuts.push(wl.a1);
     for (let i = 0; i < cuts.length; i += 2) {
@@ -691,7 +771,7 @@ function bldPrims(B, list0) {
       for (let k = 0; k < n; k++) {
         const a = s0 + (s1 - s0) * k / n, b = s0 + (s1 - s0) * (k + 1) / n, col = colAt((a + b) / 2);
         const box = wl.ax === 'x' ? { x0: a, x1: b, y0: wl.c - T, y1: wl.c + T } : { x0: wl.c - T, x1: wl.c + T, y0: a, y1: b };
-        const wins = full ? wl.holes.filter(hh => hh[4] === 'win' && hh[0] < b && hh[1] > a && hh[2] < h) : [];
+        const wins = full ? holes.filter(hh => hh[4] === 'win' && hh[0] < b && hh[1] > a && hh[2] < h) : [];
         list.push({ ...box, z0: 0, z1: h, ref, draw: c => {
           drawBox(c, box.x0, box.y0, 0, box.x1, box.y1, h, col, { top: '#f7f1e6', right: wl.ax === 'y' ? shade(col, -.08) : shade(col, -.25), left: wl.ax === 'x' ? shade(col, -.02) : shade(col, -.25) });
           for (const [w0, w1, z0, z1] of wins) {
@@ -715,11 +795,11 @@ function bldPrims(B, list0) {
     }
   }
   // möblerna
-  for (const o of B.walls === false ? [] : B.o1) {
+  for (const o of B.walls === false ? [] : B.oN ? B.oN[F] || [] : B.o1) {
     const D = OBJ[o.t]; if (!D || D.draw === 'rug') continue;
     const Bd = Builder(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { continue; }
     const outside = o.x >= B.x + B.w || o.y >= B.y + B.d || o.x + .5 < B.x || o.y + .5 < B.y;   // t.ex. basketkorgen på uppfarten syns alltid
-    for (const p of Bd.prims) { p.ref = ref; p.lod = 1; p.bob = o; (outside ? always : list).push(p); }
+    for (const p of Bd.prims) { p.ref = ref; p.lod = 1; p.bob = o; (outside && !F ? always : list).push(p); }
   }
   // skylt på en stolpe framför entrén
   if (B.sign) {
@@ -733,15 +813,15 @@ function bldPrims(B, list0) {
   }
 }
 // stängd byggnad: hel låda med fönster, dörrar och tak (som den syns utifrån när ingen i familjen är där)
-function bldClosed(B, list0) {
+function bldClosed(B, list0, upto) {
   if (B.walls === false) return;
-  const { x, y, w, d } = B, H = B.H || WALL_H, Ht = H * B.floors, S = B.house && B.house.S, seed = B.seed;
+  const { x, y, w, d } = B, H = B.H || WALL_H, Ht = H * (upto || B.floors), S = B.house && B.house.S, seed = B.seed;
   const rt = B.roof ? B.roof[0] : 'flat', rc = B.roof ? B.roof[1] : shade(B.ext, -.2), hiRise = rt === 'flat' ? 10 : rt === 'steep' ? Math.min(70, d * 11) : Math.min(48, d * 7.5);
   const shut = S && (S.roofType === 'hip' || S.seed % 3 === 1) ? shade(S.roof, .05) : null, fbox = S && (S.flowers || S.roses) ? (S.roses ? ['#e2553f', '#c0392b'] : ['#f6d04d', '#ff7eb6', '#fff']) : null;
   const winCol = k => S && typeof famWin === 'function' ? famWin(S.seed, k) : (B.lit && glow() && !B.lit() ? '#5a6488' : litWin(k));
   const dr = B.doors.find(q => q.side === 's');
-  list0.push({ x0: x - .1, y0: y - .1, x1: x + w + .1, y1: y + d + (S && dr && !dr.glass ? .9 : .1), z0: 0, z1: Ht + hiRise + (S && rt !== 'flat' ? 62 : 0), ref: B.ref, bld: 1, bc: B.ref.id, draw: c => {
-    if (S && rt !== 'flat') drawBox(c, x + w * .72, y + d * .2, Ht, x + w * .72 + .6, y + d * .2 + .6, Ht + 62, '#9a5a45', { top: '#3b3b48' });
+  list0.push({ x0: x - .1, y0: y - .1, x1: x + w + .1, y1: y + d + (S && dr && !dr.glass ? .9 : .1), z0: 0, z1: upto ? Ht : Ht + hiRise + (S && rt !== 'flat' ? 62 : 0), ref: B.ref, bld: 1, ...(upto ? { bo: B.ref.id } : { bc: B.ref.id }), draw: c => {
+    if (S && rt !== 'flat' && !upto) drawBox(c, x + w * .72, y + d * .2, Ht, x + w * .72 + .6, y + d * .2 + .6, Ht + 62, '#9a5a45', { top: '#3b3b48' });
     // en del i taget (hus med urtag består av flera rektanglar), bakifrån och fram
     const pcs = bldShape(B).pieces.slice().sort((a, b) => (a.u0 + a.u1 + a.v0 + a.v1) - (b.u0 + b.u1 + b.v0 + b.v1)), one = pcs.length === 1;
     let i = 0;
@@ -749,11 +829,12 @@ function bldClosed(B, list0) {
       const X0 = x + pc.u0, Y0 = y + pc.v0, X1 = x + pc.u1, Y1 = y + pc.v1;
       drawBox(c, X0 - .06, Y0 - .06, 0, X1 + .06, Y1 + .06, 4, '#b9b2a6');
       drawBox(c, X0, Y0, 4, X1, Y1, Ht, B.ext);
-      for (let fl = 1; fl < B.floors; fl++) { const z = fl * H, tr = shade(B.ext, -.22); winY(c, X0, X1, Y1, z - 2, z + 2, tr, null); winX(c, X1, Y0, Y1, z - 2, z + 2, tr, null); }
+      for (let fl = 1; fl < (upto || B.floors); fl++) { const z = fl * H, tr = shade(B.ext, -.22); winY(c, X0, X1, Y1, z - 2, z + 2, tr, null); winX(c, X1, Y0, Y1, z - 2, z + 2, tr, null); }
       for (const wl of bldWalls(B)) {
         if (!wl.ext || (wl.side !== 's' && wl.side !== 'e')) continue;
         if (!one && Math.abs(wl.c - (wl.side === 's' ? Y1 : X1)) > .01) continue;
         for (const [a0, a1, z0, z1, kind] of wl.holes) {
+          if (z1 > Ht) continue;
           if (!one) { const m = (a0 + a1) / 2; if (wl.side === 's' ? m < X0 || m > X1 : m < Y0 || m > Y1) continue; }
             i++;
             const along = wl.side === 's';
@@ -767,11 +848,11 @@ function bldClosed(B, list0) {
             }
           }
         }
-      if (!one) roof(c, X0, Y0, X1 - X0, Y1 - Y0, Ht, rt, rc);
+      if (!one && !upto) roof(c, X0, Y0, X1 - X0, Y1 - Y0, Ht, rt, rc);
     }
     // tak över ytterdörren på villorna
     if (S && dr && !dr.glass) { const dx = x + dr.at, yd = y + d; drawBox(c, dx - .9, yd, 0, dx + .9, yd + .7, 7, '#cfc6b8'); drawBox(c, dx - .95, yd, 60, dx + .95, yd + .9, 64, roofCol(S.roof)); for (const px of [dx - .85, dx + .75]) drawBox(c, px, yd + .75, 7, px + .1, yd + .85, 60, '#fff'); }
-    if (one) roof(c, x, y, w, d, Ht, rt, rc);
+    if (upto) bldFloorTop(c, B, Ht); else if (one) roof(c, x, y, w, d, Ht, rt, rc);
   } });
 }
 // vilka byggnader är öppna (någon i familjen är där eller på väg dit)
@@ -800,13 +881,24 @@ function bldGround(c, B, vx0, vx1, vy0, vy1) {
     c.stroke();
   }
 }
+// golvet på en övre våning: ovanpå de stängda våningarna under (höjd z)
+function bldFloorTop(c, B, z) {
+  for (const r of B.rooms) {
+    const X0 = B.x + r.u0, Y0 = B.y + r.v0, X1 = B.x + r.u1, Y1 = B.y + r.v1;
+    poly(c, [iso(X0, Y0, z), iso(X1, Y0, z), iso(X1, Y1, z), iso(X0, Y1, z)], r.floor, null);
+    c.strokeStyle = 'rgba(0,0,0,.07)'; c.lineWidth = 1; c.beginPath();
+    for (let u = Math.ceil(r.u0) - r.u0; u < r.u1 - r.u0; u += 1) { if (u < .01) continue; c.moveTo(...iso(X0 + u, Y0, z)); c.lineTo(...iso(X0 + u, Y1, z)); }
+    for (let v = Math.ceil(r.v0) - r.v0; v < r.v1 - r.v0; v += 1) { if (v < .01) continue; c.moveTo(...iso(X0, Y0 + v, z)); c.lineTo(...iso(X1, Y0 + v, z)); }
+    c.stroke();
+  }
+}
 // golven ritas på marken innan allt annat (som golvet hemma)
 function bldFloors(c) {
   const z = R.cam.z, vx0 = R.cam.x - R.cw / 2 / z - 200, vx1 = R.cam.x + R.cw / 2 / z + 200, vy0 = R.cam.y - R.ch / 2 / z - 200, vy1 = R.cam.y + R.ch / 2 / z + 200;
   const open = bldOpenSet();
   for (const B of bldAll()) {
     if (B.ground.length) bldGround(c, B, vx0, vx1, vy0, vy1);
-    if (!open.has(B.ref.id) || B.walls === false) continue;
+    if (!open.has(B.ref.id) || B.walls === false || bldView(B) > 0) continue;
     const [ax] = iso(B.x, B.y + B.d), [bx] = iso(B.x + B.w, B.y), [, ty] = iso(B.x, B.y), [, by] = iso(B.x + B.w, B.y + B.d);
     if (bx < vx0 || ax > vx1 || by < vy0 || ty > vy1) continue;
     for (const r of B.rooms) {

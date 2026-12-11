@@ -254,8 +254,8 @@ function f3WBuilding(B) {
   const roomAt = (u, v) => bldRoom(B, u, v), pcs = bldShape(B).pieces;
   // golv och tak i varje rum på varje våning
   for (let fl = 0; fl < B.floors; fl++) {
-    B.rooms.forEach((r, i) => { const zf = fl * H + .3 + i * .06; so.face([[B.x + r.u0, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v0, zf], [B.x + r.u0, B.y + r.v0, zf]], [0, 0, 1], r.floor); });
-    if (fl > 0) for (const pc of pcs) so.box(B.x + pc.u0 + T, B.y + pc.v0 + T, fl * H - 3, B.x + pc.u1 - T, B.y + pc.v1 - T, fl * H, (nx, ny, nz) => nz < 0 ? '#fbf6ec' : B.rooms[0].floor);
+    B.rooms.forEach((r0, i) => { const zf = fl * H + .3 + i * .06; for (const r of fl ? bldMinus([r0], B.voids || []) : [r0]) so.face([[B.x + r.u0, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v0, zf], [B.x + r.u0, B.y + r.v0, zf]], [0, 0, 1], r.floor); });
+    if (fl > 0) for (const pc of bldMinus(pcs, B.voids || [])) so.box(B.x + pc.u0 + T, B.y + pc.v0 + T, fl * H - 3, B.x + pc.u1 - T, B.y + pc.v1 - T, fl * H, (nx, ny, nz) => nz < 0 ? '#fbf6ec' : B.rooms[0].floor);   // hål där trapporna går
   }
   for (const pc of pcs) {     // innertak och grund för varje del av huset
     const X0 = B.x + pc.u0, Y0 = B.y + pc.v0, X1 = B.x + pc.u1, Y1 = B.y + pc.v1;
@@ -341,7 +341,7 @@ function f3WBuilding(B) {
   }
   // möblerna (riktiga föremål ur katalogen)
   const furn = new THREE.Group();
-  for (const [list, zb] of [[B.o1, 0], [B.floors > 1 ? B.o2 : [], H]]) for (const o of list) {
+  for (const [list, zb] of B.oN ? B.oN.map((L, f) => [L, f * H]) : [[B.o1, 0], [B.floors > 1 ? B.o2 : [], H]]) for (const o of list) {
     const D = OBJ[o.t]; if (!D || D.draw === 'rug' || typeof DRAW === 'undefined') continue;
     const Bd = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { }
     Bd.group.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, zb / TZ, 0)); furn.add(Bd.group);

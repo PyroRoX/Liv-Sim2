@@ -17,7 +17,11 @@ const GV = {
 };
 // vissa lägenheter på våning 2 och 3 har balkong
 for (const A of GV.apts) { A.bal = A.fl > 1 && ['A2v', 'A3h', 'A3v', 'B2h', 'B3v'].includes(A.id); A.balC = GV.apts.indexOf(A) % 4; }
+// namnen på dörrarna (tills hyresgästerna flyttar in i steg 6). Tom skylt = ledig lägenhet
+const GV_NAMES = { A1v: 'Lindqvist', A1h: 'Hassan', A2v: 'Öberg', A2h: '', A3v: 'Karlsson', A3h: 'Nyström', B1v: 'Ali', B1h: 'Sandberg', B2v: 'Ek', B2h: 'Persson', B3v: '', B3h: 'Lund' };
+for (const A of GV.apts) { A.name = GV_NAMES[A.id] || ''; A.dc = (A.lnr + A.ent.charCodeAt(0)) % 4; }
 const gvApt = id => GV.apts.find(A => A.id === id);
+const gvName = A => A.name ? A.name : 'Ledig';
 // är någon hemma? (tills hyresgästerna flyttar in: ett mönster som följer tiden på dygnet)
 function gvHome(A) {
   const h = hourOf(), i = GV.apts.indexOf(A), r = hash(i * 13 + 5, dayOf() % 7 + 3);
@@ -45,3 +49,35 @@ function gvLayout() {
     stains: [[1.35, 1], [4.05, 2], [9.15, 2], [14.55, 1], [17.25, 2], [22.65, 1], [25.35, 2], [11.85, 1]],
     tags: [[9.6, 'KAOS', 0], [14.98, 'ZAP!', 1]], winAt: gvWinAt };
 }
+
+// ---- trapphuset: aktiviteter på platsen -------------------------------------------------------------
+// en punkt i en lägenhet (mitt i rummet längst in) och på trapphusets vilplan framför dörrarna
+function gvAptPt(B, A) {
+  const { aw, sw } = BUDGET_U, k = GV.ents.indexOf(A.ent), u0 = k * (aw * 2 + sw) + (A.sd === 'v' ? 0 : aw + sw);
+  return { x: B.x + u0 + aw / 2, y: B.y + 2.2, dir: [0, -1], pose: 'stand', fl: A.fl - 1 };
+}
+function gvLanding(B, ent, f, side) {
+  const { aw, sw } = BUDGET_U, k = Math.max(0, GV.ents.indexOf(ent)), u = k * (aw * 2 + sw) + aw + (side ? sw * .72 : sw * .3);
+  return { x: B.x + u, y: B.y + 6.4, dir: side ? [-1, 0] : [1, 0], pose: 'stand', fl: f };
+}
+const GV_TAVLA = ['Tvättstugan: skriv upp dig på listan och torka ur filtret efter dig! /Styrelsen', 'Städdag på lördag kl 10. Kaffe och bullar efteråt på gården.',
+  'Borttappad katt: grå och heter Mysan. Knacka på hos Öberg, 4A våning 2.', 'Säljes: soffa i fint skick, 200 kr. Fråga i 4B.', 'Vem tar min tidning varje morgon?! Snälla sluta.',
+  'Påminnelse: barnvagnar och cyklar får inte stå i trapphuset (brandrisk).', 'Grillkväll på gården fredag kl 18. Ta med egen korv!', 'Någon har spelat hög musik efter kl 22. Tänk på grannarna.'];
+const GV_POST = ['Bara reklam idag.', 'Ett vykort från en kompis!', 'Lokalbladet och en pizzameny.', 'Ett brev från hyresvärden om städdagen.', 'Inget alls. Postboxen ekar tom.'];
+Object.assign(CACTS, {
+  gv_post: { n: 'Kolla posten', e: '📬', dur: 5, at: ['granvagen'], eff: { noje: .05 }, anim: 'use', done: s => vlog(s, '📬 ' + pick(GV_POST)) },
+  gv_tavla: { n: 'Läsa anslagstavlan', e: '📌', dur: 10, at: ['granvagen'], eff: { noje: .15 }, anim: 'read', done: s => vlog(s, '📌 ' + pick(GV_TAVLA)) },
+  gv_trappor: { n: 'Gå upp i trapphuset', e: '🪜', dur: 15, at: ['granvagen'], eff: { energi: -.05, noje: .1 }, anim: 'talk',
+    inneAt: (B, s, seed) => gvLanding(B, GV.ents[seed % GV.ents.length], 1 + seed % 2, seed % 3 === 0) },
+  gv_knacka: { n: 'Knacka på hos en granne', e: '🚪', dur: 10, at: ['granvagen'], eff: { socialt: .3 }, anim: 'talk', meet: .35,
+    inneAt: (B, s, seed) => { const L = GV.apts.filter(A => A.name), A = L[seed % L.length]; return { ...gvLanding(B, A.ent, A.fl - 1, A.sd === 'h'), y: B.y + 5.05 }; },
+    done: s => vlog(s, pick(['🚪 Ingen öppnar. Det luktar nybakat från lägenheten bredvid.', '🚪 Grannen öppnar på glänt och vinkar.', '🚪 Det hörs musik inifrån, men ingen öppnar.', '🚪 En granne öppnar och pratar en stund om städdagen.'])) },
+  gv_trapprat: { n: 'Småprata i trapphuset', e: '💬', dur: 20, at: ['granvagen'], eff: { socialt: .6, noje: .2 }, anim: 'talk', meet: .6,
+    inneAt: (B, s, seed) => gvLanding(B, GV.ents[(seed >> 1) % GV.ents.length], seed % 3, seed % 2 === 1) },
+  gv_lgh: { n: 'Titta in i en ledig lägenhet', e: '🔑', dur: 15, at: ['granvagen'], eff: { noje: .2 }, anim: 'talk',
+    inneAt: (B, s, seed) => { const L = GV.apts.filter(A => !A.name); return L.length ? gvAptPt(B, L[seed % L.length]) : null; },
+    done: s => vlog(s, '🔑 En liten etta med kök, rum och badrum. Golvet knarrar lite.') }
+});
+CACTS.vila.at.push('granvagen');
+// vilka möbler i trapphuset hör till aktiviteterna (tryck på dörren, postboxarna eller anslagstavlan)
+Object.assign(INNE_ACT, { gv_post: ['postfack'], gv_tavla: ['anslagstavla'], gv_knacka: ['lghdorr'], gv_trapprat: ['lghdorr', 'postfack', 'anslagstavla'] });

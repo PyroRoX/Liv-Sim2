@@ -244,7 +244,8 @@ function f3Render(rdt) {
   const walk = s.anim === 'walk' || s.pose === 'run';
   let eye = s.pose === 'sit' ? ((typeof f3SeatZ === 'function' ? f3SeatZ(s) : 20) + 38 * St) / TZ : s.pose === 'lie' ? .55 : s.pose === 'bath' ? .5 : (58 * St) / TZ;
   if (s.stage === 'bebis') eye = .45;
-  if (!F3.inne && typeof simLv === 'function') eye += (simLv(s) * WALL_H + (s.ride && s.ride.stair ? s.rideZ || 0 : 0)) / TZ;
+  if (F3.inne) eye += (F3.inne.z || 0) / TZ;
+  else if (typeof simLv === 'function') eye += (simLv(s) * WALL_H + (s.ride && s.ride.stair ? s.rideZ || 0 : 0)) / TZ;
   if (walk) eye += Math.sin(R.time * 10) * .022;
   const sx0 = s.x + (s.gx || 0), sy0 = s.y + (s.gy || 0);
   let back = s.cur && s.cur.obj != null ? .7 : .22;

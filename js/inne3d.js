@@ -7,6 +7,7 @@
 function inne3Fake(s, P, id, act) {
   const D = act ? (act.startsWith('soc:') ? CSOC[act.slice(4)] : CACTS[act]) : null;
   return { ...s, id, x: P.x, y: P.y, gx: 0, gy: 0, dir: P.fdir || P.dir || [0, 1], pose: P.pose || 'stand', anim: P.anim || null, seatZ: P.z || 20,
+    lv: P.fl | 0, ride: P.cz ? { stair: 1 } : null, rideZ: P.cz || 0,
     cur: D ? { e: D.e, n: D.n } : null, carry: null, bub: null, crying: false, sleepUntil: 0, state: 'here' };
 }
 // är den valda figuren inne på en plats i stan och ska visas i 3D?
@@ -25,10 +26,10 @@ function inne3Sel() {
 { const _f = f3Render; f3Render = function (rdt) {
   const I = inne3Sel(); if (!I) { F3.inne = null; return _f.apply(this, arguments); }
   const { s, P, B } = I, fake = inne3Fake(s, P, s.id, s.trip.act);
-  const g = inneGrid(B), lamps = [];
+  const g = inneGrid(B, P.fl | 0), lamps = [];
   if (B.walls !== false) for (const r of B.rooms) if ((r.u1 - r.u0) * (r.v1 - r.v0) >= 3) lamps.push({ x: B.x + (r.u0 + r.u1) / 2, y: B.y + (r.v0 + r.v1) / 2 });
   F3.inne = {
-    inRoom: B.walls !== false,
+    inRoom: B.walls !== false, z: (P.fl | 0) * (B.H || WALL_H) + (P.cz || 0),
     lamps: lamps.sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 6),
     wall: (x0, y0, x1, y1) => !inneLine(g, x0, y0, x1, y1) || inneIdx(g, x1, y1) < 0,
     sims: (px, py) => inne3Sims(s, px, py),
