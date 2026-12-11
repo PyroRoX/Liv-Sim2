@@ -90,3 +90,68 @@ Object.assign(RAK, {
     tvist: ['Vad betyder det att bestrida?', 'Att bestrida är att säga emot ett krav man tycker är felaktigt, till exempel om man redan har betalat eller aldrig har beställt varan. Då måste den som kräver pengarna utreda saken. Bestrider man ett riktigt krav utan skäl går ärendet vidare ändå.']
   }
 });
+
+// ---- steg 3: Kronofogden, utmätning och avhysning ------------------------------------------------------------------
+Object.assign(RAK.chain, {
+  bf: { n: 'Betalningsföreläggande', e: '⚖️', c: '#9b2c2c' },
+  domstol: { n: 'Tingsrätten', e: '🏛️', c: '#6b2c9b' },
+  kfm: { n: 'Kronofogden', e: '🏛️', c: '#5a1f1f' }
+});
+Object.assign(RAK, {
+  kfm: {
+    from: 'Kronofogden',
+    bfAfter: 2,          // dagar efter inkassokravets sista dag innan inkassobolaget ansöker om betalningsföreläggande
+    bfFee: 300,          // ansökningsavgift som läggs på skulden
+    bfPay: 7,            // dagar att betala eller bestrida föreläggandet
+    utslagFee: 600,      // kostnad för verkställighet efter utslag
+    domDays: 2,          // dagar innan tingsrätten meddelar dom efter ett bestridande
+    domFee: 1000,        // rättegångskostnader om man förlorar i tingsrätten
+    anmYears: 3,         // betalningsanmärkningen sparas så här många spelår
+    // löneutmätning varje fredag: det som är över förbehållsbeloppet dras, högst hela skulden
+    reserve: { adult: 900, child: 450 },   // förbehållsbelopp per vecka, plus boendeavgiften
+    visitEvery: 7,       // dagar mellan Kronofogdens besök när löneutmätning inte räcker
+    visitNotice: 2,      // dagar mellan varselbrevet och besöket
+    visitHour: 10,
+    auction: .5,         // andel av priset som utmätta saker säljs för
+    minItem: 300,        // saker billigare än så tas inte
+    maxItems: 6,
+    carMin: 2000,        // bilen tas om den är värd minst så här mycket (och inte är belånad)
+    // saker som inte får utmätas (det man behöver för att leva och barnens saker)
+    protect: ['bed', 'table', 'chair', 'stove', 'fridge', 'toilet', 'shower', 'tub', 'basin', 'sink', 'counter', 'mailbox', 'crib', 'wardrobe', 'dresser', 'nightstand', 'washer', 'microwave', 'lamp', 'towelrack', 'grave', 'toybox', 'rockhorse', 'playtent', 'swing', 'desk']
+  },
+  evict: {
+    from: 'Ekbacken Bostäder AB',
+    notice: 14,          // dagar efter förfallodagen för den äldsta obetalda boendeavgiften innan avtalet sägs upp
+    chance: 7,           // sista chansen: dagar att betala hela skulden för boendet efter uppsägningen
+    kfmDays: 3,          // dagar från Kronofogdens underrättelse till avhysningen
+    sale: .75,           // bostaden säljs för den här andelen av värdet, överskottet efter skulderna går till familjen
+    home: 'stuga'        // dit familjen får flytta
+  }
+});
+Object.assign(RAK.letters, {
+  bf: (b, o) => ({ typ: 'brev', subj: `Betalningsföreläggande – mål nr ${o.mal}`, body: `Nordkredit Inkasso AB har ansökt om betalningsföreläggande mot dig.\n\nSökanden yrkar att du ska betala:\nKapitalbelopp: ${kr(b.amt)}\nRänta och avgifter: ${kr(o.owe - b.amt)}\nTotalt: ${kr(o.owe)}\n(varav ansökningsavgift ${kr(o.fee)})\n\nDu ska senast ${o.due} antingen betala skulden eller bestrida kravet.\n\nOm du inte svarar kan Kronofogden meddela utslag. Det innebär att du blir skyldig att betala, att skulden kan drivas in med tvång och att du får en betalningsanmärkning.\n\nKronofogden` }),
+  bfTvist: (b, o) => ({ typ: 'brev', subj: `Bestridande mottaget – mål nr ${o.mal}`, body: `Du har bestridit kravet i mål nr ${o.mal}. Sökanden har begärt att målet överlämnas till tingsrätten, som kommer att pröva om du är skyldig att betala. Besked kommer inom ${o.days} dagar.\n\nKronofogden` }),
+  dom: (b, o) => ({ typ: 'brev', subj: `Dom – mål nr ${o.mal}`, body: `Tingsrätten har prövat målet och bifaller käromålet. Du ska betala ${kr(b.amt)} jämte ränta och avgifter samt motpartens rättegångskostnader med ${kr(o.fee)}.\n\nTotalt att betala: ${kr(o.owe)}\n\nDomen kan verkställas av Kronofogden och en betalningsanmärkning registreras.\n\nTingsrätten` }),
+  domOk: (b, o) => ({ typ: 'brev', subj: `Dom – mål nr ${o.mal}`, body: `Tingsrätten har prövat målet och ogillar käromålet. Fakturan var en dubbelfakturering av en redan betald faktura. Du behöver inte betala något.\n\nTingsrätten` }),
+  utslag: (b, o) => ({ typ: 'brev', subj: `Utslag – mål nr ${o.mal}`, body: `Du har inte betalat eller bestridit kravet i tid. Kronofogden har därför meddelat utslag: du är skyldig att betala ${kr(o.owe)} till Nordkredit Inkasso AB.\n\nUtslaget gäller som en dom. Skulden har överlämnats för verkställighet, vilket betyder att Kronofogden kan ta en del av lönen (löneutmätning) eller sälja saker av värde (utmätning).\n\nEn betalningsanmärkning registreras och finns kvar i ${o.years} år.\n\nDu kan när som helst betala hela skulden direkt till Kronofogden.\n\nKronofogden` }),
+  lone: (b, o) => ({ typ: 'brev', subj: 'Beslut om löneutmätning', body: `Kronofogden har beslutat om löneutmätning för att betala era skulder (${kr(o.debt)}).\n\nInkomster per vecka: ${kr(o.inc)}\nFörbehållsbelopp (det ni får behålla att leva på): ${kr(o.res)}\nUtmätning per vecka: ${kr(o.take)}\n\nBeloppet dras varje fredag tills skulden är betald. Förbehållsbeloppet räknas ut efter hur många ni är i hushållet och vad boendet kostar.\n\nKronofogden` }),
+  lonePart: (b, o) => ({ typ: 'sms', subj: 'Kronofogden: löneutmätning', body: `${kr(o.take)} har dragits från lönen den här veckan. Kvar av skulden hos Kronofogden: ${kr(o.left)}.` }),
+  besok: (b, o) => ({ typ: 'brev', subj: 'Underrättelse om förrättning i bostaden', body: `Lönen räcker inte för att betala skulderna hos Kronofogden (${kr(o.debt)}). En handläggare kommer därför att besöka er bostad ${o.due} omkring kl ${o.hour} för att undersöka om det finns egendom som kan utmätas.\n\nSaker som behövs för att leva, som säng, bord, stolar, köksutrustning, kläder och barnens saker, får inte tas.\n\nDu kan undvika besöket genom att betala skulden innan dess.\n\nKronofogden` }),
+  besokProt: (b, o) => ({ typ: 'brev', subj: 'Protokoll från förrättning', body: `Vid förrättningen i er bostad utmättes följande egendom:\n${o.list}\n\nEgendomen har sålts på exekutiv auktion för ${kr(o.sum)}, som har gått till era skulder.\n\nKvar av skulden hos Kronofogden: ${kr(o.left)}.\n\nKronofogden` }),
+  besokTom: (b, o) => ({ typ: 'brev', subj: 'Protokoll från förrättning', body: `Vid förrättningen i er bostad hittades ingen egendom som kunde utmätas. Ärendet ligger kvar och Kronofogden kommer att undersöka er ekonomi igen.\n\nKvar av skulden: ${kr(o.left)}.\n\nKronofogden` }),
+  kfmDone: (b, o) => ({ typ: 'brev', subj: 'Skulden hos Kronofogden är betald', body: `Alla skulder som Kronofogden drev in är nu betalda och ärendena är avslutade. Eventuell löneutmätning upphör.\n\nBetalningsanmärkningen finns kvar hos kreditupplysningsföretagen i ${o.years} år från utslaget.\n\nKronofogden` }),
+  evWarn: (b, o) => ({ typ: 'brev', subj: 'Obetald boendeavgift – varning', body: `Vi har inte fått betalt för boendeavgiften (hyran) som förföll ${o.due}. Det är allvarligt att inte betala för boendet.\n\nOm skulden inte betalas kan avtalet sägas upp och ni kan bli tvungna att flytta. Kontakta oss om ni har problem att betala.\n\nEkbacken Bostäder AB` }),
+  evUpps: (b, o) => ({ typ: 'brev', subj: 'Uppsägning av avtalet för bostaden', body: `På grund av obetald boendeavgift (${kr(o.debt)}) säger vi upp avtalet för er bostad.\n\nSISTA CHANS: Om hela skulden för boendet är betald senast ${o.due} får ni bo kvar.\n\nAnnars ansöker vi om avhysning hos Kronofogden.\n\nSocialtjänsten i kommunen kan hjälpa till om ni inte kan betala.\n\nEkbacken Bostäder AB` }),
+  evKfm: (b, o) => ({ typ: 'brev', subj: 'Underrättelse om avhysning', body: `Ekbacken Bostäder AB har ansökt om avhysning. Kronofogden kommer att verkställa avhysningen ${o.due}.\n\nNi måste då lämna bostaden. Möblerna flyttas till ett förråd. Bostaden säljs och det som blir över när skulderna är betalda går till er.\n\nAvhysningen stoppas om hyresvärden meddelar att skulden är betald.\n\nKronofogden` }),
+  evStop: (b, o) => ({ typ: 'brev', subj: 'Skulden för boendet är betald', body: `Tack, nu är hela skulden för boendet betald. Avtalet fortsätter att gälla och ni kan bo kvar.\n\nEkbacken Bostäder AB` }),
+  evDone: (b, o) => ({ typ: 'brev', subj: 'Protokoll: avhysning verkställd', body: `Avhysningen har verkställts. Bostaden såldes för ${kr(o.sale)}.\n\nTill skulder: ${kr(o.paid)}\nTill er: ${kr(o.rest)}\n\nNi har fått flytta till en mindre bostad. Möblerna finns i förrådet.\n\nKronofogden` })
+});
+Object.assign(RAK.info, {
+  bf: ['Vad är ett betalningsföreläggande?', 'Ett betalningsföreläggande är när den som kräver pengar ber Kronofogden om hjälp. Kronofogden skickar kravet till dig och du får några dagar på dig att betala eller bestrida. Svarar du inte meddelar Kronofogden utslag.'],
+  utslag: ['Vad är ett utslag?', 'Ett utslag är Kronofogdens beslut att du ska betala. Det gäller som en dom. Skulden kan då drivas in med tvång genom löneutmätning eller utmätning av saker, och du får en betalningsanmärkning som syns i flera år.'],
+  lone: ['Vad är löneutmätning?', 'Vid löneutmätning tar Kronofogden en del av lönen varje månad tills skulden är betald. Man får alltid behålla ett förbehållsbelopp att leva på. Det räknas ut efter hur många man är i hushållet och vad boendet kostar.'],
+  besok: ['Vad gör Kronofogden vid ett besök?', 'En handläggare kan komma hem och se efter om det finns saker av värde som kan säljas, till exempel dyr elektronik, konst eller en bil. Det man behöver för att leva, som säng, bord, kläder och barnens saker, får inte tas.'],
+  dom: ['Vad händer i tingsrätten?', 'Om man bestrider ett betalningsföreläggande kan målet gå till tingsrätten. Där prövas vem som har rätt. Den som förlorar får ofta betala motpartens rättegångskostnader.'],
+  evict: ['Vad är avhysning?', 'Om man inte betalar för boendet kan avtalet sägas upp. Oftast får man en sista chans att betala. Betalar man inte kan hyresvärden be Kronofogden om avhysning, och då måste man flytta. Socialtjänsten kan hjälpa till innan det går så långt.']
+});
+RAK.letterInfo = { late: 'late', pam: 'pam', ink: 'ink', inkLast: 'ink', planOk: 'plan', planPart: 'plan', planBroken: 'plan', planDone: 'plan', tvist: 'tvist', tvistOk: 'tvist', tvistNo: 'tvist', bf: 'bf', bfTvist: 'dom', dom: 'dom', domOk: 'dom', utslag: 'utslag', lone: 'lone', lonePart: 'lone', besok: 'besok', besokProt: 'besok', besokTom: 'besok', kfmDone: 'utslag', evWarn: 'evict', evUpps: 'evict', evKfm: 'evict', evStop: 'evict', evDone: 'evict' };

@@ -12,6 +12,9 @@ function rakWhen(b) {
   const d = dayOf(), st = rakSt(b);
   if (st === 'plan') return `${b.plan.parts} delbetalningar kvar · ${kr(b.plan.per)}/fredag`;
   if (st === 'tvist') return `Bestridd · besked ${rakDayShort(b.tvDay)}`;
+  if (st === 'bf') return b.kdue < d ? 'Utslag väntar' : `Betala eller bestrid senast ${rakDayShort(b.kdue)}`;
+  if (st === 'domstol') return `I tingsrätten · dom ${rakDayShort(b.ddue)}`;
+  if (st === 'kfm') return `Hos Kronofogden · mål ${kfmMal(b)}`;
   if ((st === 'pam' || st === 'ink') && b.pdue != null) return b.pdue < d ? `Sista dag passerad (${rakDayShort(b.pdue)})` : `Betala senast ${rakDayShort(b.pdue)}`;
   return b.due < d ? `Förfallen sedan ${d - b.due} d` : `Förfaller ${rakDayShort(b.due)}`;
 }
@@ -46,6 +49,7 @@ function rakChain0() {
     const st = rakSt(b);
     if (st === 'tvist') { if (d >= b.tvDay) rakTvistReply(b); continue; }
     if (st === 'plan') continue;
+    if (['bf', 'domstol', 'kfm'].includes(st)) continue;   // Kronofogden-stegen sköts i kronofogden.js
     if (d > b.due) b.int = b.amt * RAK.intYear * f / 100 / 28 * (d - b.due);
     if (st === 'open' && d > b.due) {
       b.st = 'late'; b.cred = b.from; b.fees = b.fees || 0;
@@ -101,8 +105,9 @@ function rakPlan(b) {
   rakLetter(b, 'planOk', { ...rakFacts(b), fee, tot, per, parts: C.parts });
   return true;
 }
-function rakCanTvist(b) { return !b.tv && ['open', 'late', 'pam', 'ink'].includes(rakSt(b)); }
+function rakCanTvist(b) { return (!b.tv && ['open', 'late', 'pam', 'ink'].includes(rakSt(b))) || (rakSt(b) === 'bf' && !b.tv2 && typeof kfmTvist === 'function'); }
 function rakTvist(b) {
+  if (rakSt(b) === 'bf') return kfmTvist(b);
   if (!rakCanTvist(b)) { toast('Kravet är redan bestritt en gång.', '⚖️'); return false; }
   const days = rakT(RAK.chain.tvist.reply);
   b.tv = 1; b.st0 = rakSt(b); b.st = 'tvist'; b.tvDay = dayOf() + days;
@@ -143,15 +148,18 @@ function postModal(id) {
     return;
   }
   m.read = true;
-  const b = rakOpen().find(x => x.id === m.bid), st = b && rakSt(b), I = RAK.info[{ late: 'late', pam: 'pam', ink: 'ink', inkLast: 'ink', planOk: 'plan', planPart: 'plan', planBroken: 'plan', planDone: 'plan', tvist: 'tvist', tvistOk: 'tvist', tvistNo: 'tvist' }[m.key]];
-  const acts = b ? `<div class="post-due"><div><span>Att betala</span><b>${kr(rakOwe(b))}</b></div><div><span>Status</span><b>${(RAK.chain[st] || RAK.chain.open).n}</b></div><div><span>${st === 'plan' ? 'Nästa del' : 'Senast'}</span><b>${st === 'plan' ? kr(b.plan.per) + ' på fredag' : st === 'tvist' ? 'vilande' : rakDayShort(b.pdue != null && (st === 'pam' || st === 'ink') ? b.pdue : b.due)}</b></div></div>
-    <div class="row post-acts"><button id="po-pay" class="primary" ${G.money < rakOwe(b) || st === 'tvist' ? 'disabled' : ''}>Betala ${kr(rakOwe(b))}</button>${rakCanPlan(b) ? '<button id="po-plan">Avbetalningsplan</button>' : ''}${rakCanTvist(b) ? '<button id="po-tvist">Bestrid</button>' : ''}</div>` : '<p class="sub post-closed">✅ Ärendet är avslutat.</p>';
+  const b = rakOpen().find(x => x.id === m.bid), st = b && rakSt(b), I = RAK.info[RAK.letterInfo[m.key]];
+  const acts = b ? `<div class="post-due"><div><span>Att betala</span><b>${kr(rakOwe(b))}</b></div><div><span>Status</span><b>${(RAK.chain[st] || RAK.chain.open).n}</b></div><div><span>${st === 'plan' ? 'Nästa del' : 'Senast'}</span><b>${st === 'plan' ? kr(b.plan.per) + ' på fredag' : st === 'tvist' || st === 'domstol' ? 'vilande' : st === 'kfm' ? 'verkställs' : st === 'bf' ? rakDayShort(b.kdue) : rakDayShort(b.pdue != null && (st === 'pam' || st === 'ink') ? b.pdue : b.due)}</b></div></div>
+    <div class="row post-acts"><button id="po-pay" class="primary" ${G.money < rakOwe(b) || st === 'tvist' || st === 'domstol' ? 'disabled' : ''}>${st === 'kfm' || st === 'bf' ? 'Betala till Kronofogden' : 'Betala'} ${kr(rakOwe(b))}</button>${rakCanPlan(b) ? '<button id="po-plan">Avbetalningsplan</button>' : ''}${rakCanTvist(b) ? '<button id="po-tvist">Bestrid</button>' : ''}</div>` : m.bid ? '<p class="sub post-closed">✅ Ärendet är avslutat.</p>'
+    : m.from === 'Kronofogden' && typeof kfmDebt === 'function' && kfmDebt() > 0 ? `<div class="post-due"><div><span>Skuld hos Kronofogden</span><b>${kr(kfmDebt())}</b></div><div><span>Mål</span><b>${kfmBills().length}</b></div></div>
+    <div class="row post-acts"><button id="po-kfm" class="primary" ${G.money < kfmDebt() ? 'disabled' : ''}>Betala allt till Kronofogden ${kr(kfmDebt())}</button></div>` : '';
   modal(`<h2>📬 Post</h2><div class="post-head"><span>${m.typ === 'sms' ? '💬 Sms' : '✉️ Brev'}</span><b>${esc(m.from)}</b><small>Dag ${m.d + 1} · ${clockStr(m.t)}</small></div>
     <div class="post-paper ${m.typ}"><h4>${esc(m.subj)}</h4><p>${esc(m.body)}</p></div>${acts}
     ${I ? `<details class="post-info"><summary>ℹ️ ${esc(I[0])}</summary><p>${esc(I[1])}</p></details>` : ''}
     <div class="row end"><button id="po-back">Alla brev</button></div>`, 'post-modal');
   $('#po-back').onclick = () => postModal(null);
-  const pay = $('#po-pay'); if (pay) pay.onclick = () => { if (rakPay(b)) { sfx('money'); toast(`${kr(rakOwe(b))} är betalt till ${b.from}.`, '🧾'); } postModal(m.id); };
+  const pay = $('#po-pay'); if (pay) pay.onclick = () => { const v = rakOwe(b); if (rakPay(b)) { sfx('money'); toast(`${kr(v)} är betalt till ${b.from}.`, '🧾'); } postModal(m.id); };
+  const pk = $('#po-kfm'); if (pk) pk.onclick = () => { const v = kfmDebt(); if (G.money >= v) { spend(v, false); kfmApply(v); sfx('money'); toast(`${kr(v)} är betalt till Kronofogden.`, '⚖️'); } postModal(m.id); };
   const pl = $('#po-plan'); if (pl) pl.onclick = () => { if (rakPlan(b)) sfx('pop'); postModal(R.post[R.post.length - 1].id); };
   const tv = $('#po-tvist'); if (tv) tv.onclick = () => { if (rakTvist(b)) sfx('pop'); postModal(R.post[R.post.length - 1].id); };
 }
