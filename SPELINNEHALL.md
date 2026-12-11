@@ -46,7 +46,7 @@ Senast uppdaterad: 2026-12-11
 - **Livsmål:** fyra steg med tre delmål var för tonåringar och vuxna. De styr också den fria viljan (`livsmal.js`).
 - **Fri vilja och handlingar:** cirka 86 handlingar (bland annat att kasta basket), relationer, romantik och att skaffa barn (`sim.js`)
 - Figurerna sitter på riktigt på stolar, soffor och toalett, och pratar inte med den som sover
-- **Samtal och relationer (`samtal.js`):** 74 sociala handlingar i nio kategorier: Vänlig, Ämnen, Rolig, Stöd, Romantisk, Be om, Familj, Drama och Elak. Menyn har två steg: först tre förslag som passar just nu och kategorierna, sedan handlingarna i kategorin.
+- **Samtal och relationer (`samtal.js`):** 74 sociala handlingar (plus 24 i `samtal3.js`) i nio kategorier: Vänlig, Ämnen, Rolig, Stöd, Romantisk, Be om, Familj, Drama och Elak. Menyn har två steg: först tre förslag som passar just nu och kategorierna, sedan handlingarna i kategorin.
   - **Chans att lyckas:** varje val har en ikon, 😊 troligt, 😐 osäkert eller 😬 riskabelt. Chansen beror på charm, humör, relation, egenskaper, den andras känsla, stämningen, groll och om personen redan har en partner.
   - **Ämnen och intressen:** 13 ämnen (sport, musik, mat, böcker, spel, natur, mode, teknik, djur, resor, konst, film och vetenskap). Alla har egna intressen som styrs av deras egenskaper. Man lär sig vad den andra gillar (👍/👎), och ett gemensamt intresse ger en bonus.
   - **Stämning:** samtalet kan bli lugnt, uppsluppet, flörtigt, förtroligt, spänt eller kyligt. Stämningen gör nästa val lättare eller svårare.
@@ -69,6 +69,11 @@ Senast uppdaterad: 2026-12-11
   - **Rykte bland grannarna:** varje person kan bli omtyckt 😊, skvallerbytta 🗣️, bråkstake 😤 eller charmör 😘. Ryktet påverkar hur främlingar tar emot en.
   - **Gruppsamtal:** när tre eller fler är nära varandra (till exempel vid middagsbordet) kan man välja ett ämne. Alla som gillar ämnet kommer närmare varandra, en person kan ta över samtalet och den som ogillar ämnet känner sig utanför. Figurerna startar också gruppsamtal själva.
   - **Gester (5 nya):** skratt, armarna i kors, tröstande arm, arg och ryck på axlarna, i 2D och i 3D-vyn. Pratbubblorna visar ämnets ikon och stämningen.
+- **Samtal 3 (`samtal3.js`):**
+  - **24 nya samtalsval:** Vänlig (👗 komplimang för stilen, 📸 minnas något kul ihop, 🌠 framtidsdrömmar, 🤔 filosofera om livet, 💐 tacka för senast), Rolig (🥁 ordvits, 🤪 grimaser, 🐸 härma ett djur, 💪 armbrytning), Stöd (✨ uppmuntra drömmen, 🤲 erbjuda hjälp, 🤗 stor kram, 💭 fråga hur det är på riktigt), Romantisk (👀 fina ögon, 📜 kärleksdikt, 🐻 smeknamn, 🏡 framtiden ihop), Be om (🫶 kram, 📝 tips), Familj (📻 berätta om förr, 🙈 kurragömma), Drama (🎲 slå vad om 50 kr) och Elak (😏 håna ett intresse, 🙉 låtsas inte höra).
+  - **Olika reaktioner (33 st):** efter ett samtal reagerar den andra efter personlighet, ålder och humör – skrattar sig till hicka, blir rörd, kramar spontant, ställer följdfrågor, flörtar tillbaka, himlar med ögonen, gäspar, missförstår, skrattar åt en, börjar gråta, går därifrån eller skrattar bort en elakhet. Reaktionen ger en pratbubbla, ibland en notis, och kan ändra vänskap, humör och groll.
+  - **Scenarion med val (12 st):** små situationer där man väljer hur man reagerar, med olika utfall beroende på personlighet och färdigheter: en vän är kär i någon, har haft sönder något man lånat ut, har en stor dröm, har bråkat med en annan vän, har ny stil, vill slå vad (100 eller 300 kr), bjuder på fest, vill ha kärleksråd, har goda nyheter eller känner sig ensam. Barnet i familjen kan vara rädd för monster under sängen och tonåringen kan vilja gå på fest. Scenarierna startar via 💭 "Fråga hur det är på riktigt", när grannar tar initiativ, eller när barn och tonåringar själva kommer med sina frågor.
+  - **18 nya humör** för reaktioner och scenarion (t.ex. Blev rörd, Rädd för monster, Vann vadet, Riktigt bra fest, Blev hånad, Fick en kärleksdikt).
 - Inga kläder i duschen och badet, och byxorna åker ner till knäna på toa
 
 ## 3. Utseende och stil
@@ -355,6 +360,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Samtal 3: 24 nya samtalsval, 33 olika reaktioner efter personlighet och humör, och 12 scenarion med val (kär vän, trasig lånad sak, drömmar, bråk, ny stil, vadslagning, fest, kärleksråd, goda nyheter, ensamhet, monster under sängen och tonårsfest).
 - **2026-12-11** – Inreda steg 6: finputs för stående och liggande. På en liggande mobil står katalogen som en smal kolumn till höger med rutnät, verktygsraden ligger nere till vänster och ångra/våning flyttar sig så att inget krockar.
 - **2026-12-11** – Inreda steg 5: ångra/gör om är små runda glasknappar (36 px) under toppraden, våningsväljaren är en smal lodrät pill på 40 px, och telefonknappen döljs medan man inreder.
 - **2026-12-11** – Inreda steg 4: katalogen har ett draghandtag och tre lägen (ihopfälld, normal, utfälld rutnät) som sparas. Den fälls ihop automatiskt medan man ställer ut eller flyttar en möbel, och verktygen visas då som runda glasknappar (Rotera, Sälj, Avbryt, Klar).
