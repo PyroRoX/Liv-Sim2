@@ -85,6 +85,17 @@ function addMood(s, k, mult = 1) {
   const ex = s.moodlets.find(m => m.k === k);
   if (ex) ex.until = G.t + M.dur * mult; else s.moodlets.push({ k, until: G.t + M.dur * mult });
 }
+// stämningar staplas med avtagande effekt: den starkaste räknas fullt, nästa lite mindre osv.
+const MOOD_POS_W = [1, .65, .45, .32, .24, .18, .14], MOOD_NEG_W = [1, .8, .65, .52, .42, .34, .28];
+function moodletSum(s) {
+  const pos = [], neg = [];
+  for (const m of s.moodlets) { const M = MOODLETS[m.k]; if (M) (M.v >= 0 ? pos : neg).push(M.v); }
+  pos.sort((a, b) => b - a); neg.sort((a, b) => a - b);
+  let v = 0;
+  pos.forEach((x, i) => v += x * (MOOD_POS_W[i] ?? .1));
+  neg.forEach((x, i) => v += x * (MOOD_NEG_W[i] ?? .2));
+  return v;
+}
 function calcMood(s) {
   let sc = 0;
   for (const [k] of NEEDS) {
@@ -94,8 +105,8 @@ function calcMood(s) {
     if (k === 'hygien' && hasTrait(s, 'prydlig') && v < 0) v *= 1.6;
     sc += v;
   }
-  let mv = 0; for (const m of s.moodlets) mv += MOODLETS[m.k].v;
-  let mood = sc * .7 + mv + (hasTrait(s, 'glad') ? 8 : 0) + (hasRew(s, 'r_sol') ? 10 : 0) + 15;
+  const mv = moodletSum(s);
+  let mood = sc * .7 + mv + (hasTrait(s, 'glad') ? 8 : 0) + (hasRew(s, 'r_sol') ? 10 : 0) + 8;
   s.mood = clamp(Math.round(mood), -100, 100);
   // känsla
   let emo = null, low = 101, lowK = null;
@@ -748,7 +759,7 @@ function returnHome(s) {
     const C = CAREERS[s.job.c], eff = s.job.effort || 'normal';
     const pay = Math.round(C.pay[s.job.lvl] * hrs * (1 + s.job.perf / 400) * (1 + (s.job.raise || 0)));
     earn(pay);
-    let gain = (m > 40 ? 18 : m > 0 ? 11 : m > -30 ? 3 : -6) * (eff === 'hard' ? 1.5 : eff === 'lugn' ? .4 : 1);
+    let gain = (m > 25 ? 18 : m > -10 ? 11 : m > -35 ? 3 : -6) * (eff === 'hard' ? 1.5 : eff === 'lugn' ? .4 : 1);
     if (hasTrait(s, 'ambitios')) gain *= 1.3; if (hasRew(s, 'r_raket')) gain *= 1.4;
     const sk = C.sk.reduce((a, k) => a + s.skills[k], 0) / C.sk.length; gain += sk * .8;
     s.job.perf = clamp(s.job.perf + gain, 0, 100);
@@ -770,7 +781,7 @@ function returnHome(s) {
   } else if (typeof TRIPS !== 'undefined' && TRIPS[s.awayKind]) { tripHome(s);
   } else if (s.awayKind === 'promenad') { petWalkHome(s); s.awayKind = null; s.awayUntil = null; return;
   } else if (s.awayKind === 'school' && s.school) {
-    const gain = (m > 30 ? 8 : m > -10 ? 4 : -4) + (s.hw === dayOf() - 1 || s.hw === dayOf() ? 6 : -8);
+    const gain = (m > 18 ? 8 : m > -20 ? 4 : -4) + (s.hw === dayOf() - 1 || s.hw === dayOf() ? 6 : -8);
     s.school.perf = clamp(s.school.perf + gain, 0, 100);
     if (s.school.perf >= 80) addMood(s, 'skolbra');
     toast(`${s.name} är hemma från skolan. Betyg: ${grade(s.school.perf)}`, '🎒', s);
@@ -938,7 +949,8 @@ function autoChoose(s) {
       const r = rel(s, t);
       const cands = SOCIAL.filter(D => D.req(r, s, t) && !D.set && !D.noAuto && !['flytta', 'hejda', 'brak', 'slut'].includes(D.id));
       if (!cands.length) continue;
-      let D = pick(cands);
+      const fresh = typeof sxRecent === 'function' ? cands.filter(D => !sxRecent(r, D.id)) : cands;
+      let D = pick(fresh.length ? fresh : cands);
       if (r.f < -30 && chance(.3)) D = SOCIAL.find(x => x.id === 'brak');
       let sc = wN(s.needs.socialt) * 45 * (hasTrait(s, 'social') ? 1.6 : 1) * (hasTrait(s, 'enstoring') ? .4 : 1) / (1 + d / 10) + (isGuest ? 6 : 0);
       if (D.g === 'Romantisk' && !hasTrait(s, 'romantisk') && r.st == null) sc *= .3;

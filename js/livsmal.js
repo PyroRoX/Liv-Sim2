@@ -168,7 +168,9 @@ function lmOptions(s, opts) {
       if (t === s || !present(t) || t.stage === 'bebis' || !['hh', 'guest'].includes(t.role) || asleep(t) || (t.cur && t.cur.k === 'social')) continue;
       if (Math.hypot(t.x - s.x, t.y - s.y) > 12) continue;
       const r = rel(s, t), ok = SOCIAL.filter(D => socs.has(D.id) && D.req(r, s, t)); if (!ok.length) continue;
-      const D = chance(.6) ? ok[ok.length - 1] : pick(ok); // oftast det mest avancerade som går, ibland något annat
+      // undvik det man nyss gjorde med samma person (annars blir det kram efter kram)
+      const fresh = typeof sxRecent === 'function' ? ok.filter(D => !sxRecent(r, D.id)) : ok, pool = fresh.length ? fresh : ok;
+      const D = chance(.5) ? pool[pool.length - 1] : pick(pool); // oftast det mest avancerade som går, ibland något annat
       const a = A.social(t, D.id); a.lmE = socs.get(D.id);
       opts.push({ sc: bonus * 1.2 * (N0.socialt < 90 ? 1 : .6) * (D.g === 'Romantisk' && (r.r || 0) >= 20 ? 2 : 1), a }); added++;
     }

@@ -142,7 +142,7 @@ function healthDay() { // räknas varje morgon för gårdagen
     d -= Math.min(4, H.snack * .6) + Math.min(5, H.lowE / 60) + Math.min(3, H.lowHyg / 90) + Math.min(5, H.starve / 60);
     if (s.ill) d -= 3;
     if (s.stage === 'aldre') d -= 1.5;
-    d += s.mood > 40 ? 1 : s.mood < -30 ? -2 : 0;
+    d += s.mood > 25 ? 1 : s.mood < -35 ? -2 : 0;
     d += (60 - s.health) * .04;
     const was = s.health;
     s.health = clamp(Math.round((s.health + d) * 10) / 10, 0, 100);

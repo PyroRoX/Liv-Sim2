@@ -22,6 +22,7 @@ Senast uppdaterad: 2026-12-11
 - **Skapa familj:** namn, ålder, kön, hudfärg, frisyr, kläder och egenskaper (`ui.js`)
 - **Livsfaser (6):** bebis, barn, tonåring, ung vuxen, vuxen och äldre (`data.js`)
 - **Behov (7):** hunger, energi, hygien, blåsa, nöje, socialt och komfort. Nivån visas med siffror 0–100.
+- **Humör:** räknas från behoven och stämningarna. Stämningar staplas med avtagande effekt: den starkaste räknas fullt, nästa till 65 %, sedan 45 % och så vidare. Negativa stämningar avtar långsammare. Ett vanligt humör ligger runt 40–60, och fester och högtider ger toppar upp mot 80.
 - **Egenskaper (16):** gladlynt, lat, aktiv, bokmal, kreativ, matälskare, utåtriktad, enstöring, romantisk, prydlig, slarvig, ambitiös, klantig, genial, musikalisk och skämtare
 - **Färdigheter (6):** matlagning, fitness, logik, kreativitet, charm och musik
 - **Livsdrömmar (6):** stor familj, förmögenhet, toppkarriär, mästare, populär och konstnärssjäl
@@ -41,6 +42,7 @@ Senast uppdaterad: 2026-12-11
     - Elakheter (snäsa, reta, förolämpa, skrika) ger groll, som halverar vänliga handlingar tills man ber om ursäkt. Den som är sur kan också konfrontera.
     - Hemligheter kan spridas av en ovän.
     - En partner som ser en flört blir svartsjuk, eller får höra ryktet senare, och kan göra slut.
+  - **Upprepning blir tjatigt:** samma handling med samma person inom fyra timmar har sämre chans och ger mindre. Fri vilja och livsmål väljer hellre något nytt, så det blir inte kram efter kram.
   - Samma samtal finns i stan, under "Välj samtal" i personmenyn. Fri vilja använder inte elakheter, lån eller bästisfrågor.
 - **Samtal 2 (`samtal2.js`):**
   - **Relationskort:** tryck på en person i Relationer-fliken. Kortet visar vänskap och romantik, stämning, rykte, intressen man vet om (👍/👎/❓, 💞 gemensamma), groll, skulder, hemligheter, bästis, dejter och kyssar, de senaste samtalen och sms. Därifrån kan man skicka sms, ringa eller bjuda ut på dejt.
@@ -255,6 +257,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – Humör och kramar: stämningar staplas med avtagande effekt så att humöret inte fastnar på 90–100. Gränserna för jobbprestation, skola, hälsa och husdjurstrick är sänkta i samma takt. Samma samtalshandling med samma person blir tjatig, så att livsmålen inte leder till kram efter kram.
 - **2026-12-11** – Balansering av samtalen: lägre grundchans så att främlingar och riskabla val kan misslyckas, initiativ väljs per sort med paus mellan samma sort (inte bara tröst längre), relationer svalnar först efter en vecka och långsammare, och figurerna skickar själva sms till vänner.
 - **2026-12-10** – Samtal 2: relationskort i Relationer-fliken, andra tar initiativ (ursäkter, gräl, lån, skvaller, tröst, dejtinbjudningar, fika), riktiga dejter med val och betyg, sms i telefonen och relationer som svalnar, rykte bland grannarna per person, gruppsamtal och fem nya gester i 2D och 3D.
 - **2026-12-10** – Djupa samtal: 74 sociala handlingar i nio kategorier med en meny i två steg (förslag + kategorier), chansikoner (😊/😐/😬), ämnen och intressen man lär sig, stämning i samtalet, följdfrågor, stöd, mer romantik, lån och skulder, bästisar, samt drama med skvaller som sprids, groll tills man ber om ursäkt, hemligheter, svartsjuka och rykten. Fungerar också i stan.

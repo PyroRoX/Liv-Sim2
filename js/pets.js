@@ -286,7 +286,7 @@ const PET_IT = {
   mata: { n: 'Ge godis', e: '🦴', dur: 5, min: 1, cost: 10, fn: (s, p) => { petNeed(p, 'mat', 45); petNeed(p, 'karlek', 8); petBond(p, s, 4); return '😋'; } },
   trick: { n: 'Lär ut ett trick', e: '🎓', dur: 25, min: 2, fn: (s, p) => {
     if (p.tricks >= 5) return '🏆';
-    p.trickXp += (petHas(p, 'lydig') ? 2 : 1) * (p.kind === 'katt' ? .7 : 1) * (s.mood > 30 ? 1.2 : 1);
+    p.trickXp += (petHas(p, 'lydig') ? 2 : 1) * (p.kind === 'katt' ? .7 : 1) * (s.mood > 20 ? 1.2 : 1);
     petNeed(p, 'lek', 15); petNeed(p, 'energi', -6); petBond(p, s, 5); gainSkill(s, 'charm', 3);
     const need = 2 + p.tricks * 1.5;
     if (p.trickXp >= need) { p.trickXp = 0; const tr = TRICKS[p.kind][p.tricks]; p.tricks++; addMood(s, 'trick'); toast(`${p.name} har lärt sig: ${tr}! (${p.tricks}/5)`, '🎓'); logEv(`${s.name} lärde ${p.name} att ${tr.toLowerCase()}.`); confetti(p); sfx('wish'); return '🎉'; }

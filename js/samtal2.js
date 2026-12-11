@@ -47,11 +47,24 @@ function sxRkAdd(s, k, v) {
   };
 }
 
+// ================= upprepning: samma sak om och om igen blir tjatigt =================
+function sxRecent(r, id, mins = 240) { return (r.hist || []).filter(h => h.id === id && G.t - h.t < mins).length; }
+{
+  const _ch2 = sxChance;
+  sxChance = function (a, b, D, r) {
+    let p = _ch2.apply(this, arguments);
+    const n = D.mean || D.id === 'betala' ? 0 : sxRecent(r, D.id);
+    return n ? clamp(p - Math.min(.45, n * .15), .05, .95) : p;
+  };
+}
 // ================= efter varje samtal: historik, senaste kontakt, rykte, gester =================
 {
   const _af = sxAfter;
   sxAfter = function (a, b, D, r, ok, f0, city) {
+    const rep = D.mean ? 0 : sxRecent(r, D.id);
     _af.apply(this, arguments);
+    if (rep && ok && r.f > f0) r.f = f0 + (r.f - f0) / (1 + rep);
+    if (rep >= 2 && ok && chance(.5)) sxToast(`${b.name}: "Igen? Vi gjorde ju just det där…"`, '🙄', a, b);
     r.lc = G.t;
     r.hist = r.hist || []; r.hist.unshift({ t: G.t, by: a.id, id: D.id, ok: ok ? 1 : 0 }); if (r.hist.length > 8) r.hist.length = 8;
     // rykte
