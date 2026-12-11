@@ -53,8 +53,8 @@ const EVENTS = {
     text: s => `Chefen undrar om ${s.name} kan jobba extra i helgen. Det blir bra betalt och chefen kommer att minnas det.`,
     opts: [
       { n: 'Ja, jobba extra', hint: 'mer lön, tröttare', w: s => 2 + T(s, 'ambitios') * 3 + (s.asp === 'karriar' || s.asp === 'rikedom' ? 2 : 0) - T(s, 'lat') * 2,
-        fn: s => { const C = CAREERS[s.job.c], pay = Math.round(C.pay[s.job.lvl] * 4); earn(pay); s.job.perf = clamp(s.job.perf + 20, 0, 100); needAdd(s, 'energi', -30); needAdd(s, 'noje', -20); return `${s.name} slet hela helgen och tjänade ${kr(pay)}. Chefen är imponerad.`; } },
-      { n: 'Nej tack, helgen är helig', w: s => 2 + T(s, 'lat', 'glad') + (s.asp === 'familj' ? 2 : 0), fn: s => { addMood(s, 'avslappnad'); s.job.perf = clamp(s.job.perf - 5, 0, 100); return 'En lugn helg hemma i stället. Chefen suckade lite.'; } }
+        fn: s => { if (!s.job) return `${s.name} har inte längre något jobb att jobba extra på.`; const C = CAREERS[s.job.c], pay = Math.round(C.pay[s.job.lvl] * 4); earn(pay); s.job.perf = clamp(s.job.perf + 20, 0, 100); needAdd(s, 'energi', -30); needAdd(s, 'noje', -20); return `${s.name} slet hela helgen och tjänade ${kr(pay)}. Chefen är imponerad.`; } },
+      { n: 'Nej tack, helgen är helig', w: s => 2 + T(s, 'lat', 'glad') + (s.asp === 'familj' ? 2 : 0), fn: s => { addMood(s, 'avslappnad'); if (s.job) s.job.perf = clamp(s.job.perf - 5, 0, 100); return 'En lugn helg hemma i stället. Chefen suckade lite.'; } }
     ]
   },
   afterwork: {

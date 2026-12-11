@@ -201,8 +201,8 @@ function nlTick() {
     n.akt = { k: 'umgas', at: nlHome(host), t: G.t, w: x.id }; x.akt = { k: 'umgas', at: nlHome(host), t: G.t, w: n.id };
   }
   // jobbsökande
-  for (const n of ag) if (n.akt.k === 'soka_jobb' && chance(.08 + n.pers.ambitios / 400)) {
-    const c = pick(Object.keys(CAREERS)); n.wk = { c, lvl: 0 }; n.nb.humor = clamp(n.nb.humor + 20, 0, 100);
+  for (const n of ag) if (n.akt.k === 'soka_jobb' && !(n.ks && n.ks.arbetslos && G.t - n.ks.arbetslos.t < 2 * 1440) && chance(.02 + n.pers.ambitios / 2500)) {
+    const c = pick(Object.keys(CAREERS)); n.wk = { c, lvl: 0 }; n.wkT = G.t; n.nb.humor = clamp(n.nb.humor + 20, 0, 100);
     nlLog('📄', `${nlName(n)} har fått jobb som ${CAREERS[c].t[0].toLowerCase()}.`, [n.id], 'jobb');
   }
   // 2. behov

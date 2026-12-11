@@ -196,6 +196,13 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
     - **Svartsjuka:** en partner som hör om flört eller förälskelse blir sårad.
     - **Till familjen:** grannar viskar rykten till familjen under samtal.
     - **Syns i spelet:** ryktena som många tror på hamnar i kvarterets logg. Fliken Vardagen listar ryktena, och relationskortet visar vad en granne hört om dig.
+  - **Händelsekedjor** (`npckedja.js`): en händelse ger grannen ett tillstånd, och tillståndet gör följdhändelser möjliga. Varje länk har en logisk koppling till den förra.
+    - **6 tillstånd:** 💼 arbetslös, 😞 nedstämd, 😠 svartsjuk, 🎉 firar, 💔 nyss gjort slut, 😤 avundsjuk.
+    - **Jobbförlust:** förlorar jobbet → nedstämd → grälar med sambon "om pengarna" → grälar allt oftare → relationen sjunker → gör slut eller skiljer sig → nedstämd. Stöd från en vän kan bryta nedstämdheten, och ett nytt jobb avslutar arbetslösheten. Ryktet om att hen fått sparken kan börja gå.
+    - **Svartsjuka:** hör ett rykte om partnern → svartsjuk → konfronterar. Om ryktet var sant blir det gräl och kanske uppbrott. Om det var falskt blir hen arg på den som spred det.
+    - **Befordran:** befordrad → bjuder vännerna på middag. En ambitiös kollega som inte gillar hen blir avundsjuk och grälar om befordran.
+    - **Lagom takt:** högst ett gräl per dag och person från sådana tillstånd, och nedstämdheten klingar av med tiden.
+    - **Syns i spelet:** tillstånden visas som etiketter under varje granne, och fliken Vardagen visar kedjorna steg för steg: "Förlorade jobbet → Blev nedstämd → Grälade med Otto om pengarna → …".
   - Allt sparas i spelet (localStorage).
 - Grannar promenerar på trottoarerna med hund, barnvagn eller paraply. Det finns också cyklister och djur (`folkliv.js`).
 - **Figurerna på gatan** har armar som pendlar, ansikte och en gångriktning. Man ser dem framifrån eller bakifrån beroende på vart de går (`city.js`)
@@ -284,6 +291,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – NPC-liv steg 5, händelsekedjor: jobbförlust, svartsjuka och befordran startar kedjor av följdhändelser (nedstämdhet, gräl med sambon, uppbrott, konfrontationer, avundsjuka kollegor) med logisk koppling mellan stegen. Kedjorna visas steg för steg i Vardagen. Rättat: händelsen "Chefen ringer" kraschade om figuren hunnit förlora jobbet.
 - **2026-12-11** – NPC-liv steg 4, rykten: rykten föds ur verkliga händelser (eller påhitt om ovänner), sprids mellan vänner, förvrängs på vägen och ändrar vad folk tycker om personen, även familjen. Påhitt kan genomskådas, partner blir svartsjuka och grannar viskar rykten till familjen.
 - **2026-12-11** – NPC-liv steg 3, minnen: grannarna minns upp till 12 saker om andra. Minnena har styrka som bleknar, och starka minnen styr relationen i veckor. Nytt: lån mellan grannar (som ibland aldrig betalas tillbaka), tröst och lögner. Minnena syns i Vardagen och i relationskortet.
 - **2026-12-11** – NPC-liv steg 1–2: grannarna har personlighet (fem drag), behov och en egen vardag som väljs varje timme. Alla har relationer med alla (gillar/känner), där lika personligheter dras till varandra och olika skaver. Trösklar ger vänner, bästa vänner, ovänner, fiender och förälskelser, och relationer glider mot noll utan möten. Ny flik: 👀 Vardagen.
