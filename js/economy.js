@@ -332,9 +332,9 @@ const HOME_BUILD = {
   buyToolbar = function () {
     if (UI.buy.inv != null && (!UI.buy.item || !G.inv || !G.inv[UI.buy.inv] || G.inv[UI.buy.inv].t !== UI.buy.item)) UI.buy.inv = null;
     _tb();
-    if (UI.buy.inv != null && !UI.buy.move) { const tp = $('#t-place'); if (tp) tp.textContent = '✔ Ställ ut'; const pr = $('#tbar .trow .sub'); if (pr) pr.textContent = 'Från förrådet'; }
+    if (UI.buy.inv != null && !UI.buy.move) { const tp = $('#t-place span'); if (tp) tp.textContent = 'Ställ ut'; const pr = $('#tbar .trow .sub'); if (pr) pr.textContent = 'Från förrådet'; }
     if (UI.buy.move && !OBJ[UI.buy.move.t].fixed) {
-      const x = $('#t-x'); if (x && !$('#t-store')) { x.insertAdjacentHTML('beforebegin', '<button id="t-store">📦 Förråd</button>'); $('#t-store').onclick = () => { const o = UI.buy.move; if (!o) return; if (o.baby) { toast('Inte medan bebisen ligger där.', '👶'); return; } const { id, x: ox, y, r, t, c, baby, on, hidden, ...extra } = o; (G.inv = G.inv || []).push({ t, c: c || 0, extra }); removeObj(o); UI.buy.move = null; UI.buy.at = null; R.ghost = null; R.ghostId = null; sfx('pop'); toast(`${OBJ[t].n} ligger nu i förrådet (📦 i katalogen).`, '📦'); buildCatalog(); }; }
+      const x = $('#t-x'); if (x && !$('#t-store')) { x.insertAdjacentHTML('beforebegin', rb('t-store', '📦', 'Förråd')); $('#t-store').onclick = () => { const o = UI.buy.move; if (!o) return; if (o.baby) { toast('Inte medan bebisen ligger där.', '👶'); return; } const { id, x: ox, y, r, t, c, baby, on, hidden, ...extra } = o; (G.inv = G.inv || []).push({ t, c: c || 0, extra }); removeObj(o); UI.buy.move = null; UI.buy.at = null; R.ghost = null; R.ghostId = null; sfx('pop'); toast(`${OBJ[t].n} ligger nu i förrådet (📦 i katalogen).`, '📦'); buildCatalog(); }; }
     }
   };
   const _place = placeBuy;

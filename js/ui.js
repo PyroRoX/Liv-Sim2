@@ -511,15 +511,17 @@ function lvBonus(t) {
   return p.join(' · ');
 }
 function subMenu() {
-  return `<div class="subm"><div class="seg"><button data-s="buy" class="${UI.mode === 'buy' ? 'on' : ''}">🛋️ Köpa</button><button data-s="build" class="${UI.mode === 'build' ? 'on' : ''}">🔨 Bygga</button></div><button class="submore" title="Fler val" aria-label="Fler val" aria-haspopup="menu">⋯</button><button class="submin" title="${UI.catMin ? 'Visa katalogen' : 'Fäll ihop'}" aria-label="${UI.catMin ? 'Visa katalogen' : 'Fäll ihop'}">${UI.catMin ? '▴' : '—'}</button><button class="subx" title="Tillbaka till Leva" aria-label="Tillbaka till Leva">✕</button></div>`;
+  const mn = catShown() === 'min';
+  return `<div class="chandle" role="button" tabindex="0" title="Dra eller tryck för att ändra storlek" aria-label="Ändra storlek på katalogen"><i></i></div><div class="subm"><div class="seg"><button data-s="buy" class="${UI.mode === 'buy' ? 'on' : ''}">🛋️ Köpa</button><button data-s="build" class="${UI.mode === 'build' ? 'on' : ''}">🔨 Bygga</button></div><button class="submore" title="Fler val" aria-label="Fler val" aria-haspopup="menu">⋯</button><button class="submin" title="${mn ? 'Visa katalogen' : 'Fäll ihop'}" aria-label="${mn ? 'Visa katalogen' : 'Fäll ihop'}">${mn ? '▴' : '—'}</button><button class="subx" title="Tillbaka till Leva" aria-label="Tillbaka till Leva">✕</button></div>`;
 }
 function wireSubMenu() {
   $$('.subm [data-s]').forEach(b => b.onclick = () => { if (UI.mode !== b.dataset.s) setMode(b.dataset.s); });
   $('.subm .subx').onclick = () => setMode('live');
   $('.subm .submore').onclick = e => { e.stopPropagation(); subMoreToggle(e.currentTarget); };
-  $('.subm .submin').onclick = () => catMin(!UI.catMin);
-  const c = $('#catalog'); c.classList.toggle('mini', !!UI.catMin);
-  if (!c._lp) { c._lp = 1; catLongPress(c); }
+  $('.subm .submin').onclick = () => catShown() === 'min' ? catStep(1) : catSet('min');
+  $('.chandle').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); catTap(); } };
+  const c = $('#catalog'); catApply(true);
+  if (!c._lp) { c._lp = 1; catLongPress(c); catDrag(c); }
 }
 // håll inne på ett kort för att se hela namnet (namnet kortas med … på kortet)
 function catLongPress(c) {
@@ -544,11 +546,57 @@ function catTip(b) {
   const bye = () => { t.remove(); document.removeEventListener('pointerdown', bye, true); };
   setTimeout(bye, 2500); setTimeout(() => document.addEventListener('pointerdown', bye, true), 50);
 }
-// fäll ihop katalogen till bara raden med Köpa/Bygga
-function catMin(on) {
-  UI.catMin = !!on; const c = $('#catalog'); c.classList.toggle('mini', UI.catMin);
-  const b = $('.subm .submin'); if (b) { b.textContent = UI.catMin ? '▴' : '—'; b.title = b.ariaLabel = UI.catMin ? 'Visa katalogen' : 'Fäll ihop'; }
-  placeTbar(); sfx('click');
+// katalogens tre lägen: min (bara Köpa/Bygga), norm (en rad kort) och max (rutnät, högst 60 % av skärmen)
+const CAT_ST = ['min', 'norm', 'max'];
+function catState() {
+  if (!UI.catState) { let v = null; try { v = localStorage.getItem('livsim2-katalog'); } catch (e) { } UI.catState = CAT_ST.includes(v) ? v : 'norm'; }
+  return UI.catState;
+}
+// när man ställer ut eller flyttar en möbel fälls katalogen ihop, och kommer tillbaka efteråt
+function catShown() { return UI.catAuto && !UI.catOver ? 'min' : catState(); }
+function catSet(st) {
+  if (UI.catAuto) UI.catOver = st !== 'min';
+  if (!(UI.catAuto && st === 'min')) { UI.catState = st; try { localStorage.setItem('livsim2-katalog', st); } catch (e) { } }
+  catApply(); sfx('click');
+}
+function catStep(d) { const i = CAT_ST.indexOf(catShown()); catSet(CAT_ST[Math.max(0, Math.min(2, i + d))]); }
+function catTap() { const st = catShown(); catSet(st === 'min' ? 'norm' : st === 'norm' ? 'max' : 'norm'); }
+function catApply(quiet) {
+  const c = $('#catalog'); if (!c) return; const st = catShown(), was = c.dataset.st;
+  c.dataset.st = st; c.classList.toggle('mini', st === 'min');
+  if (!quiet && was && was !== st) { c.classList.remove('cgrow'); void c.offsetWidth; c.classList.add('cgrow'); }
+  const b = $('.subm .submin'); if (b) { const mn = st === 'min'; b.textContent = mn ? '▴' : '—'; b.title = mn ? 'Visa katalogen' : 'Fäll ihop'; b.setAttribute('aria-label', b.title); }
+  placeTbar();
+}
+function catAuto() {
+  const placing = UI.mode === 'buy' && !!(UI.buy.item || UI.buy.move || UI.tpl);
+  if (!placing) UI.catOver = false;
+  if (placing !== !!UI.catAuto) { UI.catAuto = placing; catApply(); }
+}
+// dra i handtaget (eller svep uppåt/nedåt på katalogen) för att byta läge
+function catDrag(c) {
+  let y0 = null, x0 = 0, fromH = false, moved = false, swiped = false;
+  c.addEventListener('pointerdown', e => {
+    fromH = !!e.target.closest('.chandle');
+    if (!fromH && (catShown() === 'max' || e.pointerType === 'mouse' || !e.target.closest('.citems,.ctabs,.subm'))) { y0 = null; return; }
+    y0 = e.clientY; x0 = e.clientX; moved = false;
+    if (fromH) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { } }
+  });
+  c.addEventListener('pointermove', e => {
+    if (y0 == null) return; const dy = e.clientY - y0, dx = e.clientX - x0;
+    if (!fromH && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) { y0 = null; c.style.transform = ''; return; }
+    if (Math.abs(dy) > 6) moved = true;
+    if (fromH || Math.abs(dy) > 10) c.style.transform = `translateY(${Math.max(-40, Math.min(40, dy * .35))}px)`;
+  });
+  c.addEventListener('pointerup', e => {
+    if (y0 == null) return; const dy = e.clientY - y0; y0 = null; c.style.transform = '';
+    const eat = () => { swiped = true; setTimeout(() => { swiped = false; }, 400); }; // klicket efteråt ska inte träffa ett kort som hamnat under fingret
+    if (fromH && !moved) { eat(); catTap(); return; }
+    if (Math.abs(dy) < 30) return;
+    eat(); catStep(dy < 0 ? (dy < -180 ? 2 : 1) : (dy > 180 ? -2 : -1));
+  });
+  c.addEventListener('pointercancel', () => { y0 = null; c.style.transform = ''; });
+  c.addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.preventDefault(); } swiped = false; }, true);
 }
 // ⋯-menyn bredvid Köpa/Bygga: mallar, spara huset och hjälp
 function subMoreClose() { const m = $('#submore'); if (m) m.remove(); document.removeEventListener('pointerdown', subMoreOut, true); }
@@ -604,11 +652,12 @@ function buyToolbar() {
   if (!it) { toolbar(''); return; }
   const D = OBJ[it];
   const touch = !matchMedia('(hover:hover)').matches;
-  toolbar(`<div class="trow">${lvBadge(it)}<b>${esc(D.n)}</b> ${UI.buy.move ? '' : '<span class="sub">' + kr(D.pr) + '</span>'}${lvBonus(it) ? `<span class="sub lvtxt">${lvBonus(it)}</span>` : ''}</div>
-    <div class="trow"><span id="t-stat" class="tstat"></span></div>
-    <div class="trow"><span class="sw small">${D.cols.map((c, i) => `<button style="--c:${c}" data-col="${i}" class="${i === (UI.buy.move ? UI.buy.move.c : UI.buy.col) ? 'on' : ''}"></button>`).join('')}</span>
-    <button id="t-rot">⟳ Vrid</button>${UI.buy.at ? `<button id="t-place" class="primary">✔ ${UI.buy.move ? 'Ställ här' : 'Köp ' + kr(D.pr)}</button>` : ''}${UI.buy.move ? `<button id="t-sell">🗑️ Sälj (${kr(Math.round(D.pr * .7))})</button>` : ''}<button id="t-x">✖</button></div>
-    <div class="trow sub thint">${touch ? 'Tryck där möbeln ska stå, eller dra den. Tryck sedan på ✔.' : 'Klicka för att ställa ut. R vrider, Esc avbryter.'}</div>`);
+  const cols = D.cols.length > 1 ? `<span class="sw small">${D.cols.map((c, i) => `<button style="--c:${c}" data-col="${i}" aria-label="Färg ${i + 1}" class="${i === (UI.buy.move ? UI.buy.move.c : UI.buy.col) ? 'on' : ''}"></button>`).join('')}</span>` : '';
+  toolbar(`<div class="trow thead"><b>${esc(D.n)}</b>${UI.buy.move ? '' : '<span class="sub tpr">' + kr(D.pr) + '</span>'}${lvBonus(it) ? `<span class="sub lvtxt">${lvBonus(it)}</span>` : ''}<span id="t-stat" class="tstat"></span></div>
+    ${cols ? `<div class="trow">${cols}</div>` : ''}
+    <div class="trow tbtns">${rb('t-rot', '⟳', 'Rotera')}${UI.buy.move ? rb('t-sell', '🗑️', 'Sälj ' + kr(Math.round(D.pr * .7))) : ''}${rb('t-x', '✕', 'Avbryt')}${rb('t-place', '✔', UI.buy.move ? 'Klar' : 'Köp', 'primary', !UI.buy.at)}</div>
+    <div class="trow sub thint">${touch ? 'Tryck där möbeln ska stå, eller dra den.' : 'Klicka för att ställa ut. R vrider, Esc avbryter.'}</div>`);
+  $('#tbar').classList.add('flt');
   ghostStatus();
   $$('#tbar [data-col]').forEach(b => b.onclick = () => { if (UI.buy.move) UI.buy.move.c = +b.dataset.col; else UI.buy.col = +b.dataset.col; buyToolbar(); if (!UI.buy.move) buildCatalog(); updateGhost(); });
   $('#t-rot').onclick = rotateBuy;
@@ -616,7 +665,9 @@ function buyToolbar() {
   const ts = $('#t-sell'); if (ts) ts.onclick = sellMoving;
   $('#t-x').onclick = cancelBuy;
 }
-function toolbar(html) { const t = $('#tbar'); t.innerHTML = html; t.hidden = !html; placeTbar(); }
+function toolbar(html) { const t = $('#tbar'); t.classList.remove('flt'); t.innerHTML = html; t.hidden = !html; catAuto(); placeTbar(); }
+// rund glasknapp med liten text under (verktygsraden när man ställer ut en möbel)
+function rb(id, ic, lab, cls = '', dis = false) { return `<button id="${id}" class="rb ${cls}" title="${lab}" aria-label="${lab}"${dis ? ' disabled' : ''}><i>${ic}</i><span>${lab}</span></button>`; }
 function placeTbar() { // verktygsraden ligger alltid precis ovanför katalogen
   const t = $('#tbar'), c = $('#catalog'); if (!t || t.hidden) return;
   t.style.top = ''; t.style.left = ''; t.style.transform = ''; t.style.maxWidth = ''; t.style.bottom = c && !c.hidden ? (innerHeight - c.getBoundingClientRect().top + 8) + 'px' : '';
@@ -638,7 +689,7 @@ function cancelBuy() {
 }
 function sellMoving() {
   const o = UI.buy.move; if (!o) return; const D = OBJ[o.t];
-  const b = $('#t-sell'); if (b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Sälja? Tryck igen`; b.classList.add('warnb'); return; }
+  const b = $('#t-sell'); if (b && !b.dataset.sure) { b.dataset.sure = 1; const sp = b.querySelector('span'); (sp || b).textContent = `Sälja? Tryck igen`; b.classList.add('warnb'); return; }
   for (const s of G.sims) if (s.cur && s.cur.obj === o.id) cancelCur(s);
   if (o.baby) { toast('Du kan inte sälja spjälsängen medan bebisen ligger i den.', '👶'); return; }
   removeObj(o); earn(Math.round(D.pr * .7)); sfx('sell'); toast(`${D.n} såldes för ${kr(Math.round(D.pr * .7))}.`, '💰'); UI.buy.move = null; UI.buy.at = null; R.ghost = null; R.ghostId = null; buildCatalog();

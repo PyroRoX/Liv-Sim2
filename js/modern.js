@@ -351,8 +351,8 @@ const MULTI = { on: false };
 { const _bt = buyToolbar; buyToolbar = function () {
   _bt.apply(this, arguments);
   const tb = $('#tbar'); if (!tb || UI.mode !== 'buy' || !UI.buy.item || UI.buy.move || $('#t-multi')) return;
-  const row = tb.querySelector('.trow') || tb;
-  row.insertAdjacentHTML('beforeend', `<button id="t-multi" class="${MULTI.on ? 'on' : ''}" title="Möbeln är kvar vald så att du kan ställa ut flera. På dator: håll Shift och dra.">📌 Flera</button>`);
+  const x = $('#t-x'); if (!x) return;
+  x.insertAdjacentHTML('beforebegin', rb('t-multi', '📌', 'Flera', MULTI.on ? 'on' : '')); $('#t-multi').title = 'Möbeln är kvar vald så att du kan ställa ut flera. På dator: håll Shift och dra.';
   $('#t-multi').onclick = () => { MULTI.on = !MULTI.on; $('#t-multi').classList.toggle('on', MULTI.on); sfx('click'); };
 }; }
 
