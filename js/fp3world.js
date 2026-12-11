@@ -290,7 +290,7 @@ function f3WBuilding(B) {
           continue;
         }
         if (kind === 'door') {
-          const lc = S ? ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][S.seed % 5] : '#c98d5a';
+          const lc = S ? ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][S.seed % 5] : B.dcol || '#c98d5a';
           Bx(a0, a1, c - .02, c + .02, z0, z1 - 1, a1 - a0 > 2 ? '#c9ced6' : lc);
           if (a1 - a0 < 2) Bx(a1 - .2, a1 - .14, c + out * .02, c + out * .06, 30, 32, '#e8b931');
           continue;

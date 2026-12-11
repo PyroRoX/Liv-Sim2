@@ -124,7 +124,7 @@ Senast uppdaterad: 2026-12-11
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (222 totalt)
+## 5. Möbler (230 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
@@ -136,9 +136,9 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 | 🎨 Hobby | 24 | träningsredskap, trumset, karaoke, drejskiva, arkad, biljard, teleskop, odlingslåda m.m. (`hobbygear.js`) |
 | 🧸 Barn | 10 | |
 | 🪴 Dekor | 22 | |
-| 🌳 Utomhus | 24 | bland annat gatlykta, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`) |
+| 🌳 Utomhus | 31 | bland annat gatlykta, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`), miljöhus och cykelställ. Balkong, entrétak med lampa, vägglampa, klotter och fläckar på fasaden används bara på husen i stan och går inte att köpa (`byggnader.js`) |
 | 🌲 Natur | 13 | lövträd, gran, björk, stor ek, buske, blomrabatt, häck, sten, stenblock, stubbe, damm, ormbunke och vass (`utomhus.js`) |
-| 🪧 Skyltar | 3 | skylt på stolpe, väggskylt och gatupratare. Tryck på skylten och välj "Skriv på skylten" för att ändra text och textfärg (`utomhus.js`) |
+| 🪧 Skyltar | 4 | skylt på stolpe, väggskylt, gatupratare och husnummer (bara på husen i stan). Tryck på skylten och välj "Skriv på skylten" för att ändra text och textfärg (`utomhus.js`) |
 | 🐾 Husdjur | 9 | (`pets.js`) |
 | 🏢 Företag | 41 | bensinpump, macktak, bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
 | 🛗 Våningar | 5 | hiss, glashiss, två raka trappor och en spiraltrappa (`vaningar.js`) |
@@ -147,7 +147,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## 6. Staden
 - **Kvarter** med breda gator i två körfält, trottoarer, övergångsställen och gatlyktor (`city.js`)
 - **Grannhus** i full storlek, byggda efter grannarnas personligheter
-- **Platser (12):** Klubben Nova, Kafé Kanel, Gymmet Puls, Biblioteket, Torget, Stadsparken, skolan, polisstationen, sjukhuset, taxistationen och två butikslokaler (`city.js`, `lokaler.js`, `services.js`)
+- **Platser (13):** Klubben Nova, Kafé Kanel, Gymmet Puls, Biblioteket, Torget, Stadsparken, skolan, polisstationen, sjukhuset, taxistationen, två butikslokaler och budgethuset Granvägen 4 (`city.js`, `lokaler.js`, `services.js`, `granvagen.js`)
 - **Butiksgatan:** butiker öppnar och stänger. Det finns 9 sorter: glassbar, blomsterhandel, bokhandel, pizzeria, second hand, leksaksaffär, spelbutik, bageri och frisör (`stad.js`).
 - Staden förändras med byggen, renoveringar, flyttbilar och nyhetstidningen **Lokalbladet**
 - Pilar över byggnaderna, och dubbeltryck på en plats för att gå dit
@@ -164,6 +164,13 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Salong Saxen** (öppen 9–18): klippning, hårfärg (byter hårfärg), naglar och läsa tidningar
   - **Macken** (öppen dygnet runt): tanka, korv, kaffe, godis och varuautomat. Bensinpumparna och taket står ute på gården.
   - Alla tre lyser på natten och syns inne i 2D och 3D
+- **Budgethuset Granvägen 4 (`granvagen.js`):** ett grått trevåningshus från 60-talet öster om Macken, med 12 små billiga lägenheter. Det byggs i omgångar; steg 1 är huset utifrån.
+  - Platt tak, grå puts, små fönster och mellanbjälklag mellan våningarna. Två portar, **4A** och **4B**, med husnummer, betongtak och en lampa ovanför varje port
+  - Slitet: regnränder under fönstren, klotter på fasaden, en sliten brun port, trasig lampa över 4B och en trasig vägglampa på gaveln
+  - Fem små balkonger med plåträcke på våning 2 och 3, med en plaststol eller ett torkställ med tvätt
+  - Gården: gräsmatta, bänk, gångar av plattor till portarna, cykelställ med tre gamla cyklar, miljöhus med soptunnor och kartonger, buskar, träd, två gatlyktor och skylten "Granvägen 4"
+  - På kvällen lyser fönstren i de lägenheter där någon är hemma (12 lägenheter med id som A2v = 4A, våning 2, vänster), och trapphusen lyser alltid
+  - Syns likadant i 3D. När familjen är där öppnas bottenvåningen med två trapphus och fyra lägenheter
 - **Bygga i stan (`stadsbygge.js`):** på en tomt ni äger väljer ni "Bygg ett hus här…": ett färdigt hus, ett sparat hus eller en sparad mall. Ett uthus kan stå bredvid huset.
   - Huset vänds automatiskt mot gatan
   - Det egna bygget blir en plats i stan med TV, laga mat, toa, vila, bjuda hem vänner och strosa runt. Det är privat: inga främlingar går in.
@@ -183,7 +190,9 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Gatuträd, gatlyktor och skogen runt stan är området `natur`, med samma träd och lyktor som i Natur-menyn
   - Träd och lyktor ritas snabbt som en enda bild ute i stan och blir riktiga 3D-träd och 3D-lyktor
 - **Familjens hus i samma system (`hemhus.js`):** familjens hus kan göras om till en layout (`bldFromLot`) och en layout kan byggas som familjens hus (`lotFromBld`). Väggar, dörrar, fönster, golv, väggfärger och möbler följer med, och huset blir exakt likadant tillbaka.
-  - Explicita fönster i en layout: `wins: [{ side, at }]`
+  - Explicita fönster i en layout: `wins: [{ side, at, hw, fl }]`, där `fl` väljer vilka våningar fönstret finns på
+  - Fler fält i en layout: `dcol` (dörrfärg) och `winAt(side, u, fl)` (färg på varje fönster, till exempel tänt där någon är hemma). Föremål i `yard` med `fac: 1` sitter på fasaden (balkonger, lampor, klotter) och döljs när byggnaden är öppen
+  - **Mall för budgethus:** `bldBudget(plats, { nr, street, ents, apts, ... })` bygger ett trevåningshus med två trapphus och fyra lägenheter per våning. Granvägen 4 använder mallen
   - **Radhuset** är det första huset att flytta till som är skrivet som en layout (med möbler)
   - **Villa Solgläntan:** stor villa på 16×9 med tre sovrum, ett plan (familjens tomt har inget övre plan ännu)
   - **Vinkelhuset:** L-format hus med bakdörr i vinkeln
@@ -430,6 +439,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Budgethuset Granvägen 4, steg 1: ett grått trevåningshus med två portar (4A och 4B), balkonger, klotter, regnränder, trasiga lampor, miljöhus, cykelställ, gräsmatta med bänk och fönster som lyser på kvällen där någon är hemma. Ny återanvändbar mall för budgethus i byggsystemet.
 - **2026-12-11** – Räkningar steg 7: tidslinje för varje skuld, varningsikon i toppraden, svårighetsgraderna Lätt, Normal och Realistisk (i menyn och i Räkningar), förklaringar och tips i spelet, och knappar på minst 44 px.
 - **2026-12-11** – Räkningar steg 6: vägar ut. Fliken Vägar ut i Banken med delbetalning till Kronofogden, kommunens budget- och skuldrådgivning, skuldsanering, fyra extrajobb, att sälja saker, att dra ner på kostnader och belöningen Skuldfri!
 - **2026-12-11** – Räkningar steg 5: lån och fällor. Snabblån visar totalkostnaden och lockar med förlängning, sms-reklam för lån när pengarna tar slut, faktura och delbetalning i Nätbutiken och den nya fliken Vänner & familj i Banken för att låna utan ränta.

@@ -293,12 +293,84 @@ Object.assign(IT, {
   kasta_basket: { n: 'Kasta basket', e: '🏀', eff: { noje: .9, energi: -.1, hygien: -.06 }, skill: 'fitness', sk: .6, dur: 30, auto: 1, anim: 'jump', minStage: 'barn', traits: [['aktiv', 2], ['lat', .5]] }
 });
 
+// ---- budgethusets saker (Granvägen 4): fasaden, gården och miljöhuset ---------------------------------
+// fasadföremål sitter på väggen: o.zb = höjd över marken, o.bg = fasadens färg, o.off = trasig lampa
+Object.assign(OBJ, {
+  balkong: { n: 'Balkong', cat: 'ute', pr: 0, w: 2, d: 1, b: 1, draw: 'balcony', nobuy: 1, cols: ['#7f97a8', '#a8826a', '#8f9f7a', '#b9b5ad'], d2: 'Liten balkong med plåträcke.' },
+  entretak: { n: 'Entrétak med lampa', cat: 'ute', pr: 0, w: 2, d: 1, b: 1, draw: 'porch', nobuy: 1, cols: ['#a9a59d'], d2: 'Betongtak över porten och en lampa.' },
+  husnummer: { n: 'Husnummer', cat: 'skylt', pr: 0, w: 1, d: 1, b: 1, draw: 'housenr', nobuy: 1, sign: 1, txt: '4A', cols: ['#2f5a8a'], d2: 'Blå skylt med husnumret.' },
+  klotter: { n: 'Klotter', cat: 'ute', pr: 0, w: 2, d: 1, b: 1, draw: 'graffiti', nobuy: 1, cols: ['#ff5fa2', '#3fd6c8', '#f6d02a', '#8f6bff'], d2: 'Sprayat på väggen en natt.' },
+  fasadflack: { n: 'Fläckar på fasaden', cat: 'ute', pr: 0, w: 1, d: 1, b: 1, draw: 'stain', nobuy: 1, cols: ['#3b3b48'], d2: 'Regnränder under fönstret.' },
+  vagglampa: { n: 'Vägglampa', cat: 'ute', pr: 0, w: 1, d: 1, b: 1, draw: 'walllamp', nobuy: 1, cols: ['#3b3b48'], d2: 'Lampa på väggen.' },
+  miljohus: { n: 'Miljöhus', cat: 'ute', pr: 2400, w: 3, d: 2, b: 3, draw: 'binshed', cols: ['#8a6a4a', '#6b7a6a', '#9a8a78'], d2: 'Soptunnor och återvinning under tak.' },
+  cykelstall: { n: 'Cykelställ', cat: 'ute', pr: 450, w: 3, d: 1, b: 1, draw: 'bikerack', cols: ['#9aa3b0', '#3b3b48'], d2: 'Ställ för fem cyklar.' }
+});
+OBJ.entretak.glow = [70, 80, '255,225,150', 'lamp'];
+OBJ.vagglampa.glow = [60, 60, '255,225,150', 'lamp'];
+Object.assign(DRAW, {
+  balcony(B, o, D, col) {
+    const z = o.zb || 0, rail = '#8a8f96';
+    B.box(0, 0, z - 4, 2, .9, 4, '#b9b5ad', [], { top: '#c9c5bd' });
+    B.box(0, 0, z, .05, .86, 20, col); B.box(1.95, 0, z, .05, .86, 20, col);
+    B.box(.05, .84, z, 1.9, .05, 20, col, [0, 1, 2, 3, 4, 5, 6, 7].map(i => B.rect('front', .2 + i * .22, .89, .2 + i * .22, .89, z + 2, z + 18, shade(col, -.18), { lw: 1 })));
+    B.box(-.02, .82, z + 20, 2.04, .1, 2, rail);
+    // lite bråte: en plaststol eller ett torkställ
+    if (o.c % 2) { B.box(1.35, .3, z, .32, .3, 8, '#f4f1ea'); B.box(1.35, .3, z + 8, .32, .06, 10, '#f4f1ea'); }
+    else { B.box(.3, .35, z, .04, .04, 16, rail); B.box(1, .35, z, .04, .04, 16, rail); B.box(.3, .35, z + 16, .74, .04, 1, rail); B.box(.4, .36, z + 9, .2, .02, 7, '#ff7eb6', [], { noStroke: 1 }); B.box(.68, .36, z + 10, .22, .02, 6, '#3fa7d6', [], { noStroke: 1 }); }
+  },
+  porch(B, o, D, col) {
+    const on = glow() && !o.off;
+    B.box(0, 0, 66, 2, .8, 4, col, [], { top: shade(col, .08) });
+    B.box(.9, .02, 72, .2, .08, 9, '#3b3b48');
+    B.ball(1, .14, 73, .07, on ? '#ffe9a8' : o.off ? '#5b5b66' : '#f4f1ea');
+  },
+  housenr(B, o, D, col) {
+    const z = o.zb || 72, bg = o.bg2 || col;
+    B.box(.15, 0, z, .7, .05, 12, bg, [signFace(B, o, D, .17, .83, .05, z, z + 12, bg, '#fff')]);
+  },
+  graffiti(B, o, D, col) {
+    const z = o.zb || 4, bg = o.bg || '#b8b4ac', tags = ['KAOS', 'BRRA', 'ZAP!', 'YO 4B', 'NOVA'], t = o.txt || tags[o.c % tags.length];
+    B.box(0, 0, z, 2, .02, 22, bg, [{ f: 'front', fn: (c, P) => {
+      const [x0, y0] = P(.1, .02, z + 3), [x1, y1] = P(1.9, .02, z + 3), [, yt] = P(.1, .02, z + 19), mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + (yt - y0) / 2;
+      const ang = Math.atan2(y1 - y0, x1 - x0), wpx = Math.hypot(x1 - x0, y1 - y0), fs = Math.min(Math.abs(yt - y0) * .9, wpx / t.length * 1.5);
+      c.save(); c.translate(mx, my); c.rotate(ang); c.transform(1, 0, -.25, 1, 0, 0);
+      c.font = `900 ${fs}px Nunito, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.lineWidth = fs * .28; c.strokeStyle = '#2a2a33'; c.strokeText(t, 0, 0); c.lineWidth = fs * .1; c.strokeStyle = '#fff'; c.strokeText(t, 0, 0);
+      c.fillStyle = col; c.fillText(t, 0, 0); c.restore();
+    } }], { noStroke: 1, left: shade(bg, -.06) });
+  },
+  stain(B, o, D, col) {
+    const z = o.zb || 0, bg = o.bg || '#b8b4ac';
+    B.box(0, 0, z, 1, .02, 26, bg, [{ f: 'front', fn: (c, P) => {
+      c.save(); c.globalAlpha = .16; c.fillStyle = col;
+      for (let i = 0; i < 4; i++) { const u = .15 + i * .2 + (o.c * .07 + i * .13) % .1, L = 12 + (i * 7 + o.c * 5) % 13; c.beginPath(); const a = P(u, .02, z + 26), b = P(u + .09, .02, z + 26), e = P(u + .06, .02, z + 26 - L), f = P(u + .02, .02, z + 26 - L * .8); c.moveTo(...a); c.lineTo(...b); c.lineTo(...e); c.lineTo(...f); c.closePath(); c.fill(); }
+      c.restore();
+    } }], { noStroke: 1, left: shade(bg, -.06) });
+  },
+  walllamp(B, o, D, col) {
+    const z = o.zb || 58, on = glow() && !o.off;
+    B.box(.42, 0, z, .16, .06, 8, col); B.box(.44, .06, z + 1, .12, .14, 3, col); B.ball(.5, .16, z - 3, .06, on ? '#ffe9a8' : o.off ? '#5b5b66' : '#f4f1ea');
+  },
+  binshed(B, o, D, col) {
+    B.box(0, 0, 0, 3, .1, 40, col); B.box(0, .1, 0, .1, 1.8, 40, col); B.box(2.9, .1, 0, .1, 1.8, 40, col);
+    B.box(-.05, -.05, 40, 3.1, 2, 3, '#5b5b66', [], { top: '#6b6b78' });
+    const bins = [['#3f7a4a', '#2f5a3a'], ['#3f7a4a', '#2f5a3a'], ['#6b6b78', '#4a4a56'], ['#3b6fa8', '#2a5080']];
+    bins.forEach(([a, t], i) => { B.box(.18 + i * .68, .3, 0, .58, .8, 24, a, [], { top: t }); B.box(.18 + i * .68, 1.05, 22, .58, .06, 4, t); });
+    B.box(.25, 1.35, 0, .45, .35, 9, '#3b3b48'); B.box(2.2, 1.3, 0, .5, .45, 7, '#c9a27a'); B.box(2.3, 1.4, 7, .35, .3, 5, '#b5865a');
+    B.box(0, 1.85, 0, .1, .1, 40, shade(col, -.15)); B.box(2.9, 1.85, 0, .1, .1, 40, shade(col, -.15));
+  },
+  bikerack(B, o, D, col) {
+    B.box(.1, .44, 0, 2.8, .12, 3, col);
+    for (let i = 0; i < 5; i++) { const u = .3 + i * .56; B.box(u, .46, 3, .04, .08, 13, col); B.box(u + .22, .46, 3, .04, .08, 13, col); B.box(u, .46, 16, .26, .08, 2, col); }
+  }
+});
+
 // ============================================================================================
 // 2. Byggnaderna som data
 // ============================================================================================
 // def = { id, ref, x, y, w, d, H, ext, rooms:[{u0,v0,u1,v1,floor,paint}], parts:[{ax,c,a0,a1,doors}],
 //         doors:[{side,at,hw,glass}], win:{w,step,z0,z1}, objs:[[t,u,v,r]], objs2, floors, sign, roof, lit, seed,
-//         yard:[[t,u,v,r,c,extra]], ground:[[u0,v0,u1,v1,kind]], walls, wins:[{side,at}] }
+//         yard:[[t,u,v,r,c,extra]], ground:[[u0,v0,u1,v1,kind]], walls, wins:[{side,at,hw,fl}], dcol, winAt(side,u,fl) }
 // yard = föremål utomhus (träd, bänkar, skyltar …) som alltid syns, även när huset är stängt.
 // ground = markytor (grus, sand, plattor, trall …). walls: false = ett område utan hus (park, torg, skog).
 // u/v är lokala rutor från byggnadens hörn (x, y). Framsidan (gatan) är +v (söder).
@@ -367,7 +439,7 @@ function bldWalls(B) {
     const holes = [], drs = B.doors.filter(q => onSeg(q, sg));
     const js = B.parts.filter(p => p.ax !== ax && p.c > sg.a0 + .01 && p.c < sg.a1 - .01 && (Math.abs(p.a0 - sg.c) < .01 || Math.abs(p.a1 - sg.c) < .01)).map(p => p.c - sg.a0);
     for (const q of drs) holes.push([base + q.at - q.hw, base + q.at + q.hw, 0, q.port ? (q.z1 || 46) : q.glass ? 66 : 62, q.port ? 'port' : q.glass ? 'glass' : 'door']);
-    if (B.wins) { for (const q of B.wins) if (onSeg(q, sg)) for (let fl = 0; fl < B.floors; fl++) holes.push([base + q.at - (q.hw || .45), base + q.at + (q.hw || .45), fl * B.H + win.z0, fl * B.H + win.z1, 'win']); }   // fönster utplacerade ett och ett
+    if (B.wins) { for (const q of B.wins) if (onSeg(q, sg)) for (let fl = 0; fl < B.floors; fl++) if (!q.fl || q.fl.includes(fl)) holes.push([base + q.at - (q.hw || .45), base + q.at + (q.hw || .45), fl * B.H + win.z0, fl * B.H + win.z1, 'win']); }   // fönster utplacerade ett och ett
     else if (!(B.noWin || []).includes(side)) for (let fl = 0; fl < B.floors; fl++) {
       const n = Math.max(1, Math.floor((L - .6) / win.step)), off = (L - (n - 1) * win.step - win.w) / 2;
       for (let i = 0; i < n; i++) {
@@ -410,7 +482,50 @@ const BLD_GROUND = {
 // ---- planlösningar ---------------------------------------------------------------------------------------
 const PS = (P, extra) => ({ x: P.x, y: P.y, w: P.w, d: P.d, ...extra });
 const placeLit = id => () => !PLACES[id] || isOpen(PLACES[id]);
+// ---- budgethus: en återanvändbar mall för ett trevåningshus med två trapphus och 12 små lägenheter ----------
+// P = platsen (x, y), o = { nr, street, ext, seed, apts }. Varje trapphus: vänster lägenhet, trappan, höger lägenhet.
+// Lägenheternas data (id, balkong, vem som bor där) kommer från o.apts (granvagen.js).
+const BUDGET_U = { aw: 5.4, sw: 2.4, d: 8 };
+function bldBudget(P, o) {
+  const { aw, sw, d } = BUDGET_U, unit = aw * 2 + sw, ents = o.ents || ['A', 'B'], w = unit * ents.length, H = WALL_H, ext = o.ext || '#b8b4ac';
+  const rooms = [], parts = [], doors = [], wins = [], yard = [], ground = [], aptAt = {};
+  const apts = o.apts || [];
+  ents.forEach((e, k) => {
+    const b = k * unit, sL = b + aw, sR = b + aw + sw;
+    rooms.push({ u0: b, v0: 0, u1: sL, v1: d, floor: '#c9a27a', paint: '#efe9d8' }, { u0: sL, v0: 0, u1: sR, v1: d, floor: '#b9b5ad', paint: '#d8d4c4' }, { u0: sR, v0: 0, u1: sR + aw, v1: d, floor: '#c9a27a', paint: '#efe9d8' });
+    parts.push({ ax: 'y', c: sL, a0: 0, a1: d, doors: [[4.6, 5.5]] }, { ax: 'y', c: sR, a0: 0, a1: d, doors: [[4.6, 5.5]] });
+    if (k) parts.push({ ax: 'y', c: b, a0: 0, a1: d });
+    // porten mitt på trapphuset, trapphusfönster på våning 2 och 3 ovanför porten och på baksidan
+    doors.push({ side: 's', at: sL + sw / 2, hw: .55 });
+    wins.push({ side: 's', at: sL + sw / 2, hw: .35, fl: [1, 2] }, { side: 'n', at: sL + sw / 2, hw: .35 });
+    // två små fönster per lägenhet fram och bak (speglat mellan vänster och höger)
+    for (const [u0, sd] of [[b, 'v'], [sR, 'h']]) for (const lu of [1.35, 4.05]) { wins.push({ side: 's', at: u0 + lu, hw: .4 }, { side: 'n', at: u0 + lu, hw: .4 }); }
+    // entrén: betongtak med lampa, husnummer och en gångväg av plattor
+    const nr = `${o.nr}${e}`;
+    yard.push(['entretak', sL + sw / 2 - 1, d, 0, 0, { fac: 1, off: (o.broken || []).includes(e) }], ['husnummer', sL - .9, d, 0, 0, { fac: 1, txt: nr, zb: 60 }]);
+    ground.push([sL + .5, d, sR - .5, d + 9, 'plattor']);
+    for (let fl = 0; fl < 3; fl++) for (const [sd, u0] of [['v', b], ['h', sR]]) aptAt[e + (fl + 1) + sd] = u0;
+  });
+  // gavelfönster
+  for (const sd of ['w', 'e']) for (const at of [2.2, 5.8]) wins.push({ side: sd, at, hw: .4 });
+  // balkonger på våning 2 och 3, över rummets fönster
+  for (const A of apts) if (A.bal && A.fl > 1) { const u0 = aptAt[A.id], lu = A.sd === 'v' ? 3.05 : .35; yard.push(['balkong', u0 + lu, d, 0, A.balC || 0, { fac: 1, zb: (A.fl - 1) * H + 2 }]); }
+  // slitage: regnränder under fönster, klotter och en trasig vägglampa
+  for (const [u, fl] of o.stains || []) yard.push(['fasadflack', u - .5, d, 0, 0, { fac: 1, zb: fl * H + 2, bg: ext }]);
+  for (const [u, txt, c] of o.tags || []) yard.push(['klotter', u, d, 0, c || 0, { fac: 1, zb: 3, bg: ext, txt }]);
+  yard.push(['vagglampa', w - .9, d, 0, 0, { fac: 1, zb: 56, off: 1 }]);
+  // gården: gräsmatta med bänk, cykelställ med gamla cyklar, miljöhus, träd och lyktor
+  ground.unshift([-1.5, d, w + 4.5, d + 9, 'gras'], [w + .4, 1, w + 4.2, 4.4, 'grus']);
+  yard.push(['miljohus', w + .7, 1.2, 0, 0], ['cykelstall', 8.6, d + 1.4, 0, 1], ['cykel', 8.75, d + 1.05, 1, 4], ['cykel', 9.85, d + 1.05, 1, 1], ['cykel', 10.95, d + 1.05, 1, 3],
+    ['bank_ute', 2.4, d + 4.6, 0, 0], ['buske', .6, d + .2], ['buske', 4.6, d + .2], ['buske', w - 2, d + .2], ['trad', -1.2, d + 6, 0, 0, { s: 1.1 }], ['trad', w + 1.6, d + 6.5, 0, 0, { s: 1 }],
+    ['gatlykta', 12.6, d + 7.4], ['gatlykta', w - 1.2, d + 7.4], ['skylt', 4.2, d + 8, 0, 1, { txt: `${o.street} ${o.nr}` }]);
+  return bldMake({ ...PS(P), ext, paint: '#efe9d8', floor: '#c9a27a', roof: ['flat', '#5f5f6a'], seed: o.seed || 51, floors: 3, dcol: '#7d6a55',
+    win: { w: .8, step: 1.6, z0: 30, z1: 58 }, rooms, parts, doors, wins, yard, ground, objs: [], objs2: [],
+    winAt: o.winAt || null, lit: () => true });
+}
 const BLD_LAYOUTS = {
+  // budgethuset Granvägen 4 (granvagen.js har lägenheterna och hyresgästerna)
+  granvagen: () => bldBudget(PLACES.granvagen, gvLayout()),
   klubb: () => bldMake({ ...PS(PLACES.klubb), ext: '#3a2a5e', paint: '#3a2a5e', floor: '#3a2f4a', sign: ['✦ KLUBBEN NOVA ✦', '#fff', '#1d1530'], roof: ['flat', '#2a1e44'], seed: 11,
     rooms: [{ u0: 0, v0: 0, u1: 10, v1: 8 }, { u0: 0, v0: 6.2, u1: 2.6, v1: 8, floor: '#e8e4dc', paint: '#bfe8f7' }],
     parts: [{ ax: 'x', c: 6.2, a0: 0, a1: 2.6 }, { ax: 'y', c: 2.6, a0: 6.2, a1: 8, doors: [[6.6, 7.5]] }], doors: [{ side: 's', at: 5, hw: .7 }],
@@ -554,10 +669,12 @@ function bldPrims(B, list0) {
   for (const o of B.oy || []) {
     const D = OBJ[o.t]; if (!D) continue;
     const [w, d] = objDims(o), cx = o.x + w / 2, cy = o.y + d / 2;
-    if (D.glow && typeof cityC !== 'undefined' && cityC.glow) cityC.glow.push([cx, cy, ...D.glow]);
+    if (D.glow && !o.off && typeof cityC !== 'undefined' && cityC.glow) cityC.glow.push([cx, cy, ...D.glow]);
+    // fasadföremål (balkonger, lampor och klotter på väggen) syns bara när huset är stängt
+    const fac = o.fac ? p => { if (p.y0 >= B.y + B.d - .05) { p.y0 = Math.max(p.y0, B.y + B.d + .11); p.y1 = Math.max(p.y1, p.y0 + .01); } p.bc = ref.id; list0.push(p); } : null;   // sorteras framför fasaden
     if (D.fast) { const r = Math.min(.3, w / 2, d / 2); list0.push({ x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r, z0: 0, z1: D.fz || 90, ref, bob: o, draw: c => D.fast(c, o) }); continue; }
     const Bd = Builder(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { continue; }
-    for (const p of Bd.prims) { p.ref = ref; p.bob = o; always.push(p); }
+    for (const p of Bd.prims) { p.ref = ref; p.bob = o; if (fac) fac(p); else always.push(p); }
   }
   for (const wl of bldWalls(B)) {
     if (wl.fl) continue;                                   // bara bottenvåningen syns uppskuren
@@ -591,7 +708,7 @@ function bldPrims(B, list0) {
       const box = wl.ax === 'x' ? { x0: g0, x1: g1, y0: wl.c - .03, y1: wl.c + .03 } : { x0: wl.c - .03, x1: wl.c + .03, y0: g0, y1: g1 };
       const zt = kind === 'port' ? z1 : Math.min(z1, 62);
       list.push({ ...box, z0: 0, z1: zt, ref, draw: c => {
-        drawBox(c, box.x0, box.y0, 0, box.x1, box.y1, zt, kind === 'glass' ? '#bfe0ff' : kind === 'port' ? '#e8e4dc' : '#c98d5a', { alpha: kind === 'glass' ? .6 : 1 });
+        drawBox(c, box.x0, box.y0, 0, box.x1, box.y1, zt, kind === 'glass' ? '#bfe0ff' : kind === 'port' ? '#e8e4dc' : B.dcol || '#c98d5a', { alpha: kind === 'glass' ? .6 : 1 });
         if (kind === 'port') { c.strokeStyle = '#b9b2a6'; c.lineWidth = 1; c.beginPath(); for (let z = 6; z < zt; z += 6) { const a = wl.ax === 'x' ? iso(g0, wl.c + .03, z) : iso(wl.c + .03, g0, z), b = wl.ax === 'x' ? iso(g1, wl.c + .03, z) : iso(wl.c + .03, g1, z); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } c.stroke(); }
       } });
       if (H > zt) list.push({ ...(wl.ax === 'x' ? { x0: g0, x1: g1, y0: wl.c - T, y1: wl.c + T } : { x0: wl.c - T, x1: wl.c + T, y0: g0, y1: g1 }), z0: zt, z1: H, ref, draw: c => { const b2 = wl.ax === 'x' ? [g0, wl.c - T, g1, wl.c + T] : [wl.c - T, g0, wl.c + T, g1]; drawBox(c, b2[0], b2[1], zt, b2[2], b2[3], H, colAt((g0 + g1) / 2), { top: '#f7f1e6' }); } });
@@ -640,12 +757,12 @@ function bldClosed(B, list0) {
           if (!one) { const m = (a0 + a1) / 2; if (wl.side === 's' ? m < X0 || m > X1 : m < Y0 || m > Y1) continue; }
             i++;
             const along = wl.side === 's';
-            if (kind === 'win') { if (along) windowY(c, a0, a1, wl.c, z0, z1, winCol(seed * 31 + i), { shut, box: fbox && z0 < H ? fbox : null }); else windowX(c, wl.c, a0, a1, z0, z1, winCol(seed * 17 + i)); continue; }
+            if (kind === 'win') { const wa = B.winAt ? B.winAt(wl.side, (a0 + a1) / 2 - (along ? x : y), Math.floor(z0 / H)) : null; if (along) windowY(c, a0, a1, wl.c, z0, z1, wa || winCol(seed * 31 + i), { shut, box: fbox && z0 < H ? fbox : null }); else windowX(c, wl.c, a0, a1, z0, z1, wa || winCol(seed * 17 + i)); continue; }
             const W2 = along ? winY : (c2, b0, b1, cc, zz0, zz1, col, st) => winX(c2, cc, b0, b1, zz0, zz1, col, st);
             if (kind === 'glass') { W2(c, a0 - .06, a1 + .06, wl.c, 0, z1 + 2, '#fff'); W2(c, a0, a1, wl.c, 0, z1, B.lit && glow() && B.lit() ? '#ffd98a' : '#bfe0ff'); const m = (a0 + a1) / 2, p0 = along ? iso(m, wl.c, 0) : iso(wl.c, m, 0), p1 = along ? iso(m, wl.c, z1) : iso(wl.c, m, z1); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke(); }
             else if (kind === 'port') { W2(c, a0 - .05, a1 + .05, wl.c, 0, z1 + 2, '#fff'); W2(c, a0, a1, wl.c, 0, z1, '#e8e4dc'); c.strokeStyle = '#b9b2a6'; c.lineWidth = 1; c.beginPath(); for (let z = 6; z < z1; z += 6) { const p0 = along ? iso(a0, wl.c, z) : iso(wl.c, a0, z), p1 = along ? iso(a1, wl.c, z) : iso(wl.c, a1, z); c.moveTo(...p0); c.lineTo(...p1); } c.stroke(); }
             else {
-              W2(c, a0 - .05, a1 + .05, wl.c, 0, Math.min(z1, 62) + 2, '#fff'); W2(c, a0, a1, wl.c, 0, Math.min(z1, 62), S ? ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][S.seed % 5] : '#c98d5a');
+              W2(c, a0 - .05, a1 + .05, wl.c, 0, Math.min(z1, 62) + 2, '#fff'); W2(c, a0, a1, wl.c, 0, Math.min(z1, 62), S ? ['#3fa7d6', '#e2553f', '#2f8f83', '#6b3f26', '#f2a541'][S.seed % 5] : B.dcol || '#c98d5a');
               const [kx, ky] = along ? iso(a1 - .15, wl.c, 30) : iso(wl.c, a1 - .15, 30); c.beginPath(); c.arc(kx, ky, 1.6, 0, 7); c.fillStyle = GOLD; c.fill();
             }
           }
