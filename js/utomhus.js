@@ -197,6 +197,7 @@ Object.assign(BLD_LAYOUTS, {
     for (let y = GY0 + 1; y < GY1 - 1; y += 2) for (let x = GX0 + 1; x < GX1 - 1; x += 2) {
       const inside = x >= CB.x0 - 1 && x <= CB.x1 + 1 && y >= CB.y0 - 1 && y <= CB.y1 + 1; if (inside || isRoadX(x) || isRoadY(y) || isRoadX(x + 1) || isRoadY(y + 1) || isRoadX(x - 1) || isRoadY(y - 1)) continue;
       if (typeof inServiceLot === 'function' && inServiceLot(x, y)) continue;
+      if (typeof inLake === 'function' && inLake(x, y, 2.5)) continue;
       if (hash(x * 5, y * 3) < .45) continue; const tx = x + hash(x, y), ty = y + hash(y, x);
       yard.push([hash(y, x * 2) > .45 ? 'gran' : 'trad', tx - .5, ty - .5, 0, 0, { s: 1 + hash(x, y * 2) * .4 }]);
     }

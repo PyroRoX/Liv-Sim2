@@ -22,24 +22,27 @@ function bldRot180(def) {
 }
 
 // ---- vad som går att bygga ---------------------------------------------------------------------------------
-function ownChoices() {
+function ownChoices(lotPr = OWN_LOT_PRICE) {
   const out = [];
   for (const [k, H] of Object.entries(HEM_LAYOUTS)) out.push({ k: 'lay:' + k, n: H.n, e: H.e, kind: 'hus', def: H.def, d: H.d });
   for (const h of husAll()) out.push({ k: 'hus:' + h.id, n: h.n, e: '💾', kind: 'hus', def: h.def, d: 'Ett hus du har sparat.' });
   for (const T of tplAll()) out.push({ k: 'mall:' + T.id, n: T.n, e: '📐', kind: 'mall', def: { w: T.w, d: T.d, walls: false, yard: T.items.map(it => [it.t, it.dx, it.dy, it.r, it.c, it.ex]) }, d: `En mall med ${T.items.length} saker, som en liten park eller gård.` });
-  for (const c of out) c.pr = OWN_LOT_PRICE + (c.kind === 'hus' ? husPrice(c.def) : c.def.yard.reduce((a, [t]) => a + (OBJ[t].pr || 0), 0));
+  for (const c of out) c.pr = lotPr + (c.kind === 'hus' ? husPrice(c.def) : c.def.yard.reduce((a, [t]) => a + (OBJ[t].pr || 0), 0));
   return out;
 }
 const lotSize = L => [L.x1 - L.x0, L.y1 - L.y0];
 const ownFits = (c, L) => { const [lw, ld] = lotSize(L); return c.def.w <= lw - 2 && c.def.d <= ld - 3; };
+const ownFitsSide = (c, L, sd) => !sd || c.def.w + sd.w + 3 <= lotSize(L)[0];
 
 // ---- byggnaden på tomten -------------------------------------------------------------------------------
-function ownBld(slot, E) {
+// side = uthuset (garage, förråd …) vid tomtens högra kant; då flyttas huvudbygget åt vänster
+function ownBld(slot, E, side) {
   const L = HOME_SLOTS[slot]; if (!L) return null;
-  const def = L.face < 0 ? bldRot180(E.def) : JSON.parse(JSON.stringify(E.def)), [lw, ld] = lotSize(L);
-  const x = L.x0 + Math.floor((lw - def.w) / 2), y = L.face > 0 ? L.y1 - 3 - def.d : L.y0 + 3;
+  const src = side ? E.side && E.side.def : (E.kind !== 'tomt' && E.def); if (!src) return null;
+  const def = L.face < 0 ? bldRot180(src) : JSON.parse(JSON.stringify(src)), [lw, ld] = lotSize(L), sw = E.side && E.side.def ? E.side.def.w : 0;
+  const x = side ? L.x1 - 1 - def.w : sw ? L.x0 + 1 : L.x0 + Math.floor((lw - def.w) / 2), y = L.face > 0 ? L.y1 - 3 - def.d : L.y0 + 3;
   delete def.lotX; delete def.lotY;
-  const B = bldMake({ ...def, id: ownId(slot), ref: { k: 'place', id: ownId(slot) }, x, y, seed: 60 + slot, roof: def.roof || ['gable', ['#8a4a3b', '#4a4f7a', '#2f8f83', '#b5734a'][slot % 4]], ext: def.ext || '#f4e1c1', lit: () => true });
+  const B = bldMake({ ...def, id: ownId(slot) + (side ? ':u' : ''), ref: { k: 'place', id: ownId(slot) }, x, y, seed: 60 + slot + (side ? 7 : 0), roof: def.roof || ['gable', ['#8a4a3b', '#4a4f7a', '#2f8f83', '#b5734a'][slot % 4]], ext: def.ext || '#f4e1c1', lit: () => true });
   return B;
 }
 // platserna i PLACES följer det som är byggt
@@ -47,37 +50,41 @@ function ownSync() {
   const own = ownAll();
   for (const k of Object.keys(PLACES)) if (k.startsWith('eget:') && !own[k.slice(5)]) delete PLACES[k];
   for (const [slot, E] of Object.entries(own)) {
-    const B = ownBld(+slot, E); if (!B) continue;
-    PLACES[ownId(slot)] = { n: E.n, e: E.e, open: [0, 24], x: B.x, y: B.y, w: B.w, d: B.d, own: +slot, desc: E.kind === 'mall' ? 'Byggt av familjen. Strosa runt och njut.' : 'Ett hus som familjen har byggt. Gå hit och koppla av.' };
+    const B = ownBld(+slot, E) || ownBld(+slot, E, true); if (!B) continue;
+    PLACES[ownId(slot)] = { n: E.side && E.kind === 'tomt' ? E.side.n : E.n, e: E.e, open: [0, 24], x: B.x, y: B.y, w: B.w, d: B.d, own: +slot, desc: E.kind === 'mall' ? 'Byggt av familjen. Strosa runt och njut.' : 'Ett hus som familjen har byggt. Gå hit och koppla av.' };
   }
 }
 { const _ba = bldAll; bldAll = function () {
   if (bldAll.g !== G.city) { bldAll.g = G.city; BLD.list = null; }        // nytt eller laddat spel
   const v0 = BLD.ver, L = _ba.apply(this, arguments); if (BLD.ver === v0) return L;
   ownSync();
-  for (const [slot, E] of Object.entries(ownAll())) { try { const B = ownBld(+slot, E); if (!B) continue; B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); B.oy = bldYard(B); L.push(B); } catch (e) { console.warn('ownBld', slot, e); } }
+  for (const [slot, E] of Object.entries(ownAll())) for (const side of [false, true]) { try { const B = ownBld(+slot, E, side); if (!B) continue; B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); B.oy = bldYard(B); L.push(B); } catch (e) { console.warn('ownBld', slot, e); } }
   return L;
 }; }
 const ownChanged = () => { stadDirty(); BLD.list = null; ownSync(); if (typeof cityFresh === 'function') cityFresh(); };
 
 // ---- köpa, bygga och riva --------------------------------------------------------------------------------
+const ownTomt = slot => { const E = ownAll()[slot]; return E && E.kind === 'tomt' ? E : null; };
 function ownBuild(slot, c) {
-  const C = city(); if (!HOME_SLOTS[slot] || slotLocked(slot) || households().some(h => h.slot === slot)) { toast('Tomten är inte ledig längre.', '🚫'); return; }
+  const C = city(), T = ownTomt(slot); if (!HOME_SLOTS[slot] || (!T && slotLocked(slot)) || households().some(h => h.slot === slot)) { toast('Tomten är inte ledig längre.', '🚫'); return; }
   if (!spend(c.pr)) return;
-  C.own = C.own || {}; C.own[slot] = { n: c.n, e: c.kind === 'mall' ? '🌳' : '🏡', kind: c.kind, def: JSON.parse(JSON.stringify(c.def)), pr: c.pr, day: dayOf() };
+  C.own = C.own || {}; C.own[slot] = { n: c.n, e: c.kind === 'mall' ? '🌳' : '🏡', kind: c.kind, def: JSON.parse(JSON.stringify(c.def)), pr: c.pr + (T ? T.pr : 0), lotPr: T ? T.lotPr || T.pr : OWN_LOT_PRICE, day: dayOf(), cond: 100, side: T ? T.side : undefined };
   ownChanged(); closeModal(); sfx('pop'); toast(`${c.n} är byggt! Du hittar det i stan.`, '🏗️'); logEv(`Familjen byggde ${c.n} i stan.`);
   const L = HOME_SLOTS[slot], [px, py] = iso((L.x0 + L.x1) / 2, (L.y0 + L.y1) / 2); R.camT = { x: px, y: py };
 }
 function ownDemolish(slot) {
   const C = city(), E = C.own && C.own[slot]; if (!E) return;
   if (hh().some(s => s.awayKind === 'stad' && s.trip && s.trip.p === ownId(slot))) { toast('Någon i familjen är där just nu.', '🚫'); return; }
-  delete C.own[slot]; earn(Math.round(E.pr * .4)); ownChanged(); hideMenu(); toast(`${E.n} är rivet. Du fick tillbaka ${Math.round(E.pr * .4)} kr.`, '🧱');
+  const lotPr = E.lotPr || OWN_LOT_PRICE, back = Math.max(0, Math.round((E.pr - lotPr) * .4));
+  if (E.kind === 'tomt') { if (!E.side) return; back && earn(back); E.side = null; ownChanged(); hideMenu(); toast('Uthuset är rivet.', '🧱'); return; }
+  C.own[slot] = { kind: 'tomt', n: 'Tomt', e: '🌱', pr: lotPr, lotPr, day: E.day, side: E.side }; if (back) earn(back);
+  ownChanged(); hideMenu(); toast(`${E.n} är rivet. Tomten är fortfarande er.${back ? ` Du fick tillbaka ${back} kr.` : ''}`, '🧱');
 }
 function ownModal(slot) {
-  const L = HOME_SLOTS[slot], [lw, ld] = lotSize(L), all = ownChoices();
+  const L = HOME_SLOTS[slot], [lw, ld] = lotSize(L), T = ownTomt(slot), all = ownChoices(T ? 0 : OWN_LOT_PRICE).filter(c => !T || !T.side || ownFitsSide(c, L, T.side.def));
   const row = c => { const fit = ownFits(c, L), why = !fit ? `För stort (${c.def.w}×${c.def.d}) för tomten` : G.money < c.pr ? 'Inte tillräckligt med pengar' : ''; return `<button class="cplace ${why ? 'dis' : ''}" data-k="${esc(c.k)}" ${why ? 'disabled' : ''}><span>${c.e}</span><b>${esc(c.n)}</b><small>${esc(why || c.d || '')}</small><small><b>${c.pr.toLocaleString('sv')} kr</b> · ${c.def.w}×${c.def.d}</small></button>`; };
   const hus = all.filter(c => c.kind === 'hus'), mall = all.filter(c => c.kind === 'mall');
-  modal(`<h2>🏗️ Bygg på tomten</h2><p class="sub">Tomten är ${lw}×${ld} rutor och kostar ${OWN_LOT_PRICE.toLocaleString('sv')} kr. Välj vad som ska byggas. Det blir en plats i stan som familjen kan gå till.</p>
+  modal(`<h2>🏗️ Bygg på tomten</h2><p class="sub">Tomten är ${lw}×${ld} rutor${T ? ' och är er' : ` och kostar ${OWN_LOT_PRICE.toLocaleString('sv')} kr`}. Välj vad som ska byggas. Det blir en plats i stan som familjen kan gå till.</p>
     <h4>Hus</h4><div class="cplaces">${hus.map(row).join('')}</div>
     <h4>Mallar</h4>${mall.length ? `<div class="cplaces">${mall.map(row).join('')}</div>` : '<p class="sub">Spara ett område som mall i Köpa-läget (📐) så kan du ställa ut det här.</p>'}
     <p class="sub">Egna hus sparar du med <b>🏠 Spara hela huset</b> i Köpa-läget.</p><div class="row end"><button id="ok">Avbryt</button></div>`);
@@ -95,7 +102,9 @@ function ownFreeAt(x, y) {
   if (G && UI.mode === 'live' && !(typeof FPV !== 'undefined' && FPV.on)) {
     const h = hitTest(sx, sy);
     if (!h || h.k === 'deco') {
-      const [wx, wy] = screenToWorld(sx, sy), slot = ownFreeAt(wx, wy);
+      const [wx, wy] = screenToWorld(sx, sy);
+      if (typeof lotMenu === 'function') { const i = HOME_SLOTS.findIndex(L => wx >= L.x0 && wx < L.x1 && wy >= L.y0 && wy < L.y1); if (i >= 0 && lotMenu(i, sx, sy)) return; }
+      const slot = ownFreeAt(wx, wy);
       if (slot >= 0) { showMenu(sx, sy, '🪧 Tomt till salu', [{ n: `${lotSize(HOME_SLOTS[slot]).join('×')} rutor · ${OWN_LOT_PRICE.toLocaleString('sv')} kr`, e: '📏', dis: true, fn: () => { } }, { n: 'Bygg här…', e: '🏗️', fn: () => ownModal(slot) }]); return; }
     }
   }

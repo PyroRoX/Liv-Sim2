@@ -16,13 +16,20 @@ const PLACES = {
 // ---- stadens karta -------------------------------------------------------------------------------
 // gator: lodräta på x = r, r+1 och vågräta på y = r, r+1 – trottoarer på båda sidor
 const RX = [-28, -5, 19, 42], RY = [-5, 13, 36];   // varje gata är 4 rutor bred: två körfält åt varje håll
-const CB = { x0: -48, x1: 64, y0: -24, y1: 57 };
+const CB = { x0: -97, x1: 89, y0: -24, y1: 57 };
 const COLS = [[-48, -30], [-23, -7], [0, 17], [24, 40], [47, 64]], ROWS = [[-24, -7], [0, 11], [18, 34], [41, 57]];
 const isRoadX = x => RX.some(r => x >= r && x <= r + 3), isRoadY = y => RY.some(r => y >= r && y <= r + 3);
 const isWalkX = x => RX.some(r => x === r - 1 || x === r + 4), isWalkY = y => RY.some(r => y === r - 1 || y === r + 4);
 // en tomt: [x0, x1) × [y0, y1), face 1 = framsidan mot +y (syns), -1 = framsidan mot -y (vi ser baksidan och trädgården)
 const lotOf = (c, r, face) => ({ x0: COLS[c][0], x1: COLS[c][1] + 1, y0: ROWS[r][0], y1: ROWS[r][1] + 1, face });
-const HOME_SLOTS = [lotOf(1, 1, 1), lotOf(3, 1, 1), lotOf(2, 0, 1), lotOf(1, 0, 1), lotOf(3, 0, 1), lotOf(0, 1, 1), lotOf(4, 1, 1), lotOf(0, 0, 1), lotOf(4, 0, 1), lotOf(1, 3, -1), lotOf(3, 3, -1), lotOf(0, 3, -1), lotOf(4, 3, -1)];
+const HOME_SLOTS = [lotOf(1, 1, 1), lotOf(3, 1, 1), lotOf(2, 0, 1), lotOf(1, 0, 1), lotOf(3, 0, 1), lotOf(0, 1, 1), lotOf(4, 1, 1), lotOf(0, 0, 1), lotOf(4, 0, 1), lotOf(1, 3, -1), lotOf(3, 3, -1), lotOf(0, 3, -1), lotOf(4, 3, -1),
+  // utbyggnaden (bostad.js): sjötomterna i nordväst, västra och östra kanten
+  { x0: -72, x1: -53, y0: -24, y1: -6, face: 1 }, { x0: -96, x1: -77, y0: -24, y1: -6, face: 1 }, { x0: -72, x1: -53, y0: 18, y1: 35, face: 1 }, { x0: -72, x1: -53, y0: 41, y1: 58, face: -1 },
+  { x0: 71, x1: 89, y0: -24, y1: -6, face: 1 }, { x0: 71, x1: 89, y0: 0, y1: 12, face: 1 }, { x0: 71, x1: 89, y0: 18, y1: 35, face: 1 }, { x0: 71, x1: 89, y0: 41, y1: 58, face: -1 }];
+// sjön i nordväst: en ellips med sandstrand runt
+const LAKE = { x: -65, y: -39, rx: 33, ry: 11 };
+const lakeD = (x, y) => ((x - LAKE.x) / LAKE.rx) ** 2 + ((y - LAKE.y) / LAKE.ry) ** 2;
+const inLake = (x, y, m = 0) => ((x - LAKE.x) / (LAKE.rx + m)) ** 2 + ((y - LAKE.y) / (LAKE.ry + m)) ** 2 < 1;
 const SKOLHUS = { x: 3, y: 43, w: 12, d: 7 };
 
 function isOpen(P, h = hourOf()) { const [a, b] = P.open; return a < b ? h >= a && h < b : h >= a || h < b; }
@@ -31,7 +38,7 @@ function city() { if (!G.city) G.city = { homes: {}, where: {}, visits: {} }; re
 // ---- grannhushåll ------------------------------------------------------------------------------
 // tomter som inte kan säljas: butiksgatan och tomten där det byggs
 const SHOP_SLOT = 8;
-const slotLocked = i => i === SHOP_SLOT || !!(G.city && G.city.build && G.city.build.slot === i) || !!(G.city && G.city.own && G.city.own[i]);   // own = det familjen byggt (stadsbygge.js)
+const slotLocked = i => i === SHOP_SLOT || !!(G.city && G.city.build && G.city.build.slot === i) || !!(G.city && G.city.own && G.city.own[i]) || (typeof bostadLocked === 'function' && bostadLocked(i));   // own = det familjen byggt (stadsbygge.js)
 function households() {
   const fams = {};
   for (const n of G.npcs) { if (!n.sur) continue; (fams[n.sur] = fams[n.sur] || []).push(n); }
@@ -78,7 +85,7 @@ function traitWords(h) {
 
 // ---- ritning: mark och gator ---------------------------------------------------------------------
 // marken når ut i utkanten där polisen (norr), sjukhuset (söder) och taxistationen (väster) ligger
-const GX0 = CB.x0 - 30, GX1 = CB.x1 + 10, GY0 = CB.y0 - 28, GY1 = CB.y1 + 28, GNX = GX1 - GX0, GNY = GY1 - GY0;
+const GX0 = CB.x0 - 30, GX1 = CB.x1 + 24, GY0 = CB.y0 - 28, GY1 = CB.y1 + 28, GNX = GX1 - GX0, GNY = GY1 - GY0;
 const ROAD = '#5d5d6b', WALK = '#d4d2da';
 const cityC = { key: '', grid: null, cache: null, prims: null, glow: [] };
 const cityKeyNow = () => seasonOf()[0] + '|' + households().map(h => h.slot + h.sur + (homeStyle(h).seed)).join(',');
@@ -110,6 +117,12 @@ function buildGrid() {
   rect(-48, 18, -29, 35, (x, y) => (x + y) % 2 ? '#cfc6b8' : '#ddd5c7'); rect(-40, 25, -37, 28, '#bfb5a5');
   rect(55, 18, 57, 35, '#e6d3a8'); rect(47, 25, 65, 27, '#e6d3a8'); rect(48, 32, 54, 35, '#f2d78a');
   rect(0, 50, 18, 58, '#8d8d99'); rect(8, 41, 10, 43, '#e3dccf'); rect(3, 41, 15, 43, '#e3dccf');
+  // sjön: vatten med mörkare djup och sandstrand
+  for (let y = Math.floor(LAKE.y - LAKE.ry - 3); y <= LAKE.y + LAKE.ry + 3; y++) for (let x = Math.floor(LAKE.x - LAKE.rx - 3); x <= LAKE.x + LAKE.rx + 3; x++) {
+    const d = lakeD(x + .5, y + .5);
+    if (d < 1) set(x, y, d < .45 ? (hash(x, y) > .5 ? '#3f8fca' : '#4396d0') : (hash(x, y) > .5 ? '#5aa9dc' : '#61b0e0'));
+    else if (inLake(x + .5, y + .5, 1.6)) set(x, y, hash(x, y) > .5 ? '#ead9ae' : '#e2cf9f');
+  }
   if (typeof serviceGround === 'function') serviceGround(rect);
   return g;
 }
@@ -658,7 +671,7 @@ neighborPrims = function (list) {
   movers(list);
 };
 // kameran får röra sig över hela staden
-clampCam = function () { const c = R.cam; c.z = clamp(c.z, .3, 2.6); c.x = clamp(c.x, -3250, 2750); c.y = clamp(c.y, -1350, 1950); };
+clampCam = function () { const c = R.cam; c.z = clamp(c.z, .3, 2.6); c.x = clamp(c.x, -4950, 3650); c.y = clamp(c.y, -2400, 2350); };
 
 // ---- aktiviteter ---------------------------------------------------------------------------------------
 // eff: per minut. who: 'one' = med en vald person. spot: var figuren står i scenen.
@@ -1131,7 +1144,7 @@ function emptyLots(list) {
     P1(list, ref, sx - .5, sy - .2, sx + .5, sy + .2, 60, c => {
       for (const px of [sx - .4, sx + .4]) drawBox(c, px - .04, sy - .04, 0, px + .04, sy + .04, 34, '#8a5a3b');
       drawBox(c, sx - .55, sy - .05, 22, sx + .55, sy + .05, 40, '#fff');
-      const [tx, ty] = iso(sx, sy + .06, 31); c.fillStyle = '#e2553f'; c.font = '800 8px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('TILL SALU', tx, ty);
+      const [tx, ty] = iso(sx, sy + .06, 31); c.fillStyle = '#2f6f9a'; c.font = '800 8px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('LEDIG TOMT', tx, ty);
     });
     for (let k = 0; k < 4; k++) { const tx = L.x0 + 1.5 + hash(i, k) * (L.x1 - L.x0 - 3), ty = L.y0 + 1.5 + hash(k, i) * (L.y1 - L.y0 - 3); P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 90, c => tree(c, tx, ty, .9 + hash(k, k + i) * .5, (k + i) % 3 === 0 ? 1 : 0)); }
   });

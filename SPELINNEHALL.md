@@ -27,7 +27,7 @@ Senast uppdaterad: 2026-12-11
   - **Anpassat efter skärm:** toppbaren tar högst två rader i stående läge och en rad annars. På pekskärmar i mobilstorlek zoomar man med två fingrar och zoomknapparna ger plats. Den utfällda panelen krockar inte med porträttraden eller telefonen, och väggknappen och telefonen har linjeikoner. Kontrollerat på 360×640, 390×844, 667×375, 844×390, 768×1024, 1024×768, 1280×720 och 1920×1080.
   - **Teknik:** all stil styrs av CSS-variabler (`--glass-bg`, `--glass-border`, `--glass-blur`, `--radius`, `--gap`) och klassen `.glass`. Textrika menyer får tätare glas för läsbarhet. Webbläsare utan oskärpa får en nästan ogenomskinlig reserv.
 - **Telefonen** (`js/telefon.js`, `css/telefon.css`): en mobil ritad med CSS (mörk ram, rundade hörn, genomskinlig glasskärm där spelvärlden skymtar igenom, statusrad med speltid, kamera-ö och pengar) som glider upp nertill i stående läge och till höger i liggande läge. Stängs med telefonknappen, en svep nedåt, ett tryck utanför eller Escape. Telefonknappen lyser och karaktärskortet göms medan den är öppen. Inställningen "Pausa spelet när telefonen är öppen" (av som standard).
-  - **Hemskärm:** 12 appar med egen färg och vit linjeikon i ett rutnät med 4 kolumner, och en docka längst ner (Samtal, Meddelanden, Karta, Jobb). Apparna: Samtal, Meddelanden, Karta, Jobb, Bank, Butik, Mat, Kalender, Nyheter, Hemservice, Husdjur och Inställningar. Grannskapet finns i Nyheter.
+  - **Hemskärm:** 13 appar med egen färg och vit linjeikon i ett rutnät med 4 kolumner, och en docka längst ner (Samtal, Meddelanden, Karta, Jobb). Apparna: Samtal, Meddelanden, Karta, Jobb, Bank, Butik, Mat, Kalender, Nyheter, Hemservice, Husdjur, Inställningar och Mäklaren. Grannskapet finns i Nyheter.
   - **Kontakter (i Samtal):** alla man känner, sorterade i kategorier (Kärlek, Familj, Bästa vänner, Vänner, Bekanta, Ex, Ovänner) med porträtt och relation. Tryck på en person för ett kort med vänskapsmätare och stora knappar: Skicka sms, Ring, Bjud hem och Hälsa på.
   - **Flytta appar:** håll inne en app så börjar alla gunga och den kan dras till en ny plats, till dockan (byter plats om den är full) eller till en ny sida genom att hållas vid kanten. Svep åt sidan för att byta sida, sidprickar visar var man är. Ordningen sparas.
   - **Appar:** öppnas med en kort zoom och har en rubrikrad med tillbakaknapp, ikon och namn, följt av kompakta listrader med telefonens funktioner.
@@ -152,7 +152,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Salong Saxen** (öppen 9–18): klippning, hårfärg (byter hårfärg), naglar och läsa tidningar
   - **Macken** (öppen dygnet runt): tanka, korv, kaffe, godis och varuautomat. Bensinpumparna och taket står ute på gården.
   - Alla tre lyser på natten och syns inne i 2D och 3D
-- **Bygga i stan (`stadsbygge.js`):** tryck på en tom tomt (TILL SALU) och välj "Bygga här…", eller tryck 🏗️ Bygga i stan. Välj ett hus att flytta till, ett sparat hus eller en sparad mall. Tomten kostar 3000 kr plus huset.
+- **Bygga i stan (`stadsbygge.js`):** på en tomt ni äger väljer ni "Bygg ett hus här…": ett färdigt hus, ett sparat hus eller en sparad mall. Ett uthus kan stå bredvid huset.
   - Huset vänds automatiskt mot gatan
   - Det egna bygget blir en plats i stan med TV, laga mat, toa, vila, bjuda hem vänner och strosa runt. Det är privat: inga främlingar går in.
   - "Riv bygget" i platsens meny ger tillbaka 40 % av priset
@@ -179,6 +179,19 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Layouter kan ha övervåningar: `up: [{ rooms, parts, wins, objs, cuts }]`. Byggs en sådan i stan blir den en byggnad med flera våningar.
   - Ett L-format hus kan sparas och byggas tillbaka med formen kvar
   - **🏠 Spara hela huset** (i Köpa, bredvid "Spara ett område som mall") sparar ditt hus. Det finns sedan att flytta till under 🚚 Flytta, i alla dina spel. "📋 Kod" kopierar huset som en layout till `BLD_LAYOUTS`, så att det kan bli ett grannhus eller ett företag.
+
+## 6b. Tomter och bostadsmarknad (`bostad.js`)
+- **Tomter (21):** 8 nya tomter i stadens västra och östra kant och vid en ny sjö i nordväst, med sandstrand, brygga, eka och vass. Vissa tomter har hus och andra är tomma.
+- **Lägen (5):** Nära vatten (dyrast), Centralt, Lugnt villaområde, Mitt i kvarteret och I utkanten (billigast). Läget påverkar priset.
+- **Ägare:** varje tomt och hus ägs av en grannfamilj, av någon i stan (skylt PRIVAT), av kommunen (skylt LEDIG TOMT) eller av er (skylt ER TOMT).
+- **Till salu:** kommunen och privata ägare lägger ut tomter, och grannfamiljer säljer sina hus, slumpvis över tid. När en granne flyttar blir huset tomt och läggs ut till salu. Tryck på en ledig tomt i stan och fråga om den är till salu.
+- **Skick:** husen slits lite varje dag och grannarna renoverar ibland. Skicket (0–100) påverkar priset.
+- **Mäklaren (app i mobilen):** flikarna Till salu, Mina bud och Mina bostäder. Varje annons har bild, läge, tomtyta, boyta, skick, värdering, utgångspris, säljare och tid kvar.
+- **Budgivning:** 0–4 andra köpare lägger bud under dagen, med ett tak som de inte går över. Ett bud i slutet förlänger budgivningen med tre timmar. Man får en notis när någon bjuder över, och man måste ha råd med sitt bud. Pengarna dras först när man vinner. Har man inte råd när budgivningen avslutas går bostaden till nästa budgivare.
+- **Egen tom tomt:** bygga ett färdigt eller sparat hus, flytta dit och bygga själv i Bygga-läget, eller bygga ett uthus vid kanten: garage, förråd, växthus eller gäststuga.
+- **Egna hus:** flytta dit (möblerna följer med eller blir kvar), renovera och sälja. Familjens hem står alltid på samma ställe i stan. När man flyttar byter husen plats, och det gamla huset står kvar som ert på den andra tomten.
+- **Sälja:** lägg ut hemmet, ett hus eller en tomt med lågt pris, värderingen eller högt pris. Spekulanterna lägger bud och man väljer själv när man vill acceptera. Hemmet kan bara säljas om man äger ett annat hus att flytta till.
+- **Renovering:** gör huset som nytt och höjer värdet mer än den kostar.
 
 ## 7. Trafik och fordon
 - **Trafikmotor** med egen fart per fordon, avstånd, köer, trafikljus, vänstersvängar och fotgängare vid övergångsställen (`trafik.js`)
@@ -335,6 +348,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Bostadsmarknad: 8 nya tomter och en sjö med strand, lägen som styr priset, tomter och hus till salu över tid, budgivning mot andra köpare och appen Mäklaren i mobilen. Egna tomter kan bebyggas med hus eller uthus. Egna hus och hemmet kan renoveras och säljas, och man kan flytta mellan sina hus.
 - **2026-12-11** – Skippa jobbet: en ledig dag utan lön via panelens Jobb-flik eller telefonens Jobb-app, med risk att chefen märker det (sänkt prestation) eller att man får sparken om man skippar ofta.
 - **2026-12-11** – Telefonen: Kontakter ligger nu i Samtal med personer i kategorier och ett personkort med stora knappar. Appen Kontakter är borttagen och Grannskapet finns i Nyheter. Fixat att Hem, Inreda och telefonknappen slutade fungera efter att man öppnat en chatt i Meddelanden.
 - **2026-12-11** – Postbilen: ny 3D-modell i både 2D och 3D, med strålkastare, bakljus, bromsljus, blinkers och varningsblinkers som tänds rätt.
