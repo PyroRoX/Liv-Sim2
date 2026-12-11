@@ -243,3 +243,30 @@ button.gsw::after{content:'';position:absolute;inset:-8px -4px}
   #panel:not(.open) #queue .qi{max-width:120px}#panel:not(.open) #queue .qi small{max-width:78px}
 }
 @media (max-height:520px) and (orientation:landscape){#tbar>.sub{display:none}#tbar{flex-direction:row;flex-wrap:nowrap;align-items:center}#tbar>*{flex:none;width:auto}}
+
+/* ---- toppbaren utan stor glasplatta: bara knapparna och chipsen har glas -------------------------------- */
+#hud,body.ui-focus #hud{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;height:auto;pointer-events:none;border-radius:0}
+#hud .hl>*,#hud #clock,#hud #speed,#hud #ff,#hud .hr>*{pointer-events:auto}
+#hud .pill,#hname,#clock,#speed,.hseg,#hud .hr>button,#warn span,#ff{background:rgba(255,255,255,.34);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow)}
+#hport{box-shadow:var(--glass-shadow);border:1.5px solid rgba(255,255,255,.75)}
+#ff{height:36px;font-weight:800}
+@media (max-width:760px) and (orientation:portrait){#hud{row-gap:6px}}
+/* stegvis krympning (sätts av fitHud i glasui.js) */
+#hud.f1 .fft{display:none}#hud.f1 #ff{padding:0 9px}
+#hud.f2,#hud.f2 .hl,#hud.f2 .hc,#hud.f2 .hr{gap:4px}#hud.f2 #hname small{display:none}#hud.f2 #money,#hud.f2 #clock{padding:0 8px}
+#hud.f3 #hname{display:none}
+#hud.f4 #zseg{display:none}
+#hud.f5 #speed button{width:26px}#hud.f5 .hseg button{width:28px}#hud.f5 .hr>button{width:32px}
+#hud.f5 .pill,#hud.f5 #clock,#hud.f5 #speed,#hud.f5 .hseg,#hud.f5 .hr>button,#hud.f5 #ff,#hud.f5 #warn span{height:32px;min-height:32px}
+#hud.f5 #speed button,#hud.f5 .hseg button{height:26px;min-height:26px}
+#hud.f6 #clock .cs,#hud.f6 #clock .cf{display:none}#hud.f6 #clock.full .cf{display:inline}
+#hud.f7 #walls{display:none}
+/* allt som ligger under baren följer dess verkliga höjd */
+#toasts{top:calc(var(--hudb,52px) + var(--edge))}
+#simbar{top:calc(var(--hudb,52px) + var(--edge) + 2px)}
+#undobar,#fpchip{top:calc(var(--hudb,52px) + var(--edge))}
+#lvbar{top:calc(var(--hudb,52px) + 58px)}
+@media (max-width:760px) and (orientation:portrait){
+  body[data-mode=buy] #modes,body[data-mode=build] #modes{top:calc(var(--hudb,96px) + var(--edge))}
+  body.pnl-open #simbar{max-height:calc(100vh - var(--ph,0px) - var(--hudb,96px) - 3*var(--edge) - var(--safe-b))}
+}

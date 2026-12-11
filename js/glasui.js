@@ -40,6 +40,7 @@
     const short = `${WD3[weekday()]} d${dayOf() + 1} · ${WXI[G.weather] || ''}${hd ? ' ' + hd.e : ''}`;
     c.innerHTML = `<b>${clockStr()}</b><span class="cs">${short}</span><span class="cf">${full}</span>`;
     c.title = full + '\nTryck för hela texten, tryck igen för kalendern';
+    fitMaybe();
   }
 
   // Första trycket visar hela tiden, andra öppnar kalendern (stats.js lyssnar på samma klick).
@@ -50,6 +51,43 @@
     c.classList.add('full'); e.stopImmediatePropagation();
     clearTimeout(t); t = setTimeout(() => c.classList.remove('full'), 5000);
   }, true);
+
+  // ---- toppbaren anpassar sig: alltid 2 rader stående och 1 rad liggande ----------------------------------
+  // Får inte allt plats krymps baren stegvis: snabbspolningen blir bara ⚡, tätare avstånd, namnet bort,
+  // zoomen bort (nyp med två fingrar), mindre knappar, bara klockslaget, väggknappen bort (finns i menyn).
+  const FIT = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'];
+  const portraitQ = matchMedia('(orientation: portrait) and (max-width: 760px)');
+  function hudRows(h) {
+    const ys = [];
+    h.querySelectorAll('#hport,#hname,#money,#warn,#clock,#speed,#ff,.hr').forEach(el => {
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; ys.push(r.top + r.height / 2);
+    });
+    ys.sort((a, b) => a - b); let n = 0, last = -1e9;
+    for (const y of ys) { if (y - last > 12) n++; last = y; }
+    return n;
+  }
+  function fitHud() {
+    const h = document.getElementById('hud'); if (!h) return;
+    h.classList.remove(...FIT);
+    if (!document.body.classList.contains('ui-focus')) {
+      const want = portraitQ.matches ? 2 : 1;
+      // för många rader, eller något som klipps (karaktärsdelen krymper hellre än bryter rad)
+      const bad = () => { if (hudRows(h) > want) return true; const hl = h.querySelector('.hl'); if (hl && hl.scrollWidth > hl.clientWidth + 1) return true; return [...h.querySelectorAll('button,#clock,#ff')].some(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 0.5; }); };
+      for (let i = 0; i < FIT.length && bad(); i++) h.classList.add(FIT[i]);
+    }
+    const b = Math.round(h.getBoundingClientRect().bottom);
+    if (fitHud.b !== b) { fitHud.b = b; document.documentElement.style.setProperty('--hudb', b + 'px'); if (typeof placeTbar === 'function') try { placeTbar(); } catch (e) { } }
+  }
+  window.fitHud = fitHud;
+  function fitKey() {
+    const ff = $('#ff'), w = $('#warn'), m = $('#money'), n = $('#hname'), cs = $('#clock .cs');
+    return [innerWidth, innerHeight, ff && ff.hidden, w && w.innerHTML.length, m && m.textContent.length, n && n.textContent.length, cs && cs.textContent.length, document.body.className].join('|');
+  }
+  let fitK = '';
+  function fitMaybe() { const k = fitKey(); if (k !== fitK) { fitK = k; fitHud(); } }
+  addEventListener('resize', () => { fitK = ''; setTimeout(fitMaybe, 60); });
+  addEventListener('orientationchange', () => { fitK = ''; setTimeout(fitMaybe, 250); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitK = ''; fitMaybe(); });
 
   // ---- karaktärspanelen (steg 3): liten glasflik som fälls ut till hela panelen -------------------------
   const _panel = panel;
@@ -125,6 +163,7 @@
     const eb = document.getElementById('eyeb');
     if (eb) { eb.classList.toggle('on', !!V.focus); eb.title = V.focus ? 'Visa gränssnittet igen' : 'Fokusläge – dölj allt utom ögat och telefonen'; }
     try { glasPanelSize(); } catch (e) { }
+    fitK = ''; setTimeout(() => { fitK = ''; fitMaybe(); }, 220);
   }
   window.uiVisSet = (id, hide) => { if (id === 'focus') V.focus = !!hide; else V.hide[id] = !!hide; saveV(); applyV(); };
   const eyeb = document.getElementById('eyeb');

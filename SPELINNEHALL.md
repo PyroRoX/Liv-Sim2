@@ -19,7 +19,7 @@ Senast uppdaterad: 2026-12-11
 - Modernare känsla med mjuka skuggor, solstrimmor, färgsättning efter tid på dygnet, animationer, ljud och nya menyer (`modern.js`)
 - **Glasgränssnitt** (`css/glas.css`):
   - **Utseende:** halvtransparent glas (glassmorphism) med oskärpa bakom, tunn ljus kant, mjuk skugga och rundade hörn på knappar, paneler, notiser och menyer. De tjocka mörka kanterna och 3D-skuggan under knapparna är borta, och aktiv knapp markeras med en tunn färgad glöd.
-  - **Toppbar** (`js/glasui.js`): en enda glasrad med porträtt och namn på den valda personen, pengar, kompakt tid ("08:00 · Lör d6 · ☀️", tryck för hela texten och igen för kalendern), hastighet som segmenterad knapp, Hem och Inreda som små ikonknappar, väggar, zoom och meny. Ikonerna är enkla linjeikoner. I stående läge blir baren två rader.
+  - **Toppbar** (`js/glasui.js`): fristående glaschips utan stor glasplatta bakom – porträtt och namn på den valda personen, pengar, kompakt tid ("08:00 · Lör d6 · ☀️", tryck för hela texten och igen för kalendern), hastighet som segmenterad knapp, Hem och Inreda som små ikonknappar, väggar, zoom, fokusöga och meny. Ikonerna är enkla linjeikoner. Baren anpassar sig automatiskt: alltid två rader i stående läge och en rad i liggande. Får inte allt plats krymps den stegvis (snabbspolning blir bara ⚡, tätare avstånd, namnet bort, zoomen bort, mindre knappar, bara klockslaget, väggknappen bort).
   - **Telefonen:** en rund glasknapp nere till höger, den mest framträdande knappen (flyttar upp till vänster när katalogen tar hela botten i stående läge).
   - **Karaktärspanel:** en liten glasflik nere till vänster med porträtt, namn, humörikon och en tunn humörstapel, och det personen gör just nu som en liten chip ("+2" om fler saker står i kön). Tryck på fliken så glider hela panelen upp, tryck på namnet igen så fälls den ihop.
   - **Visa i gränssnittet** (menyn ☰): glasströmbrytare för att dölja tid och väder, pengar, hastighet, zoom, porträttraden, karaktärspanelen, handlingskön och tankebubblorna. Valen sparas i webbläsaren och delarna tonas in och ut.
@@ -326,6 +326,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – Toppbaren: den stora glasplattan bakom är borta (bara knapparna har glas), och baren håller sig automatiskt till två rader stående och en rad liggande på alla skärmstorlekar. Notiser och porträtt läggs alltid precis under baren.
 - **2026-12-11** – Glasgränssnitt steg 5: finputs för liggande och stående. Toppbaren ryms på alla skärmar, panelen och porträttraden krockar inte, verktygsraden i Inreda hamnar rätt, och väggar och telefon har linjeikoner.
 - **2026-12-11** – Glasgränssnitt steg 4: menyavsnittet "Visa i gränssnittet" där varje del kan döljas, och ett fokusläge (ögat eller F) som döljer allt utom ögat och telefonen. Valen sparas.
 - **2026-12-11** – Glasgränssnitt steg 3: karaktärspanelen är ihopfälld en liten glasflik med porträtt, namn, humör och aktuell handling, och glider upp till hela panelen vid tryck.
