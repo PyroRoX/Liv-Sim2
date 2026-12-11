@@ -708,3 +708,7 @@ body[data-mode=buy] #modes [data-m=phone],body[data-mode=build] #modes [data-m=p
 #tel-view .mbox.post-modal>h2{display:none}
 #tel-view .mbox .post-due>div{background:rgba(255,255,255,.1)}#tel-view .mbox .post-paper{background:rgba(255,255,255,.1);box-shadow:none}#tel-view .mbox .post-paper.sms{background:rgba(80,140,255,.22)}
 .post-item b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- följder av skulder ---- */
+.job button.fol-nej { opacity: .75; }
+.fol-krav { color: #b45309; font-weight: 600; }

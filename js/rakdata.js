@@ -155,3 +155,19 @@ Object.assign(RAK.info, {
   evict: ['Vad är avhysning?', 'Om man inte betalar för boendet kan avtalet sägas upp. Oftast får man en sista chans att betala. Betalar man inte kan hyresvärden be Kronofogden om avhysning, och då måste man flytta. Socialtjänsten kan hjälpa till innan det går så långt.']
 });
 RAK.letterInfo = { late: 'late', pam: 'pam', ink: 'ink', inkLast: 'ink', planOk: 'plan', planPart: 'plan', planBroken: 'plan', planDone: 'plan', tvist: 'tvist', tvistOk: 'tvist', tvistNo: 'tvist', bf: 'bf', bfTvist: 'dom', dom: 'dom', domOk: 'dom', utslag: 'utslag', lone: 'lone', lonePart: 'lone', besok: 'besok', besokProt: 'besok', besokTom: 'besok', kfmDone: 'utslag', evWarn: 'evict', evUpps: 'evict', evKfm: 'evict', evStop: 'evict', evDone: 'evict' };
+
+// ---- steg 4: följder av skulder (foljder.js) --------------------------------------------------------------------
+RAK.folj = {
+  jobs: ['polis', 'taxi'],            // jobb som kräver att man sköter sin ekonomi (säkerhetsprövning, taxilegitimation)
+  kontant: 89,                        // kontantkort per vecka för den som nekas mobilabonnemang
+  lendMin: 300, lendMax: 1500,        // hur mycket en vän kan låna ut när man har skulder
+  energy: 4,                          // sover sämre: energi som försvinner varje morgon vid inkasso eller värre
+  reveal: .08,                        // chans per dag att en lögn om ekonomin kommer fram (inkasso eller värre)
+  seen: 2,                            // så många grannar ser Kronofogden och börjar prata
+  gral: 1.5                           // hur ofta gräl om räkningarna kan hända (vikt)
+};
+RAK.letters.jobNej = (b, o) => ({ typ: 'brev', subj: 'Ansökan nekad – betalningsanmärkning', body: `Tack för din ansökan till tjänsten som ${o.job}.\n\nI rekryteringen ingår en kontroll av ekonomin. Eftersom det finns en betalningsanmärkning kan vi tyvärr inte gå vidare med din ansökan just nu.\n\nDu är välkommen att söka igen när anmärkningen är borta (efter dag ${o.until}).\n\n${o.from}` });
+RAK.letters.mobNej = (b, o) => ({ typ: 'brev', subj: 'Ansökan nekad – betalningsanmärkning', body: `Hej!\n\nVi har tagit emot en ansökan om mobilabonnemang till ${o.who}. Vid kreditupplysningen syns en betalningsanmärkning, så vi kan inte teckna ett abonnemang.\n\nI stället får ${o.who} ett kontantkort. Det kostar ${o.pris} kr i veckan och läggs på räkningen.\n\n${o.from}` });
+RAK.letters.boNej = (b, o) => ({ typ: 'brev', subj: 'Ansökan nekad – betalningsanmärkning', body: `Föreningen har gått igenom ansökan om medlemskap för ${o.hus}.\n\nVid kreditupplysningen finns en betalningsanmärkning. Föreningen kan därför inte godkänna er som medlemmar, och budet kan inte läggas.\n\nNi kan söka igen när anmärkningen är borta (efter dag ${o.until}).\n\n${o.from}` });
+RAK.info.anm = ['Vad betyder en betalningsanmärkning?', 'En betalningsanmärkning syns i kreditupplysningar i tre år. Banker, mobiloperatörer, bostadsföreningar och vissa arbetsgivare kontrollerar den. Därför kan man nekas lån, abonnemang, bostad och vissa jobb tills den är borta, även om skulden redan är betald.'];
+Object.assign(RAK.letterInfo, { jobNej: 'anm', mobNej: 'anm', boNej: 'anm' });

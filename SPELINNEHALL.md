@@ -46,7 +46,7 @@ Senast uppdaterad: 2026-12-11
 - **Livsmål:** fyra steg med tre delmål var för tonåringar och vuxna. De styr också den fria viljan (`livsmal.js`).
 - **Fri vilja och handlingar:** cirka 86 handlingar (bland annat att kasta basket), relationer, romantik och att skaffa barn (`sim.js`)
 - Figurerna sitter på riktigt på stolar, soffor och toalett, och pratar inte med den som sover
-- **Samtal och relationer (`samtal.js`):** 74 sociala handlingar (plus 24 i `samtal3.js`) i nio kategorier: Vänlig, Ämnen, Rolig, Stöd, Romantisk, Be om, Familj, Drama och Elak. Menyn har två steg: först tre förslag som passar just nu och kategorierna, sedan handlingarna i kategorin.
+- **Samtal och relationer (`samtal.js`):** 74 sociala handlingar (plus 24 i `samtal3.js` och 3 om skulder i `foljder.js`) i nio kategorier: Vänlig, Ämnen, Rolig, Stöd, Romantisk, Be om, Familj, Drama och Elak. Menyn har två steg: först tre förslag som passar just nu och kategorierna, sedan handlingarna i kategorin.
   - **Chans att lyckas:** varje val har en ikon, 😊 troligt, 😐 osäkert eller 😬 riskabelt. Chansen beror på charm, humör, relation, egenskaper, den andras känsla, stämningen, groll och om personen redan har en partner.
   - **Ämnen och intressen:** 13 ämnen (sport, musik, mat, böcker, spel, natur, mode, teknik, djur, resor, konst, film och vetenskap). Alla har egna intressen som styrs av deras egenskaper. Man lär sig vad den andra gillar (👍/👎), och ett gemensamt intresse ger en bonus.
   - **Stämning:** samtalet kan bli lugnt, uppsluppet, flörtigt, förtroligt, spänt eller kyligt. Stämningen gör nästa val lättare eller svårare.
@@ -336,7 +336,13 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Kronofogdens besök:** räcker inte lönen bokas ett besök (brev två dagar innan, kl 10). Händelsen "Kronofogden på besök" har tre val: samarbeta, betala det som finns på kontot eller bli arg. Saker värda minst 300 kr (högst sex), även i förrådet, och en obelånad bil säljs på auktion för halva värdet. Sängar, bord, stolar, kök, badrum, garderober, skrivbord och barnens saker får stå kvar. Ett protokoll kommer i Post.
 - **Avhysning:** när boendeavgiften går till inkasso kommer en varning. Två veckor efter förfallodagen sägs avtalet upp med en sista chans på en vecka. Därefter kommer Kronofogden efter tre dagar, och händelsen "Avhysning" säljer huset för 75 % av värdet. Familjen flyttar till en stuga med möblerna i förrådet, skulderna betalas och det som blir över sätts in på kontot. Betalar man boendeavgiften innan dess stoppas allt.
 - **Post och Räkningar:** nya statusar Betalningsföreläggande, I tingsrätten och Hos Kronofogden med målnummer. Brev från Kronofogden visar skulden och knappen Betala allt till Kronofogden. Nya förklaringar om föreläggande, utslag, löneutmätning, besök, tingsrätten och avhysning. Fem nya känslor (anmärkning, besök, arg på Kronofogden, avhyst, rädd att förlora hemmet).
-- **Inställningar:** alla belopp, tider, avsändare, brevtexter och förklaringar ligger i `rakdata.js` (`RAK.kfm`, `RAK.evict`).
+- **Följder av skulder (`foljder.js`):**
+  - **Betalningsanmärkningen stänger dörrar:** jobben polis och taxi kräver kreditkontroll och nekas ("Ansökan nekad – betalningsanmärkning" i Post). Bostadsföreningen nekar bud på hus. Den som behöver ny mobil får kontantkort (89 kr/vecka) i stället för abonnemang. Lån nekas som förut.
+  - **Oro och stress:** sena räkningar ger "Oroar sig för räkningarna", inkasso ger "Stressad över skulderna" och Kronofogden ger "Ligger sömnlös över Kronofogden". Vid inkasso och värre sover de vuxna sämre (mindre energi), och barnen märker oron. Gladlynta tar det lite lättare. När allt är betalt: "Skulderna är betalda".
+  - **Sociala val (3):** Be om att låna pengar (en vän lånar ut 300–1 500 kr beroende på vänskapen, betalas tillbaka med Betala tillbaka), Erkänna skulderna (lättnad och stöd, eller besvikelse och skvaller) och Ljuga om ekonomin (fungerar en tid, men lögnen kan komma fram och då sjunker vänskapen).
+  - **Gräl om räkningarna:** händelse där partnern hittar ett brev från inkasso eller Kronofogden. Välj att erkänna och göra en plan, säga att det är ett misstag eller skylla på den andra.
+  - **Rykten:** när Kronofogden kommer eller familjen avhyses ser två grannar det och börjar prata ("Kronofogden var hemma hos …"). Ryktet sprids i kvarteret, ger familjen rykte om skulder, och alla lögner om ekonomin kommer fram.
+- **Inställningar:** alla belopp, tider, avsändare, brevtexter och förklaringar ligger i `rakdata.js` (`RAK.kfm`, `RAK.evict`, `RAK.folj`).
 
 ## 9b. Lånesystemet och Banken-appen (`lan.js`)
 - **Tidsskala:** ett låneår är ett spelår (28 dagar = 4 veckor). Lånen dras automatiskt varje fredag, fyra gånger per år. Räntor anges per år.
@@ -402,6 +408,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Räkningar steg 4: följder av skulder. Betalningsanmärkningen nekar vissa jobb, bostadsföreningar och mobilabonnemang, oro och stress som växer med skulderna, tre nya sociala val (låna pengar, erkänna skulderna, ljuga om ekonomin), händelsen Gräl om räkningarna och rykten när grannarna ser Kronofogden.
 - **2026-12-11** – Räkningar steg 3: Kronofogden med betalningsföreläggande, bestridande till tingsrätten, utslag och betalningsanmärkning, löneutmätning med förbehållsbelopp, besök med utmätning av saker (inte det man behöver för att leva) och avhysning med varning, uppsägning och sista chans.
 - **2026-12-11** – Räkningar steg 2: påminnelse- och inkassokedjan med dröjsmålsränta, påminnelseavgift, inkassokrav från Nordkredit Inkasso AB, avbetalningsplan, bestridande (med felaktiga dubbelfaktureringar) och den nya appen Post med brev, sms och förklaringar.
 - **2026-12-11** – Räkningar steg 1: sex återkommande räkningar varje vecka med förfallodag, engångsräkningar från fyra nya händelser, autogiro, flikarna Räkningar och Budget i Banken, och strömmen stängs av bara när elräkningen är för sen. Allt justerbart i `rakdata.js`.
