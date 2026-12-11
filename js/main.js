@@ -234,7 +234,7 @@ function bindInput() {
 }
 function bindHud() {
   $$('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.sp));
-  $$('#modes button').forEach(b => b.onclick = () => { if (b.dataset.m === 'phone') { phoneMenu(); return; } if (b.dataset.m === 'home') { homeButton(); return; } setMode(b.dataset.m); });
+  $$('#modes button, #hud [data-m]').forEach(b => b.onclick = () => { if (b.dataset.m === 'phone') { phoneMenu(); return; } if (b.dataset.m === 'home') { homeButton(); return; } setMode(b.dataset.m); });
   $('#menub').onclick = mainMenu;
   $('#ptoggle').onclick = () => { UI.panel = !UI.panel; $('#panel').classList.toggle('open', UI.panel); panel(true); };
   $('#ptabs').innerHTML = TABS.map(([k, n, e]) => `<button data-tab="${k}" title="${n}">${e}<small>${n}</small></button>`).join('');

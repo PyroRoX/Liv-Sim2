@@ -490,7 +490,7 @@ function setMode(m) {
   if (UI.mode === 'build' && m !== 'build' && UI.build.orig) { planLeave(m); return; }
   if (m === 'build') UI.build.tool = null;
   dropMove(); UI.mode = m; hideMenu(); R.ghost = null; R.ghostId = null; UI.buy.item = null; UI.buy.move = null; UI.build.drag = null;
-  $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m || (b.dataset.m === 'home' && (m === 'buy' || m === 'build'))));
+  $$('#modes button, #hud [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m || (b.dataset.m === 'home' && (m === 'buy' || m === 'build'))));
   if (m === 'buy' || m === 'build') UI.lastHome = m;
   $('#catalog').hidden = m === 'live';
   $('#panel').hidden = m !== 'live';

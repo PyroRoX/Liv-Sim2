@@ -72,3 +72,83 @@ input,textarea,select{background:rgba(255,255,255,.55);border:1px solid var(--gl
 @media (prefers-reduced-motion:reduce){
   button,.glass{transition:none}
 }
+
+/* ---- toppbaren (steg 2): en glasrad med karaktär, pengar, tid, fart, lägen, zoom och meny ------------- */
+#hud{top:calc(var(--edge) + var(--safe-t));left:calc(var(--edge) + env(safe-area-inset-left,0px));right:calc(var(--edge) + env(safe-area-inset-right,0px));
+  height:44px;padding:3px 4px;align-items:center;flex-wrap:nowrap;gap:var(--gap);pointer-events:auto;
+  background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--radius-lg)}
+#hud .hl,#hud .hc,#hud .hr{order:0;width:auto;flex:0 1 auto;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:var(--gap);min-width:0}
+#hud .hl{flex:0 1 auto;overflow:hidden}
+/* chipsen inuti baren: ljusare glas utan egen oskärpa (baren suddar redan) */
+#hud .pill,#hname,#clock,#speed,.hseg,#hud .hr>button,#warn span{height:36px;min-height:36px;box-sizing:border-box;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:var(--pill)}
+#hport{flex:0 0 32px;width:32px;height:32px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.6);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+#hport canvas{display:block;width:32px!important;height:32px!important}
+#hname{display:flex;align-items:baseline;gap:5px;padding:0 12px 0 10px;font-size:15px;line-height:34px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;cursor:default}
+#hname small{font:600 11px Nunito,sans-serif;opacity:.6}
+#hud .hl{background:none}#hud .hl>#hport+#hname{margin-left:-2px}
+#money{display:inline-flex;align-items:center;gap:4px;padding:0 12px;font-size:14px;white-space:nowrap}
+#money b{font-weight:800}
+#warn{display:flex;gap:4px}#warn:empty{display:none}#warn span{display:inline-flex;align-items:center;padding:0 9px;margin:0;font-size:13px}
+#clock{flex-wrap:nowrap;gap:6px;padding:0 12px;font-size:13px;white-space:nowrap;line-height:1}
+#clock b{font-size:16px}
+#clock .cf{display:none}#clock.full .cs{display:none}#clock.full .cf{display:inline}
+#speed{padding:2px;gap:2px}
+#speed button{min-height:30px;height:30px;width:32px;padding:0;font-size:13px}
+.hseg{display:inline-flex;align-items:center;padding:2px;gap:2px}
+.hseg button{width:32px;height:30px;min-height:30px;padding:0;background:transparent;border:1px solid transparent;box-shadow:none;border-radius:var(--pill);-webkit-backdrop-filter:none;backdrop-filter:none;font-size:17px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.hseg button.on{background:var(--glass-bg-hi);box-shadow:var(--glass-glow)}
+#hud .hr>button{width:36px;padding:0;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+.ic{width:var(--icon);height:var(--icon);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+/* 44px träffyta utan att knapparna blir större */
+#hud button{position:relative}#hud button::after{content:'';position:absolute;inset:-4px -3px}
+#ff{height:30px;display:inline-flex;align-items:center;padding:0 10px;border-radius:var(--pill);font-size:12px;white-space:nowrap}
+#ff[hidden]{display:none}
+
+/* telefonen: en rund glasknapp nere till höger, den mest framträdande */
+#modes{top:auto;left:auto;transform:none;right:calc(var(--edge) + env(safe-area-inset-right,0px));bottom:calc(var(--edge) + var(--safe-b));gap:0}
+#modes button{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;font-size:24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.26));border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 6px 20px rgba(0,0,0,.18),0 0 0 3px rgba(91,108,255,.18),inset 0 1px 0 rgba(255,255,255,.7)}
+#modes small{display:none}
+#modes button::after{content:'';position:absolute;inset:-4px;border-radius:50%}
+
+/* det som låg under den gamla toppen flyttas upp under baren */
+#toasts{top:calc(60px + var(--safe-t))}
+#simbar{top:calc(62px + var(--safe-t))}
+#undobar{top:calc(60px + var(--safe-t))}
+#lvbar{top:calc(110px + var(--safe-t));right:calc(var(--edge) + env(safe-area-inset-right,0px));background:var(--glass-bg-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--radius)}
+#lvbar b{color:var(--glass-ink)}
+
+/* stående: två rader – karaktär, pengar, tid / fart, lägen, zoom, meny */
+@media (max-width:760px){
+  #hud{height:auto;flex-wrap:wrap;row-gap:4px;padding:3px 4px}
+  #hud .hc{display:contents}
+  #hud .hl{order:1;flex:1 1 auto}
+  #clock{order:2;flex:0 0 auto;padding:0 10px}
+  #hud::after{content:'';order:3;flex:0 0 100%;height:0}
+  #speed{order:4}#ff{order:5}
+  #hud .hr{order:6;margin-left:auto}
+  #hname{max-width:96px;font-size:14px;padding:0 9px}#hname small{display:none}
+  #money{padding:0 9px;font-size:13px}
+  #clock b{font-size:15px}#clock{font-size:12px}
+  #speed button{width:29px}
+  .hseg button{width:31px}
+  #hud .hr>button{width:34px}
+  #toasts{top:calc(102px + var(--safe-t))}
+  #simbar{top:calc(102px + var(--safe-t));left:var(--edge)}
+  #undobar{top:calc(102px + var(--safe-t))}
+  #fpchip{top:calc(102px + var(--safe-t))}
+  #lvbar{top:calc(152px + var(--safe-t))}
+  #modes{bottom:calc(150px + var(--safe-b))}
+  /* inreda: katalogen tar hela botten och porträttraden är dold – telefonen flyttar upp till vänster */
+  body[data-mode=buy] #modes,body[data-mode=build] #modes{bottom:auto;right:auto;top:calc(102px + var(--safe-t));left:calc(var(--edge) + env(safe-area-inset-left,0px))}
+}
+/* låg liggande skärm: baren är redan bara en rad, krymp bara lite */
+@media (max-height:520px) and (orientation:landscape){
+  #hud{height:40px;padding:2px 4px}
+  #hud .pill,#hname,#clock,#speed,.hseg,#hud .hr>button,#warn span{height:34px;min-height:34px}
+  #hname small{display:none}
+  #toasts{top:calc(54px + var(--safe-t))}#simbar{top:calc(56px + var(--safe-t))}#undobar{top:calc(54px + var(--safe-t))}
+  #modes{top:auto;bottom:calc(var(--edge) + var(--safe-b))}
+  body[data-mode=buy] #modes,body[data-mode=build] #modes{bottom:calc(var(--edge) + var(--safe-b))}
+}

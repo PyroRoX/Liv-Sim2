@@ -19,6 +19,8 @@ Senast uppdaterad: 2026-12-11
 - Modernare känsla med mjuka skuggor, solstrimmor, färgsättning efter tid på dygnet, animationer, ljud och nya menyer (`modern.js`)
 - **Glasgränssnitt** (`css/glas.css`):
   - **Utseende:** halvtransparent glas (glassmorphism) med oskärpa bakom, tunn ljus kant, mjuk skugga och rundade hörn på knappar, paneler, notiser och menyer. De tjocka mörka kanterna och 3D-skuggan under knapparna är borta, och aktiv knapp markeras med en tunn färgad glöd.
+  - **Toppbar** (`js/glasui.js`): en enda glasrad med porträtt och namn på den valda personen, pengar, kompakt tid ("08:00 · Lör d6 · ☀️", tryck för hela texten och igen för kalendern), hastighet som segmenterad knapp, Hem och Inreda som små ikonknappar, väggar, zoom och meny. Ikonerna är enkla linjeikoner. I stående läge blir baren två rader.
+  - **Telefonen:** en rund glasknapp nere till höger, den mest framträdande knappen (flyttar upp till vänster när katalogen tar hela botten i stående läge).
   - **Teknik:** all stil styrs av CSS-variabler (`--glass-bg`, `--glass-border`, `--glass-blur`, `--radius`, `--gap`) och klassen `.glass`. Textrika menyer får tätare glas för läsbarhet. Webbläsare utan oskärpa får en nästan ogenomskinlig reserv.
 
 ## 2. Familj och figurer
@@ -320,6 +322,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – Glasgränssnitt steg 2: ny toppbar i en glasrad med porträtt, namn, pengar, kompakt tid, hastighet, Hem/Inreda, väggar, zoom och meny. Telefonen är nu en egen rund knapp nere till höger.
 - **2026-12-11** – Glasgränssnitt steg 1: ny glasstil med CSS-variabler och klassen .glass. Knappar, paneler, notiser och menyer är halvtransparenta med oskärpa, och tjocka kanter och 3D-skuggor är borta.
 - **2026-12-11** – NPC-liv steg 8, nyhetsflöde: ny app 📰 Kvarteret i telefonen med allt som hänt sedan sist, en sammanfattning, "Det pratas om er", filter och märkning av det som rör familjen och vännerna. Antal olästa syns på telefonknappen, och viktiga händelser om vänner kommer som notis.
 - **2026-12-11** – NPC-liv steg 7, världen ändras själv: par bildas bara av förälskade grannar (inte slumpvis), olyckliga par gör slut, folk byter jobb, flyttar av ett skäl (pank, ovänner, jobb i annan stad, ensamhet) och syskon kan flytta in. Barn bara till lyckliga par. Gräl och ryktesminnen är nedtonade så att vänskap och ovänskap väger jämnt över tid.
