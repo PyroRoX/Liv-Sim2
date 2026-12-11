@@ -32,6 +32,7 @@ Senast uppdaterad: 2026-12-11
   - **Appar:** öppnas med en kort zoom och har en rubrikrad med tillbakaknapp, ikon och namn, följt av kompakta listrader med telefonens funktioner.
   - **Fönster i telefonen:** det som en app öppnar (banken, meddelanden, staden, jobb, grannskapet, butiken, nyheter, grannuppdrag, husdjur, kalendern och menyn) visas inne i telefonens skärm i mörk glasstil, med appens rubrikrad och en tillbakaknapp som går tillbaka till appen. Fönster som spelet själv öppnar visas som vanligt.
   - **Notisbrickor:** röda brickor med antal på apparna (Bank: obetalda räkningar, Nyheter: olästa nyheter, Hemservice: grannar som väntar på hjälp, Meddelanden: vänner som saknar dig) och på raderna inne i apparna. Telefonknappen visar summan av allt som väntar.
+  - **Anpassar sig efter skärmen:** på låga skärmar (liggande mobil) blir ikoner, rader, docka och rubrikrad mindre, och apparna går att scrolla om de inte får plats.
 
 ## 2. Familj och figurer
 - **Skapa familj:** namn, ålder, kön, hudfärg, frisyr, kläder och egenskaper (`ui.js`)
@@ -332,6 +333,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – Telefonen steg 5: telefonen anpassar ikoner och rader efter skärmhöjden, så allt får plats även på låga skärmar i liggande läge.
 - **2026-12-11** – Telefonen steg 4: röda notisbrickor på apparna, raderna och telefonknappen.
 - **2026-12-11** – Telefonen steg 3: fönstren som apparna öppnar visas inne i telefonens skärm i mörk glasstil, med tillbakaknapp till appen.
 - **2026-12-11** – Telefonen steg 2: hemskärm med 13 appar, docka med fyra huvudappar och appar som kan flyttas runt (håll inne och dra, även till dockan och till nya sidor).

@@ -135,3 +135,22 @@ body.tel-modal #tel-body{visibility:hidden}
 #modes .nlbadge{background:#e5484d;min-width:20px;height:20px;line-height:18px;text-align:center;font-weight:800;border:2px solid #fff;border-radius:10px;padding:0 5px}
 @keyframes telpop{from{transform:scale(.4)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.tel-badge{animation:none}}
+/* finputs för låga skärmar (steg 5) */
+.tel-grid{overflow-y:auto;scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain}
+.tel-grid::-webkit-scrollbar{display:none}
+.tel-body.edit .tel-grid{touch-action:none}
+#tel.cmp .tel-grid{grid-auto-rows:72px}
+#tel.cmp .tel-ic{--s:44px}
+#tel.cmp .tel-app{gap:4px}
+#tel.cmp .tel-dock{min-height:60px;padding:6px 8px}
+#tel.cmp .tel-head{padding:4px 12px 6px}
+#tel.cmp .tel-back{width:32px;height:32px}
+#tel.mini .tel-grid{grid-auto-rows:62px;padding-top:2px}
+#tel.mini .tel-ic{--s:38px}
+#tel.mini .tel-app span{font-size:10px}
+#tel.mini .tel-dock{min-height:52px;padding:4px 8px;margin-top:2px}
+#tel.mini .tel-dots{height:10px}
+#tel.mini .tel-body.home{padding-top:2px}
+#tel.mini .tel-head b{font-size:15px}
+#tel.mini .tel-view .mbox{padding-top:8px}
+#tel.mini .tel-view .mbox h2{font-size:16px}

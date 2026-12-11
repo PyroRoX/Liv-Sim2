@@ -187,7 +187,8 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
     }
     const g = body.querySelector(`.tel-grid[data-page="${TEL.page}"]`).getBoundingClientRect();
     const col = Math.max(0, Math.min(3, Math.floor((x - g.left) / (g.width / 4))));
-    const row = Math.max(0, Math.floor((y - g.top - 6) / 86));
+    const gEl = body.querySelector(`.tel-grid[data-page="${TEL.page}"]`), rh = parseFloat(getComputedStyle(gEl).gridAutoRows) || 86;
+    const row = Math.max(0, Math.floor((y - g.top - 6 + gEl.scrollTop) / rh));
     return { where: 'page', p: TEL.page, i: row * 4 + col };
   }
   function moveTo(t) {
@@ -271,6 +272,13 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
     body.addEventListener('contextmenu', e => e.preventDefault());
   }
 
+  // låg telefon (liggande mobil): mindre ikoner och rader
+  function telFit() {
+    const el = document.getElementById('tel'); if (!el || el.hidden) return;
+    const h = el.clientHeight;
+    el.classList.toggle('cmp', h < 500); el.classList.toggle('mini', h < 380);
+  }
+  addEventListener('resize', () => { if (TEL.open) requestAnimationFrame(telFit); });
   function telStatus() {
     if (!TEL.open) return;
     const t = document.getElementById('tel-t'), m = document.getElementById('tel-m');
@@ -290,7 +298,7 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
     if (wasOpen && TEL.app) telOpenApp(TEL.app); else if (app) telOpenApp(app); else telHome();
     telStatus();
     if (wasOpen) return;
-    el.hidden = false; bg.hidden = false; el.classList.remove('out');
+    el.hidden = false; bg.hidden = false; el.classList.remove('out'); telFit();
     void el.offsetWidth; el.classList.add('in');
     document.body.classList.add('tel-open');
     const pb = document.querySelector('#modes [data-m="phone"]'); if (pb) pb.classList.add('on');
