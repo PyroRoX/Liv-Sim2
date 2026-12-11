@@ -78,11 +78,13 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
     el.innerHTML = `<div class="tel-scr">
       <div class="tel-sb"><b id="tel-t"></b><i class="tel-cam"></i><b id="tel-m"></b></div>
       <div class="tel-body" id="tel-body"></div>
+      <div class="tel-view" id="tel-view" hidden><div class="tel-head"><button class="tel-back" aria-label="Tillbaka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tel-vi"></span><b></b></div></div>
       <div class="tel-bar" aria-hidden="true"></div>
     </div>`;
     document.body.appendChild(el);
     const src = document.createElement('div'); src.id = 'telsrc'; src.hidden = true; document.body.appendChild(src);
     bg.addEventListener('click', telClose);
+    el.querySelector('.tel-view .tel-back').onclick = () => { sfx('click'); closeModal(); };
     telSwipe(el);
   }
 
@@ -101,7 +103,8 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
     b.classList.add('tel-row');
     const f = b.onclick;
     b.onclick = e => {
-      if (f) f.call(b, e);
+      TEL.via = TEL.app;
+      try { if (f) f.call(b, e); } finally { TEL.via = null; }
       // öppnade knappen inget nytt fönster (t.ex. pizza, städhjälp) så lägger man på, som förut
       if (document.getElementById('modal').hidden) telClose();
     };
@@ -125,7 +128,7 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
   // ---- inne i en app -------------------------------------------------------------------------------------------
   function telOpenApp(id, from) {
     const a = telApp(id); if (!a) return;
-    if (a.open) { a.open(); return; } // Kalender och Inställningar öppnar sina fönster över telefonen
+    if (a.open) { TEL.via = id; try { a.open(); } finally { TEL.via = null; } return; } // Kalender och Inställningar visas i telefonen
     TEL.app = id;
     const body = document.getElementById('tel-body');
     body.className = 'tel-body app';
@@ -136,7 +139,7 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
     for (const x of a.extra || []) {
       const b = document.createElement('button'); b.id = x.id; b.className = 'tel-row';
       b.innerHTML = `<span><svg class="tel-mini" viewBox="0 0 24 24" aria-hidden="true">${TEL_IC[x.ic] || ''}</svg></span>${esc(x.n)}<small>${esc(x.sub || '')}</small>`;
-      b.onclick = x.fn; list.appendChild(b);
+      b.onclick = () => { TEL.via = id; try { x.fn(); } finally { TEL.via = null; } }; list.appendChild(b);
     }
     if (!list.children.length) list.innerHTML = '<p class="tel-empty">Inget här just nu.</p>';
     body.querySelector('.tel-back').onclick = () => telHome();
@@ -272,6 +275,7 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
   function telClose() {
     if (!TEL.open) return;
     const el = document.getElementById('tel'), bg = document.getElementById('telbg');
+    if (telViewOn()) { telRelease(); _cm(); }
     TEL.open = false; TEL.edit = false; if (D) endDrag();
     el.classList.remove('in'); el.classList.add('out'); bg.hidden = true;
     document.body.classList.remove('tel-open');
@@ -287,7 +291,7 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
   function telSwipe(el) {
     let y0 = null, x0 = 0, dy = 0;
     el.addEventListener('pointerdown', e => {
-      const sc = e.target.closest('.tel-body');
+      const sc = e.target.closest('.tel-body, .mbox');
       if ((sc && sc.scrollTop > 0) || TEL.edit) { y0 = null; return; }
       y0 = e.clientY; x0 = e.clientX; dy = 0;
     });
@@ -306,9 +310,56 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
   // phoneMenu() (t.ex. "Tillbaka" i nyheterna) öppnar telefonen
   phoneMenu = function () { if (!document.getElementById('modal').hidden) closeModal(); telOpen(); };
 
+  // ---- fönster som öppnas från en app visas inne i telefonens skärm -------------------------------------------
+  // Själva rutan (#mbox) flyttas in i telefonen. Allt annat i spelet hittar den som vanligt via sitt id,
+  // och #modal räknas fortfarande som öppen, så ingen spellogik behöver ändras.
+  function telViewOn() { const v = document.getElementById('tel-view'); return !!v && !v.hidden; }
+  function telAdopt(appId) {
+    const v = document.getElementById('tel-view'), mb = document.getElementById('mbox');
+    if (!v || !mb) return;
+    if (mb.parentElement !== v) v.appendChild(mb);
+    if (!tintMO) tintMO = new MutationObserver(() => { tintMO.disconnect(); try { telTint(); } finally { tintMO.observe(mb, { childList: true, subtree: true }); } });
+    tintMO.disconnect(); tintMO.observe(mb, { childList: true, subtree: true });
+    const a = telApp(appId);
+    if (a) { v.querySelector('.tel-vi').innerHTML = icon(a, 30); v.querySelector('.tel-head b').textContent = a.n; }
+    mb.scrollTop = 0;
+    const wasOn = !v.hidden;
+    v.hidden = false; document.body.classList.add('tel-modal'); telTint();
+    if (!wasOn && !matchMedia('(prefers-reduced-motion: reduce)').matches) { v.classList.remove('zoom'); void v.offsetWidth; v.classList.add('zoom'); setTimeout(() => v.classList.remove('zoom'), 170); }
+  }
+  // ljusa kort och mörk text från de vanliga fönstren tonas om för den mörka skärmen
+  function lum(c) { const m = String(c).match(/[\d.]+/g); if (!m) return -1; const [r, g, b, al = 1] = m.map(Number); return al < .4 ? -1 : (.3 * r + .59 * g + .11 * b) / 255; }
+  function telTint() {
+    const mb = document.getElementById('mbox'); if (!mb || !telViewOn()) return;
+    for (const e of mb.querySelectorAll('*')) {
+      if (e.closest('.sw, .rp, .prev, svg') || e.matches('canvas, img')) continue;
+      const cs = getComputedStyle(e);
+      if (cs.backgroundImage === 'none' && lum(cs.backgroundColor) > .8) e.classList.add('tel-lt');
+      const l = lum(cs.color); if (l >= 0 && l < .32) e.classList.add('tel-dk');
+    }
+  }
+  let tintMO = null;
+  function telRelease() {
+    const v = document.getElementById('tel-view'), mb = document.getElementById('mbox'), m = document.getElementById('modal');
+    if (!v || v.hidden) return;
+    if (tintMO) tintMO.disconnect();
+    if (mb && m && mb.parentElement !== m) m.appendChild(mb);
+    v.hidden = true; document.body.classList.remove('tel-modal');
+  }
+  const _modal = modal;
+  modal = function () {
+    const into = TEL.open && (TEL.via || telViewOn());
+    const via = TEL.via || TEL.vApp;
+    if (!into) telRelease();
+    const r = _modal.apply(this, arguments);
+    if (into) { TEL.vApp = via; telAdopt(via); }
+    return r;
+  };
+
   // en stängd ruta som öppnades från telefonen lämnar telefonen kvar (med uppdaterade texter)
   const _cm = closeModal;
   closeModal = function () {
+    telRelease();
     _cm.apply(this, arguments);
     if (TEL.open) { if (TEL.set.pause) UI.paused = true; if (TEL.app && !D) setTimeout(() => { if (TEL.open && TEL.app && document.getElementById('modal').hidden) telOpen(); }, 0); }
   };

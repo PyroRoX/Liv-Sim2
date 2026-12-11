@@ -30,6 +30,7 @@ Senast uppdaterad: 2026-12-11
   - **Hemskärm:** 13 appar med egen färg och vit linjeikon i ett rutnät med 4 kolumner, och en docka längst ner (Samtal, Meddelanden, Karta, Jobb). Apparna: Samtal, Meddelanden, Karta, Jobb, Kontakter, Bank, Butik, Mat, Kalender, Nyheter, Hemservice, Husdjur och Inställningar.
   - **Flytta appar:** håll inne en app så börjar alla gunga och den kan dras till en ny plats, till dockan (byter plats om den är full) eller till en ny sida genom att hållas vid kanten. Svep åt sidan för att byta sida, sidprickar visar var man är. Ordningen sparas.
   - **Appar:** öppnas med en kort zoom och har en rubrikrad med tillbakaknapp, ikon och namn, följt av kompakta listrader med telefonens funktioner.
+  - **Fönster i telefonen:** det som en app öppnar (banken, meddelanden, staden, jobb, grannskapet, butiken, nyheter, grannuppdrag, husdjur, kalendern och menyn) visas inne i telefonens skärm i mörk glasstil, med appens rubrikrad och en tillbakaknapp som går tillbaka till appen. Fönster som spelet själv öppnar visas som vanligt.
 
 ## 2. Familj och figurer
 - **Skapa familj:** namn, ålder, kön, hudfärg, frisyr, kläder och egenskaper (`ui.js`)
@@ -330,6 +331,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
 
+- **2026-12-11** – Telefonen steg 3: fönstren som apparna öppnar visas inne i telefonens skärm i mörk glasstil, med tillbakaknapp till appen.
 - **2026-12-11** – Telefonen steg 2: hemskärm med 13 appar, docka med fyra huvudappar och appar som kan flyttas runt (håll inne och dra, även till dockan och till nya sidor).
 - **2026-12-11** – Telefonen steg 1: telefonmenyn är en riktig mobil (ram, glasskärm, statusrad) som glider upp, med inställning för att pausa spelet medan den är öppen.
 - **2026-12-11** – Toppbaren: den stora glasplattan bakom är borta (bara knapparna har glas), och baren håller sig automatiskt till två rader stående och en rad liggande på alla skärmstorlekar. Notiser och porträtt läggs alltid precis under baren.
