@@ -348,11 +348,21 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Nätbutiken (Butik-appen):** till kassan med tre sätt att betala: betala nu, faktura från Kvickbetal (betala om 7 dagar, aviavgift 29 kr) eller delbetalning på fyra fredagar (uppläggningsavgift 95 kr, 19 kr per avi och 19,9 % ränta, från 500 kr). Kassan visar hur mycket mer delbetalningen kostar. Faktura och delbetalning går även när pengarna inte räcker, men nekas med betalningsanmärkning, skulder hos Kronofogden eller för mycket obetalt hos Kvickbetal. Fakturorna kommer i Räkningar och följer samma kedja som andra räkningar.
   - **Vänner & familj (flik i Banken):** be vänner (vänskap minst 30) eller släkt om ett lån utan ränta. Familjen lånar ut mer (upp till 3 000 kr) och ger tio dagar, vänner upp till 1 500 kr och fem dagar. Chansen visas med 😊/😐/😬. Skulderna kan swishas tillbaka direkt i fliken, och betalar man för sent blir de sura.
   - **Förklaringar:** "Varför är snabblån en fälla?" och "Vad är köp på faktura och delbetalning?" i breven.
-- **Inställningar:** alla belopp, tider, avsändare, brevtexter och förklaringar ligger i `rakdata.js` (`RAK.kfm`, `RAK.evict`, `RAK.folj`, `RAK.trap`).
+- **Vägar ut (`vagarut.js`, flik i Banken):**
+  - **Läget:** skulder att lösa och vad som blir kvar varje vecka.
+  - **Betala till Kronofogden:** delbetala 500 kr, 1 000 kr eller allt, också direkt i breven. Betalar man minst 10 % frivilligt skjuts ett bokat besök upp.
+  - **Avbetalningsplan:** de krav som kan delas upp, med knappen Ansök.
+  - **Budget- och skuldrådgivning:** gratis möte hos kommunen (figuren är borta 1,5 h). Man får en plan i Post med budget, i vilken ordning skulderna ska betalas och råd. Efteråt går det att få avbetalningsplan även på påminnelser och på krav där planen tidigare hävdes, och oron känns lite mindre den första veckan.
+  - **Skuldsanering:** efter rådgivningen, med minst 5 000 kr i skulder som inte går att betala på 8 veckor. Kronofogden beslutar efter tre dagar. Beviljad: alla skulder samlas, man betalar överskottet (minst 100 kr) varje fredag i 8 veckor och sedan skrivs resten av. Två missade betalningar upphäver saneringen och skulden kommer tillbaka. Går bara en gång.
+  - **Extrajobb (4):** dela ut reklamblad, barnvakt hos grannen, hjälpa till på kaféet och kvällspass på lagret (2–4 h, 220–560 kr). Ett om dagen per person, tonåringar kan ta de två första.
+  - **Sälja saker på Säljtorget:** de sex dyraste sakerna hemma eller i förrådet för halva priset (inte det man behöver för att leva eller växter i trädgården).
+  - **Dra ner på kostnader (4):** säga upp streaming eller bredband, spara el (20 % lägre elräkning) och billigare mobilabonnemang.
+  - **Skuldfri!:** när alla skulder efter inkasso, Kronofogden eller skuldsanering är betalda kommer en fest med konfetti, ett minne i albumet, en nyhet och känslan Skuldfri!
+- **Inställningar:** alla belopp, tider, avsändare, brevtexter och förklaringar ligger i `rakdata.js` (`RAK.kfm`, `RAK.evict`, `RAK.folj`, `RAK.trap`, `RAK.ut`).
 
 ## 9b. Lånesystemet och Banken-appen (`lan.js`)
 - **Tidsskala:** ett låneår är ett spelår (28 dagar = 4 veckor). Lånen dras automatiskt varje fredag, fyra gånger per år. Räntor anges per år.
-- **Banken (app i mobilen):** flikarna Översikt (saldo, sparat, total skuld, kreditbetyg med stapel, nästa dragning, styrränta, lånelöften, vad som påverkar betyget och knappar till sparkonto/fond, räkningar, skraplott och Ring banken), Mina lån, Ansök, Vänner & familj, Kalkylator, Historik och Notiser. Appikonen visar antal olästa banknotiser.
+- **Banken (app i mobilen):** flikarna Översikt (saldo, sparat, total skuld, kreditbetyg med stapel, nästa dragning, styrränta, lånelöften, vad som påverkar betyget och knappar till sparkonto/fond, räkningar, skraplott och Ring banken), Mina lån, Ansök, Vänner & familj, Vägar ut, Kalkylator, Historik och Notiser. Appikonen visar antal olästa banknotiser.
 - **Kreditbetyg 0–1000 (5 nivåer):** Utmärkt, Bra, Okej, Svag och Dålig. Det går upp av fast jobb, lång anställning, betalningar i tid, sparpengar och låg skuld. Det går ner av sena betalningar, många lån samtidigt, hög skuld mot lönen, arbetslöshet och betalningsanmärkning. Betyget styr räntan (upp till +4 %) och om lånet beviljas.
 - **Lånetyper (7):**
   - Bolån: minst 10 % kontantinsats, högst 4,5 × årslönen, löptid 10–50 år. Amortering 2 %/år över 70 % belåning, 1 %/år vid 50–70 % och frivillig under 50 %. Huset är säkerhet.
@@ -414,6 +424,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-11** – Räkningar steg 6: vägar ut. Fliken Vägar ut i Banken med delbetalning till Kronofogden, kommunens budget- och skuldrådgivning, skuldsanering, fyra extrajobb, att sälja saker, att dra ner på kostnader och belöningen Skuldfri!
 - **2026-12-11** – Räkningar steg 5: lån och fällor. Snabblån visar totalkostnaden och lockar med förlängning, sms-reklam för lån när pengarna tar slut, faktura och delbetalning i Nätbutiken och den nya fliken Vänner & familj i Banken för att låna utan ränta.
 - **2026-12-11** – Räkningar steg 4: följder av skulder. Betalningsanmärkningen nekar vissa jobb, bostadsföreningar och mobilabonnemang, oro och stress som växer med skulderna, tre nya sociala val (låna pengar, erkänna skulderna, ljuga om ekonomin), händelsen Gräl om räkningarna och rykten när grannarna ser Kronofogden.
 - **2026-12-11** – Räkningar steg 3: Kronofogden med betalningsföreläggande, bestridande till tingsrätten, utslag och betalningsanmärkning, löneutmätning med förbehållsbelopp, besök med utmätning av saker (inte det man behöver för att leva) och avhysning med varning, uppsägning och sista chans.

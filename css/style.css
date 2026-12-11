@@ -728,3 +728,17 @@ body[data-mode=buy] #modes [data-m=phone],body[data-mode=build] #modes [data-m=p
 #tel-view .trp-cost > div, #tel-view .trp-van { background: rgba(255,255,255,.08); }
 #tel-view .trp-cost > div.neg { background: rgba(226,85,63,.18); }
 #tel-view .trp-cost .neg b, #tel-view .trp-neg { color: #fb923c; }
+
+/* ---- vägar ut ur skulderna ---- */
+.ut-top { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.ut-top > div { background: rgba(255,255,255,.55); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
+.ut-top span { font-size: 12px; opacity: .75; } .ut-top b { font-size: 17px; }
+.ut-sec { margin: 10px 0 4px; } .ut-sec h4 { margin: 0 0 4px; }
+.ut-row { display: flex; flex-wrap: wrap; gap: 6px; } .ut-row button { min-height: 44px; flex: 1 1 auto; }
+.ut-why { color: #92400e; }
+.ut-bar { height: 10px; border-radius: 6px; background: rgba(0,0,0,.1); overflow: hidden; } .ut-bar i { display: block; height: 100%; background: #22c55e; }
+.trp-van button.on { background: #22c55e; color: #fff; }
+.post-acts [data-pkfm] { min-height: 44px; }
+.ut-free { text-align: center; } .ut-free-e { font-size: 64px; animation: utPop .6s ease-out; } .ut-free h2 { font-size: 30px; margin: 4px 0; }
+@keyframes utPop { 0% { transform: scale(.3) rotate(-20deg); } 70% { transform: scale(1.2) rotate(8deg); } 100% { transform: scale(1); } }
+#tel-view .ut-top > div { background: rgba(255,255,255,.08); } #tel-view .ut-why { color: #fbbf24; } #tel-view .ut-bar { background: rgba(255,255,255,.12); }

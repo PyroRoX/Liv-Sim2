@@ -191,3 +191,36 @@ Object.assign(RAK.letters, {
 RAK.info.snabb = ['Varför är snabblån en fälla?', 'Snabblån och sms-lån är lätta att få, men avgifterna och räntan är mycket höga. Kan man inte betala lockar långivaren med förlängning, som kostar en ny avgift utan att skulden blir mindre. Jämför alltid totalkostnaden: vad du betalar tillbaka jämfört med vad du lånar. Ett banklån eller hjälp från familjen är nästan alltid billigare.'];
 RAK.info.faktura = ['Vad är köp på faktura och delbetalning?', 'Med faktura får du varan nu och betalar senare. Det är gratis om du betalar i tid, men blir dyrt annars: påminnelseavgift, ränta och inkasso. Delbetalning gör varje betalning mindre, men avgifter och ränta gör att det totalt kostar mer än priset. Det är lätt att handla för mer än man har råd med.'];
 Object.assign(RAK.letterInfo, { smsAd: 'snabb', extOffer: 'snabb', extOk: 'snabb', fakOk: 'faktura', delOk: 'faktura' });
+
+// ---- steg 6: vägar ut (vagarut.js) ------------------------------------------------------------------------------
+RAK.ut = {
+  kfmPart: [500, 1000],               // knappar för delbetalning till Kronofogden
+  postpone: .1,                       // betalar man minst så här stor del av skulden frivilligt skjuts besöket upp
+  rad: { from: 'Kommunens budget- och skuldrådgivning', mins: 90, help: 7 },   // mötet tar 1,5 h, stödet märks en vecka
+  san: { from: 'Kronofogden', min: 5000, weeks: 8, minPer: 100, days: 3, miss: 2 },  // skuldsanering: minsta skuld, längd i veckor
+  gigs: [                             // extrajobb: timmar, lön, energi, och om man måste vara vuxen
+    { k: 'reklam', n: 'Dela ut reklamblad', e: '📰', h: 2, pay: 220, en: 15 },
+    { k: 'barnvakt', n: 'Barnvakt hos grannen', e: '🧸', h: 3, pay: 330, en: 10 },
+    { k: 'kafe', n: 'Hjälpa till på kaféet', e: '☕', h: 3, pay: 390, en: 20, adult: 1 },
+    { k: 'lager', n: 'Kvällspass på lagret', e: '📦', h: 4, pay: 560, en: 30, adult: 1 }
+  ],
+  sell: .5, sellMin: 100, sellFrom: 'Säljtorget',   // begagnat ger halva priset
+  cut: { el: .8, mobil: 29 }          // spara el: 80 % av elräkningen, billigare mobilabonnemang per person
+};
+Object.assign(RAK.letters, {
+  radPlan: (b, o) => ({ typ: 'brev', subj: 'Er plan från budget- och skuldrådgivningen', body: `Tack för mötet! Här är det vi kom fram till.\n\nSkulder just nu: ${kr(o.debt)}\nInkomster per vecka: ${kr(o.inc)}\nFasta utgifter och mat per vecka: ${kr(o.out)}\nKvar varje vecka: ${kr(o.left)}\n\nBetala i den här ordningen:\n${o.order}\n\nRåd:\n${o.tips}\n\nVi har kontaktat era fordringsägare. Ni kan nu få en ny avbetalningsplan även på påminnelser och på krav där planen tidigare hävdes.${o.san ? '\n\nEra skulder är så stora att ni kan ansöka om skuldsanering hos Kronofogden.' : ''}\n\nVälkomna tillbaka!\n${o.from}` }),
+  kfmVol: (b, o) => ({ typ: 'brev', subj: 'Frivillig betalning mottagen', body: `Vi har tagit emot ${kr(o.amt)} som frivillig betalning. Kvar av skulden: ${kr(o.left)}.${o.post ? '\n\nEftersom ni betalar frivilligt skjuter vi upp besöket i bostaden.' : ''}\n\nKronofogden` }),
+  sanAns: (b, o) => ({ typ: 'brev', subj: 'Ansökan om skuldsanering mottagen', body: `Vi har tagit emot er ansökan om skuldsanering. Skulderna som ingår är ${kr(o.debt)}.\n\nVi prövar ansökan och skickar ett beslut inom ${o.days} dagar. Fortsätt betala löpande räkningar under tiden.\n\nKronofogden` }),
+  sanOk: (b, o) => ({ typ: 'brev', subj: 'Beslut: skuldsanering beviljas', body: `Kronofogden beviljar skuldsanering.\n\nSkulder som ingår: ${kr(o.debt)}\nBetalning varje fredag: ${kr(o.per)} i ${o.weeks} veckor (totalt ${kr(o.tot)})\n\nNär planen är klar skrivs resten av skulderna av. Det ni är skyldiga minskar alltså med ${kr(Math.max(0, o.debt - o.tot))}.\n\nUnder skuldsaneringen får inga nya skulder uppstå. Missar ni ${o.miss} betalningar kan beslutet upphävas.\n\nKronofogden` }),
+  sanNej: (b, o) => ({ typ: 'brev', subj: 'Beslut: skuldsanering avslås', body: `Kronofogden avslår ansökan om skuldsanering.\n\nSkäl: ${o.why}\n\nKontakta budget- och skuldrådgivningen i kommunen för hjälp med en annan lösning.\n\nKronofogden` }),
+  sanPart: (b, o) => ({ typ: 'sms', subj: 'Skuldsanering', body: `Betalning ${o.n}/${o.weeks} på ${kr(o.per)} har dragits. ${o.weeks - o.n} kvar. Bra kämpat!` }),
+  sanMiss: (b, o) => ({ typ: 'brev', subj: 'Skuldsanering – missad betalning', body: `Fredagens betalning på ${kr(o.per)} kunde inte dras.\n\nMissar ni ${o.left} betalning${o.left === 1 ? '' : 'ar'} till kan skuldsaneringen upphävas, och då kommer hela skulden tillbaka.\n\nKronofogden` }),
+  sanStop: (b, o) => ({ typ: 'brev', subj: 'Beslut: skuldsaneringen upphävs', body: `Eftersom betalningarna har uteblivit upphävs skuldsaneringen.\n\nDet som återstår av skulderna, ${kr(o.left)}, ligger åter hos Kronofogden.\n\nKronofogden` }),
+  sanDone: (b, o) => ({ typ: 'brev', subj: 'Skuldsaneringen är klar!', body: `Grattis! Alla ${o.weeks} betalningar är gjorda.\n\nResten av skulderna, ${kr(o.off)}, är nu avskrivna. Ni är skuldfria.\n\nBetalningsanmärkningen finns kvar en tid i kreditupplysningen, men skulderna är borta för gott.\n\nKronofogden` })
+});
+Object.assign(RAK.info, {
+  rad: ['Vad gör budget- och skuldrådgivningen?', 'Alla kommuner har gratis budget- och skuldrådgivning. En rådgivare går igenom ekonomin, gör en budget, hjälper till att prioritera vad som ska betalas först och kan förhandla med fordringsägare om avbetalningsplaner. Det är också första steget mot skuldsanering.'],
+  san: ['Vad är skuldsanering?', 'Den som har så stora skulder att de inte går att betala inom rimlig tid kan ansöka om skuldsanering hos Kronofogden. Man betalar då så mycket man kan varje månad under några år, och sedan skrivs resten av skulderna av. Under tiden får man leva på en stram budget och inte dra på sig nya skulder.'],
+  kfmVol: ['Kan man betala Kronofogden själv?', 'Ja. Man kan när som helst betala in en del av skulden till Kronofogden. Varje krona minskar skulden och räntan, och den som betalar frivilligt brukar slippa tvångsåtgärder som besök i bostaden.']
+});
+Object.assign(RAK.letterInfo, { radPlan: 'rad', kfmVol: 'kfmVol', sanAns: 'san', sanOk: 'san', sanNej: 'san', sanPart: 'san', sanMiss: 'san', sanStop: 'san', sanDone: 'san' });

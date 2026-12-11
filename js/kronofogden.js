@@ -115,7 +115,7 @@ function kfmDay() {
 // ---- utmätning av saker ---------------------------------------------------------------------------------------
 function kfmSeizable() {
   const C = kfmC();
-  const ok = (t, o) => { const D = OBJ[t]; return D && D.pr >= C.minItem && !D.nobuy && !D.fixed && !(o && o.baby) && !C.protect.includes(D.draw); };
+  const ok = (t, o) => { const D = OBJ[t]; return D && D.pr >= C.minItem && !D.nobuy && !D.fixed && !(o && o.baby) && !C.protect.includes(D.draw) && !(typeof PLANTS_OUT !== 'undefined' && PLANTS_OUT.includes(D.draw)); };
   // saker i hemmet och i förrådet
   return G.objs.filter(o => ok(o.t, o)).map(o => ({ t: o.t, o })).concat((G.inv || []).filter(e => ok(e.t)).map(e => ({ t: e.t, inv: e })))
     .sort((a, b) => OBJ[b.t].pr - OBJ[a.t].pr);
