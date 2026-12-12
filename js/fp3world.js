@@ -447,7 +447,7 @@ function f3WTruck(kind) {
   return g;
 }
 // ---- egna modeller (js/modeller3d.js, från tools/modell3d.js): postbilen med lampor som tänds rätt ----
-const F3W_LAMP_ON = { head: '#fffdf0', drl: '#f6fbff', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
+const F3W_LAMP_ON = { head: '#fffdf0', drl: '#f6fbff', pos: '#fffdf0', side: '#ffb030', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
 function f3WModel(id) {
   const M = typeof MODELS3D !== 'undefined' && MODELS3D[id]; if (!M) return null;
   const raw = atob(M.b64), buf = new ArrayBuffer(raw.length), u8 = new Uint8Array(buf);
@@ -472,7 +472,7 @@ function f3WModel(id) {
 // lampor på en modell: samma regler som i 2D (vehLampState i city.js)
 function f3WLamps3(m, car) {
   const st = typeof vehLampState === 'function' ? vehLampState(car) : {}, U = m.userData;
-  const k = (st.brake ? 1 : 0) + (st.bl ? 2 : 0) + (st.br ? 4 : 0); if (U.lk === k) return; U.lk = k;
+  const k = (st.brake ? 1 : 0) + (st.bl ? 2 : 0) + (st.br ? 4 : 0) + (st.park ? 8 : 0); if (U.lk === k) return; U.lk = k;
   for (const n of U.lamps || (U.lamps = (() => { const a = []; m.traverse(x => { if (x.userData.lamp) a.push(x); }); return a; })())) {
     const L = n.userData.lamp, on = typeof vehLampOn === 'function' ? vehLampOn(L, st) : L === 'head' || L === 'tail';
     const col = on ? (L === 'tail' && st.brake ? F3W_LAMP_ON.brake : n.material.userData.on) : n.material.userData.off;

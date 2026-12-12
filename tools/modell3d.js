@@ -2,17 +2,51 @@
 // Geometrin slås ihop per material. Positioner sparas som Int16, normaler som Int8 och index som Uint16.
 // Lampor (material med emissive) får en sort så att spelet kan tända och släcka dem.
 // Kör: node tools/modell3d.js
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const ROOT = path.join(__dirname, '..');
 const MODELS = [
   // fit = längd i meter (samma som tools/carsprites.js)
   { id: 'post', file: 'postbil.glb', fit: 4.9 },
+  { id: 'lastbil', file: 'lastbil.glb', fit: 7.2, front: 'z' }, // fronten längs +Z, vänster sida +X
 ];
+
+// texturer: 3D-läget har inga texturer, så materialet får texturens medelfärg.
+// Genomskinliga dekaler (t.ex. loggan) som mest är tomma hoppas över.
+function texMean(buf) {
+  let p = 8, w, h, ct, idat = [];
+  while (p < buf.length) {
+    const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), d = buf.slice(p + 8, p + 8 + len);
+    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; if (d[8] !== 8 || d[12]) throw new Error('PNG-format stöds inte'); }
+    if (type === 'IDAT') idat.push(d);
+    p += 12 + len;
+  }
+  const bpp = { 0: 1, 2: 3, 4: 2, 6: 4 }[ct], raw = zlib.inflateSync(Buffer.concat(idat)), st = w * bpp, out = Buffer.alloc(w * h * bpp);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (st + 1)], src = y * (st + 1) + 1, o = y * st;
+    for (let x = 0; x < st; x++) {
+      const a = x >= bpp ? out[o + x - bpp] : 0, b = y ? out[o - st + x] : 0, c = x >= bpp && y ? out[o - st + x - bpp] : 0, v = raw[src + x];
+      let r = v;
+      if (f === 1) r = v + a; else if (f === 2) r = v + b; else if (f === 3) r = v + ((a + b) >> 1);
+      else if (f === 4) { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); r = v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
+      out[o + x] = r & 255;
+    }
+  }
+  // medelfärg (sRGB) och hur stor del av bilden som är täckande
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let k = 0; k < w * h; k++) { const o = k * bpp, a = bpp === 4 ? out[o + 3] : bpp === 2 ? out[o + 1] : 255; if (a < 128) continue; n++; r += out[o]; g += out[o + (bpp >= 3 ? 1 : 0)]; b += out[o + (bpp >= 3 ? 2 : 0)]; }
+  const hx = v => Math.round(v).toString(16).padStart(2, '0');
+  return { c: n ? '#' + hx(r / n) + hx(g / n) + hx(b / n) : '#ffffff', cover: n / (w * h) };
+}
 
 function lampKind(m) {
   const e = m.emissiveFactor; if (!e || !(e[0] + e[1] + e[2] > 0)) return null;
   const n = (m.name || '').toLowerCase();
-  if (/framl|head/.test(n)) return 'head';
+  if (/framl|head|halvljus/.test(n)) return 'head';
+  if (/helljus|high/.test(n)) return 'high'; // helljus och dimljus är släckta i stan
+  if (/dimljus|fog/.test(n)) return 'fog';
+  if (/varsel/.test(n)) return 'drl';
+  if (/positions/.test(n)) return 'pos';     // positionsljus (parkeringsljus)
+  if (/markering|marker/.test(n)) return 'side'; // gula markeringsljus längs sidan
   if (/broms|brake/.test(n)) return 'brake';
   if (/backlj|revers/.test(n)) return 'rev';
   if (/bakl|tail/.test(n)) return 'tail';
@@ -41,20 +75,26 @@ function convert(M) {
     for (let k = 0; k < a.count; k++) out.push(n === 1 ? arr[k * stride] : Array.from(arr.slice(k * stride, k * stride + n)));
     return out;
   };
+  const texC = {}, texOf = (ti) => { const src = j.textures[ti].source; if (texC[src]) return texC[src]; const v = j.bufferViews[j.images[src].bufferView]; return (texC[src] = texMean(bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength))); };
   // alla trianglar i modellens rum: grupper per material (blinkers delas i vänster och höger)
   const groups = new Map();
   const visit = (ni, W0) => {
     const nd = j.nodes[ni], W = mmul(W0, trs(nd));
     if (nd.mesh != null) for (const pr of j.meshes[nd.mesh].primitives) {
       const m = j.materials[pr.material] || {}, pbr = m.pbrMetallicRoughness || {}, lamp = lampKind(m);
+      const TX = pbr.baseColorTexture ? texOf(pbr.baseColorTexture.index) : null;
+      if (TX && m.alphaMode === 'BLEND' && TX.cover < .5) continue;
       const tf = ([x, y, z]) => [W[0] * x + W[4] * y + W[8] * z + W[12], W[1] * x + W[5] * y + W[9] * z + W[13], W[2] * x + W[6] * y + W[10] * z + W[14]];
       const tn = ([x, y, z]) => { const v = [W[0] * x + W[4] * y + W[8] * z, W[1] * x + W[5] * y + W[9] * z, W[2] * x + W[6] * y + W[10] * z], l = Math.hypot(...v) || 1; return v.map(q => q / l); };
       const P = acc(pr.attributes.POSITION).map(tf), N = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL).map(tn) : null;
       let kind = lamp;
-      if (lamp === 'blink') { const cz = P.reduce((s, p) => s + p[2], 0) / P.length; kind = cz > 0 ? 'br' : 'bl'; } // modellens +Z är höger sida
+      if (lamp === 'blink') { // postbilen: modellens +Z är höger sida; lastbilen (front 'z'): +X är vänster sida
+        if (M.front === 'z') { const cx = P.reduce((s, p) => s + p[0], 0) / P.length; kind = cx > 0 ? 'bl' : 'br'; }
+        else { const cz = P.reduce((s, p) => s + p[2], 0) / P.length; kind = cz > 0 ? 'br' : 'bl'; }
+      }
       const key = pr.material + '|' + (kind || '');
       let G = groups.get(key);
-      if (!G) { G = { c: lin2hex(pbr.baseColorFactor || [1, 1, 1]), e: m.emissiveFactor ? lin2hex(m.emissiveFactor) : null, lamp: kind, P: [], N: [], I: [] }; groups.set(key, G); }
+      if (!G) { G = { c: TX ? TX.c : lin2hex(pbr.baseColorFactor || [1, 1, 1]), e: m.emissiveFactor ? lin2hex(m.emissiveFactor) : null, lamp: kind, P: [], N: [], I: [] }; groups.set(key, G); }
       const base = G.P.length, I = pr.indices != null ? acc(pr.indices) : P.map((_, i) => i);
       P.forEach((p, i) => { G.P.push(p); G.N.push(N ? N[i] : [0, 1, 0]); });
       for (const i of I) G.I.push(base + i);
@@ -66,11 +106,13 @@ function convert(M) {
   // mittpunkt och skala: längsta axeln framåt, hjulen på marken
   const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (const G of groups.values()) for (const p of G.P) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], p[a]); mx[a] = Math.max(mx[a], p[a]); }
-  if (mx[2] - mn[2] > mx[0] - mn[0]) throw new Error('väntade modellen med fronten längs +X');
-  const k = M.fit / (mx[0] - mn[0]), cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2;
+  const FZ = M.front === 'z', LA = FZ ? 2 : 0, WA = FZ ? 0 : 2; // längdaxel och breddaxel i modellen
+  if (mx[WA] - mn[WA] > mx[LA] - mn[LA]) throw new Error('väntade modellen med fronten längs ' + (FZ ? '+Z' : '+X'));
+  const k = M.fit / (mx[LA] - mn[LA]), cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2;
   // spelets 3D: +z framåt, +x vänster, y upp (meter)
-  const toG = ([x, y, z]) => [-(z - cz) * k, (y - mn[1]) * k, (x - cx) * k], toGN = ([x, y, z]) => [-z, y, x];
-  const half = [(mx[2] - mn[2]) / 2 * k, (mx[1] - mn[1]) * k, (mx[0] - mn[0]) / 2 * k], Q = half.map(h => h / 32767 * 1.0001);
+  const toG = FZ ? ([x, y, z]) => [(x - cx) * k, (y - mn[1]) * k, (z - cz) * k] : ([x, y, z]) => [-(z - cz) * k, (y - mn[1]) * k, (x - cx) * k];
+  const toGN = FZ ? ([x, y, z]) => [x, y, z] : ([x, y, z]) => [-z, y, x];
+  const half = [(mx[WA] - mn[WA]) / 2 * k, (mx[1] - mn[1]) * k, (mx[LA] - mn[LA]) / 2 * k], Q = half.map(h => h / 32767 * 1.0001);
   const chunks = [], out = [];
   let off = 0;
   for (const G of groups.values()) {
@@ -90,7 +132,7 @@ function convert(M) {
 
 const res = {};
 for (const M of MODELS) res[M.id] = convert(M);
-let js = '// Genererad av tools/modell3d.js – egna 3D-modeller (postbilen). Ändra inte för hand.\n' +
+let js = '// Genererad av tools/modell3d.js – egna 3D-modeller (postbilen och lastbilen). Ändra inte för hand.\n' +
   '// Per modell: q = skala för Int16-positionerna (meter), g = grupper per material: c = färg, e = lysfärg, lamp = lampans sort,\n' +
   '// n = antal hörn, i = antal index, o = var gruppen börjar i b64 (positioner Int16, normaler Int8, index Uint16).\n' +
   'const MODELS3D = {\n';

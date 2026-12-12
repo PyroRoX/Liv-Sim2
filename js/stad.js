@@ -346,11 +346,11 @@ function hoodPrims(list) {
     if (G.t < m.from || G.t > m.until) continue;
     const L = HOME_SLOTS[m.slot]; if (!L) continue;
     const ty = L.face > 0 ? L.y1 + 2 : L.y0 - 2, tx = (L.x0 + L.x1) / 2, ref2 = { k: 'deco' };
-    P1(list, ref2, tx - 2.4, ty - .8, tx + 2.4, ty + .8, 80, c => movingVan(c, tx, ty));
+    P1(list, ref2, tx - 3.6, ty - .9, tx + 2.7, ty + .9, 110, c => movingVan(c, tx, ty));
     const by = L.face > 0 ? L.y1 - 1.6 : L.y0 + 1.6;
-    for (let k = 0; k < 4; k++) { const bx = tx - 1.6 + k * .7 - (k > 1 ? .3 : 0), bz = k === 3 ? 12 : 0; P1(list, ref2, bx - .3, by - .3, bx + .3, by + .3, 24, c => drawBox(c, bx - .3, by - .3, bz, bx + .3, by + .3, bz + 12, '#c9965a', { top: '#d9b07a' })); }
+    for (let k = 0; k < 4; k++) { const bx = tx - 7.2 + k * .7 - (k > 1 ? .3 : 0), bz = k === 3 ? 12 : 0; P1(list, ref2, bx - .3, by - .3, bx + .3, by + .3, 24, c => drawBox(c, bx - .3, by - .3, bz, bx + .3, by + .3, bz + 12, '#c9965a', { top: '#d9b07a' })); }
     if (hourOf() < 14) for (let k = 0; k < 2; k++) {
-      const ph = (T * .18 + k * .5) % 1, go = ph < .5, f = go ? ph * 2 : 2 - ph * 2, px = tx + .8 - k * 1.4, py = ty + (by - ty) * f * .9 + (L.face > 0 ? -1 : 1) * .2;
+      const ph = (T * .18 + k * .5) % 1, go = ph < .5, f = go ? ph * 2 : 2 - ph * 2, px = tx - 6.4 - k * .5 + (3.1 + k * .1) * (1 - f), py = ty + (by - ty) * f * .9 + (L.face > 0 ? -1 : 1) * .2;
       P1(list, ref2, px - .2, py - .2, px + .2, py + .2, 52, c => { person(c, px, py, 20 + k * 5, T, { s: 1.8, walk: true, cloth: '#3fa7d6' }); if (go === (m.kind === 'out')) drawBox(c, px - .25, py + .1, 28, px + .25, py + .45, 40, '#c9965a', { top: '#d9b07a' }); });
     }
   }
@@ -360,13 +360,13 @@ function hoodPrims(list) {
     P1(list, ref, x - .35, y - .25, x + .35, y + .25, 26, c => pram(c, x, y, q.S.seed));
   }
 }
+// flyttbilen: lastbilsmodellen (tools/models/lastbil.glb, 7,2 m) står parkerad med fronten åt +x,
+// med parkeringsljus och varningsblinkers. Rampen går ner från skåpets bakdörrar.
+const MOVE_VAN = { kind: 'lastbil', park: 1, hl: 2.6 };
 function movingVan(c, x, y) {
-  drawBox(c, x + 1.2, y - .7, 4, x + 2.3, y + .7, 30, '#f4f1ea'); winY(c, x + 1.4, x + 2.2, y + .7, 16, 28, '#bfe0ff'); winX(c, x + 2.3, y - .5, y + .5, 16, 28, '#bfe0ff');
-  drawBox(c, x - 2.3, y - .75, 4, x + 1.15, y + .75, 46, '#fff');
-  const [tx, ty] = iso(x - .6, y + .75, 26); c.fillStyle = '#2f8f83'; c.font = '800 10px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('FLYTT 📦', tx, ty);
-  for (const wx of [x - 1.6, x + 1.7]) { const [cx, cy] = iso(wx, y + .75, 4); c.beginPath(); c.ellipse(cx, cy, 6, 6, 0, 0, 7); c.fillStyle = '#2a2a33'; c.fill(); }
-  // rampen ner från flaket
-  poly(c, [iso(x - 2.3, y - .5, 4), iso(x - 2.3, y + .5, 4), iso(x - 3.4, y + .5, 0), iso(x - 3.4, y - .5, 0)], '#9a9aa6');
+  const r = x - 2.45; // skåpets bakkant
+  poly(c, [iso(r, y - .5, 9), iso(r, y + .5, 9), iso(r - 1.1, y + .5, 0), iso(r - 1.1, y - .5, 0)], '#9a9aa6');
+  vehDraw(c, x, y, 0, 1, 'lastbil', MOVE_VAN);
 }
 function pram(c, x, y, seed) {
   const col = ['#3fa7d6', '#ff7eb6', '#5fbf6f', '#3b3b48'][seed % 4];

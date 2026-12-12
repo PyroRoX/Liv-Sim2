@@ -26,12 +26,19 @@ const CARS = [
   { id: 'ambulans', file: 'waqas-hader-110-ambulance-5477.glb', fit: 4.6, hk: .8, yaw: 180, special: true },
   // postbilen: lamporna (material med emissive) sparas så att spelet kan tända dem rätt
   { id: 'post', file: 'postbil.glb', fit: 4.9, special: true, lamps: true },
+  // flyttbilen: lastbil med skåp, skalad till 7,2 m så att den passar bredvid husen
+  { id: 'lastbil', file: 'lastbil.glb', fit: 7.2, special: true, lamps: true },
 ];
 // lampans sort från materialets namn (bara material som lyser, dvs. har emissive)
 function lampKind(m) {
   const e = m.emissiveFactor; if (!e || !(e[0] + e[1] + e[2] > 0)) return null;
   const n = (m.name || '').toLowerCase();
-  if (/framl|head/.test(n)) return 'head';
+  if (/framl|head|halvljus/.test(n)) return 'head';
+  if (/helljus|high/.test(n)) return 'high'; // helljus och dimljus är släckta i stan
+  if (/dimljus|fog/.test(n)) return 'fog';
+  if (/varsel/.test(n)) return 'drl';
+  if (/positions/.test(n)) return 'pos';     // positionsljus (parkeringsljus)
+  if (/markering|marker/.test(n)) return 'side'; // gula markeringsljus längs sidan
   if (/broms|brake/.test(n)) return 'brake';
   if (/backlj|revers/.test(n)) return 'rev';
   if (/bakl|tail/.test(n)) return 'tail';
@@ -253,9 +260,9 @@ const meta = {}; for (const s of sprites) (meta[s.car] = meta[s.car] || {})[s.d]
 const lampMeta = {}; for (const s of sprites) if (s.lamps && s.lamps.length) (lampMeta[s.car] = lampMeta[s.car] || {})[s.d] = s.lamps;
 if (fs.existsSync(path.join(ROOT, 'js', 'carsprites.js'))) { const m = fs.readFileSync(path.join(ROOT, 'js', 'carsprites.js'), 'utf8').match(/const CAR_LAMPS = (\{.*\});/); if (m) for (const [k, v] of Object.entries(JSON.parse(m[1]))) if (!lampMeta[k]) lampMeta[k] = v; }
 fs.writeFileSync(path.join(ROOT, 'js', 'carsprites.js'),
-  `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0) och postbilen (egen modell). Ändra inte för hand.\n` +
+  `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0), postbilen och lastbilen (egna modeller). Ändra inte för hand.\n` +
   `const CAR_SPRITE_RES = ${RES};\nconst CAR_SPRITES = ${JSON.stringify(meta)};\n` +
   `// specialfordon som inte kör i vanliga trafiken av sig själva\nconst CAR_SPECIAL = ${JSON.stringify(CARS.filter(c => c.special).map(c => c.id))};\n` +
   `// synliga lampor per riktning: [sort, dx, dy, radie] i spel-px från bilens mittpunkt på marken\n` +
-  `// sort: head, drl, tail, brake, rev, bl/br (blinkers vänster/höger), roof\nconst CAR_LAMPS = ${JSON.stringify(lampMeta)};\n`);
+  `// sort: head, drl, pos, side, tail, brake, rev, bl/br (blinkers vänster/höger), roof\nconst CAR_LAMPS = ${JSON.stringify(lampMeta)};\n`);
 console.log('sheet', SHEET_W, 'x', SH, sprites.length, 'sprites', sprites.map(s => s.w + 'x' + s.h).slice(0, 4).join(' '));

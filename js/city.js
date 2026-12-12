@@ -378,11 +378,14 @@ function carSprite(c, x, y, vert, col, flip, siren) {
 // blinkers när den svänger och varningsblinkers när den står och lämnar post. Backljuset är släckt.
 function vehLampState(car) {
   if (!car) return {};
+  // parkerad (flyttbilen): motorn av, parkeringsljus och varningsblinkers
+  if (car.park) { const ph = Math.sin(R.time * 11) > 0; return { park: true, hz: true, bl: ph, br: ph }; }
   const hz = car.kind === 'post' && car.dwell > 0, ph = Math.sin(R.time * 11) > 0;
   return { brake: car.v < car.vmax * .5, bl: ph && (hz || car.blink === 'L'), br: ph && (hz || car.blink === 'R'), hz };
 }
-const LAMP_COL = { head: '#fffbe6', drl: '#f2f8ff', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
-function vehLampOn(k, st) { return k === 'head' || k === 'drl' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
+const LAMP_COL = { head: '#fffbe6', drl: '#f2f8ff', pos: '#fffbe6', side: '#ffa31a', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
+// helljus, dimljus och backljus är släckta; halvljus och varselljus släcks när bilen står parkerad
+function vehLampOn(k, st) { return ((k === 'head' || k === 'drl') && !st.park) || k === 'pos' || k === 'side' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
 function vehLamps(c, id, key, px, py, st) {
   const Ls = typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id] && CAR_LAMPS[id][key]; if (!Ls) return;
   for (const [k, dx, dy, r] of Ls) {
