@@ -251,10 +251,10 @@ function f3WYard(B, grp) {
 function f3WBuilding(B) {
   if (B.walls === false) { const g = new THREE.Group(); f3WYard(B, g); return g; }
   const grp = new THREE.Group(), so = f3WSolid(), gl = f3WSolid(), H = B.H, top = H * B.floors, white = '#f4f1ea', T = .14;
-  const roomAt = (u, v) => bldRoom(B, u, v), pcs = bldShape(B).pieces;
+  const roomAt = (u, v, fl) => bldRoom(B, u, v, fl), pcs = bldShape(B).pieces, perFl = B.rooms.some(r => r.fl != null);
   // golv och tak i varje rum på varje våning
   for (let fl = 0; fl < B.floors; fl++) {
-    B.rooms.forEach((r0, i) => { const zf = fl * H + .3 + i * .06; for (const r of fl ? bldMinus([r0], B.voids || []) : [r0]) so.face([[B.x + r.u0, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v0, zf], [B.x + r.u0, B.y + r.v0, zf]], [0, 0, 1], r.floor); });
+    B.rooms.forEach((r0, i) => { if (r0.fl != null && r0.fl !== fl) return; const zf = fl * H + .3 + i * .06; for (const r of fl ? bldMinus([r0], B.voids || []) : [r0]) so.face([[B.x + r.u0, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v1, zf], [B.x + r.u1, B.y + r.v0, zf], [B.x + r.u0, B.y + r.v0, zf]], [0, 0, 1], r.floor); });
     if (fl > 0) for (const pc of bldMinus(pcs, B.voids || [])) so.box(B.x + pc.u0 + T, B.y + pc.v0 + T, fl * H - 3, B.x + pc.u1 - T, B.y + pc.v1 - T, fl * H, (nx, ny, nz) => nz < 0 ? '#fbf6ec' : B.rooms[0].floor);   // hål där trapporna går
   }
   for (const pc of pcs) {     // innertak och grund för varje del av huset
@@ -276,7 +276,9 @@ function f3WBuilding(B) {
       const out = wl.side === 'n' || wl.side === 'w' ? -1 : 1, c = wl.c - out * T / 2;
       splitRun(wl, (a0, a1, holes, m) => {
         const inPt = wl.ax === 'x' ? [m - B.x, c - B.y - out * .1] : [c - B.x - out * .1, m - B.y];
-        f3WWall(so, wl.ax, c, T, a0, a1, 0, top, holes, out, B.ext, roomAt(...inPt).paint, white);
+        if (!perFl) { f3WWall(so, wl.ax, c, T, a0, a1, 0, top, holes, out, B.ext, roomAt(...inPt).paint, white); return; }
+        // rum med egen tapet på varje våning: en bit vägg per våning
+        for (let fl = 0; fl < B.floors; fl++) f3WWall(so, wl.ax, c, T, a0, a1, fl * H, (fl + 1) * H, holes.filter(h => h[2] >= fl * H - 1 && h[2] < (fl + 1) * H - 1), out, B.ext, roomAt(...inPt, fl).paint, white);
       });
       // fönster och dörrar
       for (const [a0, a1, z0, z1, kind] of wl.holes) {
@@ -309,7 +311,7 @@ function f3WBuilding(B) {
       const z0 = wl.fl * H, z1 = z0 + H;
       splitRun(wl, (a0, a1, holes, m) => {
         const pm = wl.ax === 'x' ? [m - B.x, wl.c - B.y - .05] : [wl.c - B.x - .05, m - B.y], pp = wl.ax === 'x' ? [m - B.x, wl.c - B.y + .05] : [wl.c - B.x + .05, m - B.y];
-        f3WWall(so, wl.ax, wl.c, .1, a0, a1, z0, z1, holes, -1, roomAt(...pm).paint, roomAt(...pp).paint, white);
+        f3WWall(so, wl.ax, wl.c, .1, a0, a1, z0, z1, holes, -1, roomAt(...pm, wl.fl).paint, roomAt(...pp, wl.fl).paint, white);
       });
     }
   }
@@ -335,9 +337,10 @@ function f3WBuilding(B) {
   const bm = new THREE.MeshBasicMaterial({ color: 0xd8d2c4 }); bm.userData.own = 1;
   const bg = f3SGeo('wbulb', () => new THREE.SphereGeometry(.07, 10, 8)), shg = f3SGeo('wshade', () => new THREE.CylinderGeometry(.07, .2, .14, 16, 1, true));
   for (let fl = 0; fl < B.floors; fl++) for (const r of B.rooms) {
-    if ((r.u1 - r.u0) * (r.v1 - r.v0) < 3) continue;
+    if ((r.u1 - r.u0) * (r.v1 - r.v0) < 3 || (r.fl != null && r.fl !== fl)) continue;
     const bx = B.x + (r.u0 + r.u1) / 2, by = B.y + (r.v0 + r.v1) / 2, bz = ((fl + 1) * H - 12) / TZ;
-    const b = new THREE.Mesh(bg, bm); b.position.set(bx, bz, by); grp.add(b); const sh = new THREE.Mesh(shg, f3Mat('#f4f1ea')); sh.position.set(bx, bz + .03, by); grp.add(sh);
+    const b = new THREE.Mesh(bg, bm); b.position.set(bx, bz, by); grp.add(b); if (r.bare) continue;   // lampa utan kupa
+    const sh = new THREE.Mesh(shg, f3Mat('#f4f1ea')); sh.position.set(bx, bz + .03, by); grp.add(sh);
   }
   // möblerna (riktiga föremål ur katalogen)
   const furn = new THREE.Group();

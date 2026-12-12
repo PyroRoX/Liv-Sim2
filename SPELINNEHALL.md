@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-11
+Senast uppdaterad: 2026-12-12
 
 ---
 
@@ -94,6 +94,7 @@ Senast uppdaterad: 2026-12-11
   - På en liggande mobil står katalogen som en smal kolumn till höger (bredare i utfällt läge), korten rullas uppåt och nedåt i ett rutnät, och verktygsraden hamnar nere till vänster. Allt följer telefonens säkra kanter och animationerna stängs av om enheten vill ha mindre rörelse.
   - Raden Köpa/Bygga har en liten **⋯-meny** med "Spara ett område som mall", "Spara hela huset" och Hjälp. Ingen hjälpruta ovanför katalogen längre: första gången man inreder visas en liten tipsbubbla som försvinner efter några sekunder eller vid tryck.
 - Vägsökning, och dubbeltryck för att gå både inomhus och utomhus
+- **Golv och tapeter (Bygga):** 19 golv och 19 tapeter. Billiga golv: slitet laminat, mörkt laminat, brun och grön linoleum, enkel parkett, mönstrad plastmatta, vitt, ljusblått och rosa 70-talskakel. Budgettapeter: beige randig, blommig 70-tal, ljusgrå, gulnad vit, ljusblå, grönrandig och strukturtapet (mönstren syns på väggarna hemma och i husen i stan)
 - **Våningar, hissar och trappor (`vaningar.js`, `world.js`):** huset kan ha upp till tre våningar (bottenvåning och två till).
   - **▲▼-knapparna** till höger byter våning. I Inreda skapar ▲ en ny våning ovanför den översta, och tomma våningar försvinner igen när man går tillbaka till Leva.
   - **Bygga uppe:** golv på en övervåning måste ligga ovanpå golv på våningen under, eller sticka ut högst en ruta från det (balkong). Väggar byggs där det finns golv.
@@ -124,18 +125,18 @@ Senast uppdaterad: 2026-12-11
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (240 totalt)
+## 5. Möbler (253 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
 |---|---|---|
 | 🛏️ Sovrum | 15 | `data.js`, `mobler.js`. Bland annat säng 90 cm Kompis (går att bädda från båda sidor) och klädkrokar för hallen |
-| 🍳 Kök | 20 | spisen går att laga mat på. Överskåp som hängs på väggen |
-| 🚿 Badrum | 13 | liten väggspegel med hylla |
+| 🍳 Kök | 22 | spisen går att laga mat på. Överskåp och kakel bakom bänken som hängs på väggen, bord med virkad duk. Köksbänken och diskbänken finns också gulnade och ljusgröna |
+| 🚿 Badrum | 14 | liten väggspegel med hylla, dusch med draperi |
 | 🛋️ Vardagsrum | 24 | liten tv på enkel bänk |
 | 🎨 Hobby | 24 | träningsredskap, trumset, karaoke, drejskiva, arkad, biljard, teleskop, odlingslåda m.m. (`hobbygear.js`) |
 | 🧸 Barn | 10 | |
-| 🪴 Dekor | 22 | |
+| 🪴 Dekor | 32 | gardiner, persienn, vägghylla och golvlampa utan kupa. Slitage som följer med lägenheterna på Granvägen och inte går att köpa (sälj det för att laga): fläck på tapeten, fuktfläck, sprucken kakelplatta, tavelkrok, sliten tröskel och röra på golvet |
 | 🌳 Utomhus | 36 | bland annat gatlykta, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`), miljöhus och cykelställ. Balkong, entrétak med lampa, vägglampa, klotter, fläckar på fasaden, trapplopp i betong, trappräcke, lägenhetsdörr, postboxar och anslagstavla används bara i husen i stan och går inte att köpa (`byggnader.js`) |
 | 🌲 Natur | 13 | lövträd, gran, björk, stor ek, buske, blomrabatt, häck, sten, stenblock, stubbe, damm, ormbunke och vass (`utomhus.js`) |
 | 🪧 Skyltar | 4 | skylt på stolpe, väggskylt, gatupratare och husnummer (bara på husen i stan). Tryck på skylten och välj "Skriv på skylten" för att ändra text och textfärg (`utomhus.js`) |
@@ -179,6 +180,9 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
     - kök längs väggen med köksbänk, diskbänk, spis, kylskåp, två överskåp och ett litet bord med två stolar, med fönster mot gården
     - rum mot gatan med säng 90 cm, liten tv på bänk, tvåsitssoffa, golvlampa, garderob och två fönster
     - toa med toalett, handfat med spegel, en liten dusch och ett litet fönster
+    - **Inga lägenheter ser likadana ut (steg 4):** varje lägenhet har egen tapet i köket och rummet, eget golv i köket och rummet, köksluckor (vita, gulnade, trälook eller ljusgröna), kakel bakom bänken, en toa med vitt, beige, ljusblått eller rosa 70-talskakel, ett eget duschdraperi, gardiner i köket och ibland en persienn på toan. Möblerna har olika färger.
+    - Slitage, 1–3 per lägenhet: fläck på tapeten, sprucken kakelplatta, sliten tröskel, lampa utan kupa, gamla bruna gardiner, en kvarlämnad hylla, en tavelkrok eller en fuktfläck i toan.
+    - Grannarnas lägenheter är inredda efter vem som bor där: pensionärerna (Lindqvist, Sandberg) har virkad duk, gungstol, blommig tapet och tavlor; studenterna (Karlsson, Lund) har saccosäck, dator och pizzakartonger på golvet; Öberg har klösträd och växter; Nyström har skivspelare, växter och tavlor; Persson har gitarr; Ek har yogamatta och hantlar; Ali har dator och saccosäck; Hassan har fåtölj och bokhylla. De två lediga lägenheterna har bara grundmöblerna.
     - Syns i 2D på varje våning och i 3D. Layouten ligger på hela rutor, så att samma lägenhet kan flyttas in i hemmet och möbleras om med Inreda och få nya tapeter och golv med Bygga (används när man hyr, steg 5).
   - **Saker att göra:** kolla posten, läsa anslagstavlan (tvättstugan, städdagen, grillkväll, en borttappad katt …), gå upp i trapphuset, knacka på hos en granne, småprata i trapphuset (ofta träffar man någon ny) och titta in i en ledig lägenhet. Tryck på en dörr, postboxarna eller anslagstavlan för att välja.
 - **Bygga i stan (`stadsbygge.js`):** på en tomt ni äger väljer ni "Bygg ett hus här…": ett färdigt hus, ett sparat hus eller en sparad mall. Ett uthus kan stå bredvid huset.
@@ -205,6 +209,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Våningar i stadens byggnader:** `objsN: [[…], [...], [...]]` = möbler per våning, `flNames` = namnen i våningsväljaren och `voids` = hål i bjälklaget för trapporna (3D). Ett föremål med `climb` (punkter längs trappan) går upp en våning. Figurerna hittar rätt trappa genom att se vilka delar av varje våning som hänger ihop. En aktivitet kan välja egen plats med `inneAt` (`inne.js`).
   - **Mall för budgethus:** `bldBudget(plats, { nr, street, ents, apts, ... })` bygger ett trevåningshus med två trapphus och fyra lägenheter per våning. Granvägen 4 använder mallen
   - **Lägenhetsmall:** `bldEtta()` är ettan som layout (rum, mellanväggar, dörr, fönster och möbler på hela rutor) och `bldMirrorU(layout)` spegelvänder en layout i sidled. `bldBudget` tar planlösningen per lägenhet från `plan` (Granvägen: `gvAptDef`), och samma layout går att flytta in i hemmet med `lotFromBld`. I 3D kan `box` hoppa över sidor (färgen `null`).
+  - **Rum per våning:** ett rum med `fl` finns bara på den våningen (`bldRoom(B, u, v, fl)`, `bldRoomsOn`), så varje lägenhet kan ha egna tapeter och golv. `pat` ger tapetmönster (`wallPattern` i `render.js`), `bare` tar bort taklampans kupa i 3D. Variationen per lägenhet räknas fram i `gvLook`/`gvAptDef` (`granvagen.js`).
   - **Radhuset** är det första huset att flytta till som är skrivet som en layout (med möbler)
   - **Villa Solgläntan:** stor villa på 16×9 med tre sovrum, ett plan (familjens tomt har inget övre plan ännu)
   - **Vinkelhuset:** L-format hus med bakdörr i vinkeln
@@ -451,6 +456,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Budgethuset Granvägen 4, steg 4: alla 12 lägenheter ser olika ut, med egna tapeter, golv, köksluckor, kakel, toa, duschdraperi, gardiner, möbelfärger och 1–3 sorters slitage. Grannarnas lägenheter är inredda efter vem som bor där. Nytt: 9 billiga golv, 7 budgettapeter med mönster (ränder, 70-talsblommor, struktur), 7 nya möbler och 6 sorters slitage. Rum i stadens hus kan höra till en viss våning.
 - **2026-12-11** – Budgethuset Granvägen 4, steg 3: en färdig etta (hall med krokar, kök, rum och toa) i alla 12 lägenheter, spegelvänd för högerlägenheterna och byggd så att den kan möbleras om med Inreda och Bygga. Nya möbler: säng 90 cm, klädkrokar, väggspegel, överskåp och liten tv på bänk. 3D: listen mellan våningarna lade sig som ett lock över golven, nu är den bara på fasaden.
 - **2026-12-11** – Budgethuset Granvägen 4, steg 2: två trapphus med trappor, vilplan, lägenhetsdörrar med namn och nummer, postboxar och anslagstavla. Våningsväljare (Botten, Våning 2, Våning 3) som bara ritar våningen som visas, figurer som går i trapporna i 2D och 3D, och sex nya saker att göra i trapphuset.
 - **2026-12-11** – Budgethuset Granvägen 4, steg 1: ett grått trevåningshus med två portar (4A och 4B), balkonger, klotter, regnränder, trasiga lampor, miljöhus, cykelställ, gräsmatta med bänk och fönster som lyser på kvällen där någon är hemma. Ny återanvändbar mall för budgethus i byggsystemet.

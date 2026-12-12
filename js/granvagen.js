@@ -54,7 +54,75 @@ function gvLayout() {
 // Samma planlösning i alla 12, spegelvänd för högerlägenheterna. Layouten (bldEtta i byggnader.js) ligger på hela
 // rutor, så samma layout kan flyttas in i hemmets byggsystem och möbleras om med Inreda och Bygga (lotFromBld).
 const GV_M2 = 28;
-function gvAptDef(A) { const L = bldEtta(); return A && A.sd === 'h' ? bldMirrorU(L) : L; }
+
+// ---- variation: inga lägenheter ser likadana ut ---------------------------------------------------
+// Samma planlösning, men egna tapeter, golv, köksluckor, kakel, toa, gardiner, slitage och möbelfärger.
+// Allt räknas fram ur lägenhetens nummer (samma varje gång) och hyresgästens typ.
+const gvPaint = n => (PAINTS.find(P => P.n === n) || PAINTS[0]);
+const gvFloor = n => (FLOORS.find(F => F.n === n) || FLOORS[0]).c[0];
+const GV_TAPET = ['Beige randig', 'Blommig 70-tal', 'Ljusgrå', 'Gulnad vit', 'Ljusblå tapet', 'Grönrandig', 'Strukturtapet'];
+const GV_GOLV_RUM = ['Slitet laminat', 'Mörkt laminat', 'Enkel parkett', 'Brun linoleum', 'Grön linoleum'];
+const GV_GOLV_KOK = ['Mönstrad plastmatta', 'Brun linoleum', 'Grön linoleum', 'Slitet laminat'];
+const GV_TOA = [{ n: 'vitt kakel', f: 'Vitt kakel', p: 'Ljusgrå' }, { n: 'beige klinker', f: 'Gräddvit klinker', p: 'Gulnad vit' }, { n: 'ljusblått kakel', f: 'Ljusblått kakel', p: 'Ljusblå tapet' }, { n: 'rosa 70-talskakel', f: 'Rosa kakel 70-tal', p: 'Rosa' }];
+// köksluckornas färg: färgnumret på bänken, diskbänken och överskåpet
+const GV_LUCKOR = [{ n: 'vita', bank: 0, diskho: 0, overskap: 0 }, { n: 'gulnade', bank: 4, diskho: 3, overskap: 1 }, { n: 'trälook', bank: 1, diskho: 1, overskap: 2 }, { n: 'ljusgröna', bank: 5, diskho: 4, overskap: 3 }];
+// slitage: 1–3 per lägenhet. Platser i vänsterlägenheten [u, v, vridning] (högerlägenheten speglas)
+const GV_SLITAGE = {
+  flack: { n: 'en fläck på tapeten', t: 'vaggflack', at: [[1, 4, 0], [0, 6, 1], [4, 5, 3]], bg: 'rum' },
+  spricka: { n: 'en sprucken kakelplatta', t: 'kakelspricka', at: [[3, 1, 1], [4, 1, 3]] },
+  troskel: { n: 'en sliten tröskel', t: 'troskel', at: [[3, 4, 0]], floor: 1 },
+  lampa: { n: 'en lampa utan kupa', lampa: 1 },
+  gardiner: { n: 'gamla bruna gardiner', gardin: 2 },
+  hylla: { n: 'en hylla som någon har lämnat kvar', t: 'vagghylla', at: [[4, 3, 3], [4, 6, 3]] },
+  krok: { n: 'en tavelkrok på väggen', t: 'tavelkrok', at: [[0, 6, 1], [4, 6, 3], [1, 4, 0]], bg: 'rum' },
+  fukt: { n: 'en fuktfläck i toataket', t: 'fuktflack', at: [[4, 2, 3], [4, 1, 3]], bg: 'toa' }
+};
+// hyresgästernas typ (grannarna får namn och personlighet i steg 6). Ledig = bara grundmöblerna
+const GV_TYP = { A1v: 'pensionar', A1h: 'ensam', A2v: 'katt', A3v: 'student', A3h: 'konstnar', B1v: 'gamer', B1h: 'pensionar', B2v: 'traning', B2h: 'musiker', B3h: 'student' };
+// inredning efter typ: A och B = golvplatser vid östra väggen i rummet, C = vid västra väggen, vagg = tavlor
+const GV_INREDNING = {
+  pensionar: { n: 'virkade dukar, gungstol och blommig tapet', swap: { matbord: 'matbord_duk' }, A: ['gungstol', 3], B: ['vaxt', 3], vagg: ['tavla'], rum: 'Blommig 70-tal' },
+  student: { n: 'rörigt med saccosäck, dator och pizzakartonger', A: ['sacco', 3], B: ['dator', 3], rora: [[2, 5], [1, 2]] },
+  konstnar: { n: 'skivspelare, växter och tavlor', A: ['skivspelare', 3], B: ['vaxt2', 3], vagg: ['tavla', 'tavla'] },
+  musiker: { n: 'gitarr, skivspelare och en tavla', A: ['gitarr', 3], B: ['skivspelare', 3], vagg: ['tavla'] },
+  traning: { n: 'yogamatta och hantlar', A: ['yogamatta', 2], C: ['hantlar', 1] },
+  katt: { n: 'klösträd, växter och kattbilder', A: ['klostrad', 3], B: ['vaxt', 3], vagg: ['tavla'] },
+  gamer: { n: 'dator, saccosäck och lite röra', A: ['dator', 3], B: ['sacco', 3], rora: [[2, 5]] },
+  ensam: { n: 'fåtölj och bokhylla', A: ['fatolj', 3], B: ['bokhylla', 3] }
+};
+const GV_PLATS = { A: [4, 5], B: [4, 6], C: [0, 6] }, GV_VAGG = [[0, 6, 1], [1, 4, 0], [4, 5, 3]];
+// lägenhetens ytskikt och detaljer (som text till Visa-knappen i steg 5 och till testerna)
+function gvLook(A) {
+  const i = Math.max(0, GV.apts.indexOf(A)), R = k => hash(i * 17 + k, 91), typ = GV_TYP[A.id] || null, I = typ ? GV_INREDNING[typ] : null;
+  const rum = I && I.rum ? I.rum : GV_TAPET[(i * 3 + 1) % 7];
+  let kok = GV_TAPET[(i * 5 + 3) % 7]; if (kok === rum) kok = GV_TAPET[(i * 5 + 4) % 7];
+  const slit = Object.keys(GV_SLITAGE).sort((a, b) => hash(i, a.length * 7 + a.charCodeAt(0)) - hash(i, b.length * 7 + b.charCodeAt(0))).slice(0, 1 + Math.floor(R(1) * 3));
+  return { i, typ, rum, kok, hall: R(2) < .5 ? rum : 'Gulnad vit', golvRum: GV_GOLV_RUM[(i * 2) % 5], golvKok: GV_GOLV_KOK[(i + 1) % 4], toa: GV_TOA[i % 4], luckor: GV_LUCKOR[(i * 3) % 4],
+    kakel: Math.floor(R(3) * 6), draperi: Math.floor(R(4) * 6), gardin: slit.includes('gardiner') ? 2 : Math.floor(R(5) * 6), persienn: R(6) < .5, slit, R };
+}
+function gvAptDef(A) {
+  if (!A || !A.id) { const L = bldEtta(); return A && A.sd === 'h' ? bldMirrorU(L) : L; }
+  const K = gvLook(A), R = K.R, T = { rum: gvPaint(K.rum), kok: gvPaint(K.kok), hall: gvPaint(K.hall), toa: gvPaint(K.toa.p) };
+  const L = bldEtta({ floor: { rum: gvFloor(K.golvRum), kok: gvFloor(K.golvKok), toa: gvFloor(K.toa.f), hall: gvFloor(K.golvRum) }, paint: { rum: T.rum.c, kok: T.kok.c, hall: T.hall.c, toa: T.toa.c } });
+  for (const r of L.rooms) { const P = T[r.n]; if (P && P.s) r.pat = P.s; if (r.n === 'rum' && K.slit.includes('lampa')) r.bare = 1; }
+  // möblerna: färger ur katalogen, köksluckor, kakel, draperi och gardiner
+  const col = { bank: K.luckor.bank, diskho: K.luckor.diskho, overskap: K.luckor.overskap, kakel_vagg: K.kakel, dusch_draperi: K.draperi, gardin: K.gardin,
+    soffa: Math.floor(R(7) * 4), sang90: Math.floor(R(8) * 4), garderob: Math.floor(R(9) * 3), stol: Math.floor(R(10) * 4), matbord: Math.floor(R(11) * 3), kyl: Math.floor(R(12) * 3), golvlampa: Math.floor(R(13) * 3), tv_liten: Math.floor(R(14) * 3) };
+  const I = K.typ ? GV_INREDNING[K.typ] : null;
+  L.objs = L.objs.map(([t, u, v, r, c, ex]) => { const t2 = (I && I.swap && I.swap[t]) || (t === 'golvlampa' && K.slit.includes('lampa') ? 'golvlampa_kal' : t); return [t2, u, v, r, col[t] != null ? col[t] : c, ex]; });
+  const used = new Set(L.objs.filter(([t]) => OBJ[t] && OBJ[t].wall).map(([, u, v]) => u + ',' + v)), floorUsed = new Set();
+  const wall = (t, at, ex) => { const q = at.find(([u, v]) => !used.has(u + ',' + v)); if (!q) return; used.add(q[0] + ',' + q[1]); L.objs.push([t, q[0], q[1], q[2], 0, ex]); };
+  if (K.persienn) wall('persienn', [[3, 0, 0]]);
+  // hyresgästens egna saker
+  if (I) {
+    for (const k of ['A', 'B', 'C']) if (I[k]) { const [t, r] = I[k], [u, v] = GV_PLATS[k]; L.objs.push([t, u, v, r, Math.floor(R(20 + k.charCodeAt(0)) * 4)]); }
+    for (const t of I.vagg || []) wall(t, GV_VAGG);
+    for (const [u, v] of I.rora || []) if (!floorUsed.has(u + ',' + v)) { floorUsed.add(u + ',' + v); L.objs.push(['rora', u, v, 0, Math.floor(R(30 + u) * 3)]); }
+  }
+  // slitage
+  for (const k of K.slit) { const S = GV_SLITAGE[k]; if (!S.t) continue; if (S.floor) L.objs.push([S.t, S.at[0][0], S.at[0][1], S.at[0][2], 0]); else wall(S.t, S.at, S.bg ? { bg: T[S.bg].c } : undefined); }
+  return A.sd === 'h' ? bldMirrorU(L) : L;
+}
 
 // ---- trapphuset: aktiviteter på platsen -------------------------------------------------------------
 // en punkt i en lägenhet (mitt i rummet längst in) och på trapphusets vilplan framför dörrarna

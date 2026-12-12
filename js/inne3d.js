@@ -27,7 +27,7 @@ function inne3Sel() {
   const I = inne3Sel(); if (!I) { F3.inne = null; return _f.apply(this, arguments); }
   const { s, P, B } = I, fake = inne3Fake(s, P, s.id, s.trip.act);
   const g = inneGrid(B, P.fl | 0), lamps = [];
-  if (B.walls !== false) for (const r of B.rooms) if ((r.u1 - r.u0) * (r.v1 - r.v0) >= 3) lamps.push({ x: B.x + (r.u0 + r.u1) / 2, y: B.y + (r.v0 + r.v1) / 2 });
+  if (B.walls !== false) for (const r of B.rooms) if ((r.u1 - r.u0) * (r.v1 - r.v0) >= 3 && !r.fl) lamps.push({ x: B.x + (r.u0 + r.u1) / 2, y: B.y + (r.v0 + r.v1) / 2 });
   F3.inne = {
     inRoom: B.walls !== false, z: (P.fl | 0) * (B.H || WALL_H) + (P.cz || 0),
     lamps: lamps.sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 6),

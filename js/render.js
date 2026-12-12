@@ -554,6 +554,26 @@ function wallFaceColor(kind, x, y, w) {
   if (near > 0) return PAINTS[w[1] % PAINTS.length];
   return { c: EXTERIOR[G.lot.ext % EXTERIOR.length], ext: 1 };
 }
+// tapetmönster på en vägg. s = 1 vita ränder, 2 blommor (70-tal), 3 strukturtapet, 4 mörkare ränder.
+// Q(a, z) = punkt på väggen (a längs väggen, z höjd). Används hemma och i husen i stan.
+function wallPattern(c, s, Q, a0, a1, z0, z1, col) {
+  if (z1 - z0 < 10) return;
+  c.save();
+  if (s === 1 || s === 4) {
+    c.globalAlpha = s === 1 ? .25 : .35; c.strokeStyle = s === 1 ? '#fff' : shade(col, -.3); c.lineWidth = s === 1 ? 3 : 2;
+    for (let a = Math.ceil((a0 - .12) / .25) * .25 + .12; a < a1; a += .25) { if (a <= a0) continue; c.beginPath(); c.moveTo(...Q(a, z0)); c.lineTo(...Q(a, z1)); c.stroke(); }
+  } else if (s === 2) {
+    for (let a = Math.ceil(a0 / .34) * .34 + .1; a < a1 - .05; a += .34) for (let z = z0 + 6; z < z1 - 4; z += 13) {
+      const k = Math.round(a / .34 + z / 13), [x, y] = Q(a + (Math.round(z / 13) % 2) * .17 - .08, z);
+      c.globalAlpha = .55; c.fillStyle = k % 3 ? '#e07a3a' : '#a0522d'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.57) * 2.4, y + Math.sin(i * 1.57) * 2.4, 2.1, 0, 7); c.fill(); }
+      c.globalAlpha = .7; c.fillStyle = '#f6d04d'; c.beginPath(); c.arc(x, y, 1.4, 0, 7); c.fill();
+    }
+  } else if (s === 3) {
+    c.globalAlpha = .14; c.strokeStyle = shade(col, -.35); c.lineWidth = 1;
+    for (let z = z0 + 3; z < z1; z += 4) for (let a = a0 + .05; a < a1 - .05; a += .3) { const o = ((z * 7 + a * 13) % 1) * .12; c.beginPath(); c.moveTo(...Q(a + o, z)); c.lineTo(...Q(Math.min(a1, a + o + .12), z)); c.stroke(); }
+  }
+  c.restore();
+}
 function wallPrims(list) {
   const T = .06;
   const nightGlow = darkness() > .25;
@@ -566,7 +586,7 @@ function wallPrims(list) {
         const box = kind === 'h' ? { x0: x + a0, x1: x + a1, y0: y - T, y1: y + T } : { x0: x - T, x1: x + T, y0: y + a0, y1: y + a1 };
         list.push({ ...box, z0, z1, ref: { k: 'wall', kind, x, y }, draw: c => {
           drawBox(c, box.x0, box.y0, z0, box.x1, box.y1, z1, col, { top: z1 >= WALL_H - 1 || h <= WALL_CUT ? '#f7f1e6' : shade(col, .1), right: kind === 'v' ? shade(col, -.08) : shade(col, -.25), left: kind === 'h' ? shade(col, -.02) : shade(col, -.25) });
-          if (P.s && z1 - z0 > 20) { c.save(); c.globalAlpha = .25; c.strokeStyle = '#fff'; c.lineWidth = 3; for (let a = a0 + .12; a < a1; a += .25) { const p0 = kind === 'h' ? iso(x + a, y + T, z0 + 2) : iso(x + T, y + a, z0 + 2), p1 = kind === 'h' ? iso(x + a, y + T, z1 - 2) : iso(x + T, y + a, z1 - 2); c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke(); } c.restore(); }
+          if (P.s && z1 - z0 > 20) wallPattern(c, P.s, (a, z) => kind === 'h' ? iso(x + a, y + T, z) : iso(x + T, y + a, z), a0, a1, z0 + 2, z1 - 2, col);
           if (P.ext && z1 - z0 > 20) { c.save(); c.globalAlpha = .12; c.strokeStyle = OUT; c.lineWidth = 1; for (let zz = z0 + 10; zz < z1; zz += 10) { const p0 = kind === 'h' ? iso(x + a0, y + T, zz) : iso(x + T, y + a0, zz), p1 = kind === 'h' ? iso(x + a1, y + T, zz) : iso(x + T, y + a1, zz); c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke(); } c.restore(); }
           if (extra) extra(c);
         } });

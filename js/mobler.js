@@ -75,7 +75,22 @@ Object.assign(OBJ, {
   vaggspegel: { n: 'Väggspegel Liten', cat: 'badrum', pr: 90, w: 1, d: 1, b: 1, draw: 'wallmirror', cols: ['#f4f1ea', '#c98d5a', '#3b3b48'], walk: 1, wall: 1, d2: 'En liten spegel med hylla. Häng den ovanför handfatet.' },
   overskap: { n: 'Överskåp Kök', cat: 'kok', pr: 140, w: 1, d: 1, b: 1, draw: 'wallcab', cols: ['#f4f1ea', '#efe0a8', '#b98a5a', '#bfe0c0'], walk: 1, wall: 1, d2: 'Ett skåp på väggen för tallrikar och glas.' },
   tv_liten: { n: 'Tv Liten på bänk', cat: 'vardagsrum', pr: 380, w: 1, d: 1, b: 1, draw: 'smalltv', cols: ['#b98a5a', '#f4f1ea', '#3b3b48'],
-    use: [{ a: [.5, 2.5], p: [.5, 2.5], f: [0, -1], pose: 'stand' }], it: ['tv', 'tvspel'], el: 1, d2: 'En liten tv på en enkel bänk. Billig och lagom till en etta.' }
+    use: [{ a: [.5, 2.5], p: [.5, 2.5], f: [0, -1], pose: 'stand' }], it: ['tv', 'tvspel'], el: 1, d2: 'En liten tv på en enkel bänk. Billig och lagom till en etta.' },
+  kakel_vagg: { n: 'Kakel bakom bänken', cat: 'kok', pr: 90, w: 1, d: 1, b: 1, draw: 'backsplash', cols: ['#f4f4f2', '#9fc7d8', '#e8d9a8', '#c8dcb8', '#d9a77a', '#e6b8c0'], walk: 1, wall: 1, d2: 'Kakelplattor på väggen ovanför bänken och spisen.' },
+  dusch_draperi: { n: 'Dusch med draperi', cat: 'badrum', pr: 380, w: 1, d: 1, b: 0, draw: 'curtainshower', cols: ['#f4f1ea', '#7fb8e0', '#f2a6c0', '#f6d04d', '#9fd08a', '#e0874a'],
+    use: [{ a: [.5, 1.5], p: [.5, .5], f: [0, 1], pose: 'stand' }], it: ['dusch'], d2: 'En enkel duschhörna med ett duschdraperi. Billigare än en glasdusch.' },
+  gardin: { n: 'Gardiner Enkla', cat: 'dekor', pr: 120, w: 1, d: 1, b: 1, draw: 'curtains', cols: ['#f4f1ea', '#e8c86a', '#a86a3a', '#9fc7d8', '#e9a0b0', '#a8c49a'], walk: 1, wall: 1, d2: 'Två gardinlängder på en stång. Häng dem vid ett fönster.' },
+  persienn: { n: 'Persienn', cat: 'dekor', pr: 90, w: 1, d: 1, b: 1, draw: 'blinds', cols: ['#f4f1ea', '#d8d8d4', '#e8dcc0'], walk: 1, wall: 1, d2: 'En halvt neddragen persienn. Häng den vid ett fönster.' },
+  vagghylla: { n: 'Vägghylla Enkel', cat: 'dekor', pr: 80, w: 1, d: 1, b: 1, draw: 'wallshelf', cols: ['#c98d5a', '#f4f1ea', '#3b3b48'], walk: 1, wall: 1, d2: 'En enkel hylla på två konsoler.' },
+  golvlampa_kal: { n: 'Golvlampa utan kupa', cat: 'dekor', pr: 60, w: 1, d: 1, b: 0, draw: 'barelamp', cols: ['#3b3b48', '#c98d5a', '#f4f1ea'], light: 1, d2: 'Någon har tappat bort kupan. Glödlampan lyser ändå.' },
+  matbord_duk: { n: 'Bord med virkad duk', cat: 'kok', pr: 320, w: 1, d: 1, b: 1, draw: 'doilytable', cols: ['#c98d5a', '#8a5a3b', '#f4f1ea'], surf: 21, table: 1, d2: 'Ett litet bord med en virkad duk och en vas.' },
+  // slitage som följer med lägenheten (går inte att köpa; sälj det för att laga)
+  vaggflack: { n: 'Fläck på tapeten', cat: 'dekor', pr: 0, w: 1, d: 1, b: 0, draw: 'wallstain', nobuy: 1, cols: ['#8a6a3a'], walk: 1, wall: 1, d2: 'En gammal fläck. Sälj den för att tvätta bort den.' },
+  fuktflack: { n: 'Fuktfläck i taket', cat: 'dekor', pr: 0, w: 1, d: 1, b: 0, draw: 'dampstain', nobuy: 1, cols: ['#a89060'], walk: 1, wall: 1, d2: 'En brun fuktfläck högt upp på väggen. Sälj den för att laga.' },
+  kakelspricka: { n: 'Spricka i kaklet', cat: 'dekor', pr: 0, w: 1, d: 1, b: 0, draw: 'crackedtile', nobuy: 1, cols: ['#f4f4f2'], walk: 1, wall: 1, d2: 'En kakelplatta har spruckit. Sälj den för att byta.' },
+  tavelkrok: { n: 'Tavelkrok', cat: 'dekor', pr: 0, w: 1, d: 1, b: 0, draw: 'nailhook', nobuy: 1, cols: ['#8a8a94'], walk: 1, wall: 1, d2: 'En spik i väggen där någon har haft en tavla.' },
+  troskel: { n: 'Sliten tröskel', cat: 'dekor', pr: 0, w: 1, d: 1, b: 0, draw: 'threshold', nobuy: 1, cols: ['#b98a5a'], walk: 1, floor: 1, d2: 'Nött av många års fötter. Sälj den för att byta.' },
+  rora: { n: 'Röra på golvet', cat: 'dekor', pr: 0, w: 1, d: 1, b: 0, draw: 'mess', nobuy: 1, cols: ['#e2553f', '#3fa7d6', '#5fbf6f'], walk: 1, floor: 1, d2: 'Pizzakartonger, en tröja och en läskburk. Sälj den för att städa.' }
 });
 
 // hjälp: liten flamma
@@ -343,6 +358,99 @@ Object.assign(DRAW, {
       const tt = Math.floor(R.time * 1.5) % 4;
       poly(c, [P(.22, .52, 19), P(.78, .52, 19), P(.78, .52, 39), P(.22, .52, 39)], on ? ['#5fb4ff', '#ff9f6b', '#7ee09a', '#c68bff'][tt] : '#232330', null);
     } }, { f: 'back', fn: () => { } }]);
+  },
+  backsplash(B, o, D, col) {
+    B.box(.01, 0, 24, .98, .03, 20, col, [{ f: 'front', fn: (c, P) => {
+      c.strokeStyle = shade(col, -.2); c.lineWidth = 1; c.beginPath();
+      for (let u = .01; u < 1; u += .245) { c.moveTo(...P(u, .03, 24)); c.lineTo(...P(u, .03, 44)); }
+      for (let z = 24; z <= 44; z += 5) { c.moveTo(...P(.01, .03, z)); c.lineTo(...P(.99, .03, z)); }
+      c.stroke();
+    } }]);
+  },
+  curtainshower(B, o, D, col) {
+    B.box(.06, .06, 0, .88, .88, 3, '#f4f1ea', [B.rect('top', .4, .4, .6, .6, 3, 3, '#a9c4cf', { s: 0 })]);
+    B.box(.45, .04, 58, .1, .1, 4, '#b9c0cc'); B.box(.48, .04, 30, .04, .04, 28, '#b9c0cc');
+    B.box(.06, .9, 68, .88, .03, 1.5, '#b9c0cc');
+    B.box(.08, .87, 8, .55, .04, 60, col, [{ f: 'front', fn: (c, P) => {
+      c.strokeStyle = shade(col, -.22); c.lineWidth = 1.2; c.beginPath();
+      for (const u of [.18, .3, .42, .54]) { c.moveTo(...P(u, .91, 10)); c.lineTo(...P(u, .91, 66)); }
+      c.stroke();
+    } }]);
+    B.box(.06, .1, 8, .04, .5, 60, col);
+  },
+  curtains(B, o, D, col) {
+    B.box(0, .02, 66, 1, .04, 1.5, '#8a6a4a');
+    for (const u0 of [-.02, .78]) B.box(u0, .04, 22, .24, .05, 44, col, [{ f: 'front', fn: (c, P) => {
+      c.strokeStyle = shade(col, -.2); c.lineWidth = 1; c.beginPath();
+      for (const u of [u0 + .07, u0 + .15]) { c.moveTo(...P(u, .09, 24)); c.lineTo(...P(u, .09, 64)); }
+      c.stroke();
+    } }]);
+  },
+  blinds(B, o, D, col) {
+    B.box(.14, .02, 62, .72, .05, 3, shade(col, -.1));
+    B.box(.16, .03, 44, .68, .03, 18, col, [{ f: 'front', fn: (c, P) => {
+      c.strokeStyle = shade(col, -.25); c.lineWidth = 1; c.beginPath();
+      for (let z = 45; z < 62; z += 2.2) { c.moveTo(...P(.16, .06, z)); c.lineTo(...P(.84, .06, z)); }
+      c.stroke();
+    } }]);
+    B.box(.8, .05, 32, .015, .015, 12, '#f4f1ea');
+  },
+  wallshelf(B, o, D, col) {
+    for (const u of [.2, .74]) B.box(u, 0, 40, .06, .2, 6, '#8a8a94');
+    B.box(.12, 0, 46, .76, .24, 2.5, col);
+    B.box(.2, .06, 48.5, .12, .12, 7, '#7fd3c9'); B.box(.4, .05, 48.5, .2, .14, 4, '#e2553f'); B.box(.66, .08, 48.5, .1, .1, 9, '#f6d04d');
+  },
+  barelamp(B, o, D, col) {
+    B.cyl(.5, .5, 0, .16, 3, col); B.cyl(.5, .5, 3, .025, 50, col);
+    B.box(.47, .47, 53, .06, .06, 3, '#3b3b48'); B.ball(.5, .5, 58, .055, G.power ? '#fff6c8' : '#e8e4dc');
+  },
+  doilytable(B, o, D, col) {
+    DRAW.table(B, o, D, col);
+    B.box(.2, .2, 21, .6, .6, .4, '#fbf8f0', [{ f: 'top', fn: (c, P) => {
+      c.strokeStyle = '#d8cfbf'; c.lineWidth = 1; c.beginPath();
+      for (const r of [.08, .17, .26]) { for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI * 2, [x, y] = P(.5 + Math.cos(a) * r, .5 + Math.sin(a) * r, 21.4); if (i) c.lineTo(x, y); else c.moveTo(x, y); } }
+      c.stroke();
+    } }]);
+    B.cyl(.5, .5, 21.4, .06, 8, '#9fc7d8'); B.ball(.5, .5, 31, .05, '#e2553f'); B.ball(.46, .54, 30, .04, '#f6d04d');
+  },
+  wallstain(B, o, D, col) {
+    const bg = o.bg || '#efe6c6';
+    B.box(.22, 0, 24, .56, .012, 22, bg, [{ f: 'front', fn: (c, P) => {
+      c.save(); c.globalAlpha = .28; c.fillStyle = col;
+      for (const [u, z, r] of [[.45, 34, 4], [.52, 31, 3], [.4, 37, 2.5], [.6, 36, 2]]) { const [x, y] = P(u, .012, z); c.beginPath(); c.ellipse(x, y, r * 1.6, r, 0, 0, 7); c.fill(); }
+      c.restore();
+    } }]);
+  },
+  dampstain(B, o, D, col) {
+    const bg = o.bg || '#efe6c6';
+    B.box(.12, 0, 64, .76, .012, 14, bg, [{ f: 'front', fn: (c, P) => {
+      c.save(); c.globalAlpha = .3; c.fillStyle = col;
+      const pts = [[.18, 78], [.82, 78], [.76, 72], [.6, 70], [.5, 66.5], [.36, 69], [.24, 71]].map(([u, z]) => P(u, .012, z));
+      c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill();
+      c.globalAlpha = .45; c.strokeStyle = shade(col, -.2); c.lineWidth = 1; c.stroke(); c.restore();
+    } }]);
+  },
+  crackedtile(B, o, D, col) {
+    B.box(.14, 0, 28, .72, .02, 20, col, [{ f: 'front', fn: (c, P) => {
+      c.strokeStyle = shade(col, -.15); c.lineWidth = 1; c.beginPath();
+      for (const u of [.14, .38, .62, .86]) { c.moveTo(...P(u, .02, 28)); c.lineTo(...P(u, .02, 48)); }
+      for (const z of [28, 38, 48]) { c.moveTo(...P(.14, .02, z)); c.lineTo(...P(.86, .02, z)); }
+      c.stroke(); c.strokeStyle = '#5a5a64'; c.lineWidth = 1.2; c.beginPath();
+      c.moveTo(...P(.4, .02, 46)); c.lineTo(...P(.47, .02, 42)); c.lineTo(...P(.44, .02, 39.5)); c.lineTo(...P(.55, .02, 35)); c.lineTo(...P(.52, .02, 30)); c.stroke();
+    } }]);
+  },
+  nailhook(B, o, D, col) {
+    B.box(.47, 0, 52, .06, .06, 1.6, col);
+    B.box(.36, 0, 36, .28, .006, 14, o.bg || '#efe6c6', [{ f: 'front', fn: (c, P) => { c.save(); c.globalAlpha = .12; poly(c, [P(.38, .008, 37), P(.62, .008, 37), P(.62, .008, 49), P(.38, .008, 49)], '#000', null); c.restore(); } }]);
+  },
+  threshold(B, o, D, col) {
+    B.box(.05, .86, 0, .9, .14, .8, col, [{ f: 'top', fn: (c, P) => { c.save(); c.globalAlpha = .35; poly(c, [P(.3, .88, .8), P(.7, .88, .8), P(.66, .98, .8), P(.34, .98, .8)], '#f4e6c8', null); c.restore(); } }]);
+  },
+  mess(B, o, D, col) {
+    B.box(.08, .1, 0, .44, .44, 2.5, '#d9b98a', [B.rect('top', .14, .16, .46, .48, 2.5, 2.5, '#c9a878', { s: 0 })]);
+    B.box(.12, .14, 2.5, .4, .4, 2.5, '#e2c89a');
+    B.box(.5, .52, 0, .42, .3, 1.5, col);
+    B.cyl(.7, .25, 0, .06, 5, '#e2553f');
   },
   wallclock(B, o, D, col) {
     const mins = minOfDay(G.t), h = (mins / 60) % 12, m = mins % 60;

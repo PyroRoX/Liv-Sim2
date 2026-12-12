@@ -109,12 +109,20 @@ const FLOORS = [
   { n: 'Terrakotta', p: 'tile', c: ['#e08a5f', '#cf7a50'], pr: 11 },
   { n: 'Gräddvit klinker', p: 'tile', c: ['#f6eddc', '#e7dcc6'], pr: 11 },
   { n: 'Solgult linoleum', p: 'check', c: ['#ffe08a', '#ffd166'], pr: 8 },
-  { n: 'Grå betong', p: 'tile', c: ['#c9c6cf', '#bab6c0'], pr: 6 }
+  { n: 'Grå betong', p: 'tile', c: ['#c9c6cf', '#bab6c0'], pr: 6 },
+  // billiga golv (budgethuset på Granvägen)
+  { n: 'Slitet laminat', p: 'plank', c: ['#d9bf93', '#cbb084'], pr: 5 }, { n: 'Mörkt laminat', p: 'plank', c: ['#8d6a4b', '#7e5e42'], pr: 6 },
+  { n: 'Brun linoleum', p: 'carpet', c: ['#9b7a5a', '#8f6f50'], pr: 5 }, { n: 'Grön linoleum', p: 'carpet', c: ['#8fa685', '#839a79'], pr: 5 },
+  { n: 'Enkel parkett', p: 'plank', c: ['#c99c66', '#ba8d58'], pr: 8 }, { n: 'Mönstrad plastmatta', p: 'check', c: ['#e9e0c8', '#c7b07e'], pr: 5 },
+  { n: 'Vitt kakel', p: 'tile', c: ['#f2f2ee', '#e2e2dc'], pr: 7 }, { n: 'Ljusblått kakel', p: 'tile', c: ['#cfe1ec', '#bed3e2'], pr: 7 }, { n: 'Rosa kakel 70-tal', p: 'tile', c: ['#eec4c9', '#e0b0b8'], pr: 7 }
 ];
 const PAINTS = [
   { n: 'Gräddvit', c: '#fbf3e4' }, { n: 'Persika', c: '#ffcfae' }, { n: 'Mint', c: '#bfead6' }, { n: 'Himmelsblå', c: '#bcd9f7' },
   { n: 'Lavendel', c: '#d9c8f5' }, { n: 'Smörgul', c: '#fde8a0' }, { n: 'Rosa', c: '#ffc4d8' }, { n: 'Salvia', c: '#c6d8b0' },
-  { n: 'Korall', c: '#ff9f8a' }, { n: 'Midnatt', c: '#4a4f7a' }, { n: 'Randig blå', c: '#bcd9f7', s: 1 }, { n: 'Randig rosa', c: '#ffc4d8', s: 1 }
+  { n: 'Korall', c: '#ff9f8a' }, { n: 'Midnatt', c: '#4a4f7a' }, { n: 'Randig blå', c: '#bcd9f7', s: 1 }, { n: 'Randig rosa', c: '#ffc4d8', s: 1 },
+  // budgettapeter (budgethuset på Granvägen): s = 1 ränder, 2 blommor, 3 struktur, 4 mörka ränder
+  { n: 'Beige randig', c: '#e6d6b4', s: 4 }, { n: 'Blommig 70-tal', c: '#ead29a', s: 2 }, { n: 'Ljusgrå', c: '#d8d8d4' }, { n: 'Gulnad vit', c: '#efe6c6' },
+  { n: 'Ljusblå tapet', c: '#c8dcea' }, { n: 'Grönrandig', c: '#cfe1bd', s: 4 }, { n: 'Strukturtapet', c: '#ece5d6', s: 3 }
 ];
 const EXTERIOR = ['#f4e1c1', '#e9a37a', '#a7c7e7', '#c7e2b2', '#f7f3ea', '#d9b9e8'];
 
@@ -149,9 +157,9 @@ const OBJ = {
   spis: { n: 'Spis Stekhet', cat: 'kok', stove: 1, pr: 520, w: 1, d: 1, b: 0, draw: 'stove', cols: ['#f4f1ea', '#3b3b48', '#f2a541'], use: STAND_FRONT, it: ['laga', 'grupp'], el: 1, surf: 24 },
   spis2: { n: 'Spis Gourmet', cat: 'kok', stove: 1, lv: 3, pr: 2600, w: 1, d: 1, b: 2, draw: 'stove', cols: ['#c9ced6', '#2e2e36', '#8f2f2f'], use: STAND_FRONT, it: ['laga', 'grupp'], el: 1, surf: 24, d2: 'Restaurangspis med fläkt. Maten blir mycket godare.' },
   spis3: { n: 'Spis Mästerkock', cat: 'kok', stove: 1, lv: 4, pr: 5200, w: 1, d: 1, b: 4, draw: 'stove', cols: ['#1f2a44', '#7a1f2a', '#efe6d6'], use: STAND_FRONT, it: ['laga', 'grupp'], el: 1, surf: 24, d2: 'Emaljerad mästarspis med guldknoppar.' },
-  bank: { n: 'Köksbänk', cat: 'kok', pr: 160, w: 1, d: 1, b: 0, draw: 'counter', cols: ['#f4f1ea', '#c98d5a', '#7fd3c9', '#3b3b48'], surf: 24 },
+  bank: { n: 'Köksbänk', cat: 'kok', pr: 160, w: 1, d: 1, b: 0, draw: 'counter', cols: ['#f4f1ea', '#c98d5a', '#7fd3c9', '#3b3b48', '#efe0a8', '#bfe0c0'], surf: 24 },
   bank2: { n: 'Köksbänk Marmor', cat: 'kok', lv: 3, pr: 560, w: 1, d: 1, b: 2, draw: 'counter', cols: ['#2e3a4a', '#efe6d6', '#6b3f26', '#3f5a4a'], surf: 24 },
-  diskho: { n: 'Diskbänk Plask', cat: 'kok', pr: 260, w: 1, d: 1, b: 0, draw: 'sink', cols: ['#f4f1ea', '#c98d5a', '#7fd3c9'], use: STAND_FRONT, it: ['tvatta_hander'], surf: 24 },
+  diskho: { n: 'Diskbänk Plask', cat: 'kok', pr: 260, w: 1, d: 1, b: 0, draw: 'sink', cols: ['#f4f1ea', '#c98d5a', '#7fd3c9', '#efe0a8', '#bfe0c0'], use: STAND_FRONT, it: ['tvatta_hander'], surf: 24 },
   kaffe: { n: 'Kaffebryggare', cat: 'kok', pr: 180, w: 1, d: 1, b: 0, draw: 'coffee', cols: ['#e2553f', '#3b3b48', '#f4f1ea'], use: STAND_FRONT, it: ['kaffe'], el: 1, surf: 24 },
   kaffe2: { n: 'Espressomaskin Barista', cat: 'kok', lv: 3, pr: 1300, w: 1, d: 1, b: 2, draw: 'coffee', cols: ['#c9ced6', '#2e2e36', '#8f2f2f'], use: STAND_FRONT, it: ['kaffe'], el: 1, surf: 24 },
   matbord: { n: 'Matbord Fika', cat: 'kok', pr: 300, w: 1, d: 1, b: 1, draw: 'table', cols: ['#c98d5a', '#f4f1ea', '#5fbf6f'], surf: 20, table: 1 },

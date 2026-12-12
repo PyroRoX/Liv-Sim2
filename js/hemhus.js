@@ -7,8 +7,9 @@
 
 const colDist = (a, b) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return (A[0] - B[0]) ** 2 + (A[1] - B[1]) ** 2 + (A[2] - B[2]) ** 2; };
 const nearIdx = (list, col, get) => { let bi = 0, bd = 1e9; list.forEach((x, i) => { const g = get(x); if (!g || x.s) return; const d = colDist(g, col); if (d < bd) { bd = d; bi = i; } }); return bi; };
-const floorIdx = col => nearIdx(FLOORS, col || '#c99a6b', F => F.c[0]);
-const paintIdx = col => nearIdx(PAINTS, col || '#f4f1ea', P => P.c);
+// samma färg finns -> den (även randiga och mönstrade tapeter), annars den närmaste
+const floorIdx = col => { const i = FLOORS.findIndex(F => F.c[0] === col); return i >= 0 ? i : nearIdx(FLOORS, col || '#c99a6b', F => F.c[0]); };
+const paintIdx = col => { const i = PAINTS.findIndex(P => P.c === col); return i >= 0 ? i : nearIdx(PAINTS, col || '#f4f1ea', P => P.c); };
 
 // ---- layout -> tomten -------------------------------------------------------------------------------
 // def.up = [{ rooms, parts, wins, doors, objs, cuts }] är våningarna ovanför (samma w × d; cuts ärvs om de saknas).
