@@ -707,7 +707,7 @@ function doSocial(a, b, D) {
     r.met = 1; r.f = clamp(r.f - 4, -100, 100); if (D.r) r.r = clamp(r.r - 6, 0, 100);
     a.needs.socialt = clamp(a.needs.socialt + soc * .3, 0, 100);
     bubble(a, '😳', 2.5, 'say'); bubble(b, D.g === 'Romantisk' ? '🙅' : '😒', 2.5, 'say');
-    if (D.g === 'Romantisk') { addMood(a, 'avvisad'); toast(`${b.name} var inte intresserad av ${a.name}s ${D.n.toLowerCase()}.`, '🙅'); }
+    if (D.g === 'Romantisk') { addMood(a, 'avvisad'); if (!D.fx) toast(`${b.name} var inte intresserad av ${a.name}s ${D.n.toLowerCase()}.`, '🙅'); }   // val med fx har egen text
     else if (D.id === 'skamta') toast(`${b.name} tyckte inte att skämtet var roligt.`, '😑');
   }
   if (b.role === 'hh' || a.role === 'hh') sfx(ok ? 'social' : 'fail');
