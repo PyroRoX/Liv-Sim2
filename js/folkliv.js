@@ -138,6 +138,7 @@ const VEH = {
   buss: { len: 2.7, w: .72, h: 62, col: '#2f8fd6', win: 1, label: '3 Centrum' },
   sopbil: { len: 2.2, w: .7, h: 58, col: '#3f9f5f', cab: '#f4f1ea', label: '♻️' },
   post: { len: 1.6, w: .62, h: 46, col: '#f6c02a', label: 'POST' },
+  glassbil: { len: 1.9, w: .68, h: 60, col: '#5bc4e6', label: 'GLASS' }, // om bilderna inte har laddats
   lastbil: { len: 2.6, w: .8, h: 74, col: '#f4f1ea', cab: '#c8102e' }, // flyttbilen om bilderna inte har laddats
   plog: { len: 2, w: .7, h: 50, col: '#f2913f', cab: '#f2913f', blade: 1, light: 1 }
 };

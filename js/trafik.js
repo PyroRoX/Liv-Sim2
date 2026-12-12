@@ -77,7 +77,7 @@ function trCarsCross(X, cw) {
 }
 const TR_KIND = {
   car: { hl: 1.7, z: 56 }, ambulans: { hl: 2.4, z: 90 }, buss: { hl: 3.0, z: 64, sp: 2.2 },
-  sopbil: { hl: 2.4, z: 60, sp: 1.8 }, skolbuss: { hl: 2.6, z: 62, sp: 2.2 }, post: { hl: 1.8, z: 84, sp: 2.4 }, plog: { hl: 2.4, z: 52, sp: 2.6 }
+  sopbil: { hl: 2.4, z: 60, sp: 1.8 }, skolbuss: { hl: 2.6, z: 62, sp: 2.2 }, post: { hl: 1.8, z: 84, sp: 2.4 }, glassbil: { hl: 2.0, z: 84, sp: 1.6 }, plog: { hl: 2.4, z: 52, sp: 2.6 }
 };
 // fler vanliga bilar än förut nu när de inte krockar
 for (let i = 0; i < 10; i++) TRAFFIC.push({ road: (i * 3) % 6, sp: .9 + hash(i, 21) * .7, dir: i % 2 ? -1 : 1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48', '#f6d02a', 'taxi', '#8fd3c7'][i] });
@@ -193,7 +193,7 @@ function trStepCar(car, dt) {
     while (car.stops.length && car.stops[0] < s - .3) car.stops.shift();
     if (car.stops.length) {
       const st = car.stops[0];
-      if (Math.abs(st - s) < .06) { car.stops.shift(); car.dwell = car.kind === 'buss' ? 5 : car.kind === 'sopbil' ? 3 : 2.2; car.v = 0; car.atStop = car.kind === 'buss' ? st * L.dir : null; return; }
+      if (Math.abs(st - s) < .06) { car.stops.shift(); car.dwell = car.kind === 'buss' ? 5 : car.kind === 'sopbil' ? 3 : car.kind === 'glassbil' ? 8 : 2.2; car.v = 0; car.atStop = car.kind === 'buss' ? st * L.dir : null; return; }
       limit = Math.min(limit, st + car.hl);
     }
   }
@@ -242,6 +242,8 @@ function trafficStep(dc) {
   for (const d of [1, -1]) if (busN.filter(c => c.bdir === d).length < 2) { const L = trLane(0, RY[2], d); trSpawn('buss', L, { ...trBusOpt(d), stops: trBusStops(L) }); }
   if (wd && h >= 6 && h < 10 && !svc('sopbil')) { const L = trLane(1, RX[2], 1); trSpawn('sopbil', L, { svc: 'sopbil', stops: trStops(L, 9, 2.4) }); }
   if (wd && h >= 9 && h < 16 && !svc('post')) { const L = trLane(0, RY[0], -1); trSpawn('post', L, { svc: 'post', stops: trStops(L, 8, 1.8) }); }
+  if (iceTour() && !svc('glassbil')) { const c = trSpawn('glassbil', trLane(0, RY[2], 1), iceTourOpt()); if (c) c.stops = c.stops.filter(x => x > trS(c) + c.hl); }
+  iceTourJingle();
   if (G.weather === 'sno') for (const [v, r, d, k] of [[1, RX[1], -1, 'plog1'], [0, RY[2], 1, 'plog2']]) if (!svc(k)) trSpawn('plog', trLane(v, r, d), { svc: k });
   // flytta i små steg
   const n = Math.ceil(dc / .05), dt = dc / n;
@@ -266,9 +268,23 @@ function trBusOpt(d) {
   for (const dd of [1, -1]) routeStops['0,' + RY[2] + ',' + dd] = trBusStops(trLane(0, RY[2], dd));
   return { svc: 'buss', bdir: d, route, routeStops };
 }
+// glassbilen kör bussens slinga runt stan på sommaren, onsdag och lördag kväll (inte i regn), och stannar och säljer längs gatorna
+const iceTour = () => seasonOf()[0] === 'sommar' && (weekday() === 2 || weekday() === 5) && hourOf() >= 17 && hourOf() < 20 && G.weather !== 'regn';
+function iceTourOpt() {
+  const o = trBusOpt(1); o.svc = 'glassbil'; delete o.bdir; o.routeStops = {};
+  for (const ry of [RY[0], RY[2]]) for (const d of [1, -1]) o.routeStops['0,' + ry + ',' + d] = trStops(trLane(0, ry, d), 14, 2);
+  o.stops = o.routeStops['0,' + RY[2] + ',1'].slice(); return o;
+}
+// melodin spelas när glassbilen syns: när den stannar och var 30:e sekund medan den kör
+function iceTourJingle() {
+  const c = TR.cars.find(o => o.svc === 'glassbil'); if (!c || trOff(...trXY(c)) || typeof jingle !== 'function') return;
+  const now = performance.now(), stop = c.dwell > 7.5 && now - (TR.jt || 0) > 10000;
+  if (stop || now - (TR.jt || 0) > 30000) { TR.jt = now; jingle(); }
+}
 // har fordonet gjort sitt i stan? (då försvinner det nästa gång det inte syns, och ett nytt kan komma)
 function trDone(c, h, wd, tl) {
   if (c.svc === 'buss') return false;
+  if (c.svc === 'glassbil') return !iceTour();
   if (c.svc === 'sopbil') return !(wd && h >= 6 && h < 10);
   if (c.svc === 'post') return !(wd && h >= 9 && h < 16);
   if (c.svc) return G.weather !== 'sno';

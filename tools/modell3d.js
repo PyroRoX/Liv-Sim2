@@ -12,6 +12,8 @@ const MODELS = [
   { id: 'polis', file: 'polisbil_3d.glb', fit: 4.8, tex: true, skin: /^lack_vit$/ },
   // stadsbussen (tools/buss.js): dekalerna är texturer, skylten visar 3 Centrum
   { id: 'buss', file: 'buss.glb', fit: 8.4, tex: true },
+  // glassbilen Frostis: fronten längs +Z, texturer på kylskåpet, skylten och regskylten
+  { id: 'glassbil', file: 'glassbil.glb', fit: 5.6, front: 'z', tex: true },
 ];
 
 // texturer: 3D-läget har inga texturer, så materialet får texturens medelfärg.

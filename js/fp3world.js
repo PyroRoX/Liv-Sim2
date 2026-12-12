@@ -545,11 +545,11 @@ function f3World(px, py) {
   for (const r of rec) {
     let key, x = r[1], y = r[2], dir;
     if (r[0] === 'carDraw') { key = (typeof MODELS3D !== 'undefined' && MODELS3D[r[4]] ? 'M:' : 'C:') + r[4]; const f = r[5] ? -1 : 1; dir = r[3] ? [0, f] : [f, 0]; }
-    else if (r[0] === 'truckDraw') { key = 'T:' + r[3]; dir = [r[4] ? -1 : 1, 0]; }
+    else if (r[0] === 'truckDraw') { key = r[3] === 'glass' && typeof MODELS3D !== 'undefined' && MODELS3D.glassbil ? 'M:glassbil' : 'T:' + r[3]; dir = [r[4] ? -1 : 1, 0]; }
     else { key = (typeof MODELS3D !== 'undefined' && MODELS3D[r[5]] ? 'M:' : 'T:') + r[5]; const d = r[4] < 0 ? -1 : 1; dir = r[3] ? [0, d] : [d, 0]; }
     if (Math.abs(x - px) > 40 || Math.abs(y - py) > 40) continue;
     const m = f3WVehicle(key); m.position.set(x, 0, y); m.rotation.set(0, Math.atan2(dir[0], dir[1]), 0);
-    if (key.startsWith('M:')) f3WLamps3(m, r[0] === 'carDraw' ? { siren: r[6], pol: 1 } : r[6]);
+    if (key.startsWith('M:')) f3WLamps3(m, r[0] === 'carDraw' ? { siren: r[6], pol: 1 } : r[0] === 'truckDraw' ? {} : r[6]);
     const sb = m.userData.hasSiren === false ? null : m.getObjectByName('siren'); m.userData.hasSiren = !!sb; if (sb) sb.children.forEach(ch => { ch.visible = (Math.floor(R.time * 4) % 2 === 0) === (ch.userData.siren > 0); });
   }
 }

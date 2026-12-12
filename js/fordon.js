@@ -18,6 +18,8 @@ const FOODS = [['TACOS', '🌮', '#f2a541'], ['FALAFEL', '🥙', '#5fbf6f'], ['P
 function wheel(c, x, y, z = 8, r = 8) { const [sx, sy] = iso(x, y, z); c.beginPath(); c.ellipse(sx, sy, r, r, 0, 0, 7); c.fillStyle = '#2a2a33'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke(); c.beginPath(); c.arc(sx, sy, r * .4, 0, 7); c.fillStyle = '#b9c0cc'; c.fill(); }
 function faceY(c, x0, x1, y, z0, z1, col) { poly(c, [iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)], col); }
 function truckDraw(c, x, y, kind, flip, siren, opt = {}) {
+  // glassbilen Frostis: förrenderad modell (varningsblinkers när den står och säljer)
+  if (kind === 'glass' && typeof vehSprite === 'function' && vehSprite(c, x, y, false, flip ? -1 : 1, 'glassbil', { hl: 2, park: opt.open ? 1 : 0 })) return;
   const T = TRUCKS[kind], L = T.L, Wd = .68, f = flip ? -1 : 1, fx = x + L * f, cab = .95;
   // skugga
   c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath(); [[x - L - .1, y - .75], [x + L + .1, y - .75], [x + L + .1, y + .75], [x - L - .1, y + .75]].forEach(([a, b], i) => { const [u, v] = iso(a, b, 0); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); c.fill(); c.restore();
@@ -101,7 +103,13 @@ EXTRA_PH.glassbil = (s) => {
     { k: 'do', dur: 4, anim: 'use', e: '💰', faceTo: [gx + .5, 16], start: () => { if (iceTruck()) spend(25, false); } },
     { k: 'do', dur: 10, anim: 'use', e: '🍦', end: s2 => { needAdd(s2, 'noje', 16); needAdd(s2, 'hunger', 6); addMood(s2, 'glassbil'); } }];
 };
-function jingle() { if (!AU.sfx || quietNow() || document.hidden || !ACX) return; [659, 784, 880, 784, 659, 587, 659, 523, 587, 659].forEach((f, i) => tone(f, .16, 'triangle', .045, i * .19)); }
+// glassbilens melodi: en egen speldosemelodi i G-dur med klockklang (grundton + övertoner)
+const JINGLE = [[784, 1], [659, 1], [523, 1], [659, 1], [784, 2], [1047, 1], [988, 1], [880, 1], [784, 2], [698, 1], [659, 1], [587, 1], [523, 3]];
+function jingle() {
+  if (!AU.sfx || quietNow() || document.hidden || !ACX) return;
+  let t = 0; const b = .2;
+  for (const [f, n] of JINGLE) { tone(f, .5 + n * b, 'sine', .05, t); tone(f * 2, .3, 'sine', .016, t); tone(f * 3.01, .14, 'triangle', .007, t); t += n * b; }
+}
 function icePlan() {
   const F = ford(), se = seasonOf()[0], hot = typeof wxNow === 'function' && G.nat && G.nat.plan.some(p => p.k === 'hetta');
   F.ice = null;
