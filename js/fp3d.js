@@ -11,10 +11,14 @@ const S3 = 2;                                       // texturupplösning (pixlar
 
 function f3Load() {
   if (F3.loading || F3.ready || F3.failed) return; F3.loading = true;
+  // three.js och fordonsmodellerna (js/modeller3d.js, ca 2 MB) laddas först när 3D-vyn används
+  let n = 2;
+  const done = () => { if (--n) return; try { f3Init(); F3.ready = true; } catch (e) { console.warn('3D gick inte att starta', e); F3.failed = true; } };
   const sc = document.createElement('script'); sc.src = 'js/vendor/three.min.js';
-  sc.onload = () => { try { f3Init(); F3.ready = true; } catch (e) { console.warn('3D gick inte att starta', e); F3.failed = true; } };
-  sc.onerror = () => { F3.failed = true; };
-  document.head.appendChild(sc);
+  sc.onload = done; sc.onerror = () => { F3.failed = true; };
+  const md = document.createElement('script'); md.src = 'js/modeller3d.js';
+  md.onload = md.onerror = done; // utan modellerna ritas de enklare fordonen
+  document.head.append(sc, md);
 }
 function f3Init() {
   const cv = document.createElement('canvas'); cv.id = 'fp3'; cv.hidden = true;

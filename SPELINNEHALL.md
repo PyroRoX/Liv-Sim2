@@ -518,6 +518,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Snabbare start: fordonens 3D-modeller (ca 2 MB) laddas först när 3D-vyn öppnas, tillsammans med three.js. Nya verktyg: `tools/glb-forbered.js` förbereder nya fordonsmodeller och `tools/test/sprites.js` visar vilka bilbilder som ändrats.
 - **2026-12-12** – Glassbilen är en ny 3D-modell (Frostis) i både 2D och 3D, på hemgatan och i stan. På sommaren kör den en runda runt stan onsdag och lördag kväll och stannar och säljer längs gatorna. Ny glassbilsmelodi (egen speldosemelodi med klockklang).
 - **2026-12-12** – Verktyg: testskript i `tools/test/` (krockkontroll, trafik, fordon i 2D och 3D) och en kort verktygsdel i CLAUDE.md, så att nya ändringar går snabbare att bygga och testa.
 - **2026-12-12** – Stadsbussen är en ny 3D-modell (röd elbuss från Länstrafiken) i både 2D och 3D. Skylten ovanför framrutan visar "3 Centrum" och skylten bak visar linje 3. Bussen är kortad till 8,9 m med två axlar så att den passar på gatorna. Strålkastare, varselljus, bakljus, bromsljus och blinkers tänds som på de andra fordonen.

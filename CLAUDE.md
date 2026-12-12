@@ -32,10 +32,21 @@
 - **Ny chatt per större funktion.** Börja med att läsa STATUS.md och den här filen.
 - **Agenter (model: sonnet)** för avgränsade jobb: leta i många filer, generera data (svenska namn, föremål, dialograder, JSON), granska kod och spela igenom flöden. Ge en exakt uppgift och be om ett kort svar (lista, JSON eller "OK/fel + rad"). Kör oberoende agenter parallellt. Använd ingen agent för något som tar 1–2 verktygsanrop.
 - **Testa med skripten i `tools/test/`** direkt (ett anrop) i stället för att skriva nya testskript eller starta en agent.
-- **Läs aldrig hela de genererade filerna** `js/modeller3d.js` (ca 1,8 MB), `js/carsprites.js` och `img/cars.png`. Sök med grep.
+- **Läs aldrig hela `SPELINNEHALL.md`** (över 100 kB). Sök efter rätt kategori med grep och ändra bara de raderna, och lägg ändringsloggens rad direkt under rubriken.
+- **Läs aldrig hela de genererade filerna** `js/modeller3d.js` (ca 2 MB), `js/carsprites.js` och `img/cars.png`. Sök med grep.
 - **Få skärmdumpar:** helst ett samlat rutnät, och kontrollera hellre med testernas siffror.
 
-## 5. Verktyg
+## 5. Spelets grunder
+- **Speltid** (`sim.js`): `G.t` är minuter sedan start. `dayOf()`, `hourOf()`, `weekday()` (0 = måndag) och `seasonOf()[0]` (`var`/`sommar`/`host`/`vinter`). **En årstid är en spelvecka (7 dagar) och ett år 28 dagar.** "En gång i veckan på sommaren" blir alltså en gång per år.
+- **Viktiga globaler:** `G` (allt som sparas), `hh()` (familjen), `R` (kamera och ritning, `R.time` i sekunder), `TR` (trafiken i stan: `TR.cars`, `TR.peds`), `CARS` (fordon på hemgatan), `MODELS3D` (fordonsmodellerna i 3D, laddas först med 3D-vyn).
+
+## 6. Verktyg
+- **Ny fordonsmodell, checklista:**
+  1. `node tools/glb-forbered.js <in.glb> tools/models/<namn>.glb [--lampa material=Lampa_Halvljus ...]` gör texturerna till PNG (högst 512 px) och döper om lampmaterial. Den skriver också ut mått, axel, front, lampor och ett förslag på poster.
+  2. Lägg in posten i `CARS` och `MODELS` och kör de två kommandona nedan.
+  3. Ställ in `hl` i `TR_KIND` (eller `TRUCKS`) och lägg en reservpost i `VEH` i `folkliv.js`.
+  4. Kör `node tools/test/sprites.js` (bara det nya fordonet ska vara ändrat), `fordon.js` och `fordon3d.js`.
+  - **`fit` per fordonstyp:** bil 4,5–4,9, glassbil 5,6, flyttbil (lastbil) 7,2, buss 8,4.
 - **Fordon, GLB → spelet:** modellerna ligger i `tools/models/`. Kör `node tools/carsprites.js` (2D-sprites → `img/cars.png` + `js/carsprites.js`, posterna i `CARS`) och `node tools/modell3d.js` (3D → `js/modeller3d.js`, posterna i `MODELS`). `fit` = längd i meter, `front: 'z'` om fronten ligger längs +Z, `tex: true` för texturer.
 - **Lampor:** material med emissive blir lampor, och sorten kommer från materialnamnet (`lampKind`): Halvljus, Varselljus, Bakljus, Bromsljus, Blinkers_v/_h, Blåljus(_h), Extraljus, Positions, Markering. I spelet: `vehLampState`/`vehLampOn`/`vehLamps` i `city.js`, 3D i `fp3world.js`.
 - **Stadsbussen:** `tools/buss3d-modell.js` (design, linje och mål i `LINJE`/`MAL`) → `node tools/buss.js` → `tools/models/buss.glb`, sedan de två kommandona ovan.
@@ -45,8 +56,9 @@
   - `node tools/test/trafik.js [sek]`: trafik och bussar rullar utan fel
   - `node tools/test/fordon.js <sort> [col]`: fordon i 2D dag/natt med lamplägen (t.ex. `buss`, `post`, `car polis`)
   - `node tools/test/fordon3d.js <sort>`: fordon i 3D-vyn
+  - `node tools/test/sprites.js [commit]`: vilka bilars sprites och lampor som ändrats jämfört med en commit (standard HEAD)
 
-## 6. Projektfakta
+## 7. Projektfakta
 **Spelnamn:** Liv Sim 2 (uppföljare till Liv_Sim).
 
 **Pitch:** en modern Tamagotchi med en människa som karaktär och djupare stats i stil med SEED. Du sköter ett liv: behov, ekonomi, relationer och boende.
@@ -67,7 +79,7 @@
 - `js/bostad.js`, `fastighet.js`, `hyresratt.js`, `porttelefon.js`: bostadsmarknad, mäklare, hyra och lägenhetshus.
 - `js/telefon.js`, `ui.js`, `glasui.js`: telefonens appar, menyer och toppfält.
 - `js/npc*.js`, `samtal*.js`, `grann*.js`: NPC:er, rykten, samtal och grannar.
-- `js/fp*.js`, `inne3d.js`, `modeller3d.js`, `carsprites.js` (de två sista genereras): 3D-vyn och fordonsmodellerna.
+- `js/fp*.js`, `inne3d.js`, `modeller3d.js`, `carsprites.js` (de två sista genereras): 3D-vyn och fordonsmodellerna. `modeller3d.js` står inte i `index.html` utan laddas av `f3Load` i `fp3d.js` tillsammans med three.js.
 - `tools/`: byggverktyg (sprites, 3D, bussen, balans) och `tools/test/`.
 
 **Sparning:** localStorage. Spelet sparas i nyckeln `livsim2-g2` (plats 1), `livsim2-g2-2` och `livsim2-g2-3`. Vald plats ligger i `livsim2-g2-slot`. Formatet har `{ app: 'livsim2', v: SAVE_V }`, och `SAVE_V = 2`. Inställningarna ligger i `livsim2-gfx`, `livsim2-tel`, `livsim2-telapps`, `livsim2-help`, `livsim2-katalog`, `livssim2-audio` och `livssim2-cloud`. Export och import sker som JSON-fil.
