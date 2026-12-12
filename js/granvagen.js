@@ -93,7 +93,7 @@ const GV_INREDNING = {
 const GV_PLATS = { A: [4, 5], B: [4, 6], C: [0, 6] }, GV_VAGG = [[0, 6, 1], [1, 4, 0], [4, 5, 3]];
 // lägenhetens ytskikt och detaljer (som text till Visa-knappen i steg 5 och till testerna)
 function gvLook(A) {
-  const i = Math.max(0, GV.apts.indexOf(A)), R = k => hash(i * 17 + k, 91), typ = GV_TYP[A.id] || null, I = typ ? GV_INREDNING[typ] : null;
+  const i = Math.max(0, GV.apts.indexOf(A)), R = k => hash(i * 17 + k, 91), typ = A.name && !A.me ? (A.typ || GV_TYP[A.id] || null) : null, I = typ ? GV_INREDNING[typ] : null;
   const rum = I && I.rum ? I.rum : GV_TAPET[(i * 3 + 1) % 7];
   let kok = GV_TAPET[(i * 5 + 3) % 7]; if (kok === rum) kok = GV_TAPET[(i * 5 + 4) % 7];
   const slit = Object.keys(GV_SLITAGE).sort((a, b) => hash(i, a.length * 7 + a.charCodeAt(0)) - hash(i, b.length * 7 + b.charCodeAt(0))).slice(0, 1 + Math.floor(R(1) * 3));
@@ -144,7 +144,7 @@ Object.assign(CACTS, {
   gv_trappor: { n: 'Gå upp i trapphuset', e: '🪜', dur: 15, at: ['granvagen'], eff: { energi: -.05, noje: .1 }, anim: 'talk',
     inneAt: (B, s, seed) => gvLanding(B, GV.ents[seed % GV.ents.length], 1 + seed % 2, seed % 3 === 0) },
   gv_knacka: { n: 'Knacka på hos en granne', e: '🚪', dur: 10, at: ['granvagen'], eff: { socialt: .3 }, anim: 'talk', meet: .35,
-    inneAt: (B, s, seed) => { const L = GV.apts.filter(A => A.name), A = L[seed % L.length]; return { ...gvLanding(B, A.ent, A.fl - 1, A.sd === 'h'), y: B.y + 4.6 }; },
+    inneAt: (B, s, seed) => { const L = GV.apts.filter(A => A.name && !A.me), A = L[seed % L.length]; return { ...gvLanding(B, A.ent, A.fl - 1, A.sd === 'h'), y: B.y + 4.6 }; },
     done: s => vlog(s, pick(['🚪 Ingen öppnar. Det luktar nybakat från lägenheten bredvid.', '🚪 Grannen öppnar på glänt och vinkar.', '🚪 Det hörs musik inifrån, men ingen öppnar.', '🚪 En granne öppnar och pratar en stund om städdagen.'])) },
   gv_trapprat: { n: 'Småprata i trapphuset', e: '💬', dur: 20, at: ['granvagen'], eff: { socialt: .6, noje: .2 }, anim: 'talk', meet: .6,
     inneAt: (B, s, seed) => gvLanding(B, GV.ents[(seed >> 1) % GV.ents.length], seed % 3, seed % 2 === 1) },
