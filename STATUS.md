@@ -7,6 +7,8 @@ Version: livet2-v159 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Pågår:** inget.
 
+**Arbetsflöde:** agenten `hjalpreda` (`.claude/agents/hjalpreda.md`) kör på Sonnet och tar enklare jobb: söka i filer, generera data, köra testerna, granska diffar, mekaniska ändringar och uppdatera `SPELINNEHALL.md`/`STATUS.md`. Den laddas när en session startar och committar inte själv, utan Opus kontrollerar och committar. Den är inte provad än.
+
 **Kända brister:**
 - Bussens dörrar öppnas inte vid hållplatserna.
 - Bussens destinationsskylt lyser inte på natten.
