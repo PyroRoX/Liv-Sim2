@@ -12,11 +12,12 @@
 'use strict';
 
 const GF = {
-  pris: 200000,        // ungefärligt pris för hela huset (hyrorna ska kunna bära bolånet)
+  avk: .055,           // direktavkastning per år: driftnettot delat med priset. Hyreshus i Sverige ligger på ca 3–5 %,
+                       // äldre och slitna hus på mindre orter lite högre. Priset räknas fram ur den (se GF_PRIS nedan)
   var: 28,             // dagar mellan annonserna (var fjärde vecka)
   dagar: 3,            // så länge budgivningen pågår
-  drift: 450,          // fast underhåll per vecka (sophämtning, städning, försäkring)
-  perLgh: 25,          // underhåll per lägenhet och vecka
+  drift: 1000,         // fasta kostnader per vecka: värme, el och vatten (ingår i hyran), sophämtning, städning, försäkring och fastighetsskatt
+  perLgh: 90,          // underhåll per lägenhet och vecka. Totalt ca 55 % av hyrorna, som för svenska hyreshus
   lackaKost: 300,      // extra kostnad varje vecka som en läcka står olagad
   bolag: ['Fastighets AB Kvarnen', 'Hyreshus i Stan AB', 'Bostadsbolaget Norrsken', 'Granbacken Förvaltning AB', 'Stenhus Invest AB'],
   fel: {
@@ -25,6 +26,9 @@ const GF = {
     lacka: { n: 'Vattenläcka', e: '💧', kost: 4000, d: 'Det läcker från röret i toataket. Fukten sprider sig och hyresgästen är orolig.' }
   }
 };
+// priset för ett fullt uthyrt hus med normal hyra: driftnettot för ett spelår (hyror minus kostnader) / direktavkastningen.
+// 12 lägenheter ger ca 3 870 kr i veckan, kostnaderna ca 2 080 kr, och ett spelår är 4 veckor: ca 130 000 kr.
+const GF_PRIS = r500((GV.apts.reduce((a, A) => a + gvBaseRent(A), 0) - GF.drift - GF.perLgh * GV.apts.length) * LAN_YEAR / 7 / GF.avk);
 const GF_SLOT = 'granvagen';
 const GF_DEF = 'Granvägens Fastigheter AB';
 
@@ -46,7 +50,7 @@ const gfDrift = () => GF.drift + GF.perLgh * GV.apts.length + (gfHus().lacka ? G
 // värdering: fler uthyrda lägenheter, rimliga hyror och ett välskött hus är värt mer
 function gfVal() {
   const let_ = gfTenants().length / GV.apts.length, rr = clamp(GV.apts.reduce((a, A) => a + gfRatio(A), 0) / GV.apts.length, .85, 1.2);
-  return r500(GF.pris * (.88 + .12 * let_) * (.7 + .3 * rr) * (1 - .03 * gfFel().length));
+  return r500(GF_PRIS * (.88 + .12 * let_) * (.7 + .3 * rr) * (1 - .03 * gfFel().length));
 }
 const gfWho = () => gfOwn() ? `Familjen ${G.name}` : (G && G.gv && G.gv.agare) || GF_DEF;
 // hyresvärdens namn i breven och på räkningarna följer ägaren
@@ -196,7 +200,7 @@ function gfWeek() {
   const ut = gfDrift(), net = inn + back - ut;
   O.log.unshift({ d: dayOf(), inn: inn + back, ut, late }); if (O.log.length > 8) O.log.length = 8;
   if (net >= 0) earn(net); else { G.money -= -net; moneyFx(net); }
-  toast(`Mina fastigheter: hyror ${kr(inn + back)}, underhåll ${kr(ut)}. Netto ${net >= 0 ? '+' : '−'}${kr(Math.abs(net))}.${late ? ` ${late} hyresgäst${late > 1 ? 'er' : ''} betalade inte i tid.` : ''}`, '🏢');
+  toast(`Mina fastigheter: hyror ${kr(inn + back)}, drift och underhåll ${kr(ut)}. Netto ${net >= 0 ? '+' : '−'}${kr(Math.abs(net))}.${late ? ` ${late} hyresgäst${late > 1 ? 'er' : ''} betalade inte i tid.` : ''}`, '🏢');
 }
 // en hyresgäst flyttar (för hög hyra, en läcka som aldrig lagas, eller uppsagd)
 function gfOut(A, why) {
@@ -296,7 +300,7 @@ function gfRentSet(id, f) {
 const gfRow = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
 function gfTab() {
   const S = gvS(), A = gfAd(), ten = gfTenants().length;
-  const facts = `12 ettor på ${GV_M2} m² i två trapphus · ${ten} uthyrda · hyror ${kr(gfRentSum())}/vecka · underhåll ${kr(gfDrift())}/vecka`;
+  const facts = `12 ettor på ${GV_M2} m² i två trapphus · ${ten} uthyrda · hyror ${kr(gfRentSum())}/vecka · drift och underhåll ${kr(gfDrift())}/vecka`;
   let h = '';
   if (S.own) h = `<div class="bo-card own"><i class="gf-pic">🏢</i><div><b>🔑 Ni äger Granvägen 4</b><small>${facts}</small><span class="bo-pr">Värdering <b>${kr(gfVal())}</b></span>
     <small>Köpt dag ${S.own.day + 1} för ${kr(S.own.price)}.${A ? ` Till salu: ${A.bids.length} bud${boTop(A) ? `, högsta ${kr(boTop(A).a)}` : ''}.` : ''}</small>
@@ -314,7 +318,7 @@ function gfAdModal() {
   const open = A.st === 'open', top = boTop(A), min = top ? top.a + boStep(top.a) : A.ask, room = lanBidRoom(A), lo = lanOffer(A);
   if (open) { A.out = 0; if (A.by === 'fam') A.nb = 0; }
   const inn = gfRentSum(), ut = gfDrift(), price = top ? Math.max(min, top.a) : A.ask, loan = Math.round(price * (1 - LT.bo.down));
-  const lc = lanCalc('bo', loan, lo ? lo.term : LT.bo.def, lo ? lo.fix : 0, lanScore().cs);
+  const lc = lanCalc('bo', loan, lo ? lo.term : LT.bo.def, lo ? lo.fix : 0, lanScore().cs), li = Math.round(loan * lc.rate / 400);   // räntan per vecka
   const hist = A.bids.slice(-6).reverse().map(b => `<li class="${b.w === 'fam' ? 'me' : ''}"><b>${kr(b.a)}</b> ${esc(b.n)} <small>${clockStr(b.t)}${dayOf(b.t) !== dayOf() ? ` · ${WEEKDAYS[weekday(b.t)].slice(0, 3)}` : ''}</small></li>`).join('');
   let act = '';
   if (open && A.by !== 'fam') {
@@ -325,10 +329,10 @@ function gfAdModal() {
   } else if (open) act = (top ? `<p class="sub">Högsta budet är ${kr(top.a)} från ${esc(top.n)}. Hyresgästerna bor kvar hos den nya ägaren.</p><div class="row bo-bids"><button id="gf-acc" class="primary">Acceptera budet</button></div>` : '<p class="sub">Inga bud än. Köparna hör av sig under dagarna.</p>') + '<div class="row bo-bids"><button id="gf-del">Ta bort annonsen</button></div>';
   else act = `<p class="sub">Budgivningen är avslutad${A.win ? `: ${esc(A.win.n)} köpte för ${kr(A.win.a)}` : ''}.</p>`;
   modal(`<h2>🏢 Hela huset · Granvägen 4</h2><p class="sub">Ett hyreshus i tre våningar med två trapphus (4A och 4B) och 12 ettor. Lägenheterna kan inte byggas om, och hyresgästerna bor kvar.</p>
-    <div class="tsum">${gfRow('Lägenheter', `12 st, ${gfTenants().length} uthyrda`)}${gfRow('Hyror in', `${kr(inn)}/vecka`)}${gfRow('Underhåll', `−${kr(ut)}/vecka`)}${gfRow(`Bolån ${kr(loan)} (90 %)`, `−${kr(lc.week)}/vecka`)}
-    <div class="tot"><span>Kvar varje vecka</span><b>${inn - ut - lc.week >= 0 ? '' : '−'}${kr(Math.abs(inn - ut - lc.week))}</b></div></div>
-    ${inn - ut - lc.week < 0 ? '<p class="sub warn">Hyrorna räcker inte till hela lånekostnaden. Resten betalas med lönerna.</p>' : ''}
-    <div class="tsum">${gfRow('Värdering', kr(A.val))}${gfRow('Utgångspris', kr(A.ask))}${gfRow('Säljare', esc(A.who))}${open && A.by !== 'fam' ? gfRow('Budgivningen', leftStr(A)) : ''}</div>
+    <div class="tsum">${gfRow('Lägenheter', `12 st, ${gfTenants().length} uthyrda`)}${gfRow('Hyror in', `${kr(inn)}/vecka`)}${gfRow('Drift och underhåll', `−${kr(ut)}/vecka`)}${gfRow(`Ränta på bolån ${kr(loan)} (90 %)`, `−${kr(li)}/vecka`)}
+    <div class="tot"><span>Kvar efter räntan</span><b>${inn - ut - li >= 0 ? '' : '−'}${kr(Math.abs(inn - ut - li))}/vecka</b></div></div>
+    <p class="sub${inn - ut - li < 0 ? ' warn' : ''}">Amorteringen, ca ${kr(lc.week - li)} i veckan, betalas också, men den är sparande: lånet blir mindre och ert ägande i huset större.${inn - ut - li < 0 ? ' Hyrorna räcker inte ens till räntan med de lägenheter som är uthyrda nu, så resten betalas med lönerna.' : ''}</p>
+    <div class="tsum">${gfRow('Värdering', kr(A.val))}${gfRow('Utgångspris', kr(A.ask))}${gfRow('Direktavkastning', `${String(Math.round((inn - ut) * LAN_YEAR / 7 / price * 1000) / 10).replace('.', ',')} % per år`)}${gfRow('Säljare', esc(A.who))}${open && A.by !== 'fam' ? gfRow('Budgivningen', leftStr(A)) : ''}</div>
     <h4>Bud${top ? ` · högsta ${kr(top.a)}` : ''}</h4>${hist ? `<ul class="bo-hist">${hist}</ul>` : '<p class="sub">Inga bud än.</p>'}
     ${act}<div class="row end"><button id="gf-back">Tillbaka</button></div>`, 'bo-modal');
   $$('#mbox [data-gb]').forEach(b => b.onclick = () => { gfBid(+b.dataset.gb); gfAdModal(); });
@@ -403,10 +407,10 @@ function gfApp() {
     $('#gf-x').onclick = closeModal; $('#gf-mk').onclick = () => mkModal('fast');
     return;
   }
-  const O = S.own, W = O.log[0], fel = gfFel(), inn = gfRentSum(), ut = gfDrift(), loanW = lanOn({ slot: GF_SLOT }).reduce((a, l) => a + lanDue(l).sum, 0);
+  const O = S.own, W = O.log[0], fel = gfFel(), inn = gfRentSum(), ut = gfDrift(), loans = lanOn({ slot: GF_SLOT }), loanI = loans.reduce((a, l) => a + lanDue(l).int, 0), loanA = loans.reduce((a, l) => a + lanDue(l).am, 0), loanW = loanI;
   const late = Object.values(O.skuld).filter(Boolean).length;
   modal(`<h2>🏢 Mina fastigheter</h2><p class="sub">Granvägen 4 · ${gfTenants().length} av 12 lägenheter uthyrda${S.apt ? ` · ni bor i lgh ${gvApt(S.apt).lnr}` : ''}</p>
-    <div class="tsum">${gfRow('Hyror varje vecka', kr(inn))}${gfRow('Underhåll', '−' + kr(ut))}${loanW ? gfRow('Bolånet', '−' + kr(Math.round(loanW))) : ''}<div class="tot"><span>Netto per vecka</span><b>${inn - ut - loanW >= 0 ? '' : '−'}${kr(Math.abs(Math.round(inn - ut - loanW)))}</b></div></div>
+    <div class="tsum">${gfRow('Hyror varje vecka', kr(inn))}${gfRow('Drift och underhåll', '−' + kr(ut))}${loanI ? gfRow('Ränta på bolånet', '−' + kr(Math.round(loanI))) : ''}<div class="tot"><span>Netto per vecka</span><b>${inn - ut - loanW >= 0 ? '' : '−'}${kr(Math.abs(Math.round(inn - ut - loanW)))}</b></div></div>${loanA ? `<p class="sub">Dessutom amorteras ${kr(Math.round(loanA))} i veckan på bolånet. Det är sparande i huset.</p>` : ''}
     ${W ? `<p class="sub">Förra veckan: in ${kr(W.inn)}, ut ${kr(W.ut)}${W.late ? `, ${W.late} betalade sent` : ''}. Hyrorna betalas på måndagar.</p>` : '<p class="sub">Hyrorna betalas in på måndagar.</p>'}
     <h4>Fel i huset (${fel.length})</h4>${fel.length ? fel.map(F => `<div class="gf-fel"><span><b>${F.e} ${esc(F.n)}</b><small>${esc(F.d)}</small></span><button data-gfix="${F.k}" class="primary" ${G.money < F.kost ? 'disabled' : ''}>Laga ${kr(F.kost)}</button></div>`).join('') : '<p class="sub">✅ Allt är helt och rent.</p>'}
     <h4>Lägenheter${late ? ` · ${late} skyldiga` : ''}</h4><div class="gf-list">${GV.apts.slice().sort((a, b) => a.ent.localeCompare(b.ent) || a.lnr - b.lnr).map(gfUnit).join('')}</div>
