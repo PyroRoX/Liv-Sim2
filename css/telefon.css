@@ -173,3 +173,12 @@ body.tel-modal #tel-body{visibility:hidden}
 .tk-act>span{grid-row:1/3;font-size:22px;text-align:center}
 .tk-act b{font:800 14px Nunito,sans-serif}
 .tk-act small{font:600 12px Nunito,sans-serif;color:var(--tel-dim)}
+/* Hjärtsvep (hjartsvep.js) */
+.hs-card{background:rgba(255,255,255,.55);border-radius:18px;padding:12px;text-align:center;touch-action:pan-y;user-select:none;transition:transform .15s}
+.hs-card h3{margin:6px 0 2px}.hs-pic .rp{width:124px;height:124px;background:#fff}.hs-pic{display:flex;justify-content:center;background:linear-gradient(#ffe1ea,#fff3f6);border-radius:14px;padding:6px}
+.hs-bio{font-style:italic;margin:6px 0}.hs-int{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}.hs-int .chip.on{background:#ffd1df}
+.hs-btns{justify-content:center;gap:14px;margin-top:8px}.hs-btns button{min-width:110px}.hs-empty{text-align:center;padding:20px}
+.hs-bios{display:flex;flex-direction:column;gap:4px}.hs-bios button{text-align:left}.hs-bios button.on{background:#ffd1df}
+.hs-chat{display:flex;flex-direction:column;gap:5px;max-height:240px;overflow:auto;margin:6px 0}
+.hs-chat p{margin:0;padding:6px 10px;border-radius:14px;max-width:80%}.hs-chat .me{align-self:flex-end;background:#e8457a;color:#fff}.hs-chat .them{align-self:flex-start;background:rgba(255,255,255,.7)}
+.hs-opts{display:flex;flex-direction:column;gap:4px}.hs-opts button{text-align:left}

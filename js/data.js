@@ -394,7 +394,8 @@ const SOCIAL = [
   { id: 'flytta', n: 'Bjud att flytta in', e: '🏠', g: 'Vänlig', f: 2, soc: 6, req: (r, a, b) => b.role === 'guest' && (r.f >= 50 || r.st) && isAdult(a) && isAdult(b) },
   { id: 'hejda', n: 'Säga hej då', e: '🚪', g: 'Vänlig', f: 1, soc: 4, req: (r, a, b) => b.role === 'guest' }
 ];
-const romOk = (a, b) => isAdult(a) === isAdult(b) && a.stage !== 'barn' && b.stage !== 'barn' && a.stage !== 'bebis' && b.stage !== 'bebis' && !(a.family && a.family === b.family && relatedBlood(a, b));
+// romantik bara mellan en kvinna och en man (par som redan finns i gamla sparfiler får vara kvar)
+const romOk = (a, b) => ((a.g === 'k' && b.g === 'm') || (a.g === 'm' && b.g === 'k') || (typeof partnersOf === 'function' && partnersOf(a).includes(b.id))) && isAdult(a) === isAdult(b) && a.stage !== 'barn' && b.stage !== 'barn' && a.stage !== 'bebis' && b.stage !== 'bebis' && !(a.family && a.family === b.family && relatedBlood(a, b));
 const free = () => true;
 function relatedBlood(a, b) { return (a.parents || []).includes(b.id) || (b.parents || []).includes(a.id) || ((a.parents || []).some(p => (b.parents || []).includes(p))); }
 
