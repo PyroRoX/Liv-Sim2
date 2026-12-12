@@ -11,9 +11,9 @@ const kr = n => Math.round(n).toLocaleString('sv-SE') + ' kr';
 const dayOf = (t = G.t) => Math.floor(t / 1440);
 const minOfDay = (t = G.t) => ((t % 1440) + 1440) % 1440;
 const hourOf = (t = G.t) => minOfDay(t) / 60;
-const weekday = (t = G.t) => (dayOf(t) + 1) % 7;           // dag 0 = måndag
-const seasonOf = (t = G.t) => SEASONS[Math.floor(dayOf(t) / 7) % 4];
-const holidayOf = (t = G.t) => HOLIDAYS[seasonOf(t)[0] + '-' + (dayOf(t) % 7)] || null;
+const weekday = (t = G.t) => (((dayOf(t) + 1) % 7) + 7) % 7;           // dag 0 = måndag
+const seasonOf = (t = G.t) => SEASONS[seasonIdx(t)];       // datum och årstider i kalender.js
+const holidayOf = (t = G.t) => HOLIDAYS[holidayKey(dayOf(t))] || null;
 const clockStr = (t = G.t) => { const m = Math.floor(minOfDay(t)); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 const isNight = () => { const h = hourOf(); return h >= 22 || h < 6; };
 
@@ -1169,7 +1169,7 @@ function newDay() {
     if (s.pension) { earn(s.pension); }
   }
   if (typeof petNewDay === 'function') petNewDay();
-  if (dayOf() % 7 === 0) toast(`${seasonOf()[2]} Det har blivit ${seasonOf()[1].toLowerCase()}.`, seasonOf()[2]);
+  if (seasonStarts()) toast(`${seasonOf()[2]} Det har blivit ${seasonOf()[1].toLowerCase()}.`, seasonOf()[2]);
   for (const s of hh()) if (s.job) s.job.went = s.job.went === dayOf() ? s.job.went : s.job.went;
 }
 function aging(dtMin) {

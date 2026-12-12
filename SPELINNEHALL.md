@@ -392,10 +392,10 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Prata med folk på gatan (`gatuprat.js`):** tryck på någon som går förbi för att vinka (eller heja på en joggare), gå ut och säga hej eller prata, klappa hunden eller titta på bebisen i vagnen. Grannen stannar på trottoaren framför huset, med hunden eller vagnen bredvid sig. Ger relation, socialt och humör ("Fick klappa en gullig hund", "Hälsade på en ny granne")
 - **Grannarnas vardag (`vardag.js`):** på vardagsmorgnar går de vuxna ut till bilen eller mot bussen med portföljen, och på eftermiddagen kommer de hem igen, ibland med matkassar. Pensionärerna hämtar posten på förmiddagen och tar en promenad med rollatorn
 - **Kvarterets händelser (`kvarter.js`):**
-  - 🎉 **Grannfest i parken** sista sommardagen kl 16–23: långbord, grill, ljusslinga och grannar som äter och pratar. Familjen kan gå dit och "Äta och mingla på grannfesten"
-  - 🧹 **Städdag i kvarteret** andra vårdagen kl 10–13: grannar plockar skräp längs gatorna, och en container står i parken. Hjälper man till ökar ryktet
-  - 🎃 **Bus eller godis** sista höstdagen kl 17–20.30: utklädda barn (spöke, pumpa, häxa, skelett, vampyr) går mellan husen. De ringer på hos familjen också: ge godis (30 kr) eller släck lamporna, och då kan det hänga toapapper i trädet nästa dag
-  - 🕯️ **Luciatåg i kvarteret** på Lucia kl 17: lucia med ljuskrona, tärnor med ljus, stjärngossar och en tomte som går längs trottoaren och sjunger
+  - 🎉 **Grannfest i parken** första lördagen i augusti kl 16–23: långbord, grill, ljusslinga och grannar som äter och pratar. Familjen kan gå dit och "Äta och mingla på grannfesten"
+  - 🧹 **Städdag i kvarteret** sista lördagen i april kl 10–13: grannar plockar skräp längs gatorna, och en container står i parken. Hjälper man till ökar ryktet
+  - 🎃 **Bus eller godis** 31 oktober kl 17–20.30: utklädda barn (spöke, pumpa, häxa, skelett, vampyr) går mellan husen. De ringer på hos familjen också: ge godis (30 kr) eller släck lamporna, och då kan det hänga toapapper i trädet nästa dag
+  - 🕯️ **Luciatåg i kvarteret** 13 december kl 17: lucia med ljuskrona, tärnor med ljus, stjärngossar och en tomte som går längs trottoaren och sjunger
   - 🛝 **Nya lekparken:** första våren byggs en lekpark i Stadsparken, med staket, byggarbetare och skylten "Ny lekpark byggs!". Efter fem dagar är den klar, med rutschkana i ett torn, klätterställning, gungbräda och sandlåda, och barnen kan "Leka i nya lekparken"
 
 ## 9. Jobb och ekonomi
@@ -418,7 +418,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Bestrida:** varje krav kan bestridas en gång. Ett riktigt krav kvarstår (med lite längre tid att betala). Ibland kommer en felaktig dubbelfakturering av en räkning som redan är betald, och den återkallas med alla avgifter när man bestrider den.
 - **Appen Post (ny i mobilen):** alla brev och sms om räkningar och skulder i myndighets- och företagsstil, med notisbricka för olästa. I varje brev visas att betala, status och sista dag, knapparna Betala, Avbetalningsplan och Bestrid, och en förklaring ("Vad är ett inkassokrav?" m.fl.). Flera brev samma morgon ger en enda notis.
 - **Räkningar-fliken** visar skulden med ränta och avgifter och en färgad statusetikett (Förfallen, Påminnelse, Inkassokrav, Avbetalningsplan, Bestridd).
-- **Kronofogden (`kronofogden.js`):** två dagar efter sista påminnelsen ansöker inkassobolaget om betalningsföreläggande (avgift 300 kr, sju dagar att betala eller bestrida). Betalar man inte kommer ett utslag (600 kr) och en betalningsanmärkning som syns i två spelår (ett på Lätt, tre på Realistisk), sänker kreditbetyget och stoppar nya lån.
+- **Kronofogden (`kronofogden.js`):** två dagar efter sista påminnelsen ansöker inkassobolaget om betalningsföreläggande (avgift 300 kr, sju dagar att betala eller bestrida). Betalar man inte kommer ett utslag (600 kr) och en betalningsanmärkning som syns i två månader (en på Lätt, tre på Realistisk), sänker kreditbetyget och stoppar nya lån.
 - **Bestrida ett föreläggande:** målet går till tingsrätten. Efter två dagar kommer en dom: ett riktigt krav blir dyrare (rättegångskostnad 1 000 kr) och går till Kronofogden med anmärkning, en felaktig dubbelfakturering ogillas.
 - **Löneutmätning:** varje fredag tar Kronofogden det som blir över av lönen efter förbehållsbeloppet (900 kr per vuxen, 450 kr per barn och boendeavgiften), med ett beslutsbrev första gången.
 - **Kronofogdens besök:** räcker inte lönen bokas ett besök (brev två dagar innan, kl 10). Händelsen "Kronofogden på besök" har tre val: samarbeta, betala det som finns på kontot eller bli arg. Saker värda minst 300 kr (högst sex), även i förrådet, och en obelånad bil säljs på auktion för halva värdet. Sängar, bord, stolar, kök, badrum, garderober, skrivbord och barnens saker får stå kvar. Ett protokoll kommer i Post.
@@ -449,17 +449,17 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Gränssnittet (`rakui.js`):**
   - **Tidslinje för varje skuld:** under varje obetald räkning (och i breven) går det att fälla ut kedjan Faktura → Förfallen → Påminnelse → Inkasso → Betalningsföreläggande → Kronofogden, med dag för varje steg som har hänt, ungefär när nästa steg kommer och vad det kostar. Avbetalningsplan, bestridande och tingsrätten visas som "kedjan står still".
   - **Varningsikon i toppraden:** gul "Snart" när en räkning förfaller i dag eller i morgon, orange "Förfallen", röd "Inkasso", pulserande röd "Kronofogden" eller "Bostaden" vid uppsägning, och grön under skuldsanering. Ett tryck öppnar rätt flik i Banken.
-  - **Svårighetsgrad (3):** Lätt (halva avgifterna, 50 % mer tid, anmärkning i ett år, Kronofogden tar högst tre saker, ingen avhysning), Normal (anmärkning i två år) och Realistisk (30 % högre avgifter, kortare tid, anmärkning i tre år, snålare förbehållsbelopp). Väljs i menyn under "Räkningar och skulder" eller i Räkningar.
+  - **Svårighetsgrad (3):** Lätt (halva avgifterna, 50 % mer tid, anmärkning i en månad, Kronofogden tar högst tre saker, ingen avhysning), Normal (anmärkning i två månader) och Realistisk (30 % högre avgifter, kortare tid, anmärkning i tre månader, snålare förbehållsbelopp). Väljs i menyn under "Räkningar och skulder" eller i Räkningar.
   - **Förklaringar:** "Så fungerar räkningar och skulder" överst i Räkningar, förklaringen för varje steg i tidslinjen och ett tips första gången en räkning förfaller, går till inkasso och hamnar hos Kronofogden.
   - **Finputs:** alla knappar i Banken, Post och kassan är minst 44 px höga, långa avsändare kortas med "…", statusen "Föreläggande" får plats och glasstilen gäller även i mobilen.
 - **Inställningar:** alla belopp, tider, avsändare, brevtexter, svårighetsgrader och förklaringar ligger i `rakdata.js` (`RAK.diff`, `RAK.kfm`, `RAK.evict`, `RAK.folj`, `RAK.trap`, `RAK.ut`).
 
 ## 9b. Lånesystemet och Banken-appen (`lan.js`)
-- **Tidsskala:** ett låneår är ett spelår (28 dagar = 4 veckor). Lånen dras automatiskt varje fredag, fyra gånger per år. Räntor anges per år.
+- **Tidsskala:** låneperioden på 28 dagar (4 veckor) heter nu "månad". Lånen dras automatiskt varje fredag. Räntor visas per månad, och löptid, bindning och betalningsanmärkning anges i månader. Ekonomin har samma balans som förut.
 - **Banken (app i mobilen):** flikarna Översikt (saldo, sparat, total skuld, kreditbetyg med stapel, nästa dragning, styrränta, lånelöften, vad som påverkar betyget och knappar till sparkonto/fond, räkningar, skraplott och Ring banken), Mina lån, Ansök, Vänner & familj, Vägar ut, Kalkylator, Historik och Notiser. Appikonen visar antal olästa banknotiser.
 - **Kreditbetyg 0–1000 (5 nivåer):** Utmärkt, Bra, Okej, Svag och Dålig. Det går upp av fast jobb, lång anställning, betalningar i tid, sparpengar och låg skuld. Det går ner av sena betalningar, många lån samtidigt, hög skuld mot lönen, arbetslöshet och betalningsanmärkning. Betyget styr räntan (upp till +4 %) och om lånet beviljas.
 - **Lånetyper (7):**
-  - Bolån: minst 10 % kontantinsats, högst 4,5 × årslönen, löptid 10–50 år. Amortering 2 %/år över 70 % belåning, 1 %/år vid 50–70 % och frivillig under 50 %. Huset är säkerhet.
+  - Bolån: minst 10 % kontantinsats, högst 4,5 × årslönen, löptid 10–50 månader. Amortering 2 %/år över 70 % belåning, 1 %/år vid 50–70 % och frivillig under 50 %. Huset är säkerhet.
   - Tomtlån: 25 % kontantinsats, högst 15 år. Blir ett bolån när ett hus byggs på tomten.
   - Byggkredit: när man bygger på en egen tomt utan att ha råd. Betalas ut i etapper, bara ränta, och blir ett bolån efter två dagar (tillsammans med tomtlånet).
   - Billån: 20 % kontantinsats, högst 7 år, bilen är säkerhet. Erbjuds direkt hos bilhandlaren.
@@ -493,11 +493,15 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Minnen:** livets stora ögonblick sparas med ögonblicksbild i ett minnesalbum (`memories.js`)
 - **Arv och generationer:** släktträd, krönika, ärvda talanger, arvegods och arvtagare (`legacy.js`)
 - **Resor:** dagsutflykter och semestrar, till exempel badstranden, nöjesfältet, museet och fjällstugan, med vykort och souvenirer (`travel.js`)
-- **Kalender och statistik:** årskalender med högtider, födelsedagar, jobb och resor, plus diagram över familjens siffror (`stats.js`)
+- **Kalender och statistik:** kalendern visar en månad i taget med bläddring (‹ ›), med högtider, födelsedagar, jobb och resor, plus diagram över familjens siffror (`stats.js`)
 
 ## 14. Tid, väder och natur
 - Dygnsrytm och fyra årstider, med säsongspynt och evenemang i staden (`tid.js`)
-- **Högtider (5):** midsommar, Lucia, julafton, valborg och Kanelbullens dag
+- **Riktig kalender (`kalender.js`):** 365 dagar om året (inga skottår), och spelet börjar 1 juni år 1. Årstiderna följer månaden: mars–maj vår, juni–aug sommar, sep–nov höst, dec–feb vinter (en årstid är alltså inte längre en spelvecka). Klockraden, räkningar och prislistor visar datum som "12 juni" i stället för "dag N". Livsfaserna tar lika många dagar som förut. Staden fyller år varje 1 juni.
+- **Högtider (5) på riktiga datum:** Valborg 30 april, Midsommar (fredagen 19–25 juni), Kanelbullens dag 4 oktober, Lucia 13 december och Julafton 24 december. Påsken räknas fram.
+- **Dagsljus efter datum:** korta vinterdagar (ca kl 9–16) och ljusa sommarnätter (sol ca 03:20–21:40, aldrig helt mörkt)
+- **Stadsevenemang på datum:** konsert torsdagar maj–aug, loppis lördagar apr–okt, tivoli helger i juli, skördemarknad lördagar i september, julmarknad fre–sön 1–23 dec, skolavslutning fredagen 10–16 juni, Stadens dag lördagen 8–14 juni, grannfest första lördagen i augusti, städdag sista lördagen i april, bus eller godis 31 oktober och luciatåg 13 december
+- **Pynt på datum:** julbelysning och julgran på torget 27 nov–13 jan, pumpor 20 okt–5 nov och påskris två veckor före påsk
 - Väder: sol, moln, regn, snö, åska, storm, dimma och norrsken, plus pölar, höstlöv och vårblommor (`natur.js`, `tid.js`)
 - **Vädret på gatan (`gatuvader.js`):** barn i gula regnställ som hoppar i vattenpölen framför huset, fotspår i snön längs trottoarerna hela vintern, någon som halkar på isgatan, löv eller papper som yr över skärmen i stormen, och tjockare dimma i förstapersonsvyn
 - Djurliv efter årstid och en ljudkuliss
@@ -518,6 +522,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Riktig kalender (livet2-v160): nytt `kalender.js` med 365 dagar om året och start 1 juni år 1, svenska årstider efter månad, helgdagar på riktiga datum (Valborg, Midsommar, Kanelbullens dag, Lucia, Julafton och påsk), dagsljus som följer datumet (korta vinterdagar, ljusa sommarnätter), kalender med månadsbläddring och datum som "12 juni" i klockraden, räkningar och prislistor. Stadsevenemang och pynt på datum, och staden fyller år varje 1 juni. Låneperioden på 28 dagar heter nu "månad". Ekonomin och livsfaserna har samma balans som förut.
 - **2026-12-12** – Snabbare start: fordonens 3D-modeller (ca 2 MB) laddas först när 3D-vyn öppnas, tillsammans med three.js. Nya verktyg: `tools/glb-forbered.js` förbereder nya fordonsmodeller och `tools/test/sprites.js` visar vilka bilbilder som ändrats.
 - **2026-12-12** – Glassbilen är en ny 3D-modell (Frostis) i både 2D och 3D, på hemgatan och i stan. På sommaren kör den en runda runt stan onsdag och lördag kväll och stannar och säljer längs gatorna. Ny glassbilsmelodi (egen speldosemelodi med klockklang).
 - **2026-12-12** – Verktyg: testskript i `tools/test/` (krockkontroll, trafik, fordon i 2D och 3D) och en kort verktygsdel i CLAUDE.md, så att nya ändringar går snabbare att bygga och testa.

@@ -10,7 +10,7 @@ Object.assign(MOODLETS, {
   stadensdag: { n: 'Firade stadens dag', v: 10, emo: 'strålande', dur: 600 },
   staty: { n: 'Stolt över släkten', v: 8, emo: 'glad', dur: 600 }
 });
-const cityAge = (d = dayOf()) => 125 + Math.floor(d / 28);
+const cityAge = (d = dayOf()) => 125 + Math.floor(d / 365);   // fyller år varje 1 juni
 
 // ---- teckningar på kylskåpet ----------------------------------------------------------------------------------------
 const MOTIFS = ['🏠', '🌞', '🐶', '🌈', '🦄', '🚗', '🌳', '👪', '🐱', '🚀', '🌸', '⚽', '🦖', '🏰', '🐠'];
@@ -239,7 +239,7 @@ function historyPrims(list) {
 // grundarstatyn på torget får en skylt
 function founderPlaque(list) { const T0 = PLACES.torg, x = T0.x + 7.5, y = T0.y + 8.1; P1(list, { k: 'place', id: 'torg' }, x - .3, y - .1, x + .3, y + .1, 20, c => { const [px, py] = iso(x, y, 10); c.fillStyle = '#c9a23a'; c.fillRect(px - 16, py - 5, 32, 9); c.font = 'bold 5px Nunito,sans-serif'; c.fillStyle = '#3b2a1a'; c.textAlign = 'center'; c.fillText(`${FOUNDER.name} ${FOUNDER.sur}`, px, py + 1.5); }); }
 if (typeof CITY_EVENTS !== 'undefined') {
-  CITY_EVENTS.stadensdag = { n: 'Stadens dag', e: '🎉', p: 'torg', h: [10, 23], when: d => sOf(d) === 'sommar' && sDay(d) === 5 };
+  CITY_EVENTS.stadensdag = { n: 'Stadens dag', e: '🎉', p: 'torg', h: [10, 23], when: d => mOf(d) === 5 && dOf(d) >= 8 && dOf(d) <= 14 && wDay(d) === 6 };
   CACTS.ev_stadensdag = { n: 'Fira stadens dag', e: '🎉', dur: 50, at: ['torg'], eff: { noje: 1, socialt: .6 }, anim: 'dance', mood: 'stadensdag', meet: .35, ok: () => evNow('stadensdag') };
 }
 function fireworks() {
@@ -260,8 +260,8 @@ function archiveModal(tab = 'tidning') {
   const tabs = [['tidning', '📰 Tidningsarkivet'], ['kanda', '🗽 Kända invånare'], ['slakt', '📜 Släktkrönikan']].map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
   let body = '';
   if (tab === 'tidning') {
-    const by = {}; for (const a of S.arch) (by[Math.floor(a.d / 28)] = by[Math.floor(a.d / 28)] || []).push(a);
-    body = Object.keys(by).sort((a, b) => b - a).map(y => `<h3>År ${+y + 1} · staden fyllde ${cityAge(+y * 28)}</h3><div class="news">${by[y].slice().reverse().map(a => `<div><p>${a.e} ${esc(a.t)} <small>· dag ${a.d + 1}</small></p></div>`).join('')}</div>`).join('') || '<p class="sub">Arkivet är tomt än så länge – Lokalbladet skriver om allt som händer.</p>';
+    const by = {}; for (const a of S.arch) (by[Math.floor(a.d / 365)] = by[Math.floor(a.d / 365)] || []).push(a);
+    body = Object.keys(by).sort((a, b) => b - a).map(y => `<h3>År ${+y + 1} · staden fyllde ${cityAge(+y * 365)}</h3><div class="news">${by[y].slice().reverse().map(a => `<div><p>${a.e} ${esc(a.t)} <small>· dag ${a.d + 1}</small></p></div>`).join('')}</div>`).join('') || '<p class="sub">Arkivet är tomt än så länge – Lokalbladet skriver om allt som händer.</p>';
   } else if (tab === 'kanda') {
     body = `<div class="news">${[FOUNDER, ...S.statues].map(st => `<div><p>🗽 <b>${esc(st.name)} ${esc(st.sur)}</b> – ${esc(st.why)}${st.d >= 0 ? ` <small>· staty rest dag ${st.d + 1}</small>` : ' <small>· statyn vid fontänen på torget</small>'}</p></div>`).join('')}</div><p class="sub">Familjemedlemmar som når toppen i sin karriär eller blir mästare i något hedras med en staty i stadsparken.</p>`;
   } else body = `<div class="news">${(L.chron || []).slice(0, 80).map(e => { const nm = e.sid != null ? ((simById(e.sid) || (L.tree || {})[e.sid] || {}).name || '') : ''; return `<div><p>${e.e || '•'} ${esc(String(e.m || '').replace('{n}', nm))} <small>· dag ${dayOf(e.t) + 1}</small></p></div>`; }).join('') || '<div><p>Släktkrönikan är tom.</p></div>'}</div>`;
@@ -281,7 +281,7 @@ function archiveModal(tab = 'tidning') {
   newDay = function () {
     const last = G.lastDay; _nd.apply(this, arguments); if (G.lastDay === last) return;
     drawingsDay(); repDay();
-    if (dayOf() % 28 === 0 && dayOf() > 0) { const S = spar(); news('🎂', `Staden fyller ${cityAge()} år! ${S.rep >= 40 ? `Årets familj blev familjen ${G.name}.` : ''}`); if (S.rep >= 40) S.statues.push({ name: 'Familjen', sur: G.name, why: `Årets familj ${cityAge()}`, d: dayOf(), look: lookCol(hh()[0]) }); }
+    if (dayOf() % 365 === 0 && dayOf() > 0) { const S = spar(); news('🎂', `Staden fyller ${cityAge()} år! ${S.rep >= 40 ? `Årets familj blev familjen ${G.name}.` : ''}`); if (S.rep >= 40) S.statues.push({ name: 'Familjen', sur: G.name, why: `Årets familj ${cityAge()}`, d: dayOf(), look: lookCol(hh()[0]) }); }
   };
   const _gm = gardenMenu;
   gardenMenu = function (s, sx, sy, tx, ty) {

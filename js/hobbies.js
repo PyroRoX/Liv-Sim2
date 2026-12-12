@@ -100,7 +100,7 @@ function compete(s) {
   const place = score >= 9 ? 1 : score >= 7 ? 2 : score >= 5.2 ? 3 : 0;
   G.stats.comps = (G.stats.comps || 0) + 1; enthAdd(s, 4);
   if (!place) { addMood(s, 'forlorade'); return `${s.name} kom inte på pallen den här gången. Mer träning så går det bättre!`; }
-  const prize = [0, 1500, 700, 300][place], label = `${['', '1:a', '2:a', '3:e'][place]} pris – ${H.comp}, dag ${dayOf() + 1} (${s.name})`;
+  const prize = [0, 1500, 700, 300][place], label = `${['', '1:a', '2:a', '3:e'][place]} pris – ${H.comp}, ${dateStr()} (${s.name})`;
   earn(prize); addMood(s, place === 1 ? 'vann_tavling' : 'pallplats'); placeTrophy(s, place - 1, label);
   if (place === 1) { G.stats.wins = (G.stats.wins || 0) + 1; confetti(s); if (typeof memory === 'function') memory(s, '🥇', `${s.name} vann ${H.comp.toLowerCase()}!`, { k: 'skill' }); if (typeof chron === 'function') chron('🥇', `${s.name} vann ${H.comp.toLowerCase()}.`, 3, s.id); }
   logEv(`${s.name} kom ${['', 'etta', 'tvåa', 'trea'][place]} i ${H.comp.toLowerCase()} och vann ${kr(prize)}.`);

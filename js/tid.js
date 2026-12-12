@@ -4,16 +4,16 @@
 'use strict';
 
 // ---- stadsevenemang ----------------------------------------------------------------------------------
-// när: f(dag) -> sant/falskt. Ett år är 28 dagar: vår, sommar, höst och vinter med 7 dagar var.
-const sDay = d => d % 7, sOf = d => seasonOf(d * 1440)[0], wDay = d => weekday(d * 1440);
+// när: f(dag) -> sant/falskt. Datum och perioder kommer från kalender.js (365 dagar om året).
+const sOf = d => seasonOf(d * 1440)[0], wDay = d => weekday(d * 1440), mOf = d => calDate(d).m, dOf = d => calDate(d).d;
 const CITY_EVENTS = {
-  konsert: { n: 'Konsert i parken', e: '🎸', p: 'park', h: [18, 22], when: d => wDay(d) === 4 && ['var', 'sommar'].includes(sOf(d)) },
-  loppis: { n: 'Loppis på torget', e: '🧸', p: 'torg', h: [10, 15], when: d => wDay(d) === 6 && sOf(d) !== 'vinter' },
-  tivoli: { n: 'Tivoli i parken', e: '🎡', p: 'park', h: [12, 22], when: d => sOf(d) === 'sommar' && sDay(d) <= 1 },
-  midsommar: { n: 'Midsommarfirande', e: '🌼', p: 'park', h: [11, 19], when: d => sOf(d) === 'sommar' && sDay(d) === 3 },
-  valborg: { n: 'Valborgsbrasa', e: '🔥', p: 'park', h: [19, 23], when: d => sOf(d) === 'var' && sDay(d) === 4 },
-  skord: { n: 'Skördemarknad', e: '🎃', p: 'torg', h: [10, 17], when: d => sOf(d) === 'host' && sDay(d) <= 1 },
-  julmarknad: { n: 'Julmarknad', e: '🎄', p: 'torg', h: [10, 19], when: d => sOf(d) === 'vinter' && sDay(d) >= 1 && sDay(d) <= 4 }
+  konsert: { n: 'Konsert i parken', e: '🎸', p: 'park', h: [18, 22], when: d => wDay(d) === 4 && mOf(d) >= 4 && mOf(d) <= 7 },
+  loppis: { n: 'Loppis på torget', e: '🧸', p: 'torg', h: [10, 15], when: d => wDay(d) === 6 && mOf(d) >= 3 && mOf(d) <= 9 },
+  tivoli: { n: 'Tivoli i parken', e: '🎡', p: 'park', h: [12, 22], when: d => mOf(d) === 6 && (wDay(d) === 6 || wDay(d) === 0) },
+  midsommar: { n: 'Midsommarfirande', e: '🌼', p: 'park', h: [11, 19], when: d => holidayKey(d) === 'midsommar' },
+  valborg: { n: 'Valborgsbrasa', e: '🔥', p: 'park', h: [19, 23], when: d => holidayKey(d) === '04-30' },
+  skord: { n: 'Skördemarknad', e: '🎃', p: 'torg', h: [10, 17], when: d => mOf(d) === 8 && wDay(d) === 6 },
+  julmarknad: { n: 'Julmarknad', e: '🎄', p: 'torg', h: [10, 19], when: d => mOf(d) === 11 && dOf(d) <= 23 && [5, 6, 0].includes(wDay(d)) }
 };
 const evToday = (k, d = dayOf()) => CITY_EVENTS[k].when(d);
 const evNow = k => { const E = CITY_EVENTS[k], h = hourOf(); return E.when(dayOf()) && h >= E.h[0] && h < E.h[1]; };
@@ -107,7 +107,7 @@ function pumpkin(c, x, y, lit) {
   c.fillRect(sx - 3, sy - 4.5, 6, 1.6);
 }
 function tidPrims(list) {
-  const ref = { k: 'deco' }, se = seasonOf()[0], sd = sDay(dayOf()), h = hourOf(), rt = R.time;
+  const ref = { k: 'deco' }, se = seasonOf()[0], td = dayOf(), h = hourOf(), rt = R.time;
   // pölar en stund efter regn
   if (G.weather === 'regn' || (G.wetUntil || 0) > G.t) {
     const fade = G.weather === 'regn' ? 1 : clamp(((G.wetUntil || 0) - G.t) / 120, 0, 1);
@@ -124,16 +124,16 @@ function tidPrims(list) {
   if (typeof households === 'function') for (const fam of households()) {
     const q = homeGeo(fam); if (q.f < 0) continue;
     const fy = q.hy + q.hd, k = fam.slot;
-    if (se === 'vinter') P1(list, ref, q.hx, fy - .05, q.hx + q.hw, fy + .05, q.H1 + 4, c => lightString(c, [[q.hx + .1, fy + .02], [q.hx + q.hw - .1, fy + .02]], q.H1 - 2, k));
-    if (se === 'host' && sd >= 3) P1(list, ref, q.door + .7, fy + .5, q.door + 1.1, fy + .9, 12, c => { pumpkin(c, q.door + .9, fy + .7, glow()); if (k % 2) pumpkin(c, q.door + 1.4, fy + .9, glow()); });
-    if (se === 'var' && sd <= 4) P1(list, ref, q.door - 1.2, fy + .5, q.door - .8, fy + .9, 34, c => {
+    if (isJultid(td)) P1(list, ref, q.hx, fy - .05, q.hx + q.hw, fy + .05, q.H1 + 4, c => lightString(c, [[q.hx + .1, fy + .02], [q.hx + q.hw - .1, fy + .02]], q.H1 - 2, k));
+    if (isPumptid(td)) P1(list, ref, q.door + .7, fy + .5, q.door + 1.1, fy + .9, 12, c => { pumpkin(c, q.door + .9, fy + .7, glow()); if (k % 2) pumpkin(c, q.door + 1.4, fy + .9, glow()); });
+    if (isPasktid(td)) P1(list, ref, q.door - 1.2, fy + .5, q.door - .8, fy + .9, 34, c => {
       const [sx, sy] = iso(q.door - 1, fy + .7, 0); c.fillStyle = '#e2553f'; c.strokeStyle = OUT; c.lineWidth = 1; c.beginPath(); c.roundRect(sx - 4, sy - 9, 8, 9, 2); c.fill(); c.stroke();
       c.strokeStyle = '#6b4a2a'; c.lineWidth = 1.2; for (let j = -2; j <= 2; j++) { c.beginPath(); c.moveTo(sx, sy - 9); c.lineTo(sx + j * 5, sy - 30 - Math.abs(j) * -3); c.stroke(); const [fx2, fy2] = [sx + j * 4, sy - 24 + Math.abs(j) * 2]; c.fillStyle = ['#ff7eb6', '#f6d04d', '#5fbf6f', '#3fa7d6', '#a05bd6'][(j + 2 + k) % 5]; c.beginPath(); c.ellipse(fx2, fy2, 2, 3.5, j * .3, 0, 7); c.fill(); }
     });
   }
-  // torget: julgran på vintern
+  // torget: julgran i jultid
   const T = PLACES.torg, tx = T.x + 3, ty = T.y + 10.5;
-  if (se === 'vinter') P1(list, ref, tx - 1, ty - 1, tx + 1, ty + 1, 160, c => {
+  if (isJultid(td)) P1(list, ref, tx - 1, ty - 1, tx + 1, ty + 1, 160, c => {
     const [sx, sy] = iso(tx, ty, 0);
     c.fillStyle = '#8a5a3b'; c.fillRect(sx - 4, sy - 12, 8, 12);
     for (let i = 0; i < 4; i++) { const w = 46 - i * 10, by = sy - 10 - i * 26, ty2 = by - 44; c.beginPath(); c.moveTo(sx - w, by); c.lineTo(sx, ty2); c.lineTo(sx + w, by); c.quadraticCurveTo(sx, by + 10, sx - w, by); c.fillStyle = shade('#2f7f53', i * .06); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(sx - w * .3, ty2 + 14); c.lineTo(sx, ty2); c.lineTo(sx + w * .3, ty2 + 14); c.fill(); }
@@ -210,7 +210,7 @@ function eventGlow() {
   if (evNow('valborg')) L.push([P.x + 13.8, P.y + 13, 30, 260, '255,150,60', .55 + Math.sin(R.time * 9) * .06]);
   if (evNow('tivoli')) L.push([P.x + 15.6, P.y + 12.4, 100, 220, '255,210,140', .35], [P.x + 12, P.y + 13.4, 50, 150, '255,120,180', .3]);
   if (evNow('konsert')) L.push([P.x + 14, P.y + 3.5, 60, 200, '200,160,255', .35 + Math.sin(R.time * 4) * .08]);
-  if (seasonOf()[0] === 'vinter') L.push([PLACES.torg.x + 3, PLACES.torg.y + 10.5, 60, 160, '255,220,140', .3]);
+  if (isJultid(dayOf())) L.push([PLACES.torg.x + 3, PLACES.torg.y + 10.5, 60, 160, '255,220,140', .3]);
   if (!L.length) return;
   const c = R.c; c.save(); c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0); c.globalCompositeOperation = 'lighter';
   for (const [x, y, z, r, col, k] of L) {

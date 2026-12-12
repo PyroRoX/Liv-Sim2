@@ -31,7 +31,7 @@ const rakOwe = b => b.plan ? b.plan.left : b.amt + Math.round(b.int || 0) + (b.f
 const rakSum = list => list.reduce((a, b) => a + (b.id ? rakOwe(b) : b.amt), 0);
 const rakLate = () => rakOpen().filter(b => b.due < dayOf());
 function rakDayShort(d) { const t = dayOf(); return d === t ? 'idag' : d === t + 1 ? 'i morgon' : `${WEEKDAYS[(d + 1) % 7].slice(0, 3).toLowerCase()} d${d + 1}`; }
-function rakDayStr(d) { const t = dayOf(); return d === t ? 'idag' : d === t + 1 ? 'i morgon' : d === t - 1 ? 'i går' : `${WEEKDAYS[(d + 1) % 7].toLowerCase()} dag ${d + 1}`; }
+function rakDayStr(d) { const t = dayOf(); return d === t ? 'idag' : d === t + 1 ? 'i morgon' : d === t - 1 ? 'i går' : `${WEEKDAYS[weekday(d * 1440)].toLowerCase()} ${dateStr(d * 1440)}`; }
 
 // ---- skapa och betala räkningar ----------------------------------------------------------------------------
 function rakAdd(k, amt, o = {}) {

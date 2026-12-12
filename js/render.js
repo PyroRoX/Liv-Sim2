@@ -717,7 +717,12 @@ function sortPrims(list) {
 }
 
 // ---- ljus och himmel ---------------------------------------------------------------------------
-function darkness() { const h = hourOf(); if (h >= 7.5 && h <= 18) return 0; if (h > 18 && h < 21.5) return (h - 18) / 3.5 * .55; if (h >= 21.5 || h < 5) return .55; return (7.5 - h) / 2.5 * .55; }
+function darkness() { // följer soluppgång och solnedgång (daylight i kalender.js), ljusa sommarnätter
+  const h = hourOf(), L = daylight(), tw = 1.2 + Math.max(0, L.len - 12) * .25, max = .55 * clamp((19.5 - L.len) / 5, .45, 1);
+  if (h >= L.rise + .5 && h <= L.set - .5) return 0;
+  const k = h > L.set - .5 ? (h - L.set + .5) / (tw + .5) : h < L.rise + .5 ? (L.rise + .5 - h) / (tw + .5) : 0;
+  return Math.min(1, k) * max;
+}
 function skyColor() { const d = darkness(); return mix(G.weather === 'regn' || G.weather === 'sno' ? '#b8c6d6' : '#9fd8ff', '#22305e', d / .55); }
 function bgColor() { const d = darkness(); return mix(seasonOf()[0] === 'vinter' ? '#dfe9ee' : '#bfe6a8', '#1d2747', d / .6); }
 

@@ -90,12 +90,12 @@ const CAREERS = {
 const SCHOOL = { barn: { start: 8, hrs: 6, n: 'Lågstadiet' }, tonaring: { start: 8, hrs: 7, n: 'Gymnasiet' } };
 const WEEKDAYS = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag'];
 const SEASONS = [['var', 'Vår', '🌷'], ['sommar', 'Sommar', '☀️'], ['host', 'Höst', '🍂'], ['vinter', 'Vinter', '❄️']];
-const HOLIDAYS = { // [säsong, dag i säsongen 0-6]
-  'sommar-3': { n: 'Midsommar', e: '🌼', d: 'Dans kring stången och sill till lunch!', img: 'hol-midsommar' },
-  'vinter-2': { n: 'Lucia', e: '🕯️', d: 'Lussekatter och ljus i mörkret.', img: 'hol-lucia' },
-  'vinter-5': { n: 'Julafton', e: '🎄', d: 'God jul! Ingen jobbar idag.', img: 'hol-jul' },
-  'var-4': { n: 'Valborg', e: '🔥', d: 'Brasor och vårsång.', img: 'hol-valborg' },
-  'host-5': { n: 'Kanelbullens dag', e: '🥐', d: 'Fika hela dagen.', img: 'hol-kanelbulle' }
+const HOLIDAYS = { // 'MM-DD', eller 'midsommar' (fredagen 19–25 juni), se kalender.js
+  'midsommar': { n: 'Midsommar', e: '🌼', d: 'Dans kring stången och sill till lunch!', img: 'hol-midsommar' },
+  '12-13': { n: 'Lucia', e: '🕯️', d: 'Lussekatter och ljus i mörkret.', img: 'hol-lucia' },
+  '12-24': { n: 'Julafton', e: '🎄', d: 'God jul! Ingen jobbar idag.', img: 'hol-jul' },
+  '04-30': { n: 'Valborg', e: '🔥', d: 'Brasor och vårsång.', img: 'hol-valborg' },
+  '10-04': { n: 'Kanelbullens dag', e: '🥐', d: 'Fika hela dagen.', img: 'hol-kanelbulle' }
 };
 
 // ---- golv och väggar ------------------------------------------------------

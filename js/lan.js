@@ -1,16 +1,16 @@
 /* Liv_Sim 2 – lånesystemet: Banken-appen i mobilen med kreditbetyg, styrränta, bolån, tomtlån, byggkredit,
    billån, privatlån och snabblån, lånelöften till budgivningen i Mäklaren, dragningar varje fredag,
    påminnelse → inkasso → betalningsanmärkning → kronofogden, anstånd och NPC-köpare som också lånar.
-   Tidsskala: ett låneår är ett spelår (28 dagar = 4 veckor). Lånen dras varje fredag, så ett år har 4 dragningar.
+   Tidsskala: låneperiod = en månad (28 dagar = 4 veckor). Lånen dras varje fredag, så en månad har 4 dragningar.
    Sparas i G.lan = { base, loans, lofte, hist, miss, anm, notes, log, ... }. */
 'use strict';
 
-const LAN_YEAR = 28, LAN_WK = 7, LAN_RES = 1000;          // dagar per låneår, dagar mellan dragningarna, buffert som lämnas kvar
+const LAN_YEAR = 28, LAN_WK = 7, LAN_RES = 1000;          // dagar per låneperiod (en månad), dagar mellan dragningarna, buffert som lämnas kvar
 const LT = {
-  bo: { n: 'Bolån', e: '🏠', mark: 1.5, down: .1, term: [10, 50], def: 40, fix: 1, d: 'Lån till ett hus. Minst 10 % kontantinsats, högst 4,5 gånger årslönen. Huset är säkerhet.' },
+  bo: { n: 'Bolån', e: '🏠', mark: 1.5, down: .1, term: [10, 50], def: 40, fix: 1, d: 'Lån till ett hus. Minst 10 % kontantinsats, högst 4,5 gånger månadslönen. Huset är säkerhet.' },
   tomt: { n: 'Tomtlån', e: '🌱', mark: 3, down: .25, term: [1, 15], def: 10, fix: 1, d: 'Lån till en tomt. Minst 25 % kontantinsats. Blir ett bolån när ett hus står klart på tomten.' },
   bygg: { n: 'Byggkredit', e: '🏗️', mark: 2, term: [1, 1], def: 1, d: 'Till att bygga hus eller garage på er egen tomt. Betalas ut i etapper och blir ett bolån när bygget är klart.' },
-  bil: { n: 'Billån', e: '🚗', mark: 4, down: .2, term: [1, 7], def: 5, fix: 1, d: 'Minst 20 % kontantinsats och högst 7 år. Bilen är säkerhet.' },
+  bil: { n: 'Billån', e: '🚗', mark: 4, down: .2, term: [1, 7], def: 5, fix: 1, d: 'Minst 20 % kontantinsats och högst 7 månader. Bilen är säkerhet.' },
   privat: { n: 'Privatlån', e: '💳', mark: 7, max: 30000, term: [1, 12], def: 5, fix: 1, d: 'Blancolån utan säkerhet, upp till 30 000 kr. Högre ränta.' },
   snabb: { n: 'Snabblån', e: '⚡', mark: 30, max: 3000, term: [0, 0], def: 0, d: 'Upp till 3 000 kr direkt, även med dåligt kreditbetyg. Mycket hög ränta och avgift. Betalas tillbaka på två veckor.' },
   rest: { n: 'Restskuld', e: '🧾', mark: 7, term: [3, 3], def: 3, d: 'Det som var kvar av ett lån när säkerheten såldes.' }
@@ -120,9 +120,9 @@ function lanApply(o) {
   if (!inc) return out('nej', 0, ppl.length > 1 ? 'Ingen av er har en fast inkomst just nu.' : `${ppl[0] ? ppl[0].name : 'Ni'} har ingen fast inkomst just nu. Sök tillsammans med någon som jobbar, eller skaffa ett jobb först.`);
   const caps = [];
   const houseDebt = L.loans.filter(l => ['bo', 'tomt', 'bygg'].includes(l.typ)).reduce((a, l) => a + l.left, 0);
-  if (['bo', 'tomt', 'bygg'].includes(o.typ)) { const m = g.i >= 3 ? 3 : 4.5; caps.push([Math.max(0, inc * m - houseDebt), `Banken lånar ut högst ${String(m).replace('.', ',')} gånger årslönen (${kr(inc)}) till bostäder.`]); }
-  if (o.typ === 'bil') caps.push([inc * 1.2, 'Billånet får vara högst lite mer än en årslön.']);
-  if (o.typ === 'privat') caps.push([Math.min(T.max, inc * .8) * (g.i >= 3 ? 1 / 3 : 1), g.i >= 3 ? 'Med svagt kreditbetyg får ni bara en tredjedel av det vanliga beloppet.' : `Privatlån ges upp till ${kr(T.max)}, och högst 80 % av årslönen.`]);
+  if (['bo', 'tomt', 'bygg'].includes(o.typ)) { const m = g.i >= 3 ? 3 : 4.5; caps.push([Math.max(0, inc * m - houseDebt), `Banken lånar ut högst ${String(m).replace('.', ',')} gånger månadslönen (${kr(inc)}) till bostäder.`]); }
+  if (o.typ === 'bil') caps.push([inc * 1.2, 'Billånet får vara högst lite mer än en månadslön.']);
+  if (o.typ === 'privat') caps.push([Math.min(T.max, inc * .8) * (g.i >= 3 ? 1 / 3 : 1), g.i >= 3 ? 'Med svagt kreditbetyg får ni bara en tredjedel av det vanliga beloppet.' : `Privatlån ges upp till ${kr(T.max)}, och högst 80 % av månadslönen.`]);
   if (o.price && T.down) caps.push([o.price * (1 - T.down), `Kontantinsatsen måste vara minst ${Math.round(T.down * 100)} % av priset.`]);
   const f = lanCalc(o.typ, 10000, term, fix, cs).week / 10000, room = inc / 4 - lanWeekAll() - lanLiving();
   caps.push([f > 0 ? room / f : 1e9, 'Det skulle bli för lite kvar att leva på varje vecka.']);
@@ -174,7 +174,7 @@ function lanSettle(list, why) {
 function lanDay() {
   const L = lan(), d = dayOf();
   for (const s of lanAdults()) { if (s.job) { if (L.jt[s.id] == null) L.jt[s.id] = d; } else delete L.jt[s.id]; }
-  // Riksbanken ändrar räntan ett par gånger per spelår
+  // Riksbanken ändrar räntan ett par gånger per månad (28 dagar)
   if (Math.random() < 3 / LAN_YEAR) {
     const up = L.base < 1 ? true : L.base > 5 ? false : Math.random() < .5, step = chance(.7) ? .25 : .5;
     L.base = clamp(Math.round((L.base + (up ? step : -step)) * 100) / 100, .25, 6);
@@ -184,7 +184,7 @@ function lanDay() {
   for (const l of L.loans) {
     if (!l.fix) l.rate = Math.round((L.base + l.mark) * 100) / 100;
     else if (l.fixTo - d === 2) lanNote('📅', `Ert ${LT[l.typ].n.toLowerCase()} binds om om 2 dagar. Ny ränta blir ungefär ${pct(lanRateOf(l.typ, lanScore().cs, l.fix))}.`);
-    else if (l.fixTo <= d) { l.mark = lanMark(l.typ, lanScore().cs, l.fix); l.rate = Math.round((L.base + l.mark) * 100) / 100; l.fixTo = d + l.fix * LAN_YEAR; lanNote('🔒', `${LT[l.typ].n} har bundits om på ${l.fix} år till ${pct(l.rate)}.`); }
+    else if (l.fixTo <= d) { l.mark = lanMark(l.typ, lanScore().cs, l.fix); l.rate = Math.round((L.base + l.mark) * 100) / 100; l.fixTo = d + l.fix * LAN_YEAR; lanNote('🔒', `${LT[l.typ].n} har bundits om på ${l.fix} mån till ${pct(l.rate)}.`); }
   }
   // byggkrediten blir ett bolån när bygget är slutbesiktigat (tomtlånet på samma tomt följer med)
   for (const l of L.loans.filter(x => x.typ === 'bygg' && x.conv <= d)) {
@@ -231,7 +231,7 @@ function lanPayday() {
     toast('Skulden har gått till inkasso! Alla är stressade.', '📮'); for (const s of A) { addMood(s, 'lan_inkasso'); needAdd(s, 'energi', -10); }
   } else if (L.miss === 3) {
     big.left += 300; L.hist -= 150; L.anm = dayOf() + LAN_YEAR;
-    lanNote('⛔', `Betalningsanmärkning! Ni kan inte få nya lån på ett år (till dag ${L.anm + 1}). Betalar ni inte nästa gång kommer kronofogden.`);
+    lanNote('⛔', `Betalningsanmärkning! Ni kan inte få nya lån på en månad (till dag ${L.anm + 1}). Betalar ni inte nästa gång kommer kronofogden.`);
     toast('Familjen har fått en betalningsanmärkning.', '⛔'); for (const s of A) addMood(s, 'lan_anm');
     logEv('Familjen fick en betalningsanmärkning.');
   } else lanForce();
@@ -271,10 +271,10 @@ function lanForce() {
   lanNote('⚖️', t + (lanDebt() ? ` Kvar att betala: ${kr(lanDebt())}.` : '')); toast(t, '⚖️'); logEv(t);
   for (const s of lanAdults()) addMood(s, 'kronofogd');
 }
-// anstånd: ingen amortering en eller två veckor efter jobbförlust eller sjukdom, högst en gång per spelår
+// anstånd: ingen amortering en eller två veckor efter jobbförlust eller sjukdom, högst en gång per månad (28 dagar)
 function lanCanDefer() {
   const L = lan();
-  if (dayOf() - L.anst < LAN_YEAR) return `Ni fick anstånd för ${dayOf() - L.anst} dagar sedan. Det går bara en gång per år.`;
+  if (dayOf() - L.anst < LAN_YEAR) return `Ni fick anstånd för ${dayOf() - L.anst} dagar sedan. Det går bara en gång per månad.`;
   if (!L.loans.some(l => lanDue(l).am > 0)) return 'Ni har inga lån att amortera på.';
   if (!lanAdults().some(s => (!s.job && s.stage !== 'aldre') || s.ill)) return 'Banken ger bara anstånd efter jobbförlust eller sjukdom.';
   return '';
@@ -338,7 +338,7 @@ function lanCarModal(m, cost) {
   const draw = () => {
     const r = lanApply({ typ: 'bil', amt: need, price: cost, term, joint: true }), ok = r.res !== 'nej' && G.money + r.amt >= cost;
     modal(`<h2>🚗 Billån till ${esc(M.n)}</h2><p class="sub">Bilen kostar ${kr(cost)} och ni har ${kr(G.money)}. Banken kan låna ut det som fattas, men kontantinsatsen måste vara minst 20 %. Bilen är säkerhet.</p>
-      <div class="chips lan-term">${[1, 3, 5, 7].map(t => `<button data-t="${t}" class="${t === term ? 'on' : ''}">${t} år</button>`).join('')}</div>
+      <div class="chips lan-term">${[1, 3, 5, 7].map(t => `<button data-t="${t}" class="${t === term ? 'on' : ''}">${t} mån</button>`).join('')}</div>
       <div class="tsum">${lanRows([['Lån', kr(r.res === 'nej' ? need : r.amt)], ['Ränta', pct(r.rate)], ['Per vecka', kr(r.week)], ['Total räntekostnad', kr(r.tot)], ['Kvar att leva på / vecka', kr(r.kvar)]])}</div>
       <p class="sub ${ok ? '' : 'warn'}">${ok ? '✅ ' + esc(r.why) : '❌ ' + esc(r.res === 'nej' ? r.why : 'Banken kan bara låna ut ' + kr(r.amt) + '. ' + r.why)}</p>
       <div class="row end"><button id="lc-no">Avbryt</button><button id="lc-ok" class="primary" ${ok ? '' : 'disabled'}>Ta lånet och köp</button></div>`, 'lan-modal');
@@ -431,11 +431,11 @@ function lanForm(mode) {
   const kvar = Math.round(r.inc / 4 - lanWeekAll() - c.week - lanLiving());
   return `<div class="lan-form">
     <label>Belopp <b>${kr(LN.amt)}</b><input type="range" id="lf-amt" min="${snabb ? 500 : 1000}" max="${max}" step="500" value="${Math.min(LN.amt, max)}"></label>
-    ${snabb ? '<p class="sub">Betalas tillbaka på två veckor. Avgift 15 % + 100 kr.</p>' : `<label>Löptid <b>${LN.term} år</b><input type="range" id="lf-term" min="${T.term[0]}" max="${T.term[1]}" step="1" value="${LN.term}" ${T.term[0] === T.term[1] ? 'disabled' : ''}></label>`}
-    ${T.fix ? `<div class="chips lan-fix">${[[0, 'Rörlig'], [1, '1 år'], [3, '3 år'], [5, '5 år']].map(([k, n]) => `<button data-fix="${k}" class="${LN.fix === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+    ${snabb ? '<p class="sub">Betalas tillbaka på två veckor. Avgift 15 % + 100 kr.</p>' : `<label>Löptid <b>${LN.term} mån</b><input type="range" id="lf-term" min="${T.term[0]}" max="${T.term[1]}" step="1" value="${LN.term}" ${T.term[0] === T.term[1] ? 'disabled' : ''}></label>`}
+    ${T.fix ? `<div class="chips lan-fix">${[[0, 'Rörlig'], [1, '1 mån'], [3, '3 mån'], [5, '5 mån']].map(([k, n]) => `<button data-fix="${k}" class="${LN.fix === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
     ${p && !snabb ? `<label class="lan-joint"><input type="checkbox" id="lf-joint" ${LN.joint ? 'checked' : ''}> Sök tillsammans med ${esc(p.name)} (båda lönerna räknas)</label>` : ''}
-    <div class="tsum">${lanRows([['Ränta', pct(c.rate) + (LN.fix ? ` bunden ${LN.fix} år` : ' rörlig')], ['Per vecka', kr(c.week)], ['Total räntekostnad', kr(c.tot) + (c.left > 0 ? ` <small>(${kr(c.left)} kvar efter löptiden)</small>` : '')], ['Kvar att leva på / vecka', `<span class="${kvar < 0 ? 'lan-neg' : ''}">${kr(kvar)}</span>`]])}</div>
-    <p class="sub">Räknat på ${r.joint ? 'era' : esc((lanWho() || {}).name || 'din') + 's'} lön ${kr(r.inc)} per år, levnadskostnader ${kr(lanLiving())} och nuvarande lån ${kr(lanWeekAll())} per vecka.</p>
+    <div class="tsum">${lanRows([['Ränta', pct(c.rate) + " per mån" + (LN.fix ? ` bunden ${LN.fix} mån` : ' rörlig')], ['Per vecka', kr(c.week)], ['Total räntekostnad', kr(c.tot) + (c.left > 0 ? ` <small>(${kr(c.left)} kvar efter löptiden)</small>` : '')], ['Kvar att leva på / vecka', `<span class="${kvar < 0 ? 'lan-neg' : ''}">${kr(kvar)}</span>`]])}</div>
+    <p class="sub">Räknat på ${r.joint ? 'era' : esc((lanWho() || {}).name || 'din') + 's'} lön ${kr(r.inc)} per månad, levnadskostnader ${kr(lanLiving())} och nuvarande lån ${kr(lanWeekAll())} per vecka.</p>
     ${mode === 'ans' ? `<div class="row end"><button id="lf-back">Tillbaka</button><button id="lf-send" class="primary">Skicka ansökan</button></div>` : ''}</div>`;
 }
 function lanTypes() {
@@ -467,7 +467,7 @@ function lanModal(tab) {
     body = loans.length ? loans.map(l => {
       const T = LT[l.typ], d = lanDue(l), ltv = l.obj && !l.obj.car && l.val ? lanLtv(l) : null;
       return `<div class="lan-card"><div class="lan-ch"><b>${T.e} ${T.n}</b><span>${kr(l.left)} kvar</span></div>
-        <div class="tsum">${lanRows([['Ränta', `${pct(l.rate)} ${l.fix ? `· bunden till dag ${l.fixTo + 1}` : '· rörlig'}`], ['Per vecka', `${kr(d.sum)} <small>(ränta ${kr(d.int)}, amortering ${kr(d.am)})</small>`], ...(ltv != null ? [['Belåningsgrad', `${Math.round(ltv * 100)} % · amortering ${lanReqPct(l) ? lanReqPct(l) + ' %/år' : 'frivillig'}`], ['Bankens värdering', kr(l.val)]] : []), ...(l.defer > dayOf() ? [['Anstånd', `till dag ${l.defer + 1}`]] : []), ...(l.typ === 'bygg' ? [['Blir bolån', `dag ${l.conv + 1}`]] : []), ['Lånat', `${kr(l.amt)} dag ${l.d0 + 1}${l.joint ? ' · tillsammans' : ''}`]])}</div>
+        <div class="tsum">${lanRows([['Ränta', `${pct(l.rate)} per mån ${l.fix ? `· bunden till dag ${l.fixTo + 1}` : '· rörlig'}`], ['Per vecka', `${kr(d.sum)} <small>(ränta ${kr(d.int)}, amortering ${kr(d.am)})</small>`], ...(ltv != null ? [['Belåningsgrad', `${Math.round(ltv * 100)} % · amortering ${lanReqPct(l) ? lanReqPct(l) + ' %/mån' : 'frivillig'}`], ['Bankens värdering', kr(l.val)]] : []), ...(l.defer > dayOf() ? [['Anstånd', `till dag ${l.defer + 1}`]] : []), ...(l.typ === 'bygg' ? [['Blir bolån', `dag ${l.conv + 1}`]] : []), ['Lånat', `${kr(l.amt)} dag ${l.d0 + 1}${l.joint ? ' · tillsammans' : ''}`]])}</div>
         <div class="row lan-acts">${[1000, 5000].filter(v => v < l.left).map(v => `<button data-am="${l.id}:${v}" ${G.money < v + lanFee(l, v) ? 'disabled' : ''}>Amortera ${kr(v)}</button>`).join('')}<button data-am="${l.id}:all" ${G.money < l.left + lanFee(l, l.left) ? 'disabled' : ''}>Lös hela${lanFee(l, l.left) ? ` (+${kr(lanFee(l, l.left))} avgift)` : ''}</button>${ltv != null ? `<button data-val="${l.id}">Ny värdering 300 kr</button>` : ''}</div></div>`;
     }).join('') : '<p class="sub">Ni har inga lån. Under Ansök kan ni söka lån eller lånelöfte.</p>';
   } else if (LN.tab === 'ans') {
@@ -481,7 +481,7 @@ function lanModal(tab) {
         <div class="row end"><button id="la-new">Ny ansökan</button>${lofte && r.res !== 'nej' && LN.typ !== 'bil' ? '<button id="la-mk" class="primary">Öppna Mäklaren</button>' : ''}</div>`;
     }
   } else if (LN.tab === 'calc') {
-    body = `<div class="chips lan-ctyp">${['bo', 'tomt', 'bil', 'privat', 'snabb'].map(k => `<button data-ct="${k}" class="${LN.typ === k ? 'on' : ''}">${LT[k].e} ${LT[k].n}</button>`).join('')}</div>` + lanForm('calc') + `<p class="sub">Ett låneår är ett spelår (28 dagar). Lånen dras varje fredag, fyra gånger per år.</p>`;
+    body = `<div class="chips lan-ctyp">${['bo', 'tomt', 'bil', 'privat', 'snabb'].map(k => `<button data-ct="${k}" class="${LN.typ === k ? 'on' : ''}">${LT[k].e} ${LT[k].n}</button>`).join('')}</div>` + lanForm('calc') + `<p class="sub">En låneperiod är en månad (28 dagar). Lånen dras varje fredag, fyra gånger per månad.</p>`;
   } else if (LN.tab === 'hist') {
     body = L.log.length ? `<ul class="lan-log">${L.log.slice().reverse().map(x => `<li><span>${x.e}</span><div>${esc(x.txt)}<small>Dag ${x.d + 1}</small></div>${x.v ? `<b class="${x.v > 0 ? 'up' : 'down'}">${x.v > 0 ? '+' : '−'}${kr(Math.abs(x.v))}</b>` : ''}</li>`).join('')}</ul>` : '<p class="sub">Ingen historik än.</p>';
   } else {
@@ -510,7 +510,7 @@ function lanWire() {
   $$('#mbox [data-ct]').forEach(b => b.onclick = () => { LN.typ = b.dataset.ct; LN.amt = Math.min(LN.amt, LT[LN.typ].max || 1e9); LN.term = LT[LN.typ].def || LN.term; LN.fix = 0; lanModal(); });
   $$('#mbox [data-fix]').forEach(b => b.onclick = () => { LN.fix = +b.dataset.fix; lanModal(); });
   const a = $('#lf-amt'); if (a) { a.oninput = () => { LN.amt = +a.value; a.parentNode.querySelector('b').textContent = kr(LN.amt); }; a.onchange = () => lanModal(); }
-  const t = $('#lf-term'); if (t) { t.oninput = () => { LN.term = +t.value; t.parentNode.querySelector('b').textContent = LN.term + ' år'; }; t.onchange = () => lanModal(); }
+  const t = $('#lf-term'); if (t) { t.oninput = () => { LN.term = +t.value; t.parentNode.querySelector('b').textContent = LN.term + ' mån'; }; t.onchange = () => lanModal(); }
   const j = $('#lf-joint'); if (j) j.onchange = () => { LN.joint = j.checked; lanModal(); };
   const bk = $('#lf-back'); if (bk) bk.onclick = () => { LN.step = 0; lanModal(); };
   const wn = $('#lw-no'); if (wn) wn.onclick = () => { LN.step = 0; lanModal(); };
@@ -529,7 +529,7 @@ function lanWire() {
   const mk = $('#la-mk'); if (mk) mk.onclick = () => mkModal('sale');
 }
 function lanAnstModal() {
-  modal(`<h2>📞 Ring banken</h2><p class="sub">Efter jobbförlust eller sjukdom kan ni få anstånd: ingen amortering under en tid. Räntan betalas som vanligt. Det går en gång per spelår.</p>
+  modal(`<h2>📞 Ring banken</h2><p class="sub">Efter jobbförlust eller sjukdom kan ni få anstånd: ingen amortering under en tid. Räntan betalas som vanligt. Det går en gång per månad (28 dagar).</p>
     <div class="row end"><button id="an-x">Avbryt</button><button data-w="1">1 vecka</button><button data-w="2" class="primary">2 veckor</button></div>`, 'lan-modal');
   $('#an-x').onclick = () => lanModal();
   $$('#mbox [data-w]').forEach(b => b.onclick = () => { if (lanDefer(+b.dataset.w)) toast('Banken gav anstånd med amorteringen.', '📞'); lanModal('not'); });

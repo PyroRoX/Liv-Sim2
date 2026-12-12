@@ -31,7 +31,7 @@ function histPush() {
 // ---- kalendern ---------------------------------------------------------------------------------------
 function dayEvents(d) {
   const t = d * 1440 + 12 * 60, out = [];
-  const hd = HOLIDAYS[seasonOf(t)[0] + '-' + (d % 7)]; if (hd) out.push({ e: hd.e, t: hd.n, c: 'hol' });
+  const hd = holidayOf(t); if (hd) out.push({ e: hd.e, t: hd.n, c: 'hol' });
   const mult = { av: 0, kort: 2, normal: 1, lang: .5 }[G.set && G.set.aging] ?? 1;
   if (mult) for (const s of hh()) {
     if (s.stage === 'aldre') continue;
@@ -51,14 +51,18 @@ function dayEvents(d) {
 }
 function calModal(tab) {
   UI.calTab = tab || UI.calTab || 'kal';
-  const today = dayOf(), y0 = Math.floor(today / 28) * 28;
+  const today = dayOf();
   let body;
   if (UI.calTab === 'kal') {
-    const sel = UI.calDay ?? today;
-    const weeks = [0, 1, 2, 3].map(w => { const d0 = y0 + w * 7, S = seasonOf(d0 * 1440); return `<div class="cweek s-${S[0]}"><div class="cwl">${S[2]}<small>${S[1]}</small></div>${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = d0 + i, ev = dayEvents(d); return `<button data-d="${d}" class="cday ${d === today ? 'today' : ''} ${d < today ? 'past' : ''} ${d === sel ? 'sel' : ''}"><small>${WEEKDAYS[weekday(d * 1440)].slice(0, 2)}</small><b>${d + 1}</b><span>${[...new Set(ev.filter(e => e.c !== 'job' && e.c !== 'bill').map(e => e.e))].slice(0, 3).join('')}</span></button>`; }).join('')}</div>`; }).join('');
+    const sel = UI.calDay ?? today, T = calDate(today), mi = T.m + (UI.calMon || 0), y = T.y + Math.floor(mi / 12), m = ((mi % 12) + 12) % 12;
+    const first = calDay(y, m, 1), lead = (weekday(first * 1440) + 6) % 7, S = SEASONS[SEASON_OF_MONTH[m]], cells = [];
+    for (let i = 0; i < lead; i++) cells.push('<span class="cday empty"></span>');
+    for (let dd = 1; dd <= MDAYS[m]; dd++) { const d = first + dd - 1, ev = dayEvents(d); cells.push(`<button data-d="${d}" class="cday ${d === today ? 'today' : ''} ${d < today ? 'past' : ''} ${d === sel ? 'sel' : ''}"><small>${WEEKDAYS[weekday(d * 1440)].slice(0, 2)}</small><b>${dd}</b><span>${[...new Set(ev.filter(e => e.c !== 'job' && e.c !== 'bill').map(e => e.e))].slice(0, 3).join('')}</span></button>`); }
+    while (cells.length % 7) cells.push('<span class="cday empty"></span>');
+    const weeks = []; for (let i = 0; i < cells.length; i += 7) weeks.push(`<div class="cweek s-${S[0]}"><div class="cwl">${S[2]}<small>${S[1]}</small></div>${cells.slice(i, i + 7).join('')}</div>`);
     const ev = dayEvents(sel);
-    body = `<p class="sub">År ${Math.floor(today / 28) + 1} · ett år har fyra årstider à sju dagar.</p><div class="cal">${weeks}</div>
-      <div class="cdet"><h3>${WEEKDAYS[weekday(sel * 1440)]} dag ${sel + 1}${sel === today ? ' (idag)' : ''}</h3>${ev.length ? ev.map(e => `<div class="ce ${e.c}"><span>${e.e}</span>${esc(e.t)}</div>`).join('') : '<p class="sub">Inget särskilt händer.</p>'}</div>`;
+    body = `<div class="row calnav"><button data-cm="-1">‹</button><b>${MONTHS[m][0].toUpperCase() + MONTHS[m].slice(1)} år ${y}</b><button data-cm="1">›</button></div><div class="cal">${weeks.join('')}</div>
+      <div class="cdet"><h3>${WEEKDAYS[weekday(sel * 1440)]} ${dateStr(sel * 1440)}${sel === today ? ' (idag)' : ''}</h3>${ev.length ? ev.map(e => `<div class="ce ${e.c}"><span>${e.e}</span>${esc(e.t)}</div>`).join('') : '<p class="sub">Inget särskilt händer.</p>'}</div>`;
   } else {
     const C = cnt(), H = G.hist || [], fr = new Set();
     for (const s of hh()) for (const n of G.npcs) { const r = G.rels[relKey(s.id, n.id)]; if (r && r.f >= 35) fr.add(n.id); }
@@ -74,7 +78,8 @@ function calModal(tab) {
       <h3>Familjen</h3><table class="stab"><tr><th></th><th>Bästa färdighet</th><th>Jobb</th><th>Vänner</th><th>Lyckopoäng</th></tr>${hh().map(s => { const sk = SKILLS.slice().sort((a, b) => s.skills[b[0]] - s.skills[a[0]])[0], f = G.npcs.filter(n => (G.rels[relKey(s.id, n.id)] || {}).f >= 35).length; return `<tr><td><b>${esc(s.name)}</b></td><td>${s.skills[sk[0]] ? sk[2] + ' ' + sk[1] + ' ' + s.skills[sk[0]] : '–'}</td><td>${s.job ? esc(CAREERS[s.job.c].t[s.job.lvl]) : s.school ? 'Skola' : '–'}</td><td>${f}</td><td>${s.lp}</td></tr>`; }).join('')}</table>`;
   }
   modal(`<h2>📅 Kalender och statistik</h2><div class="chips tabs"><button data-t="kal" class="${UI.calTab === 'kal' ? 'on' : ''}">📅 Kalender</button><button data-t="stat" class="${UI.calTab === 'stat' ? 'on' : ''}">📊 Statistik</button></div><div class="calbody">${body}</div><div class="row end"><button id="ok" class="primary">Stäng</button></div>`);
-  $('#ok').onclick = () => { UI.calDay = null; closeModal(); };
+  $('#ok').onclick = () => { UI.calDay = null; UI.calMon = 0; closeModal(); };
+  $$('[data-cm]').forEach(b => b.onclick = () => { UI.calMon = (UI.calMon || 0) + +b.dataset.cm; calModal(); });
   $$('[data-t]').forEach(b => b.onclick = () => calModal(b.dataset.t));
   $$('[data-d]').forEach(b => b.onclick = () => { UI.calDay = +b.dataset.d; calModal(); });
 }

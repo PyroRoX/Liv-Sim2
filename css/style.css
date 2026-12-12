@@ -296,6 +296,7 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .cwl{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px}.cwl small{font-size:10px}
 .cday{display:flex;flex-direction:column;align-items:center;padding:3px 2px;border-radius:9px;min-height:58px;gap:0}
 .cday small{font-size:10px;opacity:.7}.cday b{font-size:15px}.cday span{font-size:13px;min-height:16px}
+.cday.empty{visibility:hidden}.calnav{justify-content:space-between;align-items:center;margin:0 0 6px}.calnav button{min-width:40px}
 .cday.past{opacity:.5}.cday.today{outline:3px solid #5b6cff}.cday.sel{background:#ffe9a8}
 .cdet{margin-top:10px}.cdet h3{margin:4px 0}
 .ce{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:10px;background:#fffdf6;border:2px solid var(--line);margin-bottom:4px;font-size:13px}.ce span{font-size:18px}

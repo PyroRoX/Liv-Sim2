@@ -40,8 +40,8 @@ Object.assign(CACTS, {
   ev_lucia: { n: 'Se luciatåget', e: '🕯️', dur: 30, at: ['skola'], eff: { noje: .7, komfort: .6 }, anim: 'talk', mood: 'julstamning', meet: .2, ok: () => evNow('luciatag') }
 });
 Object.assign(CITY_EVENTS, {
-  skolavslutning: { n: 'Skolavslutning', e: '🎓', p: 'skola', h: [9, 12], when: d => sOf(d) === 'sommar' && sDay(d) === 0 },
-  luciatag: { n: 'Luciatåg i skolan', e: '🕯️', p: 'skola', h: [7, 10], when: d => sOf(d) === 'vinter' && sDay(d) === 2 }
+  skolavslutning: { n: 'Skolavslutning', e: '🎓', p: 'skola', h: [9, 12], when: d => mOf(d) === 5 && dOf(d) >= 10 && dOf(d) <= 16 && wDay(d) === 5 },
+  luciatag: { n: 'Luciatåg i skolan', e: '🕯️', p: 'skola', h: [7, 10], when: d => holidayKey(d) === '12-13' }
 });
 SCENE.skola = { floor: (x, y) => (x + y) % 2 ? '#d9c9a8' : '#cdbb98', wall: '#f4efe0', wall2: '#e8e0c8' };
 SCENE_PROPS.skola = (c, t) => {
@@ -198,7 +198,7 @@ function yardPrims(list) {
       f3Mark(c, 'lina', x0 + .05, yy, x1 - .05, 33, [0, 1, 2, 3].map(k => ['#ff7eb6', '#fff', '#3fa7d6', '#f6d04d'][(k + S.seed) % 4]));
       const a = iso(x0 + .05, yy, 33), b = iso(x1 - .05, yy, 33); c.strokeStyle = '#ddd'; c.lineWidth = 1; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
       for (let k = 0; k < 4; k++) { const [cx, cy] = iso(x0 + .3 + k * .3, yy, 32), sw = Math.sin(T * 2.5 + k) * 2; c.fillStyle = ['#ff7eb6', '#fff', '#3fa7d6', '#f6d04d'][(k + S.seed) % 4]; c.beginPath(); c.moveTo(cx - 4, cy); c.lineTo(cx + 4, cy); c.lineTo(cx + 4 + sw, cy + 12); c.lineTo(cx - 4 + sw, cy + 12); c.closePath(); c.fill(); c.strokeStyle = OUT; c.lineWidth = .8; c.stroke(); } }); }
-    if (fr && se === 'vinter' && dayOf() % 7 >= 1 && hash(S.seed, Math.floor(dayOf() / 28)) < .6) { const sx = fr[0] + .8, sy = fr[1] + .8; P1(list, ref, sx - .3, sy - .3, sx + .3, sy + .3, 40, c => { f3Mark(c, 'snogubbe', sx, sy); for (const [z, r] of [[8, 9], [22, 7], [33, 5]]) { const [bx, by] = iso(sx, sy, z); c.beginPath(); c.arc(bx, by, r, 0, 7); c.fillStyle = '#fbfdff'; c.fill(); c.strokeStyle = '#9bb'; c.lineWidth = 1; c.stroke(); } const [nx, ny] = iso(sx, sy, 34); c.fillStyle = '#f28c28'; c.beginPath(); c.moveTo(nx, ny); c.lineTo(nx + 6, ny + 1); c.lineTo(nx, ny + 2); c.fill(); c.fillStyle = '#2a2a33'; c.fillRect(nx - 6, ny - 9, 12, 3); c.fillRect(nx - 4, ny - 15, 8, 6); });
+    if (fr && se === 'vinter' && hash(S.seed, Math.floor(dayOf() / 7)) < .6) { const sx = fr[0] + .8, sy = fr[1] + .8; P1(list, ref, sx - .3, sy - .3, sx + .3, sy + .3, 40, c => { f3Mark(c, 'snogubbe', sx, sy); for (const [z, r] of [[8, 9], [22, 7], [33, 5]]) { const [bx, by] = iso(sx, sy, z); c.beginPath(); c.arc(bx, by, r, 0, 7); c.fillStyle = '#fbfdff'; c.fill(); c.strokeStyle = '#9bb'; c.lineWidth = 1; c.stroke(); } const [nx, ny] = iso(sx, sy, 34); c.fillStyle = '#f28c28'; c.beginPath(); c.moveTo(nx, ny); c.lineTo(nx + 6, ny + 1); c.lineTo(nx, ny + 2); c.fill(); c.fillStyle = '#2a2a33'; c.fillRect(nx - 6, ny - 9, 12, 3); c.fillRect(nx - 4, ny - 15, 8, 6); });
       if (K.length && hr >= 10 && hr < 15) kidFig(list, ref, sx + .7, sy + .3, who(K, 0), 5, { dance: 1, txt: 'Bygger snögubbe' }); }
     // biltvätt på helgen
     if (q.f > 0 && S.seed % 3 !== 0 && wkend && sun && hr >= 10 && hr < 14 && A.length && r1(5) < .35) { const cx = q.gx + q.gw / 2 + 1, cy = q.gy + q.gd + 1.9, a = who(A, 0); personAt(list, ref, cx, cy, 6, lookCol(a)); pedAdd(cx, cy, 14, a, 'Tvättar bilen'); P1(list, ref, cx - .9, cy - .5, cx - .8, cy - .4, 60, c => { for (let k = 0; k < 6; k++) { const ph = (T * .7 + k / 6) % 1, [bx, by] = iso(cx - 1 + hash(k, 2) * .4, cy - .5 + hash(2, k), 30 + ph * 30); c.globalAlpha = 1 - ph; c.beginPath(); c.arc(bx, by, 3, 0, 7); c.strokeStyle = '#9fd8ff'; c.lineWidth = 1.2; c.stroke(); } c.globalAlpha = 1; }); }

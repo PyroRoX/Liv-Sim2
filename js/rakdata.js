@@ -38,11 +38,11 @@ const RAK = {
 
   // svårighetsgrad: f = avgifter och räntor gånger, t = tider gånger
   diff: {
-    // f = avgifter och ränta, t = tid att betala, anm = år med betalningsanmärkning, evict = kan bli avhyst,
+    // f = avgifter och ränta, t = tid att betala, anm = månader med betalningsanmärkning, evict = kan bli avhyst,
     // items = högst så många saker vid Kronofogdens besök, res = förbehållsbeloppet (det man får behålla av lönen)
-    latt: { n: 'Lätt', e: '🌱', f: .5, t: 1.5, anm: 1, evict: false, items: 3, res: 1.25, d: 'Halva avgifterna, mer tid att betala, betalningsanmärkning i ett år, Kronofogden tar högst tre saker och ingen avhysning.' },
-    normal: { n: 'Normal', e: '⚖️', f: 1, t: 1, anm: 2, evict: true, items: 6, res: 1, d: 'Avgifter och tider ungefär som i verkligheten, men anmärkningen syns i två år.' },
-    real: { n: 'Realistisk', e: '🧱', f: 1.3, t: .75, anm: 3, evict: true, items: 6, res: .9, d: 'Högre avgifter, kortare tid, anmärkning i tre år och ett snålare förbehållsbelopp. För den som vill ha det svårt.' }
+    latt: { n: 'Lätt', e: '🌱', f: .5, t: 1.5, anm: 1, evict: false, items: 3, res: 1.25, d: 'Halva avgifterna, mer tid att betala, betalningsanmärkning i en månad, Kronofogden tar högst tre saker och ingen avhysning.' },
+    normal: { n: 'Normal', e: '⚖️', f: 1, t: 1, anm: 2, evict: true, items: 6, res: 1, d: 'Avgifter och tider ungefär som i verkligheten, men anmärkningen syns i två månader.' },
+    real: { n: 'Realistisk', e: '🧱', f: 1.3, t: .75, anm: 3, evict: true, items: 6, res: .9, d: 'Högre avgifter, kortare tid, anmärkning i tre månader och ett snålare förbehållsbelopp. För den som vill ha det svårt.' }
   },
 
   txt: {
@@ -59,7 +59,7 @@ const RAK = {
 // ---- kedjan när en räkning inte betalas (steg 2: förfallen → påminnelse → inkassokrav) ----------------------------
 // after = dagar efter föregående steg (förfallodag eller sista betalningsdag), pay = dagar att betala, fee = avgift i kr
 Object.assign(RAK, {
-  intYear: 10.5,        // dröjsmålsränta i procent per spelår (referensräntan + 8 procentenheter)
+  intYear: 10.5,        // dröjsmålsränta i procent per månad (28 dagar) (referensräntan + 8 procentenheter)
   wrongChance: .06,     // chans att en vecka innehåller en felaktig dubbelfakturering (kan bestridas)
   chain: {
     open: { n: 'Obetald', e: '🧾', c: '#7c8597' },
@@ -71,7 +71,7 @@ Object.assign(RAK, {
   },
   // brev och sms. b = räkningen, o = extra uppgifter. Varje brev: { typ: 'brev' | 'sms', subj, body }
   letters: {
-    late: (b, o) => ({ typ: 'sms', subj: `${b.from}: obetald faktura`, body: `Hej! Vi har inte fått betalt för din faktura för ${b.n.toLowerCase()} på ${kr(b.amt)} som förföll ${o.due}. Från förfallodagen räknas dröjsmålsränta (${o.rate} % per år). Har du redan betalat kan du bortse från detta meddelande. Mvh ${b.from}` }),
+    late: (b, o) => ({ typ: 'sms', subj: `${b.from}: obetald faktura`, body: `Hej! Vi har inte fått betalt för din faktura för ${b.n.toLowerCase()} på ${kr(b.amt)} som förföll ${o.due}. Från förfallodagen räknas dröjsmålsränta (${o.rate} % per månad). Har du redan betalat kan du bortse från detta meddelande. Mvh ${b.from}` }),
     pam: (b, o) => ({ typ: 'brev', subj: 'Betalningspåminnelse', body: `Enligt våra noteringar har vi inte fått betalt för nedanstående faktura.\n\nFaktura: ${b.n}\nUrsprungligt belopp: ${kr(b.amt)}\nUpplupen dröjsmålsränta: ${kr(o.int)}\nPåminnelseavgift: ${kr(o.fee)}\n\nVänligen betala ${kr(o.owe)} senast ${o.due}.\n\nOm betalning inte sker kan ärendet komma att lämnas till inkasso, vilket medför ytterligare kostnader. Har du invändningar mot fakturan ska du kontakta oss snarast.\n\nMed vänlig hälsning\n${b.from}\nKundservice` }),
     ink: (b, o) => ({ typ: 'brev', subj: `Inkassokrav – ärende ${o.nr}`, body: `${o.cred} har uppdragit åt Nordkredit Inkasso AB att driva in följande fordran.\n\nFordran: ${b.n}\nKapitalbelopp: ${kr(b.amt)}\nDröjsmålsränta: ${kr(o.int)}\nPåminnelseavgift: ${kr(o.pfee)}\nInkassoavgift: ${kr(o.fee)}\nAtt betala: ${kr(o.owe)}\n\nBetala senast ${o.due} till bankgiro ${RAK.chain.ink.bg}. Ange ärendenummer ${o.nr}.\n\nOm du inte betalar, inte kontaktar oss för en avbetalningsplan och inte bestrider kravet kan vi ansöka om betalningsföreläggande hos Kronofogden. Det kan leda till en betalningsanmärkning.\n\nAnser du att kravet är felaktigt ska du bestrida det skriftligt och ange skälet.\n\nNordkredit Inkasso AB` }),
     inkLast: (b, o) => ({ typ: 'brev', subj: `Sista påminnelse – ärende ${o.nr}`, body: `Vi har fortfarande inte fått betalt för ärende ${o.nr} (${kr(o.owe)}).\n\nOm betalning inte sker omgående kommer vi att ansöka om betalningsföreläggande hos Kronofogden utan ytterligare meddelande.\n\nKontakta oss om du vill göra upp en avbetalningsplan.\n\nNordkredit Inkasso AB` }),
@@ -85,7 +85,7 @@ Object.assign(RAK, {
   },
   // korta förklaringar som visas i breven ("Vad är …?")
   info: {
-    late: ['Vad är dröjsmålsränta?', 'När förfallodagen har passerat får företaget ta ut dröjsmålsränta på det obetalda beloppet. I Sverige är den referensräntan plus 8 procentenheter per år. Ju längre det dröjer, desto mer kostar det.'],
+    late: ['Vad är dröjsmålsränta?', 'När förfallodagen har passerat får företaget ta ut dröjsmålsränta på det obetalda beloppet. I Sverige är den referensräntan plus 8 procentenheter per år. I spelet räknas den per månad. Ju längre det dröjer, desto mer kostar det.'],
     pam: ['Vad är en betalningspåminnelse?', 'En påminnelse är ett brev från företaget om att räkningen inte är betald. Företaget får ta ut en påminnelseavgift på högst 60 kr om det står i avtalet. Betalar man nu slipper man inkasso.'],
     ink: ['Vad är ett inkassokrav?', 'Ett inkassokrav skickas av ett inkassobolag som företaget har lämnat skulden till. Det får kosta en inkassoavgift (180 kr). Man kan betala, be om en avbetalningsplan eller bestrida kravet om man tycker att det är fel. Gör man ingenting kan kravet gå vidare till Kronofogden.'],
     plan: ['Vad är en avbetalningsplan?', 'Med en avbetalningsplan delar man upp skulden i mindre delar. Inkassobolaget får ta ut en avgift för att lägga upp planen (170 kr). Så länge man betalar varje del går ärendet inte vidare.'],
@@ -108,7 +108,7 @@ Object.assign(RAK, {
     utslagFee: 600,      // kostnad för verkställighet efter utslag
     domDays: 2,          // dagar innan tingsrätten meddelar dom efter ett bestridande
     domFee: 1000,        // rättegångskostnader om man förlorar i tingsrätten
-    anmYears: 3,         // betalningsanmärkningen sparas så här många spelår
+    anmYears: 3,         // betalningsanmärkningen sparas så här många månader (låneperioder)
     // löneutmätning varje fredag: det som är över förbehållsbeloppet dras, högst hela skulden
     reserve: { adult: 900, child: 450 },   // förbehållsbelopp per vecka, plus boendeavgiften
     visitEvery: 7,       // dagar mellan Kronofogdens besök när löneutmätning inte räcker
@@ -135,13 +135,13 @@ Object.assign(RAK.letters, {
   bfTvist: (b, o) => ({ typ: 'brev', subj: `Bestridande mottaget – mål nr ${o.mal}`, body: `Du har bestridit kravet i mål nr ${o.mal}. Sökanden har begärt att målet överlämnas till tingsrätten, som kommer att pröva om du är skyldig att betala. Besked kommer inom ${o.days} dagar.\n\nKronofogden` }),
   dom: (b, o) => ({ typ: 'brev', subj: `Dom – mål nr ${o.mal}`, body: `Tingsrätten har prövat målet och bifaller käromålet. Du ska betala ${kr(b.amt)} jämte ränta och avgifter samt motpartens rättegångskostnader med ${kr(o.fee)}.\n\nTotalt att betala: ${kr(o.owe)}\n\nDomen kan verkställas av Kronofogden och en betalningsanmärkning registreras.\n\nTingsrätten` }),
   domOk: (b, o) => ({ typ: 'brev', subj: `Dom – mål nr ${o.mal}`, body: `Tingsrätten har prövat målet och ogillar käromålet. Fakturan var en dubbelfakturering av en redan betald faktura. Du behöver inte betala något.\n\nTingsrätten` }),
-  utslag: (b, o) => ({ typ: 'brev', subj: `Utslag – mål nr ${o.mal}`, body: `Du har inte betalat eller bestridit kravet i tid. Kronofogden har därför meddelat utslag: du är skyldig att betala ${kr(o.owe)} till Nordkredit Inkasso AB.\n\nUtslaget gäller som en dom. Skulden har överlämnats för verkställighet, vilket betyder att Kronofogden kan ta en del av lönen (löneutmätning) eller sälja saker av värde (utmätning).\n\nEn betalningsanmärkning registreras och finns kvar i ${o.years} år.\n\nDu kan när som helst betala hela skulden direkt till Kronofogden.\n\nKronofogden` }),
+  utslag: (b, o) => ({ typ: 'brev', subj: `Utslag – mål nr ${o.mal}`, body: `Du har inte betalat eller bestridit kravet i tid. Kronofogden har därför meddelat utslag: du är skyldig att betala ${kr(o.owe)} till Nordkredit Inkasso AB.\n\nUtslaget gäller som en dom. Skulden har överlämnats för verkställighet, vilket betyder att Kronofogden kan ta en del av lönen (löneutmätning) eller sälja saker av värde (utmätning).\n\nEn betalningsanmärkning registreras och finns kvar i ${o.years} mån.\n\nDu kan när som helst betala hela skulden direkt till Kronofogden.\n\nKronofogden` }),
   lone: (b, o) => ({ typ: 'brev', subj: 'Beslut om löneutmätning', body: `Kronofogden har beslutat om löneutmätning för att betala era skulder (${kr(o.debt)}).\n\nInkomster per vecka: ${kr(o.inc)}\nFörbehållsbelopp (det ni får behålla att leva på): ${kr(o.res)}\nUtmätning per vecka: ${kr(o.take)}\n\nBeloppet dras varje fredag tills skulden är betald. Förbehållsbeloppet räknas ut efter hur många ni är i hushållet och vad boendet kostar.\n\nKronofogden` }),
   lonePart: (b, o) => ({ typ: 'sms', subj: 'Kronofogden: löneutmätning', body: `${kr(o.take)} har dragits från lönen den här veckan. Kvar av skulden hos Kronofogden: ${kr(o.left)}.` }),
   besok: (b, o) => ({ typ: 'brev', subj: 'Underrättelse om förrättning i bostaden', body: `Lönen räcker inte för att betala skulderna hos Kronofogden (${kr(o.debt)}). En handläggare kommer därför att besöka er bostad ${o.due} omkring kl ${o.hour} för att undersöka om det finns egendom som kan utmätas.\n\nSaker som behövs för att leva, som säng, bord, stolar, köksutrustning, kläder och barnens saker, får inte tas.\n\nDu kan undvika besöket genom att betala skulden innan dess.\n\nKronofogden` }),
   besokProt: (b, o) => ({ typ: 'brev', subj: 'Protokoll från förrättning', body: `Vid förrättningen i er bostad utmättes följande egendom:\n${o.list}\n\nEgendomen har sålts på exekutiv auktion för ${kr(o.sum)}, som har gått till era skulder.\n\nKvar av skulden hos Kronofogden: ${kr(o.left)}.\n\nKronofogden` }),
   besokTom: (b, o) => ({ typ: 'brev', subj: 'Protokoll från förrättning', body: `Vid förrättningen i er bostad hittades ingen egendom som kunde utmätas. Ärendet ligger kvar och Kronofogden kommer att undersöka er ekonomi igen.\n\nKvar av skulden: ${kr(o.left)}.\n\nKronofogden` }),
-  kfmDone: (b, o) => ({ typ: 'brev', subj: 'Skulden hos Kronofogden är betald', body: `Alla skulder som Kronofogden drev in är nu betalda och ärendena är avslutade. Eventuell löneutmätning upphör.\n\nBetalningsanmärkningen finns kvar hos kreditupplysningsföretagen i ${o.years} år från utslaget.\n\nKronofogden` }),
+  kfmDone: (b, o) => ({ typ: 'brev', subj: 'Skulden hos Kronofogden är betald', body: `Alla skulder som Kronofogden drev in är nu betalda och ärendena är avslutade. Eventuell löneutmätning upphör.\n\nBetalningsanmärkningen finns kvar hos kreditupplysningsföretagen i ${o.years} mån från utslaget.\n\nKronofogden` }),
   evWarn: (b, o) => ({ typ: 'brev', subj: 'Obetald boendeavgift – varning', body: `Vi har inte fått betalt för boendeavgiften (hyran) som förföll ${o.due}. Det är allvarligt att inte betala för boendet.\n\nOm skulden inte betalas kan avtalet sägas upp och ni kan bli tvungna att flytta. Kontakta oss om ni har problem att betala.\n\nEkbacken Bostäder AB` }),
   evUpps: (b, o) => ({ typ: 'brev', subj: 'Uppsägning av avtalet för bostaden', body: `På grund av obetald boendeavgift (${kr(o.debt)}) säger vi upp avtalet för er bostad.\n\nSISTA CHANS: Om hela skulden för boendet är betald senast ${o.due} får ni bo kvar.\n\nAnnars ansöker vi om avhysning hos Kronofogden.\n\nSocialtjänsten i kommunen kan hjälpa till om ni inte kan betala.\n\nEkbacken Bostäder AB` }),
   evKfm: (b, o) => ({ typ: 'brev', subj: 'Underrättelse om avhysning', body: `Ekbacken Bostäder AB har ansökt om avhysning. Kronofogden kommer att verkställa avhysningen ${o.due}.\n\nNi måste då lämna bostaden. Möblerna flyttas till ett förråd. Bostaden säljs och det som blir över när skulderna är betalda går till er.\n\nAvhysningen stoppas om hyresvärden meddelar att skulden är betald.\n\nKronofogden` }),
@@ -150,7 +150,7 @@ Object.assign(RAK.letters, {
 });
 Object.assign(RAK.info, {
   bf: ['Vad är ett betalningsföreläggande?', 'Ett betalningsföreläggande är när den som kräver pengar ber Kronofogden om hjälp. Kronofogden skickar kravet till dig och du får några dagar på dig att betala eller bestrida. Svarar du inte meddelar Kronofogden utslag.'],
-  utslag: ['Vad är ett utslag?', 'Ett utslag är Kronofogdens beslut att du ska betala. Det gäller som en dom. Skulden kan då drivas in med tvång genom löneutmätning eller utmätning av saker, och du får en betalningsanmärkning som syns i flera år.'],
+  utslag: ['Vad är ett utslag?', 'Ett utslag är Kronofogdens beslut att du ska betala. Det gäller som en dom. Skulden kan då drivas in med tvång genom löneutmätning eller utmätning av saker, och du får en betalningsanmärkning som syns i flera månader.'],
   lone: ['Vad är löneutmätning?', 'Vid löneutmätning tar Kronofogden en del av lönen varje månad tills skulden är betald. Man får alltid behålla ett förbehållsbelopp att leva på. Det räknas ut efter hur många man är i hushållet och vad boendet kostar.'],
   besok: ['Vad gör Kronofogden vid ett besök?', 'En handläggare kan komma hem och se efter om det finns saker av värde som kan säljas, till exempel dyr elektronik, konst eller en bil. Det man behöver för att leva, som säng, bord, kläder och barnens saker, får inte tas.'],
   dom: ['Vad händer i tingsrätten?', 'Om man bestrider ett betalningsföreläggande kan målet gå till tingsrätten. Där prövas vem som har rätt. Den som förlorar får ofta betala motpartens rättegångskostnader.'],
@@ -171,7 +171,7 @@ RAK.folj = {
 RAK.letters.jobNej = (b, o) => ({ typ: 'brev', subj: 'Ansökan nekad – betalningsanmärkning', body: `Tack för din ansökan till tjänsten som ${o.job}.\n\nI rekryteringen ingår en kontroll av ekonomin. Eftersom det finns en betalningsanmärkning kan vi tyvärr inte gå vidare med din ansökan just nu.\n\nDu är välkommen att söka igen när anmärkningen är borta (efter dag ${o.until}).\n\n${o.from}` });
 RAK.letters.mobNej = (b, o) => ({ typ: 'brev', subj: 'Ansökan nekad – betalningsanmärkning', body: `Hej!\n\nVi har tagit emot en ansökan om mobilabonnemang till ${o.who}. Vid kreditupplysningen syns en betalningsanmärkning, så vi kan inte teckna ett abonnemang.\n\nI stället får ${o.who} ett kontantkort. Det kostar ${o.pris} kr i veckan och läggs på räkningen.\n\n${o.from}` });
 RAK.letters.boNej = (b, o) => ({ typ: 'brev', subj: 'Ansökan nekad – betalningsanmärkning', body: `Föreningen har gått igenom ansökan om medlemskap för ${o.hus}.\n\nVid kreditupplysningen finns en betalningsanmärkning. Föreningen kan därför inte godkänna er som medlemmar, och budet kan inte läggas.\n\nNi kan söka igen när anmärkningen är borta (efter dag ${o.until}).\n\n${o.from}` });
-RAK.info.anm = ['Vad betyder en betalningsanmärkning?', 'En betalningsanmärkning syns i kreditupplysningar i tre år. Banker, mobiloperatörer, bostadsföreningar och vissa arbetsgivare kontrollerar den. Därför kan man nekas lån, abonnemang, bostad och vissa jobb tills den är borta, även om skulden redan är betald.'];
+RAK.info.anm = ['Vad betyder en betalningsanmärkning?', 'En betalningsanmärkning syns i kreditupplysningar i tre månader. Banker, mobiloperatörer, bostadsföreningar och vissa arbetsgivare kontrollerar den. Därför kan man nekas lån, abonnemang, bostad och vissa jobb tills den är borta, även om skulden redan är betald.'];
 Object.assign(RAK.letterInfo, { jobNej: 'anm', mobNej: 'anm', boNej: 'anm' });
 
 // ---- steg 5: lån och fällor (fallor.js) --------------------------------------------------------------------------
@@ -187,7 +187,7 @@ Object.assign(RAK.letters, {
   extOffer: (b, o) => ({ typ: 'sms', subj: 'Svårt att betala?', body: `Hej! På fredag ska ${kr(o.due)} dras för ditt snabblån. Svårt att få ihop det? Förläng lånet en vecka för bara ${kr(o.fee)}!\n\nSkulden är just nu ${kr(o.left)}. Svara JA för att förlänga.` }),
   extOk: (b, o) => ({ typ: 'sms', subj: 'Lånet är förlängt', body: `Ditt snabblån är förlängt en vecka. Avgiften ${kr(o.fee)} har lagts på skulden, som nu är ${kr(o.left)}. Ingen dragning denna fredag.` }),
   fakOk: (b, o) => ({ typ: 'brev', subj: 'Orderbekräftelse – faktura', body: `Tack för ditt köp av ${o.vara} i Nätbutiken!\n\nDu har valt att betala med faktura från ${o.from}. Att betala: ${kr(o.amt)} (varav aviavgift ${kr(o.fee)}). Betala senast ${o.due}.\n\nBetalar du för sent tillkommer påminnelseavgift och dröjsmålsränta, och skulden kan gå till inkasso.\n\n${o.from}` }),
-  delOk: (b, o) => ({ typ: 'brev', subj: 'Avtal om delbetalning', body: `Tack för ditt köp av ${o.vara} i Nätbutiken!\n\nDu delbetalar på ${o.parts} fredagar.\nPris: ${kr(o.pris)}\nUppläggningsavgift: ${kr(o.fee)}\nAviavgift: ${kr(o.avi)} per del\nRänta (${o.rate} % per år): ${kr(o.ranta)}\nTotalt att betala: ${kr(o.tot)} (${kr(o.tot - o.pris)} mer än priset)\n\n${o.parts} fakturor på ${kr(o.per)} kommer i Post, en för varje fredag.\n\n${o.from}` }),
+  delOk: (b, o) => ({ typ: 'brev', subj: 'Avtal om delbetalning', body: `Tack för ditt köp av ${o.vara} i Nätbutiken!\n\nDu delbetalar på ${o.parts} fredagar.\nPris: ${kr(o.pris)}\nUppläggningsavgift: ${kr(o.fee)}\nAviavgift: ${kr(o.avi)} per del\nRänta (${o.rate} % per månad): ${kr(o.ranta)}\nTotalt att betala: ${kr(o.tot)} (${kr(o.tot - o.pris)} mer än priset)\n\n${o.parts} fakturor på ${kr(o.per)} kommer i Post, en för varje fredag.\n\n${o.from}` }),
   vanLan: (b, o) => ({ typ: 'sms', subj: 'Pengarna är skickade', body: `Jag har swishat ${kr(o.amt)}. ${o.fam ? 'Ingen brådska, men betala tillbaka när du kan, inom tio dagar.' : 'Betala tillbaka inom fem dagar, okej?'}` })
 });
 RAK.info.snabb = ['Varför är snabblån en fälla?', 'Snabblån och sms-lån är lätta att få, men avgifterna och räntan är mycket höga. Kan man inte betala lockar långivaren med förlängning, som kostar en ny avgift utan att skulden blir mindre. Jämför alltid totalkostnaden: vad du betalar tillbaka jämfört med vad du lånar. Ett banklån eller hjälp från familjen är nästan alltid billigare.'];

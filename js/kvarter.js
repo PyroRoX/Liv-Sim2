@@ -16,13 +16,13 @@ Object.assign(MOODLETS, {
   lekpark: { n: 'Lekte i nya lekparken', v: 6, emo: 'glad', dur: 360 }
 });
 Object.assign(CITY_EVENTS, {
-  grannfest: { n: 'Grannfest i parken', e: '🎉', p: 'park', h: [16, 23], when: d => sOf(d) === 'sommar' && sDay(d) === 6 },
-  stadddag: { n: 'Städdag i kvarteret', e: '🧹', p: 'park', h: [10, 13], when: d => sOf(d) === 'var' && sDay(d) === 1 }
+  grannfest: { n: 'Grannfest i parken', e: '🎉', p: 'park', h: [16, 23], when: d => mOf(d) === 7 && dOf(d) <= 7 && wDay(d) === 6 },
+  stadddag: { n: 'Städdag i kvarteret', e: '🧹', p: 'park', h: [10, 13], when: d => mOf(d) === 3 && dOf(d) >= 24 && wDay(d) === 6 }
 });
 // kvarterets egna (utan plats att gå till)
 const KQ_EV = {
-  godis: { n: 'Bus eller godis', e: '🎃', h: [17, 20.5], when: d => sOf(d) === 'host' && sDay(d) === 6, msg: 'Utklädda barn går runt i kvarteret och ringer på – ha godis redo!' },
-  lucia: { n: 'Luciatåg i kvarteret', e: '🕯️', h: [17, 17.8], when: d => sOf(d) === 'vinter' && sDay(d) === 2, msg: 'Luciatåget går genom kvarteret i kväll med ljus och sång.' }
+  godis: { n: 'Bus eller godis', e: '🎃', h: [17, 20.5], when: d => holidayKey(d) === '10-31', msg: 'Utklädda barn går runt i kvarteret och ringer på – ha godis redo!' },
+  lucia: { n: 'Luciatåg i kvarteret', e: '🕯️', h: [17, 17.8], when: d => holidayKey(d) === '12-13', msg: 'Luciatåget går genom kvarteret i kväll med ljus och sång.' }
 };
 const kqNow = k => { const E = KQ_EV[k], h = hourOf(); return E.when(dayOf()) && h >= E.h[0] && h < E.h[1]; };
 const kqState = () => G.kq || (G.kq = { godis: -1, lek: null });

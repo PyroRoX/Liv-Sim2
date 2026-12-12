@@ -37,7 +37,7 @@
 - **Få skärmdumpar:** helst ett samlat rutnät, och kontrollera hellre med testernas siffror.
 
 ## 5. Spelets grunder
-- **Speltid** (`sim.js`): `G.t` är minuter sedan start. `dayOf()`, `hourOf()`, `weekday()` (0 = måndag) och `seasonOf()[0]` (`var`/`sommar`/`host`/`vinter`). **En årstid är en spelvecka (7 dagar) och ett år 28 dagar.** "En gång i veckan på sommaren" blir alltså en gång per år.
+- **Speltid** (`sim.js`): `G.t` är minuter sedan start. `dayOf()`, `hourOf()`, `weekday()` (0 = måndag) och `seasonOf()[0]` (`var`/`sommar`/`host`/`vinter`). **Kalendern (`kalender.js`) har 365 dagar om året och inga skottår. Dag 0 är 1 juni år 1.** Årstiderna följer månaderna: mars–maj vår, juni–aug sommar, sep–nov höst, dec–feb vinter. Funktioner: `calDate(dag)` ger `{y,m,d,doy}`, `calDay(y,m,d)`, `dateStr()`, `holidayKey(dag)` (`'MM-DD'` eller `'midsommar'`), `easterDay(y)`, `daylight()` (soluppgång/solnedgång) och perioderna `isJultid`/`isPumptid`/`isPasktid`. Ekonomins `LAN_YEAR` (28 dagar) heter **månad** i texterna. Livsfaserna räknas fortfarande i dagar (`STAGES.days`).
 - **Viktiga globaler:** `G` (allt som sparas), `hh()` (familjen), `R` (kamera och ritning, `R.time` i sekunder), `TR` (trafiken i stan: `TR.cars`, `TR.peds`), `CARS` (fordon på hemgatan), `MODELS3D` (fordonsmodellerna i 3D, laddas först med 3D-vyn).
 
 ## 6. Verktyg

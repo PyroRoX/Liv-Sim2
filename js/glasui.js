@@ -36,7 +36,7 @@
     const hp = $('#hport'); if (hp.dataset.k !== nk) { hp.dataset.k = nk; hp.innerHTML = ''; if (s) hp.appendChild(portrait(s, 32)); }
     // kompakt tid: "08:00 · Lör d6 · ☀️", hela texten vid tryck
     const c = $('#clock'), hd = holidayOf(), sky = typeof skyTag === 'function' ? skyTag() : '';
-    const full = `${WEEKDAYS[weekday()]} · dag ${dayOf() + 1} · ${seasonOf()[2]} ${WXI[G.weather] || ''}${sky}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}`;
+    const full = `${WEEKDAYS[weekday()]} ${dateStr()} · ${seasonOf()[2]} ${WXI[G.weather] || ''}${sky}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}`;
     const short = `${WD3[weekday()]} d${dayOf() + 1} · ${WXI[G.weather] || ''}${hd ? ' ' + hd.e : ''}`;
     c.innerHTML = `<b>${clockStr()}</b><span class="cs">${short}</span><span class="cf">${full}</span>`;
     c.title = full + '\nTryck för hela texten, tryck igen för kalendern';
