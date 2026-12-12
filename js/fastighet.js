@@ -12,7 +12,7 @@
 'use strict';
 
 const GF = {
-  pris: 900000,        // ungefärligt pris för hela huset
+  pris: 200000,        // ungefärligt pris för hela huset (hyrorna ska kunna bära bolånet)
   var: 28,             // dagar mellan annonserna (var fjärde vecka)
   dagar: 3,            // så länge budgivningen pågår
   drift: 450,          // fast underhåll per vecka (sophämtning, städning, försäkring)
