@@ -37,7 +37,10 @@ Senast uppdaterad: 2026-12-12
 
 ## 2. Familj och figurer
 - **Skapa familj:** namn, ålder, kön, hudfärg, frisyr, kläder och egenskaper (`ui.js`)
-- **Livsfaser (6):** bebis, barn, tonåring, ung vuxen, vuxen och äldre (`data.js`)
+- **Livsfaser (6):** bebis, barn, tonåring, ung vuxen, vuxen och äldre (`data.js`). Faserna följer åldern i år: bebis 0–2, barn 3–12, tonåring 13–19, ung vuxen 20–29, vuxen 30–66, äldre 67–84.
+- **Levnadsår (`alder.js`):** alla har en ålder i år, och ett levnadsår är en spelvecka (7 dagar). Ett liv på ca 85 år tar ca 600 dagar, och en hälsosam livsstil ger upp till ±5 år. `STAGES.days`: bebis 21, barn 70, tonåring 49, ung 70, vuxen 259, äldre 126. Inställningen för åldrande (kort/normal/lång/av) finns kvar. Gamla sparfiler räknas om automatiskt (flaggan `ay` på personer och husdjur).
+  - **Födelsedagar:** man fyller år var 7:e dag, får en gratulation och humöret "Födelsedag!". Jämna år (10, 20, 30 …) och fasbyten ger kalas. Födelsedagarna syns i kalendern ("Anna fyller 34 år"), och fliken Om visar "34 år · Vuxen · fyller år om N dagar".
+  - **Graviditet (`graviditet.js`):** graviditeten varar 5 dagar (nio månader = 0,75 levnadsår). Mamman får rund mage från dag 2, BVC-besök dag 2 och "kan föda vilken stund som helst" sista dagen. Två föräldrar av samma kön adopterar i stället.
 - **Behov (7):** hunger, energi, hygien, blåsa, nöje, socialt och komfort. Nivån visas med siffror 0–100. Nöje och komfort fylls på långsammare ju närmare 100 de är (halv takt vid 85), och komforten sjunker sakta även när man sitter eller ligger, om inte möbeln ger komfort.
 - **Humör:** räknas från behoven och stämningarna. Stämningar staplas med avtagande effekt: den starkaste räknas fullt, nästa till 65 %, sedan 45 % och så vidare. Negativa stämningar avtar långsammare. Ett vanligt humör ligger runt 40–60, och fester och högtider ger toppar upp mot 80.
 - **Egenskaper (16):** gladlynt, lat, aktiv, bokmal, kreativ, matälskare, utåtriktad, enstöring, romantisk, prydlig, slarvig, ambitiös, klantig, genial, musikalisk och skämtare
@@ -211,7 +214,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
     - **Fel i huset:** klottret på fasaden, den trasiga lampan vid porten 4B och vattenläckor i lägenheter med fuktfläck i toataket. Lagas för 1 500, 600 och 4 000 kr och försvinner då från huset i stan. Olagade fel gör hyresgästerna irriterade, och en läcka kostar extra varje vecka. Nytt klotter och nya fel kan dyka upp igen.
     - **Bo i eget hus:** ägaren kan flytta in i en ledig lägenhet utan hyra och deposition. Lägenheterna går fortfarande inte att bygga om, och hyresgästernas möbler är deras egna.
     - **Sälja huset:** läggs ut i Mäklaren, köparna lägger bud och ägaren accepterar. Bolånet betalas med pengarna, hyresgästerna bor kvar, och bor familjen i huset börjar de betala hyra till den nya ägaren.
-  - **Grannarna (steg 6, `gvgrannar.js`):** de 10 hyresgästerna har förnamn, efternamn, ålder, personlighet, något typiskt och en grupp: studenter (Elin Karlsson, Amira Lund), pensionärer (Gunnel Lindqvist, Bertil Sandberg), ensamstående (Samir Hassan, Jonas Persson), folk med skulder (Yusuf Ali, Sara Ek) och folk som bara vill bo billigt (Maj Öberg, Leo Nyström). Nya grannar som flyttar in får allt detta automatiskt.
+  - **Grannarna (steg 6, `gvgrannar.js`):** de 10 hyresgästerna har förnamn, efternamn, ålder, personlighet, något typiskt och en grupp: studenter (Elin Karlsson, Amira Lund), pensionärer (Gunnel Lindqvist, Bertil Sandberg), ensamstående (Samir Hassan, Jonas Persson), folk med skulder (Yusuf Ali, Sara Ek) och folk som bara vill bo billigt (Maj Öberg, Leo Nyström). Nya grannar som flyttar in får allt detta automatiskt. Grannarna åldras från inflyttningen, och över 88 år flyttar de till ett äldreboende och en ny granne flyttar in (nyhet i tidningen).
     - **Rutiner:** pensionärerna är hemma det mesta och lägger sig tidigt, de som jobbar är borta på dagen men hemma på helgen, studenterna pluggar på dagen och är ute på fredagskvällen och nattugglorna är vakna sent. Fönstren lyser bara där någon är hemma och vaken, och lediga lägenheter är mörka.
     - **Namnen:** på dörrarna, på postboxarna i trapphuset och på en namntavla vid varje port (våning för våning, familjens namn också när de bor här).
     - **Grannhändelser när familjen bor här:** hög musik (be dem sänka, festa med, klaga hos hyresvärden eller stå ut), låna socker (låna ut, bjuda på kaffe eller säga nej), en granne behöver hjälp (bära kassar, läsa ett inkassobrev, göra en budget, leta efter katten …), möte i trappan, städdag på lördagar och rykten vid postboxarna, även om familjen själv.
@@ -418,7 +421,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Bestrida:** varje krav kan bestridas en gång. Ett riktigt krav kvarstår (med lite längre tid att betala). Ibland kommer en felaktig dubbelfakturering av en räkning som redan är betald, och den återkallas med alla avgifter när man bestrider den.
 - **Appen Post (ny i mobilen):** alla brev och sms om räkningar och skulder i myndighets- och företagsstil, med notisbricka för olästa. I varje brev visas att betala, status och sista dag, knapparna Betala, Avbetalningsplan och Bestrid, och en förklaring ("Vad är ett inkassokrav?" m.fl.). Flera brev samma morgon ger en enda notis.
 - **Räkningar-fliken** visar skulden med ränta och avgifter och en färgad statusetikett (Förfallen, Påminnelse, Inkassokrav, Avbetalningsplan, Bestridd).
-- **Kronofogden (`kronofogden.js`):** två dagar efter sista påminnelsen ansöker inkassobolaget om betalningsföreläggande (avgift 300 kr, sju dagar att betala eller bestrida). Betalar man inte kommer ett utslag (600 kr) och en betalningsanmärkning som syns i två månader (en på Lätt, tre på Realistisk), sänker kreditbetyget och stoppar nya lån.
+- **Kronofogden (`kronofogden.js`):** två dagar efter sista påminnelsen ansöker inkassobolaget om betalningsföreläggande (avgift 300 kr, sju dagar att betala eller bestrida). Betalar man inte kommer ett utslag (600 kr) och en betalningsanmärkning som syns i två år (ett på Lätt, tre på Realistisk, alltså 1–3 veckor), sänker kreditbetyget och stoppar nya lån.
 - **Bestrida ett föreläggande:** målet går till tingsrätten. Efter två dagar kommer en dom: ett riktigt krav blir dyrare (rättegångskostnad 1 000 kr) och går till Kronofogden med anmärkning, en felaktig dubbelfakturering ogillas.
 - **Löneutmätning:** varje fredag tar Kronofogden det som blir över av lönen efter förbehållsbeloppet (900 kr per vuxen, 450 kr per barn och boendeavgiften), med ett beslutsbrev första gången.
 - **Kronofogdens besök:** räcker inte lönen bokas ett besök (brev två dagar innan, kl 10). Händelsen "Kronofogden på besök" har tre val: samarbeta, betala det som finns på kontot eller bli arg. Saker värda minst 300 kr (högst sex), även i förrådet, och en obelånad bil säljs på auktion för halva värdet. Sängar, bord, stolar, kök, badrum, garderober, skrivbord och barnens saker får stå kvar. Ett protokoll kommer i Post.
@@ -449,17 +452,17 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Gränssnittet (`rakui.js`):**
   - **Tidslinje för varje skuld:** under varje obetald räkning (och i breven) går det att fälla ut kedjan Faktura → Förfallen → Påminnelse → Inkasso → Betalningsföreläggande → Kronofogden, med dag för varje steg som har hänt, ungefär när nästa steg kommer och vad det kostar. Avbetalningsplan, bestridande och tingsrätten visas som "kedjan står still".
   - **Varningsikon i toppraden:** gul "Snart" när en räkning förfaller i dag eller i morgon, orange "Förfallen", röd "Inkasso", pulserande röd "Kronofogden" eller "Bostaden" vid uppsägning, och grön under skuldsanering. Ett tryck öppnar rätt flik i Banken.
-  - **Svårighetsgrad (3):** Lätt (halva avgifterna, 50 % mer tid, anmärkning i en månad, Kronofogden tar högst tre saker, ingen avhysning), Normal (anmärkning i två månader) och Realistisk (30 % högre avgifter, kortare tid, anmärkning i tre månader, snålare förbehållsbelopp). Väljs i menyn under "Räkningar och skulder" eller i Räkningar.
+  - **Svårighetsgrad (3):** Lätt (halva avgifterna, 50 % mer tid, anmärkning i ett år, Kronofogden tar högst tre saker, ingen avhysning), Normal (anmärkning i två år) och Realistisk (30 % högre avgifter, kortare tid, anmärkning i tre år, snålare förbehållsbelopp). Väljs i menyn under "Räkningar och skulder" eller i Räkningar.
   - **Förklaringar:** "Så fungerar räkningar och skulder" överst i Räkningar, förklaringen för varje steg i tidslinjen och ett tips första gången en räkning förfaller, går till inkasso och hamnar hos Kronofogden.
   - **Finputs:** alla knappar i Banken, Post och kassan är minst 44 px höga, långa avsändare kortas med "…", statusen "Föreläggande" får plats och glasstilen gäller även i mobilen.
 - **Inställningar:** alla belopp, tider, avsändare, brevtexter, svårighetsgrader och förklaringar ligger i `rakdata.js` (`RAK.diff`, `RAK.kfm`, `RAK.evict`, `RAK.folj`, `RAK.trap`, `RAK.ut`).
 
 ## 9b. Lånesystemet och Banken-appen (`lan.js`)
-- **Tidsskala:** låneperioden på 28 dagar (4 veckor) heter nu "månad". Lånen dras automatiskt varje fredag. Räntor visas per månad, och löptid, bindning och betalningsanmärkning anges i månader. Ekonomin har samma balans som förut.
+- **Tidsskala:** ett låneår är ett levnadsår (en vecka). Räntan anges per år som i verkligheten (bolån ca 4–6 %) och dras varje fredag med ett års ränta och amortering. Löptid och bindning anges i år (bolån 10–50 år = veckor), och årslönen är veckolönen. Anstånd går en gång vart fjärde år. Riksbanken ändrar räntan ungefär var nionde dag. Gamla lån (utan flaggan `ly`) och snabblån räknas som förut. Hyreshuset Granvägen 4 kostar som förut (ca 130 000 kr), och direktavkastningen visas som ca 1,4 % per år.
 - **Banken (app i mobilen):** flikarna Översikt (saldo, sparat, total skuld, kreditbetyg med stapel, nästa dragning, styrränta, lånelöften, vad som påverkar betyget och knappar till sparkonto/fond, räkningar, skraplott och Ring banken), Mina lån, Ansök, Vänner & familj, Vägar ut, Kalkylator, Historik och Notiser. Appikonen visar antal olästa banknotiser.
 - **Kreditbetyg 0–1000 (5 nivåer):** Utmärkt, Bra, Okej, Svag och Dålig. Det går upp av fast jobb, lång anställning, betalningar i tid, sparpengar och låg skuld. Det går ner av sena betalningar, många lån samtidigt, hög skuld mot lönen, arbetslöshet och betalningsanmärkning. Betyget styr räntan (upp till +4 %) och om lånet beviljas.
 - **Lånetyper (7):**
-  - Bolån: minst 10 % kontantinsats, högst 4,5 × årslönen, löptid 10–50 månader. Amortering 2 %/år över 70 % belåning, 1 %/år vid 50–70 % och frivillig under 50 %. Huset är säkerhet.
+  - Bolån: minst 10 % kontantinsats, högst 4,5 × årslönen, löptid 10–50 år. Amortering 2 %/år över 70 % belåning, 1 %/år vid 50–70 % och frivillig under 50 %. Huset är säkerhet.
   - Tomtlån: 25 % kontantinsats, högst 15 år. Blir ett bolån när ett hus byggs på tomten.
   - Byggkredit: när man bygger på en egen tomt utan att ha råd. Betalas ut i etapper, bara ränta, och blir ett bolån efter två dagar (tillsammans med tomtlånet).
   - Billån: 20 % kontantinsats, högst 7 år, bilen är säkerhet. Erbjuds direkt hos bilhandlaren.
@@ -484,7 +487,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Tävlingar i kvarteret med pokaler, och ett troféskåp med prestationer
 
 ## 12. Husdjur
-- **Hundar och katter** med 4 behov (mat, lek, energi och kärlek), egenskaper, mönster, livsfaser (unge, vuxen och senior), trick och promenader (`pets.js`)
+- **Hundar och katter** med 4 behov (mat, lek, energi och kärlek), egenskaper, mönster, livsfaser (unge 1 år, vuxen 8 år, senior 4 år, alltså 7/56/28 dagar), trick och promenader (`pets.js`)
 - Upp till 3 husdjur, och egna möbler i kategorin Husdjur
 
 ## 13. Livet och händelser
@@ -493,7 +496,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Minnen:** livets stora ögonblick sparas med ögonblicksbild i ett minnesalbum (`memories.js`)
 - **Arv och generationer:** släktträd, krönika, ärvda talanger, arvegods och arvtagare (`legacy.js`)
 - **Resor:** dagsutflykter och semestrar, till exempel badstranden, nöjesfältet, museet och fjällstugan, med vykort och souvenirer (`travel.js`)
-- **Kalender och statistik:** kalendern visar en månad i taget med bläddring (‹ ›), med högtider, födelsedagar, jobb och resor, plus diagram över familjens siffror (`stats.js`)
+- **Kalender och statistik:** kalendern visar en månad i taget med bläddring (‹ ›), med högtider, födelsedagar ("Anna fyller 34 år"), jobb och resor, plus diagram över familjens siffror (`stats.js`)
 
 ## 14. Tid, väder och natur
 - Dygnsrytm och fyra årstider, med säsongspynt och evenemang i staden (`tid.js`)
@@ -522,6 +525,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Levnadsår (livet2-v161): nya `alder.js` och `graviditet.js`. Ett levnadsår är en spelvecka, och ett liv på ca 85 år tar ca 600 dagar. Faserna följer åldern (bebis 0–2, barn 3–12, tonåring 13–19, ung vuxen 20–29, vuxen 30–66, äldre 67–84), hälsosam livsstil ger upp till ±5 år och `STAGES.days` är 21/70/49/70/259/126. Födelsedagar var 7:e dag med gratulation, humöret "Födelsedag!" och kalas vid jämna år och fasbyten, synliga i kalendern och i fliken Om. Husdjur: unge 1 år, vuxen 8 år, senior 4 år. Grannarna i Granvägen och stadens NPC:er åldras, och över 88 år flyttar grannar till äldreboende. Graviditeten varar 5 dagar. Lån räknas per levnadsår (ränta per år, löptid i år, Riksbanken var nionde dag), och betalningsanmärkningen syns 1/2/3 år (veckor). Gamla sparfiler räknas om automatiskt.
 - **2026-12-12** – Riktig kalender (livet2-v160): nytt `kalender.js` med 365 dagar om året och start 1 juni år 1, svenska årstider efter månad, helgdagar på riktiga datum (Valborg, Midsommar, Kanelbullens dag, Lucia, Julafton och påsk), dagsljus som följer datumet (korta vinterdagar, ljusa sommarnätter), kalender med månadsbläddring och datum som "12 juni" i klockraden, räkningar och prislistor. Stadsevenemang och pynt på datum, och staden fyller år varje 1 juni. Låneperioden på 28 dagar heter nu "månad". Ekonomin och livsfaserna har samma balans som förut.
 - **2026-12-12** – Snabbare start: fordonens 3D-modeller (ca 2 MB) laddas först när 3D-vyn öppnas, tillsammans med three.js. Nya verktyg: `tools/glb-forbered.js` förbereder nya fordonsmodeller och `tools/test/sprites.js` visar vilka bilbilder som ändrats.
 - **2026-12-12** – Glassbilen är en ny 3D-modell (Frostis) i både 2D och 3D, på hemgatan och i stan. På sommaren kör den en runda runt stan onsdag och lördag kväll och stannar och säljer längs gatorna. Ny glassbilsmelodi (egen speldosemelodi med klockklang).
