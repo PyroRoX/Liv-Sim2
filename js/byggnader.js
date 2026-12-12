@@ -373,6 +373,7 @@ Object.assign(OBJ, {
   trappracke: { n: 'Trappräcke', cat: 'ute', pr: 0, w: 2.4, d: 4, b: 0, draw: 'stairtop', nobuy: 1, cols: ['#8a8f96'], d2: 'Räcke runt trappan på översta våningen.' },
   lghdorr: { n: 'Lägenhetsdörr', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'aptdoor', nobuy: 1, walk: 1, cols: ['#8a6a4a', '#6b7a8a', '#a8826a', '#7d6a55'], use: [{ a: [.5, .9], p: [.5, .9], f: [0, -1], pose: 'stand' }], d2: 'Dörr med namnskylt, nummer och titthål.' },
   postfack: { n: 'Postboxar', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'mailboxes', nobuy: 1, cols: ['#9aa3b0'], use: [{ a: [.5, 1.1], p: [.5, 1.1], f: [0, -1], pose: 'stand' }], d2: 'En postbox för varje lägenhet.' },
+  namntavla: { n: 'Namntavla', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'nameboard', nobuy: 1, cols: ['#1f2a36'], use: [{ a: [.5, 1.1], p: [.5, 1.1], f: [0, -1], pose: 'stand' }], d2: 'Vilka som bor i trapphuset, våning för våning.' },
   anslagstavla: { n: 'Anslagstavla', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'noticeboard', nobuy: 1, cols: ['#b5865a'], use: [{ a: [.5, 1.1], p: [.5, 1.1], f: [0, -1], pose: 'stand' }], d2: 'Lappar om tvättstugan, städdagen och en borttappad katt.' }
 });
 Object.assign(DRAW, {
@@ -407,7 +408,20 @@ Object.assign(DRAW, {
     }
   },
   mailboxes(B, o, D, col) {
-    B.box(.05, 0, 0, .9, .3, 64, col, [...[0, 1, 2].flatMap(r => [0, 1].map(k => B.rect('front', .1 + k * .42, .3, .5 + k * .42, .3, 14 + r * 16, 26 + r * 16, shade(col, -.15), { lw: 1 }))), B.rect('front', .1, .3, .9, .3, 52, 60, '#2f5a8a')], { top: shade(col, .1) });
+    const N = o.names;   // namnen på postboxarna: en rad per våning, vänster och höger lägenhet
+    const lab = N ? [{ f: 'front', fn: (c, P) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 2.4px Nunito, sans-serif';
+      N.forEach((row, r) => row.forEach((n, k) => { const [x, y] = P(.3 + k * .42, .3, 23.5 + r * 16), [xa] = P(.12 + k * .42, .3, 23), [xb] = P(.48 + k * .42, .3, 23); c.fillStyle = '#f4f1ea'; c.fillRect(x - Math.abs(xb - xa) / 2, y - 1.6, Math.abs(xb - xa), 3.2); c.fillStyle = '#2a2a33'; c.fillText((n || '').toUpperCase(), x, y + .1, Math.abs(xb - xa) - .5); })); } }] : [];
+    B.box(.05, 0, 0, .9, .3, 64, col, [...[0, 1, 2].flatMap(r => [0, 1].map(k => B.rect('front', .1 + k * .42, .3, .5 + k * .42, .3, 14 + r * 16, 26 + r * 16, shade(col, -.15), { lw: 1 }))), B.rect('front', .1, .3, .9, .3, 52, 60, '#2f5a8a'), ...lab], { top: shade(col, .1) });
+  },
+  nameboard(B, o, D, col) {
+    const L = o.names || [];
+    B.box(.1, 0, 30, .8, .06, 30, col, [{ f: 'front', fn: (c, P) => {
+      const [xa] = P(.16, .06, 50), [xb] = P(.84, .06, 50), w = Math.abs(xb - xa);
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      const [hx, hy] = P(.5, .06, 57); c.fillStyle = '#e8b931'; c.font = '800 3px Nunito, sans-serif'; c.fillText(o.ent ? 'TRAPPHUS ' + o.ent : 'BOENDE', hx, hy, w);
+      L.forEach(([nr, n], k) => { const [x, y] = P(.5, .06, 53 - k * 3.4); c.fillStyle = n ? '#f4f1ea' : '#8a95a3'; c.font = '700 2.6px Nunito, sans-serif'; c.fillText(`${nr}  ${(n || '–').toUpperCase()}`, x, y, w); });
+    } }], { top: shade(col, .12) });
+    B.box(.08, 0, 29, .84, .08, 1.5, '#8a8f96');
   },
   noticeboard(B, o, D, col) {
     B.box(.12, .02, 0, .05, .05, 34, '#5b5b66'); B.box(.83, .02, 0, .05, .05, 34, '#5b5b66');
@@ -617,7 +631,8 @@ function bldBudget(P, o) {
     }
     // entrén: betongtak med lampa, husnummer och en gångväg av plattor
     const nr = `${o.nr}${e}`;
-    yard.push(['entretak', sL + sw / 2 - 1, d, 0, 0, { fac: 1, off: (o.broken || []).includes(e) }], ['husnummer', sL - .9, d, 0, 0, { fac: 1, txt: nr, zb: 60 }]);
+    yard.push(['entretak', sL + sw / 2 - 1, d, 0, 0, { fac: 1, off: (o.broken || []).includes(e) }], ['husnummer', sL - .9, d, 0, 0, { fac: 1, txt: nr, zb: 60 }],
+      ['namntavla', sR + .1, d, 0, 0, { fac: 1, ent: nr, names: apts.filter(q => q.ent === e).sort((a, b) => b.lnr - a.lnr).map(q => [q.lnr, q.name || '']) }]);   // namntavlan vid porten
     ground.push([sL + .5, d, sR - .5, d + 9, 'plattor']);
     for (let fl = 0; fl < 3; fl++) for (const [sd, u0] of [['v', b], ['h', sR]]) aptAt[e + (fl + 1) + sd] = u0;
     // trapphuset på varje våning: trappan (räcke högst upp), två lägenhetsdörrar med namn och nummer.
@@ -627,7 +642,7 @@ function bldBudget(P, o) {
       const L = objsN[f], A = id => apts.find(q => q.id === id) || {};
       L.push([f < 2 ? 'trapplopp' : 'trappracke', sL, 0, 0, 0, { ent: e }]);
       for (const [sd, x0, r] of [['v', sL, 1], ['h', sR - 1, 3]]) { const q = A(e + (f + 1) + sd); L.push(['lghdorr', x0, 4, r, q.dc || 0, { apt: q.id, txt: String(q.lnr || ''), name: q.name || (q.id ? 'Ledig' : '') }]); }
-      if (!f) L.push(['postfack', sL, 5.9, 1, 0, { ent: e }], ['anslagstavla', sL, 6.95, 1, 0, { ent: e }]);
+      if (!f) L.push(['postfack', sL, 5.9, 1, 0, { ent: e, names: [1, 2, 3].map(fl => ['v', 'h'].map(sd => A(e + fl + sd).name || '')) }], ['anslagstavla', sL, 6.95, 1, 0, { ent: e }]);
     }
   });
   // gavelfönster
