@@ -9,34 +9,49 @@ Object.assign(PLACES, {
 SERVICE_LOTS.push(PLACES.granvagen.lot);   // skogen växer inte på tomten
 ARROW_Z.granvagen = 290;
 
-// ---- lägenheterna: 2 trapphus × 3 våningar × vänster/höger ---------------------------------------------
+// ---- mall för budgethus ----------------------------------------------------------------------------------
+// Ett budgethus = data: gata, nummer, trapphus, balkonger och namn. budgetHouse() gör lägenheterna och
+// budgetLayout() gör en layout till bldBudget (byggnader.js). Ett nytt budgethus i stan är en plats i PLACES och en rad i
+// BLD_LAYOUTS: nyttHus: () => bldBudget(PLACES.nyttHus, budgetLayout(budgetHouse({ id: 'nyttHus', street: 'Björkgatan', nr: 7 })))
+// Lägenheterna: 2 trapphus × 3 våningar × vänster/höger (fler trapphus går också).
 // id = trapphus + våning + sida, t.ex. "A2v" = 4A, våning 2, vänster. Lägenhetsnummer som i riktiga hus: 1001, 1002, 1101 …
-const GV = {
-  street: 'Granvägen', nr: 4, ents: ['A', 'B'],
-  apts: ['A', 'B'].flatMap(e => [1, 2, 3].flatMap(fl => ['v', 'h'].map(sd => ({ id: e + fl + sd, ent: e, fl, sd, lnr: 1000 + (fl - 1) * 100 + (sd === 'v' ? 1 : 2) }))))
-};
-// vissa lägenheter på våning 2 och 3 har balkong
-for (const A of GV.apts) { A.bal = A.fl > 1 && ['A2v', 'A3h', 'A3v', 'B2h', 'B3v'].includes(A.id); A.balC = GV.apts.indexOf(A) % 4; }
-// namnen på dörrarna (tills hyresgästerna flyttar in i steg 6). Tom skylt = ledig lägenhet
+// Varje lägenhet är en egen enhet: id, hus, hyresgäst (name) och egna möbler (budgetAptDef).
+const BUDGET = {};
+// fast seed ur en text (hus + lägenhetens id): samma lägenhet ser alltid likadan ut, också efter att spelet laddats
+function strSeed(t) { let h = 2166136261; for (let k = 0; k < t.length; k++) h = Math.imul(h ^ t.charCodeAt(k), 16777619); return (h >>> 0) % 1000003; }
+function budgetHouse(c) {
+  const H = { ents: ['A', 'B'], bal: [], names: {}, seed: strSeed(c.id) % 97 + 1, ...c };
+  H.apts = H.ents.flatMap(e => [1, 2, 3].flatMap(fl => ['v', 'h'].map(sd => ({ id: e + fl + sd, house: H.id, ent: e, fl, sd, lnr: 1000 + (fl - 1) * 100 + (sd === 'v' ? 1 : 2) }))));
+  H.apts.forEach((A, k) => { A.bal = A.fl > 1 && H.bal.includes(A.id); A.balC = k % 4; A.name = H.names[A.id] || ''; A.dc = (A.lnr + A.ent.charCodeAt(0)) % 4; A.seed = strSeed(H.id + ':' + A.id); });
+  return (BUDGET[H.id] = H);
+}
+const budgetOf = A => BUDGET[A.house] || GV;
+// vilket fönster hör till vilken lägenhet (side = väggen, u = läget längs väggen, fl = våningen 0–2)
+function budgetAptAt(H, side, u, fl) {
+  const { aw, sw } = BUDGET_U, unit = aw * 2 + sw, n = H.ents.length;
+  let k, pos;
+  if (side === 'w') { k = 0; pos = 'v'; } else if (side === 'e') { k = n - 1; pos = 'h'; }
+  else { k = Math.min(n - 1, Math.floor(u / unit)); const r = u - k * unit; pos = r < aw ? 'v' : r < aw + sw ? 't' : 'h'; }
+  return pos === 't' ? { trapp: H.ents[k] } : H.apts.find(A => A.id === H.ents[k] + (fl + 1) + pos);
+}
+// layouten till bldBudget: lägenheterna, planlösningen per lägenhet och husets slitage
+function budgetLayout(H, o = {}) {
+  return { nr: H.nr, street: H.street, ents: H.ents, apts: H.apts, seed: H.seed, ext: '#b8b4ac', plan: budgetAptDef, ...o };
+}
+
+// Granvägen 4: det första budgethuset. Namnen på dörrarna: tom skylt = ledig lägenhet
 const GV_NAMES = { A1v: 'Lindqvist', A1h: 'Hassan', A2v: 'Öberg', A2h: '', A3v: 'Karlsson', A3h: 'Nyström', B1v: 'Ali', B1h: 'Sandberg', B2v: 'Ek', B2h: 'Persson', B3v: '', B3h: 'Lund' };
-for (const A of GV.apts) { A.name = GV_NAMES[A.id] || ''; A.dc = (A.lnr + A.ent.charCodeAt(0)) % 4; }
+const GV = budgetHouse({ id: 'granvagen', street: 'Granvägen', nr: 4, ents: ['A', 'B'], bal: ['A2v', 'A3h', 'A3v', 'B2h', 'B3v'], names: GV_NAMES, seed: 51 });
 const gvApt = id => GV.apts.find(A => A.id === id);
 const gvName = A => A.name ? A.name : 'Ledig';
-// är någon hemma? (tills hyresgästerna flyttar in: ett mönster som följer tiden på dygnet)
+// är någon hemma? (gvgrannar.js byter till grannarnas rutiner)
 function gvHome(A) {
   const h = hourOf(), i = GV.apts.indexOf(A), r = hash(i * 13 + 5, dayOf() % 7 + 3);
   if (h >= 1 && h < 6) return r < .12;
   if (h >= 22 || h < 1) return r < .55;
   return r < .8;
 }
-// vilket fönster hör till vilken lägenhet (side = väggen, u = läget längs väggen, fl = våningen 0–2)
-function gvAptAt(side, u, fl) {
-  const { aw, sw } = BUDGET_U, unit = aw * 2 + sw, n = GV.ents.length;
-  let k, pos;
-  if (side === 'w') { k = 0; pos = 'v'; } else if (side === 'e') { k = n - 1; pos = 'h'; }
-  else { k = Math.min(n - 1, Math.floor(u / unit)); const r = u - k * unit; pos = r < aw ? 'v' : r < aw + sw ? 't' : 'h'; }
-  return pos === 't' ? { trapp: GV.ents[k] } : gvApt(GV.ents[k] + (fl + 1) + pos);
-}
+const gvAptAt = (side, u, fl) => budgetAptAt(GV, side, u, fl);
 function gvWinAt(side, u, fl) {
   if (!glow()) return null;
   const A = gvAptAt(side, u, fl); if (!A) return null;
@@ -45,9 +60,8 @@ function gvWinAt(side, u, fl) {
 }
 // husets utseende: slitage, klotter och trasiga lampor (fasta för huset)
 function gvLayout() {
-  return { nr: GV.nr, street: GV.street, ents: GV.ents, apts: GV.apts, seed: 51, ext: '#b8b4ac', broken: ['B'],
-    stains: [[1.5, 1], [3.5, 2], [8.9, 2], [13.9, 1], [15.9, 2], [21.3, 1], [23.3, 2], [10.9, 1]],
-    tags: [[9, 'KAOS', 0], [14, 'ZAP!', 1]], winAt: gvWinAt, plan: gvAptDef };
+  return budgetLayout(GV, { broken: ['B'], stains: [[1.5, 1], [3.5, 2], [8.9, 2], [13.9, 1], [15.9, 2], [21.3, 1], [23.3, 2], [10.9, 1]],
+    tags: [[9, 'KAOS', 0], [14, 'ZAP!', 1]], winAt: (side, u, fl) => gvWinAt(side, u, fl), plan: gvAptDef });
 }
 
 // ---- lägenheterna inuti: en etta (1 rum och kök, ca 28 m²) med hall, kök, rum och toa ----------------------
@@ -92,13 +106,26 @@ const GV_INREDNING = {
 };
 const GV_PLATS = { A: [4, 5], B: [4, 6], C: [0, 6] }, GV_VAGG = [[0, 6, 1], [1, 4, 0], [4, 5, 3]];
 // lägenhetens ytskikt och detaljer (som text till Visa-knappen i steg 5 och till testerna)
-function gvLook(A) {
-  const i = Math.max(0, GV.apts.indexOf(A)), R = k => hash(i * 17 + k, 91), typ = A.name && !A.me ? (A.typ || GV_TYP[A.id] || null) : null, I = typ ? GV_INREDNING[typ] : null;
-  const rum = I && I.rum ? I.rum : GV_TAPET[(i * 3 + 1) % 7];
-  let kok = GV_TAPET[(i * 5 + 3) % 7]; if (kok === rum) kok = GV_TAPET[(i * 5 + 4) % 7];
-  const slit = Object.keys(GV_SLITAGE).sort((a, b) => hash(i, a.length * 7 + a.charCodeAt(0)) - hash(i, b.length * 7 + b.charCodeAt(0))).slice(0, 1 + Math.floor(R(1) * 3));
-  return { i, typ, rum, kok, hall: R(2) < .5 ? rum : 'Gulnad vit', golvRum: GV_GOLV_RUM[(i * 2) % 5], golvKok: GV_GOLV_KOK[(i + 1) % 4], toa: GV_TOA[i % 4], luckor: GV_LUCKOR[(i * 3) % 4],
+// Varje lägenhet får en kombination ur listorna med sin fasta seed. Två lägenheter på samma våning får aldrig exakt samma
+// kombination: krockar en kombination med en lägenhet före (i id-ordning) på våningen, provas nästa variant av seeden.
+function gvLook0(A, salt) {
+  const i = (A.seed || strSeed('granvagen:' + A.id)) + salt * 7919, R = k => hash(i % 100003 + k * 131, 91 + k), at = (L, k) => L[Math.floor(R(k) * L.length) % L.length];
+  const typ = A.name && !A.me ? (A.typ || (A.house === GV.id ? GV_TYP[A.id] : null) || null) : null, I = typ ? GV_INREDNING[typ] : null;
+  const rum = I && I.rum ? I.rum : at(GV_TAPET, 11);
+  let kok = at(GV_TAPET, 12); if (kok === rum) kok = GV_TAPET[(GV_TAPET.indexOf(kok) + 1) % GV_TAPET.length];
+  const slit = Object.keys(GV_SLITAGE).sort((a, b) => R(40 + a.length * 7 + a.charCodeAt(0)) - R(40 + b.length * 7 + b.charCodeAt(0))).slice(0, 1 + Math.floor(R(1) * 3));
+  const K = { i, typ, rum, kok, hall: R(2) < .5 ? rum : 'Gulnad vit', golvRum: at(GV_GOLV_RUM, 13), golvKok: at(GV_GOLV_KOK, 14), toa: at(GV_TOA, 15), luckor: at(GV_LUCKOR, 16),
     kakel: Math.floor(R(3) * 6), draperi: Math.floor(R(4) * 6), gardin: slit.includes('gardiner') ? 2 : Math.floor(R(5) * 6), persienn: R(6) < .5, slit, R };
+  K.key = [typ, rum, kok, K.hall, K.golvRum, K.golvKok, K.toa.n, K.luckor.n, K.kakel, K.draperi, K.gardin, K.persienn, slit.join('+')].join('|');
+  return K;
+}
+function gvLook(A) {
+  const H = budgetOf(A), keys = new Set();
+  for (const B of H.apts.filter(q => q.fl === A.fl).sort((a, b) => a.id < b.id ? -1 : 1)) {
+    let K = null; for (let salt = 0; salt < 40; salt++) { K = gvLook0(B, salt); if (!keys.has(K.key)) break; }
+    keys.add(K.key); if (B.id === A.id) return K;
+  }
+  return gvLook0(A, 0);
 }
 function gvAptDef(A) {
   if (!A || !A.id) { const L = bldEtta(); return A && A.sd === 'h' ? bldMirrorU(L) : L; }
@@ -123,6 +150,8 @@ function gvAptDef(A) {
   for (const k of K.slit) { const S = GV_SLITAGE[k]; if (!S.t) continue; if (S.floor) L.objs.push([S.t, S.at[0][0], S.at[0][1], S.at[0][2], 0]); else wall(S.t, S.at, S.bg ? { bg: T[S.bg].c } : undefined); }
   return A.sd === 'h' ? bldMirrorU(L) : L;
 }
+// planlösningen för en lägenhet i vilket budgethus som helst (samma listor, egen seed)
+const budgetAptDef = A => gvAptDef(A);
 
 // ---- trapphuset: aktiviteter på platsen -------------------------------------------------------------
 // en punkt i en lägenhet (mitt i rummet längst in) och på trapphusets vilplan framför dörrarna

@@ -343,15 +343,20 @@ function f3WBuilding(B) {
     const sh = new THREE.Mesh(shg, f3Mat('#f4f1ea')); sh.position.set(bx, bz + .03, by); grp.add(sh);
   }
   // möblerna (riktiga föremål ur katalogen)
-  const furn = new THREE.Group();
-  for (const [list, zb] of B.oN ? B.oN.map((L, f) => [L, f * H]) : [[B.o1, 0], [B.floors > 1 ? B.o2 : [], H]]) for (const o of list) {
-    const D = OBJ[o.t]; if (!D || D.draw === 'rug' || typeof DRAW === 'undefined') continue;
-    const Bd = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { }
-    Bd.group.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, zb / TZ, 0)); furn.add(Bd.group);
-  }
-  f3WMerge(furn, grp);
+  // hus med våningsväljare (B.flNames): möblerna i en grupp per våning, så att bara våningen man är på ritas (se f3World)
+  const perFloor = !!(B.oN && B.flNames), flG = [];
+  let furn = new THREE.Group();
+  (B.oN ? B.oN.map((L, f) => [L, f * H]) : [[B.o1, 0], [B.floors > 1 ? B.o2 : [], H]]).forEach(([list, zb], f) => {
+    for (const o of list) {
+      const D = OBJ[o.t]; if (!D || D.draw === 'rug' || typeof DRAW === 'undefined') continue;
+      const Bd = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { }
+      Bd.group.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, zb / TZ, 0)); furn.add(Bd.group);
+    }
+    if (perFloor) { const g = new THREE.Group(); f3WMerge(furn, g); grp.add(g); flG.push(g); furn = new THREE.Group(); }
+  });
+  if (!perFloor) f3WMerge(furn, grp);
   f3WYard(B, grp);
-  grp.userData = { glass: mG, bulb: bm, lit: B.lit };
+  grp.userData = { glass: mG, bulb: bm, lit: B.lit, flG: perFloor ? flG : null, H, box: [B.x, B.y, B.x + B.w, B.y + B.d] };
   return grp;
 }
 
@@ -506,7 +511,13 @@ function f3World(px, py) {
       if (!e.g && !built && dist < 34) { built = true; try { e.g = f3WBuilding(e.B); F3.scene.add(e.g); } catch (er) { console.warn('f3WBuilding', e.B.id, er); e.g = new THREE.Group(); } }
       if (!e.g) continue;
       e.g.visible = dist < 42;
-      const U = e.g.userData; if (!U.glass) continue;
+      const U = e.g.userData;
+      if (U.flG) {   // inne i huset: bara våningen man står på. Utanför: alla (de syns genom fönstren)
+        const [x0, y0, x1, y1] = U.box, ins = px > x0 && px < x1 && py > y0 && py < y1;
+        const f = ins ? clamp(Math.floor(F3.cam.position.y * TZ / U.H), 0, U.flG.length - 1) : -1;
+        U.flG.forEach((g, k) => { g.visible = f < 0 || k === f; });
+      }
+      if (!U.glass) continue;
       const lit = !night || (U.lit ? U.lit() : true), st = !night ? 0 : lit ? 1 : 2;
       if (U.st !== st) { U.st = st; U.glass.color.set(st === 1 ? 0xffd98a : st === 2 ? 0x3a4468 : 0xbfe0ff).convertSRGBToLinear(); U.glass.opacity = st === 0 ? .3 : st === 1 ? .55 : .6; U.bulb.color.set(st === 1 ? 0xfff0b8 : 0xd8d2c4); }
     }
