@@ -10,6 +10,8 @@ const MODELS = [
   { id: 'lastbil', file: 'lastbil.glb', fit: 7.2, front: 'z' }, // fronten längs +Z, vänster sida +X
   // polisbilen: en grövre förenkling än bilderna, med riktiga texturer (dekaler och regskylt) och rutor
   { id: 'polis', file: 'polisbil_3d.glb', fit: 4.8, tex: true, skin: /^lack_vit$/ },
+  // stadsbussen (tools/buss.js): dekalerna är texturer, skylten visar 3 Centrum
+  { id: 'buss', file: 'buss.glb', fit: 8.4, tex: true },
 ];
 
 // texturer: 3D-läget har inga texturer, så materialet får texturens medelfärg.

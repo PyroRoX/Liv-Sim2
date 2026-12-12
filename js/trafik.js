@@ -76,7 +76,7 @@ function trCarsCross(X, cw) {
   return false;
 }
 const TR_KIND = {
-  car: { hl: 1.7, z: 56 }, ambulans: { hl: 2.4, z: 90 }, buss: { hl: 2.8, z: 64, sp: 2.2 },
+  car: { hl: 1.7, z: 56 }, ambulans: { hl: 2.4, z: 90 }, buss: { hl: 3.0, z: 64, sp: 2.2 },
   sopbil: { hl: 2.4, z: 60, sp: 1.8 }, skolbuss: { hl: 2.6, z: 62, sp: 2.2 }, post: { hl: 1.8, z: 84, sp: 2.4 }, plog: { hl: 2.4, z: 52, sp: 2.6 }
 };
 // fler vanliga bilar än förut nu när de inte krockar

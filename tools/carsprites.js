@@ -30,6 +30,8 @@ const CARS = [
   { id: 'post', file: 'postbil.glb', fit: 4.9, special: true, lamps: true },
   // flyttbilen: lastbil med skåp, skalad till 7,2 m så att den passar bredvid husen
   { id: 'lastbil', file: 'lastbil.glb', fit: 7.2, special: true, lamps: true },
+  // stadsbussen: egen modell byggd av tools/buss.js (skylten ovanför framrutan visar linje 3 Centrum)
+  { id: 'buss', file: 'buss.glb', fit: 8.4, special: true, lamps: true },
 ];
 // lampans sort från materialets namn (bara material som lyser, dvs. har emissive)
 function lampKind(m) {
@@ -278,7 +280,7 @@ const meta = {}; for (const s of sprites) (meta[s.car] = meta[s.car] || {})[s.d]
 const lampMeta = {}; for (const s of sprites) if (s.lamps && s.lamps.length) (lampMeta[s.car] = lampMeta[s.car] || {})[s.d] = s.lamps;
 if (fs.existsSync(path.join(ROOT, 'js', 'carsprites.js'))) { const m = fs.readFileSync(path.join(ROOT, 'js', 'carsprites.js'), 'utf8').match(/const CAR_LAMPS = (\{.*\});/); if (m) for (const [k, v] of Object.entries(JSON.parse(m[1]))) if (!lampMeta[k]) lampMeta[k] = v; }
 fs.writeFileSync(path.join(ROOT, 'js', 'carsprites.js'),
-  `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0), postbilen, lastbilen och polisbilen (egna modeller). Ändra inte för hand.\n` +
+  `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0), postbilen, lastbilen, polisbilen och bussen (egna modeller). Ändra inte för hand.\n` +
   `const CAR_SPRITE_RES = ${RES};\nconst CAR_SPRITES = ${JSON.stringify(meta)};\n` +
   `// specialfordon som inte kör i vanliga trafiken av sig själva\nconst CAR_SPECIAL = ${JSON.stringify(CARS.filter(c => c.special).map(c => c.id))};\n` +
   `// synliga lampor per riktning: [sort, dx, dy, radie] i spel-px från bilens mittpunkt på marken\n` +
