@@ -56,7 +56,7 @@ function newSim(o = {}) {
   const g = o.g || pick(['k', 'm']);
   const stage = o.stage || 'ung';
   const s = {
-    id: ++G.nid, name: o.name || pick(g === 'k' ? NAMES_A : g === 'm' ? NAMES_B : [...NAMES_A, ...NAMES_B]), sur: o.sur || pick(SURNAMES), g, stage, age: o.age ?? rnd(3),
+    id: ++G.nid, name: o.name || pick(g === 'k' ? NAMES_A : g === 'm' ? NAMES_B : [...NAMES_A, ...NAMES_B]), sur: o.sur || pick(SURNAMES), g, stage, age: o.age ?? rnd(3), ay: 1,
     look: o.look || randomLook(g, stage), traits: o.traits || randomTraits(stage === 'barn' ? 1 : stage === 'tonaring' ? 2 : 3), asp: o.asp || pick(Object.keys(ASPIRATIONS)),
     needs: { hunger: 80, energi: 85, hygien: 85, blasa: 75, noje: 70, socialt: 60, komfort: 70 },
     skills: Object.fromEntries(SKILLS.map(([k]) => [k, 0])), xp: Object.fromEntries(SKILLS.map(([k]) => [k, 0])),
@@ -582,7 +582,7 @@ function specialPhases(s, a, o, I) {
         if (tryBaby) {
           if (hh().length >= 8) toast('Huset är fullt – max åtta i familjen.', '🏠');
           else if (G.stork) toast('En bebis är redan på väg!', '🐣');
-          else if (chance(.6)) { G.stork = { p: [s2.id, t.id], at: G.t + 1440 }; toast(`Det blev bebis! Storken kommer med ett litet knyte till ${s2.name} och ${t.name} i morgon.`, '🐣'); logEv(`${s2.name} och ${t.name} väntar barn.`); sfx('wish'); }
+          else if (chance(.6)) startPregnancy(s2, t);   // graviditet.js
           else toast('Ingen bebis den här gången. Försök igen!', '💕');
         }
       },
@@ -1169,6 +1169,8 @@ function newDay() {
     if (s.pension) { earn(s.pension); }
   }
   if (typeof petNewDay === 'function') petNewDay();
+  if (typeof ageNewDay === 'function') ageNewDay();
+  if (typeof pregNewDay === 'function') pregNewDay();
   if (seasonStarts()) toast(`${seasonOf()[2]} Det har blivit ${seasonOf()[1].toLowerCase()}.`, seasonOf()[2]);
   for (const s of hh()) if (s.job) s.job.went = s.job.went === dayOf() ? s.job.went : s.job.went;
 }
@@ -1176,13 +1178,13 @@ function aging(dtMin) {
   const mult = { av: 0, kort: 2, normal: 1, lang: .5 }[G.set.aging] ?? 1;
   if (!mult) return;
   for (const s of [...hh()]) {
-    s.age += dtMin / 1440 * mult;
+    const y0 = ageY(s); s.age += dtMin / 1440 * mult;
     const days = STAGES[s.stage].days + (s.extraDays || 0);
     if (s.age >= days) {
       if (s.stage === 'aldre') { passAway(s); continue; }
       if (s.stage === 'bebis' && s.cur) continue;
       growUp(s);
-    }
+    } else ageBirthday(s, y0);
   }
 }
 function growUp(s) {
@@ -1200,7 +1202,7 @@ function growUp(s) {
   if (next === 'ung' && s.g === 'm' && !s.look.beard && chance(.3)) s.look.beard = pick(['stubb', 'mustasch', 'bocka', 'kort']);
   if (next === 'aldre') { s.look.hc = chance(.5) ? 6 : 7; if (s.g === 'm' && ['kort', 'spikar', 'tuppkam', 'undercut', 'tupe'].includes(s.look.hair) && chance(.4)) s.look.hair = 'tunt'; }
   addMood(s, 'fodelsedag'); confetti(s); sfx('wish');
-  toast(`Grattis! ${s.name} har blivit ${STAGES[next].n.toLowerCase()}.`, '🎂', s); logEv(`${s.name} fyllde år och blev ${STAGES[next].n.toLowerCase()}.`);
+  toast(`Grattis! ${s.name} fyller ${ageY(s)} år och är nu ${STAGES[next].n.toLowerCase()}.`, '🎂', s); logEv(`${s.name} fyllde ${ageY(s)} år och blev ${STAGES[next].n.toLowerCase()}.`);
   notify(`${s.name} har blivit ${STAGES[next].n.toLowerCase()}!`);
 }
 function passAway(s) {
@@ -1231,7 +1233,7 @@ function autoPlace(t, pref, indoor = true) {
   return null;
 }
 function deliverBaby() {
-  const [p1, p2] = G.stork.p.map(simById); G.stork = null;
+  const [p1, p2] = G.stork.p.map(simById); if (typeof pregEnd === 'function') pregEnd(G.stork); G.stork = null;
   let crib = G.objs.find(o => OBJ[o.t].draw === 'crib' && !o.baby);
   if (!crib) {
     // ställ in en gratis spjälsäng

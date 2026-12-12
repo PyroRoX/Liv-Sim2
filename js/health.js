@@ -149,8 +149,8 @@ function healthDay() { // räknas varje morgon för gårdagen
     s.hd = null;
     if (s.health >= 80 && !s.ill) addMood(s, 'pigg'); else if (s.health < 30) addMood(s, 'krasslig');
     if (was >= 30 && s.health < 30) toast(`${s.name} mår inte så bra – hälsan är dålig. Träning, god mat och sömn hjälper.`, '🩺', s);
-    // ett hälsosamt liv ger fler år
-    if (s.stage === 'aldre') s.extraDays = Math.round((s.health - 50) / 20);
+    // ett hälsosamt liv ger fler år (upp till ±5 levnadsår)
+    if (s.stage === 'aldre') s.extraDays = Math.round((s.health - 50) / 10) * LIFE_YEAR;
   }
 }
 

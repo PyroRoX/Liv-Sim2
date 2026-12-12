@@ -12,7 +12,7 @@
 'use strict';
 
 const GF = {
-  avk: .055,           // direktavkastning per månad (28 dagar): driftnettot delat med priset. Hyreshus i Sverige ligger på ca 3–5 %,
+  avk: .0138,          // direktavkastning per år (levnadsår = vecka, ger samma pris som förut, ca 130 000 kr): driftnettot delat med priset. Hyreshus i Sverige ligger på ca 3–5 %,
                        // äldre och slitna hus på mindre orter lite högre. Priset räknas fram ur den (se GF_PRIS nedan)
   var: 28,             // dagar mellan annonserna (var fjärde vecka)
   dagar: 3,            // så länge budgivningen pågår
@@ -26,8 +26,8 @@ const GF = {
     lacka: { n: 'Vattenläcka', e: '💧', kost: 4000, d: 'Det läcker från röret i toataket. Fukten sprider sig och hyresgästen är orolig.' }
   }
 };
-// priset för ett fullt uthyrt hus med normal hyra: driftnettot för en månad (28 dagar) (hyror minus kostnader) / direktavkastningen.
-// 12 lägenheter ger ca 3 870 kr i veckan, kostnaderna ca 2 080 kr, och en månad är 4 veckor: ca 130 000 kr.
+// priset för ett fullt uthyrt hus med normal hyra: driftnettot för ett år (hyror minus kostnader) / direktavkastningen.
+// 12 lägenheter ger ca 3 870 kr i veckan, kostnaderna ca 2 080 kr, och ett år är ett levnadsår (en vecka): ca 1 790 kr / 1,38 % ≈ 130 000 kr.
 const GF_PRIS = r500((GV.apts.reduce((a, A) => a + gvBaseRent(A), 0) - GF.drift - GF.perLgh * GV.apts.length) * LAN_YEAR / 7 / GF.avk);
 const GF_SLOT = 'granvagen';
 const GF_DEF = 'Granvägens Fastigheter AB';
@@ -318,7 +318,7 @@ function gfAdModal() {
   const open = A.st === 'open', top = boTop(A), min = top ? top.a + boStep(top.a) : A.ask, room = lanBidRoom(A), lo = lanOffer(A);
   if (open) { A.out = 0; if (A.by === 'fam') A.nb = 0; }
   const inn = gfRentSum(), ut = gfDrift(), price = top ? Math.max(min, top.a) : A.ask, loan = Math.round(price * (1 - LT.bo.down));
-  const lc = lanCalc('bo', loan, lo ? lo.term : LT.bo.def, lo ? lo.fix : 0, lanScore().cs), li = Math.round(loan * lc.rate / 400);   // räntan per vecka
+  const lc = lanCalc('bo', loan, lo ? lo.term : LT.bo.def, lo ? lo.fix : 0, lanScore().cs), li = Math.round(loan * lc.rate / 100);   // räntan per vecka (ett levnadsår)
   const hist = A.bids.slice(-6).reverse().map(b => `<li class="${b.w === 'fam' ? 'me' : ''}"><b>${kr(b.a)}</b> ${esc(b.n)} <small>${clockStr(b.t)}${dayOf(b.t) !== dayOf() ? ` · ${WEEKDAYS[weekday(b.t)].slice(0, 3)}` : ''}</small></li>`).join('');
   let act = '';
   if (open && A.by !== 'fam') {
@@ -332,7 +332,7 @@ function gfAdModal() {
     <div class="tsum">${gfRow('Lägenheter', `12 st, ${gfTenants().length} uthyrda`)}${gfRow('Hyror in', `${kr(inn)}/vecka`)}${gfRow('Drift och underhåll', `−${kr(ut)}/vecka`)}${gfRow(`Ränta på bolån ${kr(loan)} (90 %)`, `−${kr(li)}/vecka`)}
     <div class="tot"><span>Kvar efter räntan</span><b>${inn - ut - li >= 0 ? '' : '−'}${kr(Math.abs(inn - ut - li))}/vecka</b></div></div>
     <p class="sub${inn - ut - li < 0 ? ' warn' : ''}">Amorteringen, ca ${kr(lc.week - li)} i veckan, betalas också, men den är sparande: lånet blir mindre och ert ägande i huset större.${inn - ut - li < 0 ? ' Hyrorna räcker inte ens till räntan med de lägenheter som är uthyrda nu, så resten betalas med lönerna.' : ''}</p>
-    <div class="tsum">${gfRow('Värdering', kr(A.val))}${gfRow('Utgångspris', kr(A.ask))}${gfRow('Direktavkastning', `${String(Math.round((inn - ut) * LAN_YEAR / 7 / price * 1000) / 10).replace('.', ',')} % per månad`)}${gfRow('Säljare', esc(A.who))}${open && A.by !== 'fam' ? gfRow('Budgivningen', leftStr(A)) : ''}</div>
+    <div class="tsum">${gfRow('Värdering', kr(A.val))}${gfRow('Utgångspris', kr(A.ask))}${gfRow('Direktavkastning', `${String(Math.round((inn - ut) * LAN_YEAR / 7 / price * 1000) / 10).replace('.', ',')} % per år`)}${gfRow('Säljare', esc(A.who))}${open && A.by !== 'fam' ? gfRow('Budgivningen', leftStr(A)) : ''}</div>
     <h4>Bud${top ? ` · högsta ${kr(top.a)}` : ''}</h4>${hist ? `<ul class="bo-hist">${hist}</ul>` : '<p class="sub">Inga bud än.</p>'}
     ${act}<div class="row end"><button id="gf-back">Tillbaka</button></div>`, 'bo-modal');
   $$('#mbox [data-gb]').forEach(b => b.onclick = () => { gfBid(+b.dataset.gb); gfAdModal(); });

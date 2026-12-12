@@ -21,8 +21,9 @@ const SKILLS = [
 const skillXp = L => 60 + 45 * L;   // xp för att gå från nivå L till L+1
 
 const STAGES = {
-  bebis: { n: 'Bebis', days: 2, s: .5 }, barn: { n: 'Barn', days: 6, s: .72 }, tonaring: { n: 'Tonåring', days: 6, s: .9 },
-  ung: { n: 'Ung vuxen', days: 12, s: 1 }, vuxen: { n: 'Vuxen', days: 12, s: 1 }, aldre: { n: 'Äldre', days: 9, s: .97 }
+  // days = levnadsår × 7 (ett levnadsår är en spelvecka, se alder.js): bebis 0–2 år, barn 3–12, tonåring 13–19, ung 20–29, vuxen 30–66, äldre 67–84
+  bebis: { n: 'Bebis', days: 21, s: .5 }, barn: { n: 'Barn', days: 70, s: .72 }, tonaring: { n: 'Tonåring', days: 49, s: .9 },
+  ung: { n: 'Ung vuxen', days: 70, s: 1 }, vuxen: { n: 'Vuxen', days: 259, s: 1 }, aldre: { n: 'Äldre', days: 126, s: .97 }
 };
 const STAGE_ORDER = ['bebis', 'barn', 'tonaring', 'ung', 'vuxen', 'aldre'];
 const isAdult = s => ['ung', 'vuxen', 'aldre'].includes(s.stage);

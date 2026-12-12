@@ -34,9 +34,8 @@ function dayEvents(d) {
   const hd = holidayOf(t); if (hd) out.push({ e: hd.e, t: hd.n, c: 'hol' });
   const mult = { av: 0, kort: 2, normal: 1, lang: .5 }[G.set && G.set.aging] ?? 1;
   if (mult) for (const s of hh()) {
-    if (s.stage === 'aldre') continue;
-    const left = (STAGES[s.stage].days + (s.extraDays || 0) - s.age) / mult, bd = dayOf() + Math.max(0, Math.ceil(left - (1 - minOfDay() / 1440)));
-    if (bd === d) out.push({ e: '🎂', t: `${s.name} blir ${STAGES[STAGE_ORDER[stageIdx(s) + 1]].n.toLowerCase()}`, c: 'bd' });
+    const P = LIFE_YEAR / mult, first = G.t / 1440 + daysToBirthday(s, mult), k = Math.max(0, Math.ceil((d - first) / P));   // födelsedag var 7:e dag (alder.js)
+    if (Math.floor(first + k * P) === d) out.push({ e: '🎂', t: `${s.name} fyller ${ageY(s) + 1 + k} år`, c: 'bd' });
   }
   for (const p of G.pets || []) { const S = PET_STAGES && PET_STAGES[p.stage]; if (S && S.days && p.stage !== 'senior') { const bd = dayOf() + Math.ceil(S.days - p.age); if (bd === d) out.push({ e: '🐾', t: `${p.name} fyller år`, c: 'bd' }); } }
   const work = hh().filter(s => s.job && !holidayOf(t) && CAREERS[s.job.c].days.includes(weekday(t)));

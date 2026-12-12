@@ -7,7 +7,7 @@ const PET_KINDS = {
   katt: { n: 'Katt', e: '🐱', pr: 400, young: 'Kattunge', speed: 2.5, cols: ['#f2a541', '#3b3b48', '#f4f1ea', '#8d8d99', '#9c5b2e', '#e7d3b0', '#5a4a42'] }
 };
 const PET_PATS = [['enf', 'Enfärgad'], ['flack', 'Fläckig'], ['brost', 'Vit bringa'], ['rand', 'Randig']];
-const PET_STAGES = { unge: { days: 3, s: .68 }, vuxen: { days: 16, s: 1 }, senior: { days: 8, s: .96 } };
+const PET_STAGES = { unge: { days: 7, s: .68 }, vuxen: { days: 56, s: 1 }, senior: { days: 28, s: .96 } };   // 1 + 8 + 4 levnadsår (alder.js)
 const PET_STAGE_ORDER = ['unge', 'vuxen', 'senior'];
 const PET_NEEDS = [['mat', 'Mat', '🍖'], ['lek', 'Lek', '🎾'], ['energi', 'Energi', '⚡'], ['karlek', 'Kärlek', '❤️']];
 const PET_DECAY = { mat: .055, lek: .07, energi: .05, karlek: .045 };
@@ -71,7 +71,7 @@ function newPet(o = {}) {
   const kind = o.kind || 'hund', K = PET_KINDS[kind];
   return Object.assign({
     id: ++G.nid, kind, name: pick(PET_NAMES[kind]), col: rnd(K.cols.length), col2: rnd(K.cols.length), pat: pick(PET_PATS)[0],
-    trait: pick(Object.keys(PET_TRAITS)), stage: 'unge', age: 0, size: .9 + Math.random() * .25,
+    trait: pick(Object.keys(PET_TRAITS)), stage: 'unge', age: 0, ay: 1, size: .9 + Math.random() * .25,
     needs: { mat: 80, lek: 80, energi: 80, karlek: 80 }, bond: {}, tricks: 0, trickXp: 0,
     x: 9.5, y: SIDEWALK + .5, dir: [0, 1], state: 'here', anim: null, path: null, act: null, born: G.t
   }, o);

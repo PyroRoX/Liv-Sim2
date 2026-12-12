@@ -336,7 +336,7 @@ function cakeDraw(c, f, cx, cy) {
 Object.assign(EVENTS, {
   kalas: {
     t: s => `${s.name} fyller år!`, big: 1, who: () => false,
-    text: s => `${s.name} har blivit ${STAGES[s.stage].n.toLowerCase()}! Hur ska födelsedagen firas?`,
+    text: s => `${s.name} fyller ${ageY(s)} år! Hur ska födelsedagen firas?`,
     opts: [
       { n: 'Stort kalas med vänner', hint: '600 kr', ok: () => G.money >= 600, w: s => 2 + T(s, 'social', 'glad') * 2 + (s.stage === 'barn' ? 2 : 0),
         fn: s => { spend(600, false); feteStart('kalas', s, {}); return `Ballonger, tårta och vänner! ${s.name} kan knappt vänta.`; } },

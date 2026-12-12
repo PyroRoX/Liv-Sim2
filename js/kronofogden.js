@@ -36,7 +36,7 @@ function kfmTake() { return Math.max(0, Math.min(kfmDebt(), kfmIncome() - kfmRes
 // ---- betalningsanmärkning ----------------------------------------------------------------------------------
 function kfmAnm(b) {
   const R = rak(); R.anm = R.anm || [];
-  const until = dayOf() + kfmYears() * 28;
+  const until = dayOf() + kfmYears() * LIFE_YEAR;   // år = levnadsår (alder.js)
   R.anm.push({ d: dayOf(), until, mal: kfmMal(b), amt: rakOwe(b) });
   if (typeof lan === 'function') { const L = lan(); L.anm = Math.max(L.anm || 0, until); }
   logEv(`Familjen fick en betalningsanmärkning (mål ${kfmMal(b)}).`);

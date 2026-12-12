@@ -33,13 +33,13 @@ function gvFolk(A) {
   if (!A || A.me || !G || !G.gv) return null;
   const o = G.gv.occ[A.id]; if (!o) return null;
   const F = GV_FOLK[o.n];
-  if (F) return { ...F, n: o.n, A };
+  if (F) return { ...F, age: F.age + gvAged(o), n: o.n, A };   // åldras i levnadsår (alder.js)
   if (!o.f) {   // en ny granne: allt räknas fram ur namnet och sparas
     const h = k => hash(o.n.length * 31 + o.n.charCodeAt(0), k), grp = GV_TYP_GRP[o.typ] || 'billigt';
     Object.assign(o, { f: GV_FNAMN[Math.floor(h(1) * GV_FNAMN.length)], grp, age: grp === 'student' ? 19 + Math.floor(h(2) * 6) : grp === 'pensionar' ? 67 + Math.floor(h(2) * 18) : 25 + Math.floor(h(2) * 30),
       pers: GV_PERS[Math.floor(h(3) * GV_PERS.length)], rut: GV_TYP_RUT[o.typ] || 'jobb', bit: GV_BIT[grp][Math.floor(h(4) * 2)] });
   }
-  return { f: o.f, age: o.age, grp: o.grp, pers: o.pers, rut: o.rut, bit: o.bit, n: o.n, A };
+  return { f: o.f, age: o.age + gvAged(o), grp: o.grp, pers: o.pers, rut: o.rut, bit: o.bit, n: o.n, A };
 }
 const gvFull = P => `${P.f} ${P.n}`;
 const gvLgh = A => `lgh ${A.lnr} i 4${A.ent}`;

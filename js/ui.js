@@ -112,8 +112,8 @@ function tabHtml(s) {
     }
     case 'onsk': return `<p><b>🌟 ${s.lp.toLocaleString('sv-SE')}</b> lyckopoäng</p><div class="wishes">${s.wishes.map(id => { const w = WISHES.find(x => x.id === id); return w ? `<div class="wish"><span>${w.e}</span><b>${w.t}</b><small>+${w.p}</small><button data-wx="${id}" title="Ta bort önskan">✕</button></div>` : ''; }).join('') || '<p class="sub">Inga önskningar just nu.</p>'}</div><div class="row"><button id="rshop" class="primary">🎁 Belöningsbutik</button></div><p class="sub">Livsmål: ${ASPIRATIONS[s.asp] ? ASPIRATIONS[s.asp].e + ' ' + ASPIRATIONS[s.asp].n : '–'}</p>`;
     case 'om': {
-      const S = STAGES[s.stage], left = Math.max(0, Math.ceil(S.days + (s.extraDays || 0) - s.age));
-      return `<p><b>${S.n}</b>${G.set.aging !== 'av' && s.stage !== 'aldre' ? ` · nästa livsfas om ${left} ${left === 1 ? 'dag' : 'dagar'}` : G.set.aging !== 'av' ? ` · ${left} dagar kvar` : ' · åldrande avstängt'}</p>
+      const S = STAGES[s.stage], bd = Math.ceil(daysToBirthday(s));
+      return `<p><b>${ageY(s)} år</b> · ${S.n}${G.set.aging !== 'av' ? ` · fyller år om ${bd} ${bd === 1 ? 'dag' : 'dagar'}` : ' · åldrande avstängt'}</p>
       <div class="traits">${s.traits.map(t => `<span class="chip" title="${esc(TRAITS[t].d)}">${TRAITS[t].e} ${TRAITS[t].n}</span>`).join('')}</div>
       <p class="sub">${s.traits.map(t => TRAITS[t].n + ': ' + TRAITS[t].d).join('<br>')}</p>
       ${isAdult(s) ? `<p>Livsmål: ${ASPIRATIONS[s.asp]?.e} <b>${ASPIRATIONS[s.asp]?.n}</b> – ${ASPIRATIONS[s.asp]?.d}</p>` : ''}
