@@ -47,7 +47,7 @@ function gvRivals(A, day) {
 }
 function gvChance(A, day) { const me = gvScore(A).sc, tot = me + gvRivals(A, day).reduce((a, r) => a + r.sc, 0); return clamp(me / tot, .05, .95); }
 const gvChWord = c => c >= .6 ? 'Hög chans' : c >= .35 ? 'Medel chans' : 'Låg chans';
-const gvMayRent = id => { const S = gvS(); return S.offer === id || (S.won && S.won.id === id && dayOf() <= S.won.until); };
+const gvMayRent = id => { const S = gvS(); return !!S.own || S.offer === id || (S.won && S.won.id === id && dayOf() <= S.won.until); };
 
 function gvApply(id) {
   const S = gvS(), A = gvApt(id); if (!A || S.occ[id] || S.apt) return false;
@@ -161,7 +161,7 @@ function gvNoticeDay() {
   const _gl = gvLeave;
   gvLeave = function (evicted) {
     const S = gvS(), A = gvMine(), d = dayOf();
-    if (!evicted && A) {
+    if (!evicted && A && !S.own) {
       const left = S.notice ? Math.max(0, S.notice.end - d) : GV_HYRA.upps, amt = Math.round(gvRentOf(A) * left / 7);
       if (amt > 0) queueMicrotask(() => { rakAdd('gvslut', amt, { from: GV_HYRA.from, quiet: 1 }); rakLetter({ id: 0, from: GV_HYRA.from }, 'gvSlut', { lnr: A.lnr, days: left, amt, from: GV_HYRA.from, had: !!S.notice }); });
     }

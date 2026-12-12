@@ -26,7 +26,9 @@ function gvS() {
 }
 const gvOn = () => !!(G && G.gv && (G.gv.apt || G.gv.tmp));
 const gvMine = () => G && G.gv && G.gv.apt ? gvApt(G.gv.apt) : null;
-const gvRentOf = A => Math.round(GV_HYRA.bas + GV_HYRA.vaning * (A.fl - 1) + (A.bal ? GV_HYRA.balkong : 0));
+const gvBaseRent = A => Math.round(GV_HYRA.bas + GV_HYRA.vaning * (A.fl - 1) + (A.bal ? GV_HYRA.balkong : 0));
+// hyran som ägaren har satt (Mina fastigheter), annars grundhyran
+const gvRentOf = A => { const R = G && G.gv && G.gv.rent; return R && R[A.id] != null ? R[A.id] : gvBaseRent(A); };
 const gvTmpRent = () => G.gv.tmp === 'van' ? GV_HYRA.van : GV_HYRA.harbarge;
 const gvVacant = () => GV.apts.filter(A => !gvS().occ[A.id] && gvS().apt !== A.id);
 const gvFloorN = A => ['bottenvåningen', 'våning 2', 'våning 3'][A.fl - 1];
@@ -187,7 +189,7 @@ function gvDay() {
   if (weekday() === 1) {
     const tenants = GV.apts.filter(A => S.occ[A.id]), vac = gvVacant().filter(A => A.id !== S.offer);
     if (vac.length < 3 && tenants.length && Rn(1) < .3) { const A = tenants[Math.floor(Rn(2) * tenants.length)]; logEv(`${S.occ[A.id].n} flyttade från Granvägen 4.`); S.occ[A.id] = ''; ch = 1; }
-    else if (!S.queue && vac.length > 1 && Rn(3) < .5) {
+    else if (!S.queue && !S.own && vac.length > 1 && Rn(3) < .5) {   // äger familjen huset väljer de själva hyresgäster
       const A = vac[Math.floor(Rn(4) * vac.length)], used = new Set(Object.values(S.occ).filter(Boolean).map(o => o.n).concat(G.name));
       const n = GV_NYA.filter(x => !used.has(x)); if (n.length) { S.occ[A.id] = { n: n[Math.floor(Rn(5) * n.length)], typ: Object.keys(GV_INREDNING)[Math.floor(Rn(6) * 8)] }; ch = 1; }
     }

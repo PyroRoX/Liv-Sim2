@@ -305,3 +305,24 @@ button.gsw::after{content:'';position:absolute;inset:-8px -4px}
 .gv-notice{margin:8px 0 10px;padding:9px 11px;border-radius:var(--radius);background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.5);font-size:13px;line-height:1.35}
 .gv-notice.warn{background:rgba(255,226,196,.65)}.gv-notice .bo-acts{margin-top:6px}
 .gv-plus{color:#1d7a3e}.gv-minus{color:#c2410c}
+/* ---- Mina fastigheter: hela huset Granvägen 4 ------------------------------------------------------------- */
+.gf-pic{font-style:normal;width:118px;height:70px;flex:none;border-radius:10px;background:#d6dde6;display:grid;place-items:center;font-size:38px}
+.gf-list{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.gf-unit{border-radius:var(--radius);background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.5);overflow:hidden;min-width:0}
+.gf-unit.open{background:rgba(255,255,255,.7)}
+.gf-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;box-shadow:none;padding:7px 9px;min-height:44px}
+.gf-head>b{flex:none;font-size:13px;opacity:.8;width:38px}
+.gf-head>span{min-width:0;flex:1;display:flex;flex-direction:column;font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+.gf-head small{font-size:11px;opacity:.7}
+.gf-head .gf-r{flex:none;align-items:flex-end;font-weight:600}
+.gf-st{font-style:normal;font-size:11px;font-weight:600;padding:1px 6px;border-radius:8px;margin-top:2px;white-space:nowrap}
+.gf-st.ok{background:#d6f2df;color:#1d7a3e}.gf-st.sen{background:#ffe0cc;color:#b23c06}.gf-st.vac{background:#e6e9ef;color:#555}
+.gf-st.me{background:#dbe9ff;color:#1e4fa3}.gf-st.ny{background:#fff3c4;color:#7a5a00}
+.gf-more{display:flex;flex-direction:column;gap:6px;padding:2px 9px 9px;font-size:13px}
+.gf-more small{opacity:.8;line-height:1.3}
+.gf-rent{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.gf-rent b{min-width:64px;text-align:center}
+.gf-rent button,.gf-sok button,.gf-fel button{flex:none;white-space:nowrap;min-height:38px;padding:4px 10px;font-size:13px}
+.gf-sok,.gf-fel{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.gf-sok>span,.gf-fel>span{display:flex;flex-direction:column;min-width:0;font-size:13px}
+.gf-fel{padding:7px 9px;margin-bottom:5px;border-radius:var(--radius);background:rgba(255,226,196,.55)}
+.gf-fel small{opacity:.75;font-size:11.5px}

@@ -16,7 +16,7 @@ function gvUnit(A) {
   return { id: A.id, number: A.lnr, ent: A.ent, floor: A.fl, sizeM2: GV_M2, rooms: 1, tenantId: me ? 'fam' : o ? o.n : null, rent: gvRentOf(A), vacant: !me && !o, bal: !!A.bal };
 }
 function gvBuilding() {
-  return { id: GV.id, address: PT_ADDR(GV), type: 'apartment', ownerId: (gvS().own && 'fam') || 'bolag', owner: GV_HYRA.from, forSale: false, price: 0, units: GV.apts.map(gvUnit) };
+  return { id: GV.id, address: PT_ADDR(GV), type: 'apartment', ownerId: (gvS().own && 'fam') || 'bolag', owner: GV_HYRA.from, forSale: !!(gvS().sale && gvS().sale.st === 'open'), price: gvS().sale && gvS().sale.st === 'open' ? gvS().sale.ask : 0, units: GV.apts.map(gvUnit) };
 }
 
 // ---- hyresrätten går inte att bygga om -----------------------------------------------------------------------
