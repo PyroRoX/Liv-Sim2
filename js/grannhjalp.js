@@ -142,7 +142,7 @@ function gqMinute() {
     q.st = 'fail'; const fam = famOf(q.sur), n = gqAsker(q);
     for (const s of hh()) if (fam) for (const m of fam.members) { const r = G.rels[relKey(s.id, m.id)]; if (r) r.f = clamp(r.f - (m === n ? 6 : 2), -100, 100); }
     const who = simById(q.sid) || hh().find(s => stageIdx(s) >= 2); if (who) addMood(who, 'gq_svek');
-    if (typeof repAdd === 'function') repAdd(-2, `Glömde att hjälpa familjen ${q.sur}`);
+    if (typeof repAdd === 'function') repAdd(-1, `Glömde att hjälpa familjen ${q.sur}`);
     toast(`Familjen ${q.sur} väntade förgäves: ingen kom och hjälpte till (${GQ[q.k].n.toLowerCase()}). ${n ? n.name : 'Grannen'} är besviken.`, '😞');
   }
   for (const g of [...S.gifts]) if (G.t >= g.at && h >= 9 && h < 20) {

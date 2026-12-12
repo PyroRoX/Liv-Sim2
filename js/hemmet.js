@@ -436,7 +436,7 @@ function homeOverlay() {
     if (si >= 2) for (const o of G.objs) if ((o.dirt || 0) >= 60 && !o.broken && !o.hidden) opts.push({ sc: (hasTrait(s, 'prydlig') ? 32 : hasTrait(s, 'slarvig') ? 1 : 7) * o.dirt / 100, a: A.cleanobj(o) });
     if (si >= 2 && (H.mail.length || H.parcels.length) && mailbox()) opts.push({ sc: H.parcels.length ? 22 : 9, a: A.fetchmail() });
     if (si >= 2 && G.objs.some(o => o.broken) && (s.skills.logik >= 4 || hasTrait(s, 'genialisk'))) opts.push({ sc: 14, a: A.fixobj(G.objs.find(o => o.broken)) });
-    if (si >= 2) for (const k of ['klippa', 'kratta', 'skotta']) if (CHORES[k].need(H) && H[CHORES[k].k] > 55) opts.push({ sc: (hasTrait(s, 'prydlig') ? 16 : hasTrait(s, 'aktiv') ? 9 : 3), a: A.garden(k) });
+    if (si >= 2) for (const k of ['klippa', 'kratta', 'skotta']) if (CHORES[k].need(H) && H[CHORES[k].k] > 55) opts.push({ sc: (hasTrait(s, 'prydlig') ? 16 : hasTrait(s, 'aktiv') ? 9 : 3) + (H[CHORES[k].k] >= 80 ? 10 : 0), a: A.garden(k) });   // vilt: grannarna tittar
     if (H.pile && (s.stage === 'barn' || s.stage === 'tonaring')) opts.push({ sc: s.stage === 'barn' ? 30 : 10, a: A.garden('hoppa') });
   };
   const _mt = minuteTick;

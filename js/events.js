@@ -193,7 +193,7 @@ const EVENTS = {
     t: 'Dags för pension?', img: 'pension', big: 1, who: () => false,
     text: s => `${s.name} har fyllt pensionsålder. Kollegorna undrar om det är dags att sluta jobba.`,
     opts: [
-      { n: 'Gå i pension', hint: 'pension varje dag', w: s => 3 + T(s, 'lat') * 2, fn: s => { const C = CAREERS[s.job.c], p = Math.round(C.pay[s.job.lvl] * .5); s.pension = p; s.job = null; addMood(s, 'pensionar'); logEv(`${s.name} gick i pension.`); if (typeof feteStart === 'function') feteStart('pension', s, {}); return `Tårta på jobbet och en guldklocka! ${s.name} får ${kr(p)} i pension varje dag.`; } },
+      { n: 'Gå i pension', hint: 'halva lönen varje dag', w: s => 3 + T(s, 'lat') * 2, fn: s => { const C = CAREERS[s.job.c], p = penOf(C, s.job.lvl); s.pen2 = 1; s.pension = p; s.job = null; addMood(s, 'pensionar'); logEv(`${s.name} gick i pension.`); if (typeof feteStart === 'function') feteStart('pension', s, {}); return `Tårta på jobbet och en guldklocka! ${s.name} får ${kr(p)} i pension varje dag.`; } },
       { n: 'Jobba några år till', w: s => 1 + T(s, 'ambitios') * 3, fn: s => { addMood(s, 'stolt'); return `${s.name} vägrar sitta still. Jobbet fortsätter!`; } }
     ]
   },

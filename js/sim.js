@@ -799,6 +799,8 @@ function frontDoor() {
   for (let y = LOT_H - 1; y > 0; y--) for (let x = 0; x < W; x++) { const w = G.lot.hw[y][x]; if (w && w[0] === 2 && roomAt(x, y) === 0 && roomAt(x, y - 1) > 0) return [x, y]; }
   return [9, 10];
 }
+// pension per dag: halva den genomsnittliga dagslönen (lönen per arbetsvecka delad på sju dagar)
+const penOf = (C, lvl) => Math.round(C.pay[lvl] * C.hrs * (C.days || [1, 2, 3, 4, 5]).length / 7 * .5);
 function takeJob(s, c) {
   s.job = { c, lvl: 0, perf: 30, effort: 'normal' };
   emit(s, 'job', {}); toast(`${s.name} fick jobb som ${CAREERS[c].t[0]}! Första dagen: ${CAREERS[c].days.map(d => WEEKDAYS[d].slice(0, 3)).join(', ')} kl ${CAREERS[c].start}.`, CAREERS[c].e, s);
@@ -1158,6 +1160,10 @@ function newDay() {
   }
   for (const s of hh()) {
     if (s.stage === 'aldre' && s.job && !s.penAsked && typeof evFire === 'function') { s.penAsked = 1; evFire('pension', s); }
+    if (s.pension && !s.pen2) {   // äldre sparfiler: pensionen räknas om efter den högsta tjänsten
+      s.pen2 = 1; const C = Object.values(CAREERS).find(C => C.t.includes(s.topJob));
+      if (C) s.pension = Math.max(s.pension, penOf(C, C.t.indexOf(s.topJob)));
+    }
     if (s.pension) { earn(s.pension); }
   }
   if (typeof petNewDay === 'function') petNewDay();

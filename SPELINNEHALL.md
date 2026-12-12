@@ -381,7 +381,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Grannuppdrag (`grannhjalp.js`):** grannarna ringer och ber om hjälp ungefär en gång om dagen. Säg ja eller nej på händelsekortet.
   - **10 sorters uppdrag:** rasta hunden, vattna blommorna, passa barnen, bära in möbler, skotta uppfarten (vinter, äldre grannar), kratta löv (höst), läxhjälp, fixa datorn, handla mat på torget och lämna matkassen, och leta efter katten i parken och bära hem den
   - **Gör jobbet:** gå dit före tidsgränsen via 🤝 Grannuppdrag i telefonen. Väl framme gör figuren uppdraget själv, eller så trycker man på knappen hos grannen
-  - **Belöning:** pengar (utlägg för maten betalas tillbaka), bättre relation med hela grannfamiljen, rykte i stan och humöret "Hjälpte en granne". Missar man tidsgränsen blir grannen besviken
+  - **Belöning:** pengar (utlägg för maten betalas tillbaka), bättre relation med hela grannfamiljen, rykte i stan och humöret "Hjälpte en granne". Missar man tidsgränsen blir grannen besviken (och ryktet sjunker lite)
   - **Grannarna minns:** var tredje gång kommer en tackgåva (bröd och sylt, tårta, blommor eller praliner). Efter fem gånger kallas man kvarterets bästa granne och får ett minne. I grannöversikten visar 🤝 hur många gånger ni hjälpt varje familj
   - **Syns i stan:** den som rastar grannens hund går fram och tillbaka på trottoaren med hunden i koppel. Den som skottar syns på grannens uppfart, och den som krattar syns i trädgården med en lövhög som växer
 - Skolan är en riktig plats som barnen går till
@@ -400,6 +400,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Polis:** inbrott (som skyddas av larm, hund och vakna föräldrar), ficktjuvar, brottsplatser och utredningar (`brott.js`)
 - **Ambulans** vid olyckor och svår sjukdom (`akut.js`)
 - **Ekonomi:** sparkonto, fond, skraplotter, lönesamtal, varsel, a-kassa och Kronofogden (`economy.js`)
+- **Pension:** när en vuxen blir äldre frågar jobbet om det är dags att gå i pension. Pensionen är halva den genomsnittliga dagslönen (lönen för en arbetsvecka delad på sju dagar) och betalas varje dag, t.ex. ca 155 kr för en diskare och ca 1 000 kr för en VD.
 
 ## 9a. Räkningar och budget (`rakningar.js`, inställningar i `rakdata.js`)
 - **Återkommande räkningar (6):** boendeavgift (Ekbacken Bostäder AB), el (Nordel Energi, dyrare på vintern), mobilabonnemang (Ringo Mobil, per person från tonåren), bredband (Fiberlina), hemförsäkring (Trygga Försäkringar) och streaming (Flimmer, bara med tv). De kommer i brevlådan varje måndag kl 9 och förfaller på fredagen. De ersätter den gamla räkningen var tredje dag.
@@ -513,6 +514,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Balansering (simulering av fyra familjetyper genom ett helt liv): pensionen är nu halva den genomsnittliga dagslönen i stället för halva timlönen (ca 5 gånger mer, gamla sparfiler räknas om). Figurerna klipper gräset själva när det har vuxit vilt, och en vild gräsmatta sänker ryktet hälften så mycket. Ett missat grannuppdrag kostar 1 i rykte i stället för 2, så att en vanlig familj inte glider ner till "Lite omtalade".
 - **2026-12-12** – Priset på hela huset Granvägen 4 räknas nu fram ur en direktavkastning på 5,5 % per spelår, som för riktiga hyreshus: ca 130 000 kr för ett fullt hus. Drift och underhåll är ca 55 % av hyrorna (förut ca 20 %). Annonsen och Mina fastigheter visar räntan och amorteringen var för sig, och annonsen visar direktavkastningen.
 - **2026-12-12** – Hela huset Granvägen 4 kostar nu ca 200 000 kr i stället för 900 000 kr, så att hyrorna kan bära det mesta av bolånet.
 - **2026-12-12** – Köpa hela huset Granvägen 4 (porttelefon steg 3): huset är till salu i Mäklaren under nya fliken Fastigheter ungefär var fjärde vecka (ca 900 000 kr, budgivning mot fastighetsbolag, bolån). Ny app Mina fastigheter: lägenheter med hyresgäst, hyra och betalning, ändra hyran, hyra ut till en av 0–3 sökande, säga upp (rykten), laga klotter, portlampan och vattenläckor. Ägaren bor gratis i huset och kan sälja det igen, hyresgästerna bor kvar.

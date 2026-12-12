@@ -148,7 +148,7 @@ function repAdd(v, why) {
 }
 function repDay() {
   const S = spar(), H = typeof home2 === 'function' ? home2() : null, C = G.ford && G.ford.car;
-  if (H && H.grass >= 85 && seasonOf()[0] !== 'vinter') repAdd(-1, 'Gräsmattan växer vilt');
+  if (H && H.grass >= 85 && seasonOf()[0] !== 'vinter') repAdd(-.5, 'Gräsmattan växer vilt');
   if (H && H.snow >= 60) repAdd(-.5, 'Oskottad trottoar');
   const pretty = G.objs.filter(o => OBJ[o.t] && OBJ[o.t].cat === 'ute' && !OBJ[o.t].fixed && (OBJ[o.t].b || 0) >= 2 && roomAt(o.x, o.y) === 0).length; if (pretty >= 5 && chance(.4)) repAdd(.5, 'Fin trädgård');
   if (C && C.dirt > 80) repAdd(-.5, 'Lerig bil på gatan');
