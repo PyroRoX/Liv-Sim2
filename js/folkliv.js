@@ -21,11 +21,11 @@ const HOP_SPOTS = [[-20, 12.4], [36, 35.4], [9, -5.6]];   // mitt på trottoarbi
 
 // ---- trottoarer -----------------------------------------------------------------------------------------
 const WALK_LINES = [];
-for (const r of RX) for (const x of [r - .5, r + 4.5]) WALK_LINES.push({ v: 1, c: x, a: RY[3] - .5, b: CB.y1 + 2 });
-for (const r of RY) for (const y of [r - .5, r + 4.5]) WALK_LINES.push({ v: 0, c: y, a: CB.x0 - 2, b: CB.x1 + 2 });
+for (const r of RX) for (const x of [r - .5, r + 4.5]) WALK_LINES.push({ v: 1, c: x, a: RY_MIN - .5, b: RY_MAX + 4.5 });
+for (const r of RY) for (const y of [r - .5, r + 4.5]) WALK_LINES.push({ v: 0, c: y, a: RX_MIN - .5, b: RX_MAX + 4.5 });
 const BIKE_LINES = [];
-for (const r of RX) for (const [x, d] of [[r + .35, -1], [r + 3.65, 1]]) BIKE_LINES.push({ v: 1, c: x, a: GY0 + 4, b: GY1 - 4, d });
-for (const r of [RY[0], RY[2]]) for (const [y, d] of [[r + .35, -1], [r + 3.65, 1]]) BIKE_LINES.push({ v: 0, c: y, a: GX0 + 4, b: GX1 - 4, d });
+for (const r of RX) for (const [x, d] of [[r + .35, -1], [r + 3.65, 1]]) BIKE_LINES.push({ v: 1, c: x, a: RY_MIN + 1, b: RY_MAX + 3, d });
+for (const r of [RY[0], RY[2]]) for (const [y, d] of [[r + .35, -1], [r + 3.65, 1]]) BIKE_LINES.push({ v: 0, c: y, a: RX_MIN + 1, b: RX_MAX + 3, d });
 
 function pedPool() {
   if (FL.poolT === Math.floor(G.t / 30) && FL.pool) return FL.pool;

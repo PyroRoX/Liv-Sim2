@@ -26,10 +26,10 @@ function vBuildZones() {
   const z = new Uint8Array(GNX * GNY), idx = (x, y) => (y - GY0) * GNX + (x - GX0);
   for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) {
     const out = x < CB.x0 - 1 || x > CB.x1 + 1 || y < CB.y0 - 1 || y > CB.y1 + 1;
-    const road = isRoadV(x, y) || isRoadY(y);
+    const road = isRoadV(x, y) || isRoadH(x, y);
     let k;
     if (road) k = (isRoadX(x) && isRoadY(y)) ? VZ.VAG : (isWalkX(x) || isWalkY(y)) && !out ? VZ.OVER : VZ.VAG;
-    else if (!out && (isWalkV(x, y) || isWalkY(y))) k = VZ.TROTT;
+    else if (!out && (isWalkV(x, y) || isWalkH(x, y))) k = VZ.TROTT;
     else if (inLake(x + .5, y + .5)) k = VZ.VATTEN;
     else {
       const col = cityC.grid ? cellCol(x, y) : null, grass = !col || col === shade(grassColor(x, y), out ? -.08 : 0);
@@ -68,7 +68,7 @@ function vBuildings(extra) {
 // trafikljusen i korsningarnas ytterhörn och busshållplatsernas skärmtak (samma platser som trafik.js och folkliv.js ritar)
 function vFixed() {
   const out = [];
-  for (const rx of RX) for (const ry of TR_SIGRY) for (const [px, py] of TR_POLES(rx, ry)) out.push({ n: 'Trafikljus', k: 'stolpe', x0: px - .15, y0: py - .15, x1: px + .15, y1: py + .15 });
+  for (const { rx, ry } of TR_SIG) for (const [px, py] of TR_POLES(rx, ry)) out.push({ n: 'Trafikljus', k: 'stolpe', x0: px - .15, y0: py - .15, x1: px + .15, y1: py + .15 });
   if (typeof BUS !== 'undefined') for (const st of BUS.stops) { const y = st.d > 0 ? BUS.road + 4.8 : BUS.road - .8; out.push({ n: 'Busshållplats', k: 'sak', x0: st.x - 1, y0: y - .35, x1: st.x + 1.2, y1: y + .35 }); }
   return out;
 }
@@ -263,30 +263,40 @@ function worldReport(list) {
 // ---- gatans detaljer (steg 3) ----------------------------------------------------------------------------
 // papperskorgar vid korsningarna, brandposter och elskåp längs trottoarernas ytterkant, cykelställ vid platserna,
 // buskar i tomternas hörn, rabatter vid husen och brevlådor vid tomma hus. Står något i vägen flyttas det (soft).
-const V_EDGE = .85;   // trottoarens ytterkant (räknat från gatan)
+const V_EDGE = .85;
+// tomma hus till salu och kvarterets hus (bostad.js)
+const vOtherHomes = () => typeof bo === 'function' && G && G.city ? [...Object.keys(bo().vac || {}).map(i => vacantH(i)), ...(typeof stamSlots === 'function' ? stamSlots().map(stamH) : [])] : [];   // trottoarens ytterkant (räknat från gatan)
 BLD_LAYOUTS.gatudetaljer = () => {
   const yard = [], at = (t, cx, cy, r = 0, c, ex) => { if (!vPlayer(cx, cy)) yard.push([t, cx - .5, cy - .5, r, c, ex]); };
   // papperskorgar: två hörn i varje korsning, en bit från trafikljuset
-  for (const rx of RX) for (const ry of RY) {
-    at('papperskorg', rx - 2.5, ry - V_EDGE + 0, 0, 0); at('papperskorg', rx + 6.5, ry + 4 + V_EDGE, 0, 0);
+  // i T-korsningarna och hörnen i kanten hamnar korgen på den sida där det finns trottoar
+  const bins = new Set();
+  for (const rx of RX) for (const ry of RY) for (const [x, y] of [[rx === RX_MIN ? rx + 6.5 : rx - 2.5, ry === RY_MIN ? ry + 4 + V_EDGE : ry - V_EDGE], [rx === RX_MAX ? rx - 2.5 : rx + 6.5, ry === RY_MAX ? ry - V_EDGE : ry + 4 + V_EDGE]]) {
+    const k = x + ',' + y; if (bins.has(k)) continue; bins.add(k); at('papperskorg', x, y, 0, 0);
   }
   // brandposter och elskåp längs de lodräta gatorna (mellan korsningarna)
-  for (const [i, rx] of RX.entries()) for (const ry of [RY[3], RY[0], RY[1], RY[2]]) {
+  for (const [i, rx] of RX.entries()) for (const ry of RY.filter(q => q !== RY_MAX)) {
     const ny = [...RY].sort((a, b) => a - b).find(q => q > ry), y1 = ny != null ? ny - 1 : CB.y1, mid = (ry + 5 + y1) / 2;
     if (y1 - (ry + 5) < 8) continue;
     at('brandpost', rx - V_EDGE, mid - 2 + (i % 2) * 3, 0, 0);
     at('elskap', rx + 4 + V_EDGE, mid + 2, 0, i % 2);
   }
+  // skyltar där man kommer in i ett område
+  for (const [x, y, txt, c] of [[RX[0] - 4.5, RY[0] - V_EDGE, 'Centrum', 1], [66.5, RY[0] + 4 + V_EDGE, 'Centrum', 1], [RX[1] - V_EDGE, RY[2] + 6.5, 'Villaområdet', 0], [RX[2] + 4 + V_EDGE, RY[2] + 6.5, 'Villaområdet', 0],
+    [RX_MIN + 4 + V_EDGE, RY[0] + 7.5, 'Utkanten', 2], [RX_MAX - V_EDGE, RY[0] + 7.5, 'Utkanten', 2]]) at('skylt', x, y, 0, c, { txt });
   // cykelställ vid platserna dit många cyklar
   for (const [x, y] of [[36.5, 28.6], [-10.5, 28.3], [-44.5, 34.4], [49.5, 23.4], [13.5, 41.8]]) at('cykelstall', x, y, 0, 0);
   // grannhusen: buskar i tomtens främre hörn och rabatter på var sida om gången till dörren
-  const homes = [...households(), ...(typeof bo === 'function' && G && G.city ? Object.keys(bo().vac || {}).map(i => vacantH(i)) : [])];
+  const homes = [...households(), ...vOtherHomes()];
   for (const h of homes) {
     let q; try { q = homeGeo(h); } catch (e) { continue; }
     const L = q.L, fy = q.f > 0 ? L.y1 - .6 : L.y0 + .6;
     at('buske', L.x0 + .6, fy, 0, h.slot % 3); at('buske', L.x1 - .6, fy, 0, (h.slot + 1) % 3);
     if (q.f > 0) { const y = q.hy + q.hd + .55; at('blommor', q.door - 1.5, y, 0, h.slot % 4); at('blommor', q.door + 1.5, y, 0, (h.slot + 2) % 4); }
     if (!h.members.length) at('postlada', q.drive[0] - .5, q.f > 0 ? L.y1 - .45 : L.y0 + .45, 0, h.slot % 4);
+    // djupa trädgårdar (villatomterna norr om Södra gatan) får ett par fruktträd längst bak
+    const back = q.f > 0 ? q.hy - L.y0 : L.y1 - (q.hy + q.hd);
+    if (back > 10) for (const k of [0, 1]) at('trad', L.x0 + 3 + k * (L.x1 - L.x0 - 6), q.f > 0 ? L.y0 + 2.5 + k * 1.5 : L.y1 - 2.5 - k * 1.5, 0, 0, { s: .85 });
   }
   const B = bldMake({ id: 'gatudetaljer', ref: { k: 'deco' }, x: 0, y: 0, w: 0, d: 0, walls: false, seed: 34, yard }); B.soft = 1; return B;
 };
@@ -301,7 +311,7 @@ BLD_LAYOUTS.gatudetaljer = () => {
     const g = _bg.apply(this, arguments);
     const set = (x, y, col) => { if (x < GX0 || x >= GX1 || y < GY0 || y >= GY1 || (x >= 0 && x < W && y >= 0 && y < H)) return; g[(y - GY0) * GNX + (x - GX0)] = col; };
     const rect = (x0, y0, x1, y1, f) => { for (let y = Math.floor(y0); y < Math.ceil(y1); y++) for (let x = Math.floor(x0); x < Math.ceil(x1); x++) set(x, y, typeof f === 'function' ? f(x, y) : f); };
-    try { if (G && G.city && typeof bo === 'function') for (const i of Object.keys(bo().vac || {})) homeGround(homeGeo(vacantH(i)), rect); } catch (e) { console.warn('varld vac', e); }
+    try { for (const h of vOtherHomes()) homeGround(homeGeo(h), rect); } catch (e) { console.warn('varld vac', e); }
     return g;
   };
   // flytta det som står fel varje gång byggnaderna byggs om

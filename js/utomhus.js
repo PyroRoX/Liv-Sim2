@@ -220,11 +220,11 @@ Object.assign(BLD_LAYOUTS, {
   natur: () => {
     const yard = [], inPlayer = (x, y) => x >= -1 && x <= W && y >= -1 && y <= 12;
     for (const ry of RY) for (let x = CB.x0 + 3; x < CB.x1; x += 7) { if (isRoadX(x) || isWalkX(x) || isRoadX(x + 1)) continue; const y = ry + 4.85; if (inPlayer(x, y)) continue; yard.push(['gatlykta', x - .5, y - .5]); }
-    for (const rx of RX) for (let y = RY[3] + 7; y < CB.y1; y += 6) { if (isRoadY(y) || isWalkY(y) || isRoadY(y + 1)) continue; for (const x of [rx - .55, rx + 4.55]) { if (inPlayer(x, y)) continue; yard.push(['trad', x - .5, y - .5, 0, 0, { s: .9 }]); } }
+    for (const rx of RX) for (let y = RY_MIN + 7; y < RY_MAX - 1; y += 6) { if (isRoadY(y) || isWalkY(y) || isRoadY(y + 1)) continue; for (const x of [rx - .55, rx + 4.55]) { if (inPlayer(x, y)) continue; yard.push(['trad', x - .5, y - .5, 0, 0, { s: .9 }]); } }
     for (let y = GY0 + 1; y < GY1 - 1; y += 2) for (let x = GX0 + 1; x < GX1 - 1; x += 2) {
       // norr om Norra gatan växer skog (där slutar de lodräta gatorna)
       const inside = x >= CB.x0 - 1 && x <= CB.x1 + 1 && y >= RY[3] - 2 && y <= CB.y1 + 1;
-      if (inside || isRoadV(x, y) || isRoadY(y) || isRoadV(x + 1, y) || isRoadY(y + 1) || isRoadV(x - 1, y) || isRoadY(y - 1)) continue;
+      if (inside || isRoadV(x, y) || isRoadH(x, y) || isRoadV(x + 1, y) || isRoadH(x, y + 1) || isRoadV(x - 1, y) || isRoadH(x, y - 1)) continue;
       if (typeof inServiceLot === 'function' && inServiceLot(x, y)) continue;
       if (typeof inLake === 'function' && inLake(x, y, 2.5)) continue;
       if (hash(x * 5, y * 3) < .45) continue; const tx = x + hash(x, y), ty = y + hash(y, x);

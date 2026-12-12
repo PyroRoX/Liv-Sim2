@@ -147,6 +147,10 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## 6. Staden
 - **Kvarter** med breda gator i två körfält, trottoarer, övergångsställen och gatlyktor (`city.js`)
+- **Större värld (ungefär dubbelt så stor stad):** Västra och Östra ringvägen och Södra gatan stänger gatunätet runt hela stan. Alla gator slutar i en korsning, en T-korsning eller ett hörn, och ingen gata leder ut i gräset. Utanför ringvägarna växer skog.
+- **Områden (4):** Centrum (butiker, platser, restaurang, frisör, polis och busshållplatser), Stadsparken, Villaområdet (husen söder om gatan vid skolan, djupa trädgårdar med fruktträd) och Utkanten (sjön, Macken, Granvägen 4, ringvägarna och skogen). Skyltar visar var man kommer in i ett område, och läget i Mäklaren följer området (`AREAS`, `areaAt` i `city.js`).
+- **Kvarterets hus:** på många lediga tomter står hus där det bor folk som inte är med i spelet, mest i villaområdet och minst i utkanten. Resten av de lediga tomterna har en TILL SALU-skylt (`bostad.js`).
+- **Kameran** kan panorera över hela världen och stannar vid kanten.
 - **Norra gatan** går längs framsidan av polisen, Salong Saxen, Restaurang Gaffeln, Macken och Granvägen 4, med trottoarer, trafikljus och lyktor. Sjön ligger lite längre norrut, bortom gatan.
 - **Väg in till varje byggnad:** gång av plattor från trottoaren till dörren, uppfart till garaget, och företagen har bred entré och parkering. Husen på södra raden (framsidan bort från kameran) har en ytterdörr mot gatan och glasdörr mot trädgården. Familjen och grannarna går fram till dörren i stället för mitt på tomten.
 - **Grannhus** i full storlek, byggda efter grannarnas personligheter
@@ -216,7 +220,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Trafikljusen** står i trottoarhörnets yttre hörn, och de som väntar på grön gubbe ställer sig på var sin plats bredvid och bakom varandra
 - **Busshållplatser:** de som väntar står i en rad framför skärmtaket, och inga lyktstolpar står i taket
 - **Gatans detaljer** (layouten `gatudetaljer`): papperskorgar vid korsningarna, brandposter och elskåp längs trottoarernas ytterkant, cykelställ vid biblioteket, gymmet, torget, parken och skolan, buskar i tomternas främre hörn, rabatter på var sida om gången till husen och brevlådor vid tomma hus. Macken har luftpump, papperskorg och biltvätt.
-- **Vägslut:** de lodräta gatorna slutar i T-korsningar vid Norra gatan och bilarna svänger där. Norr om gatan växer skog bakom företagen. Polisen har en infart från Norra gatan till parkeringen.
+- **Vägslut:** de lodräta gatorna slutar i T-korsningar vid Norra gatan och Södra gatan, och de vågräta vid ringvägarna. Bilarna svänger där. Norr om Norra gatan växer skog bakom företagen. Polisen har en infart från Norra gatan till parkeringen.
+- **Områdesskyltar** (skylt på stolpe) vid infarterna till Centrum, Villaområdet och Utkanten
 - **Kontroll av väg in:** krockkontrollen letar också efter byggnader där ingen gång leder från trottoaren till en dörr ("Ingen väg in till …")
 
 ### Gemensamt byggnadssystem (`byggnader.js`)
@@ -250,9 +255,9 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **🏠 Spara hela huset** (i ⋯-menyn bredvid Köpa/Bygga) sparar ditt hus. Det finns sedan att flytta till under 🚚 Flytta, i alla dina spel. "📋 Kod" kopierar huset som en layout till `BLD_LAYOUTS`, så att det kan bli ett grannhus eller ett företag.
 
 ## 6b. Tomter och bostadsmarknad (`bostad.js`)
-- **Tomter (21):** 8 nya tomter i stadens västra och östra kant och vid en ny sjö i nordväst, med sandstrand, brygga, eka och vass. Vissa tomter har hus och andra är tomma.
+- **Tomter (45):** 8 tomter i stadens västra och östra kant och vid en sjö i nordväst, med sandstrand, brygga, eka och vass, och 24 tomter i den större världen: resten av västra och östra kvarteren, djupa villatomter norr om Södra gatan och en rad söder om den. Vissa tomter har grannarnas hus, andra kvarterets hus, och resten är till salu. Tomtnumren från förut är desamma, så gamla sparfiler fungerar.
 - **Lägen (5):** Nära vatten (dyrast), Centralt, Lugnt villaområde, Mitt i kvarteret och I utkanten (billigast). Läget påverkar priset.
-- **Ägare:** varje tomt och hus ägs av en grannfamilj, av någon i stan (skylt PRIVAT), av kommunen (skylt LEDIG TOMT) eller av er (skylt ER TOMT).
+- **Ägare:** varje tomt och hus ägs av en grannfamilj, av någon i stan (skylt PRIVAT eller kvarterets hus), av kommunen (skylt TILL SALU) eller av er (skylt ER TOMT).
 - **Till salu:** kommunen och privata ägare lägger ut tomter, och grannfamiljer säljer sina hus, slumpvis över tid. När en granne flyttar blir huset tomt och läggs ut till salu. Tryck på en ledig tomt i stan och fråga om den är till salu.
 - **Skick:** husen slits lite varje dag och grannarna renoverar ibland. Skicket (0–100) påverkar priset.
 - **Mäklaren (app i mobilen):** flikarna Till salu, Mina bud, Mina bostäder och Hyra (lediga lägenheter på Granvägen 4). Varje annons har bild, läge, tomtyta, boyta, skick, värdering, utgångspris, säljare och tid kvar.
@@ -264,6 +269,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## 7. Trafik och fordon
 - **Trafikmotor** med egen fart per fordon, avstånd, köer, trafikljus, vänstersvängar och fotgängare vid övergångsställen (`trafik.js`)
+- **Slutet gatunät:** bilarna svänger där gatan tar slut, nya fordon dyker upp där det inte syns (oftast strax utanför skärmen), och de som är klara åker iväg när ingen ser dem. Trafikljus i korsningarna i centrum, väjningsplikt i villaområdet, längs ringvägarna och på hemgatan. Bussen kör en slinga runt stan och stannar vid hållplatserna längs gatan vid skolan.
 - Bilar ritade från lågpolymodeller som förrenderade sprites (`carsprites.js`, `tools/carsprites.js`)
 - **Fordon:** glassbil, brandkår som släcker bränder (man kan också släcka själv), familjens egen bil, matbilar vid torget, taxi, bärgning, bussar, polisbil och ambulans (`fordon.js`)
 - **Postbilen:** en egen 3D-modell (blå skåpbil med "Post" på sidorna) som kör i trafiken på vardagar och stannar vid husen. I 2D är den förrenderad i fyra riktningar och i 3D är den den riktiga modellen (`tools/models/postbil.glb`, `tools/modell3d.js`, `modeller3d.js`). Lamporna följer modellen: halvljus, varselljus, bakljus och gula takljus lyser alltid, bromsljusen (även det höga mitt bak) när den bromsar eller står, blinkers när den svänger och varningsblinkers när den står och lämnar post. Backljuset är släckt. På natten lyser skenet från lamporna.
@@ -487,6 +493,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Världen, steg 4: ungefär dubbelt så stor stad. Västra och Östra ringvägen och Södra gatan stänger gatunätet, så att alla gator slutar i korsningar. 24 nya tomter (45 totalt) i nya kvarter i väst, öst och söder. Fyra områden (Centrum, Stadsparken, Villaområdet och Utkanten) med skyltar vid infarterna. Kvarterets hus på många lediga tomter, och TILL SALU-skylt på de andra. Trafiken svänger vid gatornas slut, och nya bilar dyker upp utom synhåll. Bussen kör en slinga runt stan, och kameran stannar vid världens kant. Gamla sparfiler fungerar, krockkontrollen hittar 0 krockar och ritningstiden per bildruta är oförändrad.
 - **2026-12-12** – Världen, steg 3: detaljer och vägslut. Sex nya saker (papperskorg, brandpost, elskåp, brevlåda, luftpump och biltvätt). Stan har fått papperskorgar, brandposter, elskåp, cykelställ, buskar i tomthörnen, rabatter vid husen och brevlådor vid tomma hus. Macken har luftpump och biltvätt. De lodräta gatorna slutar i T-korsningar vid Norra gatan i stället för att fortsätta ut i gräset, bilarna svänger där och det växer skog bakom företagen. Polisens parkering har en infart.
 - **2026-12-12** – Världen, steg 2: ny Norra gatan framför företagen i norr (sjön flyttad lite norrut). Restaurang Gaffeln har en gång från uteserveringen ut till trottoaren och parkering, Macken har asfalt ända ut till gatan, parkering, pumparna synliga under taket och prisskylten vid infarten, och Salong Saxen har plattor och parkering. Lyktstolparna står på trottoaren i stället för på terrassen och parkeringen. Husen på södra raden har fått ytterdörr och gång mot gatan, tomma hus till salu har uppfart och gång, och sjukhusets trottoar hänger ihop med gatan. Folk går till dörren, och kontrollen hittar byggnader utan väg in (0 kvar).
 - **2026-12-12** – Världen, steg 1: zoner per ruta, placeringsregler och en krockkontroll som körs när världen skapas (`varld.js`). Det som står fel flyttas automatiskt: gatuträden från trottoarerna in på tomterna, lyktstolpar från parkeringar, hus och busshållplatser, och parkens bänkar får plats. Trafikljusen står i trottoarhörnens yttre hörn och de som väntar vid övergångsställen och hållplatser står inte längre i stolpar eller i varandra. Kontrollen gick från 99 krockar till 0.

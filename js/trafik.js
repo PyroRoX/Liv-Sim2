@@ -7,28 +7,33 @@
 
 const TR = { cars: [], peds: [], init: 0, nid: 0 };
 // körbanor: en per riktning på varje gata (hemgatan sköts av hemmets egna bilar)
-const TR_ROADS = [...RX.map(r => ({ v: 1, r })), { v: 0, r: RY[0] }, { v: 0, r: RY[2] }, { v: 0, r: RY[3] }];
-// de lodräta gatorna börjar vid Norra gatan (T-korsning): där svänger man, och inga bilar kommer in norrifrån
-const TR_LANES = TR_ROADS.flatMap(G0 => [1, -1].map(dir => ({ v: G0.v, r: G0.r, dir, c: G0.r + ((dir > 0) === !G0.v ? 3 : 1), a: G0.v ? RY[3] - 2 : GX0, b: G0.v ? GY1 : GX1 })));
+// (ordningen på de sju första är kvar sedan förut: TRAFFIC.road pekar på dem)
+const TR_ROADS = [...RX.slice(0, 4).map(r => ({ v: 1, r })), { v: 0, r: RY[0] }, { v: 0, r: RY[2] }, { v: 0, r: RY[3] }, ...RX.slice(4).map(r => ({ v: 1, r })), { v: 0, r: RY[4] }];
+// trafikljus i korsningarna i stan; i villaområdet, längs ringvägarna och på hemgatan är det väjningsplikt
+const TR_SIGRX = RX.slice(0, 4), TR_SIGRY = [RY[0], RY[2], RY[3]], trSigAt = (rx, ry) => TR_SIGRX.includes(rx) && TR_SIGRY.includes(ry);
+const TR_SIG = TR_SIGRX.flatMap(rx => TR_SIGRY.map(ry => ({ rx, ry, id: rx + ',' + ry })));
+// gatunätet är slutet: de lodräta gatorna går mellan Norra och Södra gatan, de vågräta mellan ringvägarna.
+// Där en gata slutar (T-korsning eller hörn) måste man svänga, och ingen kör ut ur stan.
+const TR_LANES = TR_ROADS.flatMap(G0 => [1, -1].map(dir => ({ v: G0.v, r: G0.r, dir, c: G0.r + ((dir > 0) === !G0.v ? 3 : 1), a: G0.v ? RY_MIN : RX_MIN, b: G0.v ? RY_MAX + 4 : RX_MAX + 4 })));
+// fortsätter gatan åt det hållet från korsningen X?
+const trCont = (v, dir, X) => v ? (dir < 0 ? X.ry > RY_MIN : X.ry < RY_MAX) : (dir < 0 ? X.rx > RX_MIN : X.rx < RX_MAX);
 const trLane = (v, r, dir) => TR_LANES.find(L => L.v === v && L.r === r && L.dir === dir);
 // korsningar längs varje körbana, i färdriktningen. sig = har trafikljus
 for (const L of TR_LANES) {
   L.xs = (L.v ? RY.map(ry => ({ rx: L.r, ry, b0: ry })) : RX.map(rx => ({ rx, ry: L.r, b0: rx })))
-    .map(X => { const d = L.dir, b1 = X.b0 + 4; return { ...X, id: X.rx + ',' + X.ry, sig: X.ry !== RY[1], home: X.ry === RY[1], stopS: d > 0 ? X.b0 - 1.15 : -(b1 + 1.15), entS: d > 0 ? X.b0 : -b1, exitS: d > 0 ? b1 : -X.b0 }; })
+    .map(X => { const d = L.dir, b1 = X.b0 + 4; return { ...X, id: X.rx + ',' + X.ry, sig: trSigAt(X.rx, X.ry), home: X.ry === RY[1], stopS: d > 0 ? X.b0 - 1.15 : -(b1 + 1.15), entS: d > 0 ? X.b0 : -b1, exitS: d > 0 ? b1 : -X.b0 }; })
     .sort((p, q) => p.stopS - q.stopS);
 }
 // högersväng: öster → söder → väster → norr → öster (högertrafik, +y är "söder")
 function trRight(L, X) {
   const v = L.v ? 0 : 1, dir = L.v ? -L.dir : L.dir, r = v ? X.rx : X.ry;
-  if (!v && r === RY[1]) return null;
-  if (v && dir < 0 && X.ry === RY[3]) return null;   // T-korsning: ingen gata norrut
+  if ((!v && r === RY[1]) || !trCont(v, dir, X)) return null;   // hemgatan, eller T-korsning där gatan inte fortsätter
   return trLane(v, r, dir);
 }
 // vänstersväng: öster → norr → väster → söder → öster
 function trLeft(L, X) {
   const v = L.v ? 0 : 1, dir = L.v ? L.dir : -L.dir, r = v ? X.rx : X.ry;
-  if (!v && r === RY[1]) return null;
-  if (v && dir < 0 && X.ry === RY[3]) return null;   // T-korsning: ingen gata norrut
+  if ((!v && r === RY[1]) || !trCont(v, dir, X)) return null;
   return trLane(v, r, dir);
 }
 // trafikljusen: lodräta gatan grönt, gult, allrött, sedan vågräta gatan
@@ -50,7 +55,6 @@ const TR_CW = {
   W: { ax: 'y', at: X => X.rx - .5, span: X => [X.ry, X.ry + 4] }, E: { ax: 'y', at: X => X.rx + 4.5, span: X => [X.ry, X.ry + 4] },
   N: { ax: 'x', at: X => X.ry - .5, span: X => [X.rx, X.rx + 4] }, S: { ax: 'x', at: X => X.ry + 4.5, span: X => [X.rx, X.rx + 4] }
 };
-const TR_SIGRY = [RY[0], RY[2], RY[3]], TR_SIG = RX.flatMap(rx => TR_SIGRY.map(ry => ({ rx, ry, id: rx + ',' + ry })));
 const cwIn = L => L.v ? (L.dir > 0 ? 'N' : 'S') : (L.dir > 0 ? 'W' : 'E');
 const cwOut = L => L.v ? (L.dir > 0 ? 'S' : 'N') : (L.dir > 0 ? 'E' : 'W');
 // går eller väntar någon på övergångsstället? (väntande räknas bara när gubben är grön)
@@ -106,14 +110,32 @@ function trLeader(car) {
   return best;
 }
 function trSpawn(kind, L, opt = {}) {
-  const K = TR_KIND[kind] || TR_KIND.car, hl = opt.hl || K.hl, d = L.dir, startS = d > 0 ? L.a + hl : -(L.b - hl);
-  if (L.v && d > 0 && opt.p == null) return null;   // ingen kommer in norrifrån (T-korsningen vid Norra gatan)
-  let p = opt.p != null ? opt.p : startS * d;
+  const K = TR_KIND[kind] || TR_KIND.car, hl = opt.hl || K.hl, d = L.dir;
+  // ingen kör in i stan från kanten längre: nya fordon dyker upp på en sträcka mellan korsningarna som inte syns
+  if (opt.p == null) { const q = trOffPos(L, hl); if (q == null) return null; opt = { ...opt, p: q, fresh: 1 }; }
+  let p = opt.p;
   const s = p * d;
   if (TR.cars.some(o => o.L === L && Math.abs(trS(o) - s) < o.hl + hl + 1.5)) return null;
   if (opt.p != null && L.xs.some(X => s + hl > X.stopS - .5 && s - hl < X.exitS + 1.5)) return null;
-  const car = { id: ++TR.nid, kind, L, p, hl: opt.hl || hl, z: K.z, fam: opt.fam, route: opt.route, routeStops: opt.routeStops, vmax: opt.sp || K.sp || 2.6, v: opt.p != null ? (opt.sp || K.sp || 2.6) * .8 : 1.2, col: opt.col, siren: opt.siren, tpl: opt.tpl, svc: opt.svc, turn: {}, wait: 0, dwell: 0, stops: opt.stops || [] };
+  const car = { id: ++TR.nid, kind, L, p, hl: opt.hl || hl, z: K.z, fam: opt.fam, route: opt.route, routeStops: opt.routeStops, vmax: opt.sp || K.sp || 2.6, v: (opt.sp || K.sp || 2.6) * (opt.fresh ? .6 : .8), age: 0, bdir: opt.bdir, col: opt.col, siren: opt.siren, tpl: opt.tpl, svc: opt.svc, turn: {}, wait: 0, dwell: 0, stops: opt.stops || [] };
   TR.cars.push(car); return car;
+}
+// syns punkten (x, y) på skärmen? (utan skärm räknas allt som utanför)
+function trOff(x, y, m = 120) {
+  if (!R.cw || typeof worldToScreen !== 'function') return true;
+  const [sx, sy] = worldToScreen(x, y, 0); return sx < -m || sy < -m || sx > R.cw + m || sy > R.ch + m;
+}
+const trXY = c => c.L.v ? [c.L.c, c.p] : [c.p, c.L.c];
+// en plats längs körbanan, mellan två korsningar, som inte syns på skärmen
+// (oftast en bit utanför skärmkanten, så att det blir trafik där man tittar och inte bara långt bort)
+function trOffPos(L, hl) {
+  let near = null; if (R.cw && typeof screenToWorld === 'function') { const [wx, wy] = screenToWorld(R.cw / 2, R.ch / 2); near = L.v ? wy : wx; }
+  for (let k = 0; k < 14; k++) {
+    const p = near != null && k < 9 ? clamp(near + (Math.random() - .5) * 90, L.a + 4, L.b - 4) : L.a + 4 + Math.random() * (L.b - L.a - 8), s = p * L.dir;
+    if (L.xs.some(X => s + hl > X.stopS - .5 && s - hl < X.exitS + 1.5)) continue;
+    if (trOff(L.v ? L.c : p, L.v ? p : L.c)) return p;
+  }
+  return null;
 }
 // hållplatser och stopp längs körbanan (mitten av fordonet), utanför korsningarna
 function trStops(L, every, hl) {
@@ -141,12 +163,16 @@ function trStepCar(car, dt) {
       continue;
     }
     if (X.stopS - front > 14) break;
-    if (!(X.id in car.turn) && L.v && L.dir < 0 && X.ry === RY[3]) { const R0 = Math.random() < .5; car.turn[X.id] = R0 ? trRight(L, X) : trLeft(L, X); car.blink = R0 ? 'R' : 'L'; }
     if (!(X.id in car.turn)) {
       if (car.route && X.id in car.route) { const w = car.route[X.id], nl = w === 'R' ? trRight(L, X) : w === 'L' ? trLeft(L, X) : null; car.turn[X.id] = nl; car.blink = nl ? w : null; }
       else {
         const r = car.kind === 'car' && !car.siren ? Math.random() : 1, nl = r < .2 ? trRight(L, X) : r < .34 ? trLeft(L, X) : null;
         car.turn[X.id] = nl; car.blink = nl ? (r < .2 ? 'R' : 'L') : null;
+      }
+      // gatan tar slut här (T-korsning eller hörn): sväng åt det håll där det finns en gata
+      if (!car.turn[X.id] && !trCont(L.v, L.dir, X)) {
+        const R0 = Math.random() < .5, a = R0 ? trRight(L, X) : trLeft(L, X), b = R0 ? trLeft(L, X) : trRight(L, X);
+        car.turn[X.id] = a || b; car.blink = a ? (R0 ? 'R' : 'L') : (R0 ? 'L' : 'R');
       }
     }
     let go = true;
@@ -194,7 +220,7 @@ function trafficStep(dc) {
     const bl = [trLane(0, RY[2], 1), trLane(0, RY[2], -1)];
     for (const L of bl) for (const f of [.25, .7]) {
       const d = L.dir, s = (d > 0 ? L.a : -L.b) + f * (L.b - L.a), stops = trBusStops(L).filter(x => x > s);
-      for (let k = 0; k < 8 && !trSpawn('buss', L, { p: (s + k) * d, svc: 'buss', stops }); k++);
+      for (let k = 0; k < 8 && !trSpawn('buss', L, { p: (s + k) * d, ...trBusOpt(d), stops }); k++);
     }
     // stan är redan full av bilar när man kommer dit
     for (const [ti, T] of TRAFFIC.entries()) {
@@ -203,7 +229,7 @@ function trafficStep(dc) {
     }
   }
   if (dc <= 0) return;
-  // nya fordon kommer in i kanterna
+  // nya fordon dyker upp där det inte syns
   const have = new Set(TR.cars.map(c => c.tpl));
   for (const [ti, T] of TRAFFIC.entries()) {
     if (have.has(ti) || (!T.siren && hash(ti, 13) > tl)) continue;
@@ -213,7 +239,7 @@ function trafficStep(dc) {
   }
   const svc = k => TR.cars.some(c => c.svc === k);
   const busN = TR.cars.filter(c => c.svc === 'buss');
-  for (const d of [1, -1]) if (busN.filter(c => c.L.dir === d).length < 2) { const L = trLane(0, RY[2], d); trSpawn('buss', L, { svc: 'buss', stops: trBusStops(L) }); }
+  for (const d of [1, -1]) if (busN.filter(c => c.bdir === d).length < 2) { const L = trLane(0, RY[2], d); trSpawn('buss', L, { ...trBusOpt(d), stops: trBusStops(L) }); }
   if (wd && h >= 6 && h < 10 && !svc('sopbil')) { const L = trLane(1, RX[2], 1); trSpawn('sopbil', L, { svc: 'sopbil', stops: trStops(L, 9, 2.4) }); }
   if (wd && h >= 9 && h < 16 && !svc('post')) { const L = trLane(0, RY[0], -1); trSpawn('post', L, { svc: 'post', stops: trStops(L, 8, 1.8) }); }
   if (G.weather === 'sno') for (const [v, r, d, k] of [[1, RX[1], -1, 'plog1'], [0, RY[2], 1, 'plog2']]) if (!svc(k)) trSpawn('plog', trLane(v, r, d), { svc: k });
@@ -228,10 +254,27 @@ function trafficStep(dc) {
   TR.peds = TR.peds.filter(p => !p.gone);
   trSpawnPeds(dc); famTick(); famFollow();
   for (let i = TR.cars.length - 1; i >= 0; i--) {
-    const c = TR.cars[i], L = c.L, end = L.dir > 0 ? L.b : -L.a;
-    // ut ur stan, eller (i sällsynta fall) fast i en låsning
-    if (trRear(c) > end || c.wait > 120) { if (c.wait > 120) TR.vanish = (TR.vanish || 0) + 1; TR.cars.splice(i, 1); }
+    const c = TR.cars[i], L = c.L, end = L.dir > 0 ? L.b : -L.a; c.age += dc;
+    // fast i en låsning (sällsynt), eller klar med sin tur och utom synhåll: då åker den ut ur stan
+    if (trRear(c) > end || c.wait > 120 || (trDone(c, h, wd, tl) && trOff(...trXY(c)))) { if (c.wait > 120) TR.vanish = (TR.vanish || 0) + 1; TR.cars.splice(i, 1); }
   }
+}
+// bussen kör en slinga runt stan: längs gatan vid skolan (RY[2]), upp längs ringvägen, tillbaka längs RY[0] och ner igen
+function trBusOpt(d) {
+  const w = d > 0 ? 'L' : 'R', route = {}, routeStops = {};
+  for (const rx of [RX_MIN, RX_MAX]) for (const ry of [RY[0], RY[2]]) route[rx + ',' + ry] = w;
+  for (const dd of [1, -1]) routeStops['0,' + RY[2] + ',' + dd] = trBusStops(trLane(0, RY[2], dd));
+  return { svc: 'buss', bdir: d, route, routeStops };
+}
+// har fordonet gjort sitt i stan? (då försvinner det nästa gång det inte syns, och ett nytt kan komma)
+function trDone(c, h, wd, tl) {
+  if (c.svc === 'buss') return false;
+  if (c.svc === 'sopbil') return !(wd && h >= 6 && h < 10);
+  if (c.svc === 'post') return !(wd && h >= 9 && h < 16);
+  if (c.svc) return G.weather !== 'sno';
+  if (c.fam) return c.age > 25;
+  if (c.tpl != null) { const T = TRAFFIC[c.tpl]; return (!T || (!T.siren && hash(c.tpl, 13) > tl)) || c.age > 240; }
+  return c.age > 30;
 }
 
 // ---- fotgängare -----------------------------------------------------------------------------------------
@@ -250,7 +293,7 @@ function trLeg(out, ax, x0, y0, x1, y1) {
     else { const rx = RX.find(q => q - .5 === c) ?? RX.find(q => q + 4.5 === c); cw = RX.includes(c + .5) ? 'W' : 'E'; X = { rx, ry: r }; }
     const k1 = d > 0 ? r - .45 : r + 4.45, k2 = d > 0 ? r + 4.45 : r - .45, P = k => ax === 'x' ? { x: k, y: c } : { x: c, y: k };
     out.push(P(k1));
-    if (X.rx != null && X.ry != null) out.push({ ...P(k2), cw: { xid: X.rx + ',' + X.ry, rx: X.rx, ry: X.ry, cw, sig: X.ry !== RY[1] } }); else out.push(P(k2));
+    if (X.rx != null && X.ry != null) out.push({ ...P(k2), cw: { xid: X.rx + ',' + X.ry, rx: X.rx, ry: X.ry, cw, sig: trSigAt(X.rx, X.ry) } }); else out.push(P(k2));
   }
   out.push(ax === 'x' ? { x: x1, y: c } : { x: c, y: y1 });
 }
@@ -368,8 +411,8 @@ function famTick() {
   TR.peds = TR.peds.filter(p => { if (!p.fam) return true; const s = simById(p.fam); return s && s.state === 'away' && s.awayKind === 'stad'; });
 }
 // bilar och skolbuss från hemgatan kör vidare ut i stan
-const TR_HOME = { v: 0, r: RY[1], dir: 1, c: RY[1] + 3, a: W + 4, b: GX1, priv: 1 };
-TR_HOME.xs = RX.filter(rx => rx >= W + 6).map(rx => ({ rx, ry: RY[1], b0: rx, id: rx + ',' + RY[1], sig: false, home: true, stopS: rx - 1.15, entS: rx, exitS: rx + 4 }));
+const TR_HOME = { v: 0, r: RY[1], dir: 1, c: RY[1] + 3, a: W + 4, b: RX_MAX + 4, priv: 1 };
+TR_HOME.xs = RX.filter(rx => rx >= W + 6).sort((a, b) => a - b).map(rx => ({ rx, ry: RY[1], b0: rx, id: rx + ',' + RY[1], sig: false, home: true, stopS: rx - 1.15, entS: rx, exitS: rx + 4 }));
 if (typeof VEH !== 'undefined') VEH.skolbuss = { len: 2.5, w: .7, h: 60, col: '#f6c02a', win: 1, label: 'SKOLA' };
 function trHandoff(c) {
   const T = typeof TRUCKS !== 'undefined' && TRUCKS[c.c];
@@ -430,7 +473,7 @@ function trafficPrims(list) {
     });
   }
   // trafikljus i hörnen, ett för varje håll man kommer ifrån (på högra sidan före korsningen)
-  for (const rx of RX) for (const ry of TR_SIGRY) {
+  for (const { rx, ry } of TR_SIG) {
     for (const [px, py, v] of TR_POLES(rx, ry)) {
       P1(list, ref, px - .15, py - .15, px + .15, py + .15, 66, c => {
         const st = trLight(rx, ry, v);

@@ -20,8 +20,9 @@ function lotLoc(i) {
   if (i === 'hem') return 'central';
   const L = HOME_SLOTS[i]; if (!L) return 'kvarter';
   if (L.y0 <= -20 && L.x1 <= -28) return 'sjo';
-  if (L.face < 0) return 'villa';
-  if (L.x0 >= 70 || L.x1 <= -50) return 'utkant';
+  const A = areaAt((L.x0 + L.x1) / 2, (L.y0 + L.y1) / 2).k;
+  if (L.face < 0 || A === 'villa') return 'villa';
+  if (A === 'utkant') return 'utkant';
   return Math.abs((L.x0 + L.x1) / 2 - 8) <= 26 && L.y1 <= 12 ? 'central' : 'kvarter';
 }
 const lotArea = i => { if (i === 'hem') return W * LOT_H; const L = HOME_SLOTS[i]; return (L.x1 - L.x0) * (L.y1 - L.y0); };
@@ -48,6 +49,19 @@ function homeDefOf(h) {
   return def;
 }
 const vacantH = i => ({ sur: bo().vac[i].sur, slot: +i, members: [] });
+// ---- kvarterets hus: på en del lediga tomter står hus där det bor folk som inte är med i spelet ----------------
+// Vilka tomter det gäller bestäms av tomtnumret (samma i varje spel), mest i villaområdet och minst i utkanten.
+// De är inte till salu; resten av de lediga tomterna har en TILL SALU-skylt.
+const STAM_P = { villa: .72, kvarter: .6, central: .6, sjo: .45, utkant: .3 };
+function slotStam(i) {
+  i = +i; if (!(i >= 9) || i === SHOP_SLOT || !HOME_SLOTS[i] || !G || !G.city) return false;
+  if (hash(i * 7, 101) >= STAM_P[lotLoc(i)]) return false;
+  const C = G.city, B = C.bo || {};
+  if (Object.values(C.homes || {}).includes(i) || (C.own || {})[i] || (C.build && C.build.slot === i)) return false;
+  return !((B.vac || {})[i] || (B.lot || {})[i] || (B.ads || []).some(A => A.st === 'open' && A.slot === i));
+}
+const stamH = i => ({ sur: SURNAMES[Math.floor(hash(+i, 103) * SURNAMES.length)], slot: +i, members: [], stam: 1 });
+const stamSlots = () => HOME_SLOTS.map((_, i) => i).filter(slotStam);
 
 // ---- vad som står på en tomt ------------------------------------------------------------------------------
 function slotInfo(i) {
@@ -61,7 +75,7 @@ function slotInfo(i) {
   return { k: 'ledig' };
 }
 const boAdOn = i => bo().ads.find(A => A.st === 'open' && A.slot === i);
-function bostadLocked(i) { const B = G && G.city && G.city.bo; return !!B && (!!B.vac[i] || !!B.lot[i] || B.ads.some(A => A.st === 'open' && A.slot === i)); }
+function bostadLocked(i) { const B = G && G.city && G.city.bo; return slotStam(i) || (!!B && (!!B.vac[i] || !!B.lot[i] || B.ads.some(A => A.st === 'open' && A.slot === i))); }
 
 // ---- värdering ----------------------------------------------------------------------------------------------
 function homeDefNow() { try { const d = bldFromLot(); return d && d.w ? d : null; } catch (e) { return null; } }
@@ -245,7 +259,7 @@ function boDay() {
   if (open < 4 && chance(.45)) {
     if (chance(.6)) {
       const used = new Set(households().map(h => h.slot));
-      const free = HOME_SLOTS.map((_, i) => i).filter(i => !used.has(i) && i !== SHOP_SLOT && !(C.own || {})[i] && !B.vac[i] && !boAdOn(i) && !(C.build && C.build.slot === i));
+      const free = HOME_SLOTS.map((_, i) => i).filter(i => !used.has(i) && i !== SHOP_SLOT && !(C.own || {})[i] && !B.vac[i] && !boAdOn(i) && !(C.build && C.build.slot === i) && !slotStam(i));
       const i = pick(free);
       if (i != null) {
         const o = B.lot[i], val = lotVal(i);
@@ -550,6 +564,7 @@ function boAsk(i) {
 { const _ba = bldAll; bldAll = function () {
   const v0 = BLD.ver, L = _ba.apply(this, arguments); if (BLD.ver === v0 || !G || !G.city) return L;
   for (const i of Object.keys(bo().vac)) { try { const h = vacantH(i); for (const B of [bldHome(h), bldGarage(h)]) { B.ref = { k: 'deco', id: 'tomhus:' + i }; B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); B.oy = bldYard(B); L.push(B); } } catch (e) { console.warn('vac', i, e); } }
+  for (const i of stamSlots()) { try { const h = stamH(i); for (const B of [bldHome(h), bldGarage(h)]) { B.ref = { k: 'deco', id: 'stam:' + i }; B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); B.oy = bldYard(B); L.push(B); } } catch (e) { console.warn('stam', i, e); } }
   return L;
 }; }
 { const _el = emptyLots; emptyLots = function (list) {
