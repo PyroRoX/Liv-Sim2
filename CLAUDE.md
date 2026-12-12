@@ -30,7 +30,7 @@
 
 ## 4. Spara tokens
 - **Ny chatt per större funktion.** Börja med att läsa STATUS.md och den här filen.
-- **Agenter (model: sonnet)** för avgränsade jobb: leta i många filer, generera data (svenska namn, föremål, dialograder, JSON), granska kod och spela igenom flöden. Ge en exakt uppgift och be om ett kort svar (lista, JSON eller "OK/fel + rad"). Kör oberoende agenter parallellt. Använd ingen agent för något som tar 1–2 verktygsanrop.
+- **Agenten `hjalpreda`** (`.claude/agents/hjalpreda.md`, kör alltid på Sonnet) tar enklare jobb så att Opus slipper. Lämna över till den självmant när uppgiften är tydlig och avgränsad. Den committar inte. Övriga agenter (model: sonnet) används för avgränsade jobb: leta i många filer, generera data (svenska namn, föremål, dialograder, JSON), granska kod och spela igenom flöden. Ge en exakt uppgift och be om ett kort svar (lista, JSON eller "OK/fel + rad"). Kör oberoende agenter parallellt. Använd ingen agent för något som tar 1–2 verktygsanrop.
 - **Testa med skripten i `tools/test/`** direkt (ett anrop) i stället för att skriva nya testskript eller starta en agent.
 - **Läs aldrig hela `SPELINNEHALL.md`** (över 100 kB). Sök efter rätt kategori med grep och ändra bara de raderna, och lägg ändringsloggens rad direkt under rubriken.
 - **Läs aldrig hela de genererade filerna** `js/modeller3d.js` (ca 2 MB), `js/carsprites.js` och `img/cars.png`. Sök med grep.
