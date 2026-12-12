@@ -38,7 +38,7 @@ Senast uppdaterad: 2026-12-12
 ## 2. Familj och figurer
 - **Skapa familj:** namn, ålder, kön, hudfärg, frisyr, kläder och egenskaper (`ui.js`)
 - **Livsfaser (6):** bebis, barn, tonåring, ung vuxen, vuxen och äldre (`data.js`)
-- **Behov (7):** hunger, energi, hygien, blåsa, nöje, socialt och komfort. Nivån visas med siffror 0–100.
+- **Behov (7):** hunger, energi, hygien, blåsa, nöje, socialt och komfort. Nivån visas med siffror 0–100. Nöje och komfort fylls på långsammare ju närmare 100 de är (halv takt vid 85), och komforten sjunker sakta även när man sitter eller ligger, om inte möbeln ger komfort.
 - **Humör:** räknas från behoven och stämningarna. Stämningar staplas med avtagande effekt: den starkaste räknas fullt, nästa till 65 %, sedan 45 % och så vidare. Negativa stämningar avtar långsammare. Ett vanligt humör ligger runt 40–60, och fester och högtider ger toppar upp mot 80.
 - **Egenskaper (16):** gladlynt, lat, aktiv, bokmal, kreativ, matälskare, utåtriktad, enstöring, romantisk, prydlig, slarvig, ambitiös, klantig, genial, musikalisk och skämtare
 - **Färdigheter (6):** matlagning, fitness, logik, kreativitet, charm och musik
@@ -514,6 +514,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Balansering av nöje och komfort: båda fylls på långsammare ju närmare 100 de är, komforten sjunker sakta även när man sitter eller ligger, och att sitta vid tv:n, maten eller datorn ger hälften så mycket komfort. I simuleringen sjönk nöjet från ca 90 till ca 85 och komforten från ca 98 till ca 90 i snitt, med ett par poäng lägre humör.
 - **2026-12-12** – Balansering (simulering av fyra familjetyper genom ett helt liv): pensionen är nu halva den genomsnittliga dagslönen i stället för halva timlönen (ca 5 gånger mer, gamla sparfiler räknas om). Figurerna klipper gräset själva när det har vuxit vilt, och en vild gräsmatta sänker ryktet hälften så mycket. Ett missat grannuppdrag kostar 1 i rykte i stället för 2, så att en vanlig familj inte glider ner till "Lite omtalade".
 - **2026-12-12** – Priset på hela huset Granvägen 4 räknas nu fram ur en direktavkastning på 5,5 % per spelår, som för riktiga hyreshus: ca 130 000 kr för ett fullt hus. Drift och underhåll är ca 55 % av hyrorna (förut ca 20 %). Annonsen och Mina fastigheter visar räntan och amorteringen var för sig, och annonsen visar direktavkastningen.
 - **2026-12-12** – Hela huset Granvägen 4 kostar nu ca 200 000 kr i stället för 900 000 kr, så att hyrorna kan bära det mesta av bolånet.

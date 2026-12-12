@@ -326,6 +326,8 @@ function needMult(s, k, v) {
   if (k === 'socialt' && hasTrait(s, 'social')) return 1.3;
   if (k === 'socialt' && hasRew(s, 'r_fjaril')) return 1.5;
   if (k === 'hygien' && hasTrait(s, 'prydlig')) return 1.2;
+  // nöje och komfort: avtagande effekt över 70 (halv takt vid 85, en sjättedel nära 100), så att de inte alltid är fulla
+  if ((k === 'noje' || k === 'komfort') && s.needs[k] > 70) return Math.max(.15, (100 - s.needs[k]) / 30);
   return 1;
 }
 function moveAlong(s, dt) {
@@ -491,7 +493,7 @@ function specialPhases(s, a, o, I) {
     const seat = findSeat(s, tvc, 6, tvc);
     const doPh = { dur: I.dur, eff: I.eff, skill: I.skill, sk: I.sk, e: I.e, anim: id === 'tvspel' ? 'game' : 'watch', faceTo: tvc, start: () => { o.on = 1; }, end: (s2) => { o.on = G.sims.some(x => x !== s2 && x.cur && x.cur.obj === o.id) ? 1 : 0; emit(s2, 'it', { id }); }, onCancel: () => { o.on = 0; } };
     if (seat) {
-      const ph = walkUse(s, seat.o, seat.i, doPh); ph[1].face = null; ph[1].faceTo = tvc; ph[1].eff = { ...I.eff, komfort: (I.eff.komfort || 0) + .8 }; ph[1].lv = Math.max(lvOf(o.t), lvOf(seat.o.t));
+      const ph = walkUse(s, seat.o, seat.i, doPh); ph[1].face = null; ph[1].faceTo = tvc; ph[1].eff = { ...I.eff, komfort: (I.eff.komfort || 0) + .4 }; ph[1].lv = Math.max(lvOf(o.t), lvOf(seat.o.t));
       return ph;
     }
     const [fx, fy] = front[0], alt = tf(o, .5, 1.5);
@@ -503,7 +505,7 @@ function specialPhases(s, a, o, I) {
     ph.push({ k: 'fn', fn: (s2, a2) => {
       const seat = findSeat(s2, [s2.x, s2.y], 9);
       const doPh = { dur: I.dur, eff: I.eff, skill: I.skill, sk: I.sk, anim: 'read', e: I.e, end: s3 => { s3.carry = null; emit(s3, 'it', { id }); }, onCancel: s3 => { s3.carry = null; } };
-      if (seat) { const extra = walkUse(s2, seat.o, seat.i, doPh); extra[1].eff = { ...I.eff, komfort: .8 }; a2.ph.push(...extra); }
+      if (seat) { const extra = walkUse(s2, seat.o, seat.i, doPh); extra[1].eff = { ...I.eff, komfort: .4 }; a2.ph.push(...extra); }
       else a2.ph.push({ k: 'do', ...doPh });
     } });
     return ph;
@@ -639,7 +641,7 @@ function eatPhases(s, a) {
       if (G.sims.some(o => o !== s2 && o.cur && o.cur.k === 'eat' && Math.hypot(o.x - s2.x, o.y - s2.y) < 3)) { s2.needs.socialt = clamp(s2.needs.socialt + 10, 0, 100); }
     },
     onCancel: (s2) => { /* tallriken stannar i handen */ } };
-  if (best) { const ph = walkUse(s, best.o, best.i, doPh); ph[1].eff = { ...doPh.eff, komfort: .8 }; return ph; }
+  if (best) { const ph = walkUse(s, best.o, best.i, doPh); ph[1].eff = { ...doPh.eff, komfort: .4 }; return ph; }
   return [{ k: 'do', ...doPh }];
 }
 
@@ -997,7 +999,7 @@ function decaySim(s, dt) {
   const sleep = s.pose === 'lie' && s.anim === 'sleep';
   for (const [k] of NEEDS) {
     let d = DECAY[k];
-    if (k === 'komfort') { if (['sit', 'lie', 'bath'].includes(s.pose)) continue; if (s.anim !== 'walk' && !s.cur) d *= .5; }
+    if (k === 'komfort') { if (['sit', 'lie', 'bath'].includes(s.pose)) d *= .5; else if (s.anim !== 'walk' && !s.cur) d *= .5; }   // även en stol blir obekväm till slut
     if (k === 'energi') { if (sleep) continue; if (hasTrait(s, 'lat')) d *= .8; if (hasRew(s, 'r_sovare')) d *= .75; if (s.stage === 'barn') d *= 1.15; }
     if (k === 'hunger') { if (hasTrait(s, 'matalskare')) d *= 1.2; if (hasRew(s, 'r_mage')) d *= .75; if (sleep) d *= .5; }
     if (k === 'hygien') { if (hasRew(s, 'r_fraschis')) d *= .7; }
