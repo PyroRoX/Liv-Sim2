@@ -1,6 +1,7 @@
 # Liv_Sim 2 – instruktioner
 
 - Svara på svenska.
+- **Commit och push automatiskt:** när en uppgift är klar och testad, committa och pusha till arbetsgrenen direkt, utan att fråga först. Stage bara de filer som hör till uppgiften.
 - **Innehållslistan:** `SPELINNEHALL.md` är en kategoriserad lista över allt som finns i spelet. Uppdatera den i samma commit varje gång något läggs till, ändras eller tas bort:
   - lägg in det under rätt kategori (eller skapa en ny kategori)
   - justera antal (möbler per kategori, frisyrer, kläder osv.)
