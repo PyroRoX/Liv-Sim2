@@ -365,7 +365,8 @@ function carSprite(c, x, y, vert, col, flip, siren) {
   const q = vert ? [[x - .7, y - 1.55], [x + .7, y - 1.55], [x + .7, y + 1.55], [x - .7, y + 1.55]] : [[x - 1.55, y - .7], [x + 1.55, y - .7], [x + 1.55, y + .7], [x - 1.55, y + .7]];
   q.forEach(([a, b], i) => { const [u, v] = iso(a, b, 0); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); c.fill(); c.restore();
   c.drawImage(CAR_IMG, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
-  if (siren && (id === 'polis' || id === 'ambulans')) { // blinkande blåljus på taket
+  if (typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id]) vehLamps(c, id, (flip ? 'n' : 'p') + (vert ? 'y' : 'x'), px, py, vehLampState({ siren, pol: 1 })); // polisbilen: lampor och blåljus från modellen
+  else if (siren && (id === 'polis' || id === 'ambulans')) { // blinkande blåljus på taket
     const f = flip ? -1 : 1, on = Math.floor(R.time * 6) % 2, zt = id === 'polis' ? 44 : 80, off = id === 'polis' ? -.1 : .9;
     for (const [k2, d] of [[0, -.35], [1, .35]]) { const [bx, by] = vert ? iso(x + d, y + off * f, zt) : iso(x + off * f, y + d, zt); c.save(); c.globalAlpha = (k2 === on) ? .9 : .25; c.beginPath(); c.arc(bx, by, 9, 0, 7); c.fillStyle = id === 'polis' || k2 ? '#4aa3ff' : '#ff5a5a'; c.fill(); c.restore(); }
   }
@@ -380,17 +381,19 @@ function vehLampState(car) {
   if (!car) return {};
   // parkerad (flyttbilen): motorn av, parkeringsljus och varningsblinkers
   if (car.park) { const ph = Math.sin(R.time * 11) > 0; return { park: true, hz: true, bl: ph, br: ph }; }
+  // utryckning: blåljusen blinkar växelvis vänster/höger (dubbelblixt), vita blixtljus emellanåt
+  if (car.pol) { if (!car.siren) return {}; const t = R.time * 2.6 % 1, a = t < .25 && (t * 16 | 0) % 2 === 0, b = t >= .5 && t < .75 && (t * 16 | 0) % 2 === 0; return { bL: a, bR: b, fl: (R.time * 7.3 % 1) < .08 }; }
   const hz = car.kind === 'post' && car.dwell > 0, ph = Math.sin(R.time * 11) > 0;
   return { brake: car.v < car.vmax * .5, bl: ph && (hz || car.blink === 'L'), br: ph && (hz || car.blink === 'R'), hz };
 }
-const LAMP_COL = { head: '#fffbe6', drl: '#f2f8ff', pos: '#fffbe6', side: '#ffa31a', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
+const LAMP_COL = { head: '#fffbe6', drl: '#f2f8ff', pos: '#fffbe6', side: '#ffa31a', blueL: '#3d8bff', blueR: '#3d8bff', flash: '#ffffff', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
 // helljus, dimljus och backljus är släckta; halvljus och varselljus släcks när bilen står parkerad
-function vehLampOn(k, st) { return ((k === 'head' || k === 'drl') && !st.park) || k === 'pos' || k === 'side' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
+function vehLampOn(k, st) { return ((k === 'head' || k === 'drl') && !st.park) || k === 'pos' || k === 'side' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'blueL' && st.bL) || (k === 'blueR' && st.bR) || (k === 'flash' && st.fl) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
 function vehLamps(c, id, key, px, py, st) {
   const Ls = typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id] && CAR_LAMPS[id][key]; if (!Ls) return;
   for (const [k, dx, dy, r] of Ls) {
     if (!vehLampOn(k, st)) continue;
-    const big = k === 'brake' || k === 'bl' || k === 'br' || (k === 'tail' && st.brake);
+    const big = k === 'brake' || k === 'bl' || k === 'br' || k === 'blueL' || k === 'blueR' || k === 'flash' || (k === 'tail' && st.brake);
     c.save(); c.globalAlpha = big ? .38 : .2; c.beginPath(); c.arc(px + dx, py + dy, Math.min(r, 3) * (big ? 1.8 : 1.4), 0, 7); c.fillStyle = LAMP_COL[k]; c.fill();
     c.globalAlpha = 1; c.beginPath(); c.arc(px + dx, py + dy, r * (k === 'tail' && !st.brake ? .75 : 1), 0, 7); c.fillStyle = k === 'tail' && st.brake ? LAMP_COL.brake : LAMP_COL[k]; c.fill(); c.restore();
   }

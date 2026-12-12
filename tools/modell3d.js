@@ -8,14 +8,17 @@ const MODELS = [
   // fit = längd i meter (samma som tools/carsprites.js)
   { id: 'post', file: 'postbil.glb', fit: 4.9 },
   { id: 'lastbil', file: 'lastbil.glb', fit: 7.2, front: 'z' }, // fronten längs +Z, vänster sida +X
+  // polisbilen: en grövre förenkling än bilderna, med riktiga texturer (dekaler och regskylt) och rutor
+  { id: 'polis', file: 'polisbil_3d.glb', fit: 4.8, tex: true, skin: /^lack_vit$/ },
 ];
 
 // texturer: 3D-läget har inga texturer, så materialet får texturens medelfärg.
 // Genomskinliga dekaler (t.ex. loggan) som mest är tomma hoppas över.
 function texMean(buf) {
   let p = 8, w, h, ct, idat = [];
-  while (p < buf.length) {
+  while (p + 8 <= buf.length) {
     const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), d = buf.slice(p + 8, p + 8 + len);
+    if (type === 'IEND') break;
     if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; if (d[8] !== 8 || d[12]) throw new Error('PNG-format stöds inte'); }
     if (type === 'IDAT') idat.push(d);
     p += 12 + len;
@@ -41,7 +44,10 @@ function texMean(buf) {
 function lampKind(m) {
   const e = m.emissiveFactor; if (!e || !(e[0] + e[1] + e[2] > 0)) return null;
   const n = (m.name || '').toLowerCase();
-  if (/framl|head|halvljus/.test(n)) return 'head';
+  if (/skarm|skärm|screen/.test(n)) return null;  // skärmar lyser men är inga lampor
+  if (/blåljus|blaljus|blue/.test(n)) return /_h$/.test(n) ? 'blueR' : 'blueL'; // blåljus: vänster/höger sida blinkar växelvis
+  if (/extraljus|flash/.test(n)) return 'flash'; // vita blixtljus i ljusrampen (bara under utryckning)
+  if (/framl|head|halvljus|strålkast|stralkast/.test(n)) return 'head';
   if (/helljus|high/.test(n)) return 'high'; // helljus och dimljus är släckta i stan
   if (/dimljus|fog/.test(n)) return 'fog';
   if (/varsel/.test(n)) return 'drl';
@@ -50,6 +56,8 @@ function lampKind(m) {
   if (/broms|brake/.test(n)) return 'brake';
   if (/backlj|revers/.test(n)) return 'rev';
   if (/bakl|tail/.test(n)) return 'tail';
+  if (/blinkers_v$/.test(n)) return 'bl';
+  if (/blinkers_h$/.test(n)) return 'br';
   if (/blink|indic/.test(n)) return 'blink';
   if (/tak|roof/.test(n)) return 'roof';
   return 'drl';
@@ -75,6 +83,7 @@ function convert(M) {
     for (let k = 0; k < a.count; k++) out.push(n === 1 ? arr[k * stride] : Array.from(arr.slice(k * stride, k * stride + n)));
     return out;
   };
+  const imgs = [], imgIdx = {}, imgOf = (ti) => { const src = j.textures[ti].source; if (imgIdx[src] == null) { const v = j.bufferViews[j.images[src].bufferView]; imgIdx[src] = imgs.length; imgs.push('data:' + (j.images[src].mimeType || 'image/png') + ';base64,' + bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength).toString('base64')); } return imgIdx[src]; };
   const texC = {}, texOf = (ti) => { const src = j.textures[ti].source; if (texC[src]) return texC[src]; const v = j.bufferViews[j.images[src].bufferView]; return (texC[src] = texMean(bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength))); };
   // alla trianglar i modellens rum: grupper per material (blinkers delas i vänster och höger)
   const groups = new Map();
@@ -84,9 +93,20 @@ function convert(M) {
       const m = j.materials[pr.material] || {}, pbr = m.pbrMetallicRoughness || {}, lamp = lampKind(m);
       const TX = pbr.baseColorTexture ? texOf(pbr.baseColorTexture.index) : null;
       if (TX && m.alphaMode === 'BLEND' && TX.cover < .5) continue;
+      // genomskinligt (med tex): rutor blir halvgenomskinliga, tunna kupor och lampglas hoppas över så att lamporna syns
+      const alpha = (pbr.baseColorFactor || [1, 1, 1, 1])[3] ?? 1, win = M.tex && /glass/i.test(m.name || '') && !/^r_/i.test(m.name || '');
+      if (M.tex && m.alphaMode === 'BLEND' && !win && alpha <= .5) continue;
+      const useTex = M.tex && TX && pr.attributes.TEXCOORD_0 != null;
       const tf = ([x, y, z]) => [W[0] * x + W[4] * y + W[8] * z + W[12], W[1] * x + W[5] * y + W[9] * z + W[13], W[2] * x + W[6] * y + W[10] * z + W[14]];
       const tn = ([x, y, z]) => { const v = [W[0] * x + W[4] * y + W[8] * z, W[1] * x + W[5] * y + W[9] * z, W[2] * x + W[6] * y + W[10] * z], l = Math.hypot(...v) || 1; return v.map(q => q / l); };
-      const P = acc(pr.attributes.POSITION).map(tf), N = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL).map(tn) : null;
+      const P = acc(pr.attributes.POSITION).map(tf), I0 = pr.indices != null ? acc(pr.indices) : P.map((_, i) => i);
+      let N = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL).map(tn) : null;
+      if (!N) { // saknas normaler: medelvärde av ytornas normaler per hörn
+        N = P.map(() => [0, 0, 0]);
+        for (let q = 0; q < I0.length; q += 3) { const [a, b2, c] = [P[I0[q]], P[I0[q + 1]], P[I0[q + 2]]], u = [b2[0] - a[0], b2[1] - a[1], b2[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; for (const i of [I0[q], I0[q + 1], I0[q + 2]]) for (let e = 0; e < 3; e++) N[i][e] += n[e]; }
+        N = N.map(n => { const l = Math.hypot(...n) || 1; return n.map(q => q / l); });
+      }
+      const UV = useTex ? acc(pr.attributes.TEXCOORD_0) : null;
       let kind = lamp;
       if (lamp === 'blink') { // postbilen: modellens +Z är höger sida; lastbilen (front 'z'): +X är vänster sida
         if (M.front === 'z') { const cx = P.reduce((s, p) => s + p[0], 0) / P.length; kind = cx > 0 ? 'bl' : 'br'; }
@@ -94,9 +114,15 @@ function convert(M) {
       }
       const key = pr.material + '|' + (kind || '');
       let G = groups.get(key);
-      if (!G) { G = { c: TX ? TX.c : lin2hex(pbr.baseColorFactor || [1, 1, 1]), e: m.emissiveFactor ? lin2hex(m.emissiveFactor) : null, lamp: kind, P: [], N: [], I: [] }; groups.set(key, G); }
-      const base = G.P.length, I = pr.indices != null ? acc(pr.indices) : P.map((_, i) => i);
-      P.forEach((p, i) => { G.P.push(p); G.N.push(N ? N[i] : [0, 1, 0]); });
+      if (!G) {
+        G = { c: TX && !useTex ? TX.c : lin2hex(pbr.baseColorFactor || [1, 1, 1]), e: m.emissiveFactor ? lin2hex(m.emissiveFactor) : null, lamp: kind, P: [], N: [], I: [], U: useTex ? [] : null };
+        if (useTex) { G.t = imgOf(pbr.baseColorTexture.index); if (m.alphaMode === 'MASK') G.cut = m.alphaCutoff ?? .5; G.po = 2; } // dekaler ligger utanpå lacken
+        if (win) { G.c = '#a9c4dd'; G.a = .8; G.clear = alpha <= .5; }
+        if (M.skin && M.skin.test(m.name || '')) G.po = 1;
+        groups.set(key, G);
+      }
+      const base = G.P.length, I = I0;
+      P.forEach((p, i) => { G.P.push(p); G.N.push(N[i]); if (G.U) G.U.push(UV[i]); });
       for (const i of I) G.I.push(base + i);
     }
     for (const c of nd.children || []) visit(c, W);
@@ -106,6 +132,9 @@ function convert(M) {
   // mittpunkt och skala: längsta axeln framåt, hjulen på marken
   const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (const G of groups.values()) for (const p of G.P) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], p[a]); mx[a] = Math.max(mx[a], p[a]); }
+  // klart glas lågt ner är lampglas: de trianglarna tas bort så att lamporna syns (rutorna sitter högre upp)
+  for (const G of groups.values()) if (G.clear) { const I = []; for (let q = 0; q < G.I.length; q += 3) { const y = (G.P[G.I[q]][1] + G.P[G.I[q + 1]][1] + G.P[G.I[q + 2]][1]) / 3; if (y - mn[1] >= .55 * (mx[1] - mn[1])) I.push(G.I[q], G.I[q + 1], G.I[q + 2]); } G.I = I; }
+  for (const [k2, G] of groups) if (!G.I.length) groups.delete(k2);
   const FZ = M.front === 'z', LA = FZ ? 2 : 0, WA = FZ ? 0 : 2; // längdaxel och breddaxel i modellen
   if (mx[WA] - mn[WA] > mx[LA] - mn[LA]) throw new Error('väntade modellen med fronten längs ' + (FZ ? '+Z' : '+X'));
   const k = M.fit / (mx[LA] - mn[LA]), cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2;
@@ -121,22 +150,30 @@ function convert(M) {
     G.P.forEach((p, i) => { const g = toG(p); for (let a = 0; a < 3; a++) pos[i * 3 + a] = Math.round(g[a] / Q[a]); });
     G.N.forEach((n, i) => { const g = toGN(n); for (let a = 0; a < 3; a++) nor[i * 3 + a] = Math.round(g[a] * 127); });
     const parts = [pos, nor, idx].map(t => Buffer.from(t.buffer, t.byteOffset, t.byteLength));
-    out.push({ c: G.c, e: G.e, lamp: G.lamp, n: G.P.length, i: G.I.length, o: off });
+    const O = { c: G.c, e: G.e, lamp: G.lamp, n: G.P.length, i: G.I.length, o: off };
+    for (const k2 of ['t', 'cut', 'a', 'po']) if (G[k2] != null) O[k2] = G[k2];
+    out.push(O);
     for (const p of parts) { chunks.push(p); off += p.length; }
+    if (G.U) { // texturkoordinater (Float32, 4-justerade) direkt efter indexen
+      if (off % 4) { chunks.push(Buffer.alloc(4 - off % 4)); off += 4 - off % 4; }
+      const uv = new Float32Array(G.U.length * 2); G.U.forEach((u, i) => { uv[i * 2] = u[0]; uv[i * 2 + 1] = u[1]; });
+      O.u = off; chunks.push(Buffer.from(uv.buffer)); off += uv.byteLength;
+    }
     if (off % 2) { chunks.push(Buffer.alloc(1)); off++; }
   }
   const data = Buffer.concat(chunks);
   console.log(M.id, 'grupper', out.length, 'hörn', out.reduce((s, g) => s + g.n, 0), 'trianglar', out.reduce((s, g) => s + g.i, 0) / 3, 'byte', data.length, 'mått (m)', half.map(h => h.toFixed(2)).join(' '));
-  return { q: Q.map(v => +v.toExponential(6)), g: out, b64: data.toString('base64') };
+  return { q: Q.map(v => +v.toExponential(6)), g: out, b64: data.toString('base64'), tex: imgs };
 }
 
 const res = {};
 for (const M of MODELS) res[M.id] = convert(M);
-let js = '// Genererad av tools/modell3d.js – egna 3D-modeller (postbilen och lastbilen). Ändra inte för hand.\n' +
+let js = '// Genererad av tools/modell3d.js – egna 3D-modeller (postbilen, lastbilen och polisbilen). Ändra inte för hand.\n' +
   '// Per modell: q = skala för Int16-positionerna (meter), g = grupper per material: c = färg, e = lysfärg, lamp = lampans sort,\n' +
+  '// t = textur (index i tex), u = var texturkoordinaterna börjar (Float32), cut = urklipp, a = genomskinlighet, po = ligger utanpå (1 lack, 2 dekal),\n' +
   '// n = antal hörn, i = antal index, o = var gruppen börjar i b64 (positioner Int16, normaler Int8, index Uint16).\n' +
   'const MODELS3D = {\n';
-for (const id in res) js += `  ${id}: { q: ${JSON.stringify(res[id].q)}, g: ${JSON.stringify(res[id].g)},\n    b64: '${res[id].b64}' },\n`;
+for (const id in res) js += `  ${id}: { q: ${JSON.stringify(res[id].q)}, g: ${JSON.stringify(res[id].g)},${res[id].tex.length ? `\n    tex: ${JSON.stringify(res[id].tex)},` : ''}\n    b64: '${res[id].b64}' },\n`;
 js += '};\n';
 fs.writeFileSync(path.join(ROOT, 'js', 'modeller3d.js'), js);
 console.log('js/modeller3d.js', (js.length / 1024).toFixed(0), 'kB');

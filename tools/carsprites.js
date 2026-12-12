@@ -22,7 +22,9 @@ const CARS = [
   { id: 'sport_lila', file: 'quaternius_cc0-sports-car-1371.glb', body: { 'White.001': [0.38, 0.16, 0.62] } },
   // skalas om till rätt längd (fit), vänds vid behov (yaw i grader) och kan göras lägre (hk)
   { id: 'taxi', file: 'arunangshubanerjee-taxi-2087.glb', fit: 4.5, yaw: 0, special: true },
-  { id: 'polis', file: 'arunangshubanerjee-police-car-2064.glb', fit: 4.6, yaw: 0, special: true },
+  // polisbilen: egen modell (förenklad från originalet med glTF-Transform/meshoptimizer), lampor och blåljus från modellen.
+  // skin: lacken vinner över delar strax innanför (förenklingen kan få dem att sticka ut)
+  { id: 'polis', file: 'polisbil.glb', fit: 4.8, yaw: 0, special: true, lamps: true, skin: /^lack_vit$/, skinBias: .1 },
   { id: 'ambulans', file: 'waqas-hader-110-ambulance-5477.glb', fit: 4.6, hk: .8, yaw: 180, special: true },
   // postbilen: lamporna (material med emissive) sparas så att spelet kan tända dem rätt
   { id: 'post', file: 'postbil.glb', fit: 4.9, special: true, lamps: true },
@@ -33,7 +35,10 @@ const CARS = [
 function lampKind(m) {
   const e = m.emissiveFactor; if (!e || !(e[0] + e[1] + e[2] > 0)) return null;
   const n = (m.name || '').toLowerCase();
-  if (/framl|head|halvljus/.test(n)) return 'head';
+  if (/skarm|skärm|screen/.test(n)) return null;  // skärmar lyser men är inga lampor
+  if (/blåljus|blaljus|blue/.test(n)) return /_h$/.test(n) ? 'blueR' : 'blueL'; // blåljus: vänster/höger sida blinkar växelvis
+  if (/extraljus|flash/.test(n)) return 'flash'; // vita blixtljus i ljusrampen (bara under utryckning)
+  if (/framl|head|halvljus|strålkast|stralkast/.test(n)) return 'head';
   if (/helljus|high/.test(n)) return 'high'; // helljus och dimljus är släckta i stan
   if (/dimljus|fog/.test(n)) return 'fog';
   if (/varsel/.test(n)) return 'drl';
@@ -42,6 +47,8 @@ function lampKind(m) {
   if (/broms|brake/.test(n)) return 'brake';
   if (/backlj|revers/.test(n)) return 'rev';
   if (/bakl|tail/.test(n)) return 'tail';
+  if (/blinkers_v$/.test(n)) return 'bl';
+  if (/blinkers_h$/.test(n)) return 'br';
   if (/blink|indic/.test(n)) return 'blink';
   if (/tak|roof/.test(n)) return 'roof';
   return 'drl'; // namnlösa vita lampor fram = varselljus
@@ -52,8 +59,9 @@ const DIRS = { px: [1, 0], nx: [-1, 0], py: [0, 1], ny: [0, -1] };
 // ---- PNG-läsare (för texturer) --------------------------------------------------------------------------
 function readPNG(buf, rawOut) {
   let p = 8, w, h, ct, idat = [];
-  while (p < buf.length) {
+  while (p + 8 <= buf.length) {
     const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), d = buf.slice(p + 8, p + 8 + len);
+    if (type === 'IEND') break;
     if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; if (d[8] !== 8 || d[12]) throw new Error('PNG-format stöds inte'); }
     if (type === 'IDAT') idat.push(d);
     p += 12 + len;
@@ -74,7 +82,8 @@ function readPNG(buf, rawOut) {
   const lut = Array.from({ length: 256 }, (_, v) => s2l(v));
   return { w, h, sample(u, v) {
     const x = Math.min(w - 1, Math.max(0, Math.floor((u - Math.floor(u)) * w))), y = Math.min(h - 1, Math.max(0, Math.floor((v - Math.floor(v)) * h))), k = (y * w + x) * bpp;
-    return bpp >= 3 ? [lut[out[k]], lut[out[k + 1]], lut[out[k + 2]]] : [lut[out[k]], lut[out[k]], lut[out[k]]];
+    const a = bpp === 4 ? out[k + 3] / 255 : bpp === 2 ? out[k + 1] / 255 : 1;
+    return bpp >= 3 ? [lut[out[k]], lut[out[k + 1]], lut[out[k + 2]], a] : [lut[out[k]], lut[out[k]], lut[out[k]], a];
   } };
 }
 
@@ -108,12 +117,17 @@ function loadGLB(file, body = {}, opt = {}) {
     if (nd.mesh != null) for (const pr of j.meshes[nd.mesh].primitives) {
       const part = ++partN, lamp = opt.lamps ? lampKind(j.materials[pr.material] || {}) : null;
       const m = j.materials[pr.material] || { name: '', pbrMetallicRoughness: {} }, name = m.name, pbr = m.pbrMetallicRoughness || {};
-      const col = body[name] || (pbr.baseColorFactor || [1, 1, 1]).slice(0, 3);
+      const col = body[name] || (pbr.baseColorFactor || [1, 1, 1]).slice(0, 3), alpha = (pbr.baseColorFactor || [1, 1, 1, 1])[3] ?? 1;
+      // genomskinligt: rutor ritas som tecknade rutor, tunna kupor och lampglas hoppas över så att lamporna syns
+      const win = opt.lamps && /glass/i.test(name) && !/^r_/i.test(name);
+      if (opt.lamps && m.alphaMode === 'BLEND' && !win && alpha <= .5) continue;
+      const cut = m.alphaMode === 'MASK' ? (m.alphaCutoff ?? .5) : -1;
+      const zbias = cut >= 0 ? .15 : (opt.skin && opt.skin.test(name) ? opt.skinBias || .03 : 0); // lacken vinner över delar strax innanför (förenklad modell)
       const T = tex(pbr.baseColorTexture && pbr.baseColorTexture.index);
       const tf = ([x, y, z]) => [W[0] * x + W[4] * y + W[8] * z + W[12], W[1] * x + W[5] * y + W[9] * z + W[13], W[2] * x + W[6] * y + W[10] * z + W[14]];
       const P = acc(pr.attributes.POSITION).map(tf), I = pr.indices != null ? acc(pr.indices) : P.map((_, i) => i);
       const UV = T && pr.attributes.TEXCOORD_0 != null ? acc(pr.attributes.TEXCOORD_0) : null;
-      for (let k = 0; k < I.length; k += 3) tris.push({ p: [P[I[k]], P[I[k + 1]], P[I[k + 2]]], col, mat: name, part, lamp, tex: UV ? T : null, uv: UV ? [UV[I[k]], UV[I[k + 1]], UV[I[k + 2]]] : null });
+      for (let k = 0; k < I.length; k += 3) tris.push({ p: [P[I[k]], P[I[k + 1]], P[I[k + 2]]], col, mat: name, part, lamp, win, glassA: win ? alpha : 1, cut, zbias, tex: UV ? T : null, uv: UV ? [UV[I[k]], UV[I[k + 1]], UV[I[k + 2]]] : null });
     }
     for (const c of nd.children || []) visit(c, W);
   };
@@ -124,6 +138,8 @@ function loadGLB(file, body = {}, opt = {}) {
     for (const t of tris) for (const q of t.p) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], q[a]); mx[a] = Math.max(mx[a], q[a]); }
     const swap = mx[0] - mn[0] > mx[2] - mn[2], len = Math.max(mx[0] - mn[0], mx[2] - mn[2]), k = opt.fit / len;
     const cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2, yaw = (opt.yaw || 0) * Math.PI / 180, cy = Math.cos(yaw), sy = Math.sin(yaw);
+    // klart glas lågt ner är lampglas (strålkastare, baklyktor): hoppas över så att lamporna syns, rutor sitter högre upp
+    for (let i = tris.length - 1; i >= 0; i--) { const t = tris[i]; if (t.win && t.glassA <= .5 && (t.p[0][1] + t.p[1][1] + t.p[2][1]) / 3 - mn[1] < .55 * (mx[1] - mn[1])) tris.splice(i, 1); }
     for (const t of tris) t.p = t.p.map(([x, y, z]) => { let X = (x - cx) * k, Z = (z - cz) * k; if (swap) [X, Z] = [-Z, X]; return [X * cy + Z * sy, (y - mn[1]) * k * (opt.hk || 1), -X * sy + Z * cy]; });
     console.log(file, 'storlek', (mx[0] - mn[0]).toFixed(2), (mx[1] - mn[1]).toFixed(2), (mx[2] - mn[2]).toFixed(2), 'skala', k.toFixed(3));
   }
@@ -145,14 +161,14 @@ function render(tris, dir) {
   for (const t of W3) { t.s = t.w.map(scr); for (const [sx, sy] of t.s) { x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } }
   const pad = 4 * K, ox = Math.floor(x0) - pad, oy = Math.floor(y0) - pad;
   const w = Math.ceil((x1 - ox + pad) / SS) * SS, h = Math.ceil((y1 - oy + pad) / SS) * SS;
-  const zb = new Float32Array(w * h).fill(-1e9), cb = new Uint8ClampedArray(w * h * 3), id = new Int32Array(w * h).fill(-1);
+  const zb = new Float32Array(w * h).fill(-1e9), zt = new Float32Array(w * h).fill(-1e9), cb = new Uint8ClampedArray(w * h * 3), id = new Int32Array(w * h).fill(-1);
   W3.forEach((t, ti) => {
     const [a, b, c] = t.w;
     const u = [b[0] - a[0], b[1] - a[1], (b[2] - a[2]) * TILE_PER_M], v = [c[0] - a[0], c[1] - a[1], (c[2] - a[2]) * TILE_PER_M];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(q => q / nl);
     if (n[0] * VIEW[0] + n[1] * VIEW[1] + n[2] * VIEW[2] < 0) n = n.map(q => -q);
     const lit = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-    const glowMat = /Headlights|TailLights|^light/.test(t.mat), win = /^windows?\b/i.test(t.mat);
+    const glowMat = /Headlights|TailLights|^light/.test(t.mat), win = t.win || /^windows?\b/i.test(t.mat);
     let col = t.col.map(q => q * (glowMat ? 1.15 : .5 + .62 * lit));
     if (win) col = [.14 + .25 * lit, .22 + .3 * lit, .36 + .35 * lit]; // tecknade blåaktiga rutor
     const rgb = col.map(lin2s), shadeK = glowMat ? 1.15 : .5 + .62 * lit, T = t.tex, UV = t.uv;
@@ -167,10 +183,12 @@ function render(tris, dir) {
       const w1 = ((P[2][0] - px) * (P[0][1] - py) - (P[0][0] - px) * (P[2][1] - py)) / area;
       const w2 = 1 - w0 - w1;
       if (w0 < 0 || w1 < 0 || w2 < 0) continue;
-      const d = w0 * P[0][2] + w1 * P[1][2] + w2 * P[2][2], k = y * w + x;
+      const d0 = w0 * P[0][2] + w1 * P[1][2] + w2 * P[2][2], d = d0 + t.zbias, k = y * w + x; // dekaler ligger alltid utanpå karossen (zt = riktigt djup för konturen)
       if (d > zb[k]) {
-        zb[k] = d; id[k] = ti;
-        if (T) { const tc = T.sample(w0 * UV[0][0] + w1 * UV[1][0] + w2 * UV[2][0], w0 * UV[0][1] + w1 * UV[1][1] + w2 * UV[2][1]); cb[k * 3] = lin2s(tc[0] * t.col[0] * shadeK); cb[k * 3 + 1] = lin2s(tc[1] * t.col[1] * shadeK); cb[k * 3 + 2] = lin2s(tc[2] * t.col[2] * shadeK); }
+        const tc = T && T.sample(w0 * UV[0][0] + w1 * UV[1][0] + w2 * UV[2][0], w0 * UV[0][1] + w1 * UV[1][1] + w2 * UV[2][1]);
+        if (tc && t.cut >= 0 && tc[3] < t.cut) continue; // urklippt (dekaler)
+        zb[k] = d; zt[k] = d0; id[k] = ti;
+        if (T) { cb[k * 3] = lin2s(tc[0] * t.col[0] * shadeK); cb[k * 3 + 1] = lin2s(tc[1] * t.col[1] * shadeK); cb[k * 3 + 2] = lin2s(tc[2] * t.col[2] * shadeK); }
         else { cb[k * 3] = rgb[0]; cb[k * 3 + 1] = rgb[1]; cb[k * 3 + 2] = rgb[2]; }
       }
     }
@@ -197,7 +215,7 @@ function render(tris, dir) {
       let edge = false;
       for (let dy = -Ri; dy <= Ri && !edge; dy++) for (let dx = -Ri; dx <= Ri; dx++) {
         const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-        const kk = yy * w + xx; if (id[kk] >= 0 && zb[kk] - zb[k] > .12) { edge = true; break; }
+        const kk = yy * w + xx; if (id[kk] >= 0 && zt[kk] - zt[k] > .12) { edge = true; break; }
       }
       const c = edge ? OUT : [cb[k * 3], cb[k * 3 + 1], cb[k * 3 + 2]];
       rgba.set([c[0], c[1], c[2], 255], k * 4);
@@ -260,9 +278,9 @@ const meta = {}; for (const s of sprites) (meta[s.car] = meta[s.car] || {})[s.d]
 const lampMeta = {}; for (const s of sprites) if (s.lamps && s.lamps.length) (lampMeta[s.car] = lampMeta[s.car] || {})[s.d] = s.lamps;
 if (fs.existsSync(path.join(ROOT, 'js', 'carsprites.js'))) { const m = fs.readFileSync(path.join(ROOT, 'js', 'carsprites.js'), 'utf8').match(/const CAR_LAMPS = (\{.*\});/); if (m) for (const [k, v] of Object.entries(JSON.parse(m[1]))) if (!lampMeta[k]) lampMeta[k] = v; }
 fs.writeFileSync(path.join(ROOT, 'js', 'carsprites.js'),
-  `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0), postbilen och lastbilen (egna modeller). Ändra inte för hand.\n` +
+  `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0), postbilen, lastbilen och polisbilen (egna modeller). Ändra inte för hand.\n` +
   `const CAR_SPRITE_RES = ${RES};\nconst CAR_SPRITES = ${JSON.stringify(meta)};\n` +
   `// specialfordon som inte kör i vanliga trafiken av sig själva\nconst CAR_SPECIAL = ${JSON.stringify(CARS.filter(c => c.special).map(c => c.id))};\n` +
   `// synliga lampor per riktning: [sort, dx, dy, radie] i spel-px från bilens mittpunkt på marken\n` +
-  `// sort: head, drl, pos, side, tail, brake, rev, bl/br (blinkers vänster/höger), roof\nconst CAR_LAMPS = ${JSON.stringify(lampMeta)};\n`);
+  `// sort: head, drl, pos, side, tail, brake, rev, bl/br (blinkers vänster/höger), roof, blueL/blueR (blåljus), flash\nconst CAR_LAMPS = ${JSON.stringify(lampMeta)};\n`);
 console.log('sheet', SHEET_W, 'x', SH, sprites.length, 'sprites', sprites.map(s => s.w + 'x' + s.h).slice(0, 4).join(' '));

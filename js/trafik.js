@@ -558,7 +558,9 @@ function trafficPrims(list) {
         spot(fx, fy, 2, 46, '255,240,185', .32);
         if (car.v < car.vmax * .5) spot(v ? x : x - dd * hl, v ? y - dd * hl : y, 14, 20, '255,40,30', .5);
         if (car.blink && Math.sin(R.time * 11) > 0) spot(x, y, 18, 16, '255,163,26', .4);
-        if (car.siren) spot(x, y, 70, 60, Math.sin(R.time * 8) > 0 ? '255,60,60' : '70,120,255', .4);
+        if (car.siren && car.col === 'polis' && typeof vehLampState === 'function') { // polisen: blått sken i takt med blåljusen, vitt vid blixtljusen
+          const st = vehLampState({ siren: 1, pol: 1 }); if (st.bL || st.bR) spot(x, y, 52, 62, '70,120,255', .5); if (st.fl) spot(x, y, 52, 44, '255,255,255', .3);
+        } else if (car.siren) spot(x, y, 70, 60, Math.sin(R.time * 8) > 0 ? '255,60,60' : '70,120,255', .4);
       }
     } catch (e) { console.warn(e); }
   };

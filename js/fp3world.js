@@ -447,7 +447,7 @@ function f3WTruck(kind) {
   return g;
 }
 // ---- egna modeller (js/modeller3d.js, från tools/modell3d.js): postbilen med lampor som tänds rätt ----
-const F3W_LAMP_ON = { head: '#fffdf0', drl: '#f6fbff', pos: '#fffdf0', side: '#ffb030', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
+const F3W_LAMP_ON = { head: '#fffdf0', drl: '#f6fbff', pos: '#fffdf0', side: '#ffb030', blueL: '#4d9bff', blueR: '#4d9bff', flash: '#ffffff', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
 function f3WModel(id) {
   const M = typeof MODELS3D !== 'undefined' && MODELS3D[id]; if (!M) return null;
   const raw = atob(M.b64), buf = new ArrayBuffer(raw.length), u8 = new Uint8Array(buf);
@@ -460,10 +460,17 @@ function f3WModel(id) {
     const P = new Float32Array(G.n * 3), N = new Float32Array(G.n * 3);
     for (let i = 0; i < G.n * 3; i++) { P[i] = pos[i] * M.q[i % 3] * sc[i % 3]; N[i] = nor[i] / 127; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    if (G.u != null) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(buf.slice(G.u, G.u + G.n * 8)), 2));
     let mat;
-    if (G.lamp) { const off = typeof shade === 'function' ? shade(G.c, -.4) : G.c; mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(off).convertSRGBToLinear() }); mat.userData = { off, on: F3W_LAMP_ON[G.lamp] || G.e }; } // släckt lampa: mörkare glas
+    if (G.t != null && M.tex) { // textur (dekaler, regskylt): urklippt och utanpå lacken
+      const tx = new THREE.TextureLoader().load(M.tex[G.t]); tx.encoding = THREE.sRGBEncoding; tx.flipY = false; tx.anisotropy = 4;
+      mat = new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide, alphaTest: G.cut || 0, transparent: false });
+    }
+    else if (G.a != null) mat = f3Mat(G.c, G.a); // rutor
+    else if (G.lamp) { const off = typeof shade === 'function' ? shade(G.c, -.4) : G.c; mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(off).convertSRGBToLinear() }); mat.userData = { off, on: F3W_LAMP_ON[G.lamp] || G.e }; } // släckt lampa: mörkare glas
     else mat = f3Mat(G.c);
-    const m = new THREE.Mesh(geo, mat); if (G.lamp) { m.userData.lamp = G.lamp; m.userData.noOl = true; } g.add(m);
+    if (G.po) { mat = mat.userData.own || G.t != null ? mat : mat.clone(); mat.polygonOffset = true; mat.polygonOffsetFactor = -G.po; mat.polygonOffsetUnits = -G.po * 2; } // lack och dekaler vinner över delar strax innanför
+    const m = new THREE.Mesh(geo, mat); if (G.lamp) { m.userData.lamp = G.lamp; m.userData.noOl = true; } if (G.t != null || G.a != null || M.tex) m.userData.noOl = true; g.add(m); // modeller med texturer (förenklade): ingen konturskal, den lyser igenom
   }
   f3SOutline(g, 1);
   g.userData.model = id;
@@ -472,7 +479,7 @@ function f3WModel(id) {
 // lampor på en modell: samma regler som i 2D (vehLampState i city.js)
 function f3WLamps3(m, car) {
   const st = typeof vehLampState === 'function' ? vehLampState(car) : {}, U = m.userData;
-  const k = (st.brake ? 1 : 0) + (st.bl ? 2 : 0) + (st.br ? 4 : 0) + (st.park ? 8 : 0); if (U.lk === k) return; U.lk = k;
+  const k = (st.brake ? 1 : 0) + (st.bl ? 2 : 0) + (st.br ? 4 : 0) + (st.park ? 8 : 0) + (st.bL ? 16 : 0) + (st.bR ? 32 : 0) + (st.fl ? 64 : 0); if (U.lk === k) return; U.lk = k;
   for (const n of U.lamps || (U.lamps = (() => { const a = []; m.traverse(x => { if (x.userData.lamp) a.push(x); }); return a; })())) {
     const L = n.userData.lamp, on = typeof vehLampOn === 'function' ? vehLampOn(L, st) : L === 'head' || L === 'tail';
     const col = on ? (L === 'tail' && st.brake ? F3W_LAMP_ON.brake : n.material.userData.on) : n.material.userData.off;
@@ -537,12 +544,12 @@ function f3World(px, py) {
   for (const arr of F3W.pool.values()) for (const m of arr) { m.userData.used = false; m.visible = false; }
   for (const r of rec) {
     let key, x = r[1], y = r[2], dir;
-    if (r[0] === 'carDraw') { key = 'C:' + r[4]; const f = r[5] ? -1 : 1; dir = r[3] ? [0, f] : [f, 0]; }
+    if (r[0] === 'carDraw') { key = (typeof MODELS3D !== 'undefined' && MODELS3D[r[4]] ? 'M:' : 'C:') + r[4]; const f = r[5] ? -1 : 1; dir = r[3] ? [0, f] : [f, 0]; }
     else if (r[0] === 'truckDraw') { key = 'T:' + r[3]; dir = [r[4] ? -1 : 1, 0]; }
     else { key = (typeof MODELS3D !== 'undefined' && MODELS3D[r[5]] ? 'M:' : 'T:') + r[5]; const d = r[4] < 0 ? -1 : 1; dir = r[3] ? [0, d] : [d, 0]; }
     if (Math.abs(x - px) > 40 || Math.abs(y - py) > 40) continue;
     const m = f3WVehicle(key); m.position.set(x, 0, y); m.rotation.set(0, Math.atan2(dir[0], dir[1]), 0);
-    if (key.startsWith('M:')) f3WLamps3(m, r[6]);
+    if (key.startsWith('M:')) f3WLamps3(m, r[0] === 'carDraw' ? { siren: r[6], pol: 1 } : r[6]);
     const sb = m.userData.hasSiren === false ? null : m.getObjectByName('siren'); m.userData.hasSiren = !!sb; if (sb) sb.children.forEach(ch => { ch.visible = (Math.floor(R.time * 4) % 2 === 0) === (ch.userData.siren > 0); });
   }
 }
