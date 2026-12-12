@@ -15,8 +15,9 @@ const PLACES = {
 };
 // ---- stadens karta -------------------------------------------------------------------------------
 // gator: lodräta på x = r, r+1 och vågräta på y = r, r+1 – trottoarer på båda sidor
-const RX = [-28, -5, 19, 42], RY = [-5, 13, 36];   // varje gata är 4 rutor bred: två körfält åt varje håll
-const CB = { x0: -97, x1: 89, y0: -24, y1: 57 };
+// RY[3] är Norra gatan framför företagen i norr (läggs sist så att RY[0]–RY[2] behåller sina platser)
+const RX = [-28, -5, 19, 42], RY = [-5, 13, 36, -29];   // varje gata är 4 rutor bred: två körfält åt varje håll
+const CB = { x0: -97, x1: 89, y0: -49, y1: 57 };
 const COLS = [[-48, -30], [-23, -7], [0, 17], [24, 40], [47, 64]], ROWS = [[-24, -7], [0, 11], [18, 34], [41, 57]];
 const isRoadX = x => RX.some(r => x >= r && x <= r + 3), isRoadY = y => RY.some(r => y >= r && y <= r + 3);
 const isWalkX = x => RX.some(r => x === r - 1 || x === r + 4), isWalkY = y => RY.some(r => y === r - 1 || y === r + 4);
@@ -27,7 +28,7 @@ const HOME_SLOTS = [lotOf(1, 1, 1), lotOf(3, 1, 1), lotOf(2, 0, 1), lotOf(1, 0, 
   { x0: -72, x1: -53, y0: -24, y1: -6, face: 1 }, { x0: -96, x1: -77, y0: -24, y1: -6, face: 1 }, { x0: -72, x1: -53, y0: 18, y1: 35, face: 1 }, { x0: -72, x1: -53, y0: 41, y1: 58, face: -1 },
   { x0: 71, x1: 89, y0: -24, y1: -6, face: 1 }, { x0: 71, x1: 89, y0: 0, y1: 12, face: 1 }, { x0: 71, x1: 89, y0: 18, y1: 35, face: 1 }, { x0: 71, x1: 89, y0: 41, y1: 58, face: -1 }];
 // sjön i nordväst: en ellips med sandstrand runt
-const LAKE = { x: -65, y: -39, rx: 33, ry: 11 };
+const LAKE = { x: -65, y: -42, rx: 33, ry: 8.5 };
 const lakeD = (x, y) => ((x - LAKE.x) / LAKE.rx) ** 2 + ((y - LAKE.y) / LAKE.ry) ** 2;
 const inLake = (x, y, m = 0) => ((x - LAKE.x) / (LAKE.rx + m)) ** 2 + ((y - LAKE.y) / (LAKE.ry + m)) ** 2 < 1;
 const SKOLHUS = { x: 3, y: 43, w: 12, d: 7 };
@@ -85,7 +86,7 @@ function traitWords(h) {
 
 // ---- ritning: mark och gator ---------------------------------------------------------------------
 // marken når ut i utkanten där polisen (norr), sjukhuset (söder) och taxistationen (väster) ligger
-const GX0 = CB.x0 - 30, GX1 = CB.x1 + 24, GY0 = CB.y0 - 28, GY1 = CB.y1 + 28, GNX = GX1 - GX0, GNY = GY1 - GY0;
+const GX0 = CB.x0 - 30, GX1 = CB.x1 + 24, GY0 = CB.y0 - 3, GY1 = CB.y1 + 28, GNX = GX1 - GX0, GNY = GY1 - GY0;
 const ROAD = '#5d5d6b', WALK = '#d4d2da';
 const cityC = { key: '', grid: null, cache: null, prims: null, glow: [] };
 const cityKeyNow = () => seasonOf()[0] + '|' + households().map(h => h.slot + h.sur + (homeStyle(h).seed)).join(',');
@@ -103,12 +104,7 @@ function buildGrid() {
     set(x, y, road ? ROAD : !out && (isWalkX(x) || isWalkY(y)) ? WALK : shade(grassColor(x, y), out ? -.08 : 0));
   }
   // grannarnas tomter: uppfart, gång och altan
-  for (const h of households()) {
-    const q = homeGeo(h);
-    rect(...q.drive, '#cdbfa8');
-    if (q.f > 0) rect(q.door - .5, q.hy + q.hd, q.door + .5, q.L.y1, '#e6dccb');
-    else { rect(q.hx + 1, q.hy + q.hd, q.hx + q.hw - 1, q.hy + q.hd + 2, (x, y) => (x % 2) ? '#c9a27a' : '#bf9670'); rect(q.door - .5, q.hy + q.hd + 2, q.door + .5, q.L.y1 - 1, '#e6dccb'); }
-  }
+  for (const h of households()) homeGround(homeGeo(h), rect);
   // klubben, kaféet, gymmet, biblioteket, torget, parken och skolan
   rect(0, 27, 12, 35, (x, y) => (x + y) % 2 ? '#4a4258' : '#554b66'); rect(5, 27, 7, 35, '#b8323a');
   rect(12, 26, 18, 31, (x, y) => (x + y) % 2 ? '#c9a27a' : '#bf9670'); rect(12, 31, 18, 35, '#e3dccf');
@@ -140,7 +136,7 @@ function groundCache() {
 }
 function cityMarks(c) {
   c.save(); c.strokeStyle = '#f4f1ea'; c.lineWidth = 2; c.setLineDash([10, 12]); c.beginPath();
-  const xs = [GX0, ...RX.flatMap(r => [r - 1, r + 5]), GX1], ys = [GY0, ...RY.flatMap(r => [r - 1, r + 5]), GY1];
+  const xs = [GX0, ...[...RX].sort((a, b) => a - b).flatMap(r => [r - 1, r + 5]), GX1], ys = [GY0, ...[...RY].sort((a, b) => a - b).flatMap(r => [r - 1, r + 5]), GY1];
   for (const r of RY) for (let i = 0; i < xs.length; i += 2) { const a = iso(xs[i], r + 2), b = iso(xs[i + 1], r + 2); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
   for (const r of RX) for (let i = 0; i < ys.length; i += 2) { const a = iso(r + 2, ys[i]), b = iso(r + 2, ys[i + 1]); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
   c.stroke(); c.setLineDash([]);
@@ -423,6 +419,17 @@ function homeGeo(h) {
   const drive = f > 0 ? [gx + .2, gy + gd, gx + gw - .2, L.y1] : [gx + .2, L.y0, gx + gw - .2, gy];
   const floors = S.big || S.tower ? 2 : 1;
   return { L, S, f, hx, hy, hw, hd, gx, gy, gw, gd, drive, door: hx + hw / 2, floors, H1: floors === 2 ? 132 : 76 };
+}
+// ytterdörren mot gatan: på framsidan, eller på norra väggen för hus vars framsida vetter bort från kameran (face -1)
+const homeFront = q => q.f > 0 ? q.door : q.hx + 2.1;
+// uppfart till garaget, gång från trottoaren till ytterdörren och (face -1) altan med gång i trädgården
+function homeGround(q, rect) {
+  rect(...q.drive, '#cdbfa8');
+  if (q.f > 0) rect(q.door - .5, q.hy + q.hd, q.door + .5, q.L.y1, '#e6dccb');
+  else {
+    rect(homeFront(q) - .5, q.L.y0, homeFront(q) + .5, q.hy, '#e6dccb');
+    rect(q.hx + 1, q.hy + q.hd, q.hx + q.hw - 1, q.hy + q.hd + 2, (x, y) => (x % 2) ? '#c9a27a' : '#bf9670'); rect(q.door - .5, q.hy + q.hd + 2, q.door + .5, q.L.y1 - 1, '#e6dccb');
+  }
 }
 function drawHouse(c, q, h) {
   const { S, f, hx: x, hy: y, hw: w, hd: d, H1, floors } = q, seed = S.seed;

@@ -68,7 +68,7 @@ function vBuildings(extra) {
 // trafikljusen i korsningarnas ytterhörn och busshållplatsernas skärmtak (samma platser som trafik.js och folkliv.js ritar)
 function vFixed() {
   const out = [];
-  for (const rx of RX) for (const ry of [RY[0], RY[2]]) for (const [px, py] of TR_POLES(rx, ry)) out.push({ n: 'Trafikljus', k: 'stolpe', x0: px - .15, y0: py - .15, x1: px + .15, y1: py + .15 });
+  for (const rx of RX) for (const ry of TR_SIGRY) for (const [px, py] of TR_POLES(rx, ry)) out.push({ n: 'Trafikljus', k: 'stolpe', x0: px - .15, y0: py - .15, x1: px + .15, y1: py + .15 });
   if (typeof BUS !== 'undefined') for (const st of BUS.stops) { const y = st.d > 0 ? BUS.road + 4.8 : BUS.road - .8; out.push({ n: 'Busshållplats', k: 'sak', x0: st.x - 1, y0: y - .35, x1: st.x + 1.2, y1: y + .35 }); }
   return out;
 }
@@ -219,6 +219,8 @@ function worldCheck(prims) {
     else if (Bs.some(r => r.id !== own && vOverlap(b, r, .15))) add('Sak i en annan byggnad', cx, cy);
     items.push(b);
   }
+  // varje byggnad (inte uthus och områden) ska ha en gång från trottoaren till en dörr
+  for (const B of bldAll()) if (B.walls !== false && B.w > 0 && (B.doors || []).length && !vDoorOk(B)) add(`Ingen väg in till ${B.id}`, B.x + B.w / 2, B.y + B.d);
   // två saker på samma plats (inte tak och parasoll, och inte delar av samma plats)
   for (const b of items) H.add(b);
   const seen = new Set();
@@ -234,6 +236,21 @@ function worldCheck(prims) {
   }
   return out;
 }
+// har byggnaden en väg in? från någon ytterdörr längs gång, uppfart, terrass eller parkering ut till en trottoar
+const V_PATH = new Set([VZ.GANG, VZ.UPPFART, VZ.TERRASS, VZ.PARKERING, VZ.TROTT, VZ.OVER, VZ.PARK]);
+function vDoorOk(B) {
+  for (const D of B.doors || []) {
+    const sx = D.side === 'e' ? B.x + B.w + .5 : D.side === 'w' ? B.x - .5 : B.x + D.at, sy = D.side === 's' ? B.y + B.d + .5 : D.side === 'n' ? B.y - .5 : B.y + D.at;
+    const q = [[Math.floor(sx), Math.floor(sy)]], seen = new Set([q[0].join()]);
+    for (let i = 0; i < q.length && i < 600; i++) {
+      const [x, y] = q[i], z = zoneAt(x, y);
+      if (z === VZ.TROTT || z === VZ.OVER) return true;
+      if (i > 0 && !V_PATH.has(z)) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (!seen.has(k)) { seen.add(k); q.push([x + dx, y + dy]); } }
+    }
+  }
+  return false;
+}
 function worldReport(list) {
   VW.last = list;
   if (!list.length) { console.info(`Världen: 0 krockar (${VW.moved} flyttade, ${VW.removed} borttagna saker).`); return; }
@@ -246,6 +263,15 @@ function worldReport(list) {
 {
   // fordon som tjänsterna parkerar märks så att kontrollen vet att de får stå på parkeringen
   if (typeof svCar === 'function') { const _sc = svCar; svCar = function (list) { const n = list.length, r = _sc.apply(this, arguments); for (let i = n; i < list.length; i++) list[i].veh = 1; return r; }; }
+  // tomma hus till salu får också uppfart och gång till dörren
+  const _bg = buildGrid;
+  buildGrid = function () {
+    const g = _bg.apply(this, arguments);
+    const set = (x, y, col) => { if (x < GX0 || x >= GX1 || y < GY0 || y >= GY1 || (x >= 0 && x < W && y >= 0 && y < H)) return; g[(y - GY0) * GNX + (x - GX0)] = col; };
+    const rect = (x0, y0, x1, y1, f) => { for (let y = Math.floor(y0); y < Math.ceil(y1); y++) for (let x = Math.floor(x0); x < Math.ceil(x1); x++) set(x, y, typeof f === 'function' ? f(x, y) : f); };
+    try { if (G && G.city && typeof bo === 'function') for (const i of Object.keys(bo().vac || {})) homeGround(homeGeo(vacantH(i)), rect); } catch (e) { console.warn('varld vac', e); }
+    return g;
+  };
   // flytta det som står fel varje gång byggnaderna byggs om
   const _ba = bldAll;
   bldAll = function () {

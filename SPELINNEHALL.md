@@ -147,6 +147,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## 6. Staden
 - **Kvarter** med breda gator i två körfält, trottoarer, övergångsställen och gatlyktor (`city.js`)
+- **Norra gatan** går längs framsidan av polisen, Salong Saxen, Restaurang Gaffeln, Macken och Granvägen 4, med trottoarer, trafikljus och lyktor. Sjön ligger lite längre norrut, bortom gatan.
+- **Väg in till varje byggnad:** gång av plattor från trottoaren till dörren, uppfart till garaget, och företagen har bred entré och parkering. Husen på södra raden (framsidan bort från kameran) har en ytterdörr mot gatan och glasdörr mot trädgården. Familjen och grannarna går fram till dörren i stället för mitt på tomten.
 - **Grannhus** i full storlek, byggda efter grannarnas personligheter
 - **Platser (13):** Klubben Nova, Kafé Kanel, Gymmet Puls, Biblioteket, Torget, Stadsparken, skolan, polisstationen, sjukhuset, taxistationen, två butikslokaler och budgethuset Granvägen 4 (`city.js`, `lokaler.js`, `services.js`, `granvagen.js`)
 - **Butiksgatan:** butiker öppnar och stänger. Det finns 9 sorter: glassbar, blomsterhandel, bokhandel, pizzeria, second hand, leksaksaffär, spelbutik, bageri och frisör (`stad.js`).
@@ -213,6 +215,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Krockkontroll:** körs när världen skapas och loggar varje krock som finns kvar i konsolen (t.ex. "Träd på trottoar vid 12,4"). Tjänsternas parkerade fordon kontrolleras också (inte inne i hus, bara på parkering, uppfart eller väg).
 - **Trafikljusen** står i trottoarhörnets yttre hörn, och de som väntar på grön gubbe ställer sig på var sin plats bredvid och bakom varandra
 - **Busshållplatser:** de som väntar står i en rad framför skärmtaket, och inga lyktstolpar står i taket
+- **Kontroll av väg in:** krockkontrollen letar också efter byggnader där ingen gång leder från trottoaren till en dörr ("Ingen väg in till …")
 
 ### Gemensamt byggnadssystem (`byggnader.js`)
 - Alla hus och företag beskrivs som data (rum, väggar, dörrar, möbler och skylt) och ritas av samma motor i 2D och 3D
@@ -482,6 +485,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Världen, steg 2: ny Norra gatan framför företagen i norr (sjön flyttad lite norrut). Restaurang Gaffeln har en gång från uteserveringen ut till trottoaren och parkering, Macken har asfalt ända ut till gatan, parkering, pumparna synliga under taket och prisskylten vid infarten, och Salong Saxen har plattor och parkering. Lyktstolparna står på trottoaren i stället för på terrassen och parkeringen. Husen på södra raden har fått ytterdörr och gång mot gatan, tomma hus till salu har uppfart och gång, och sjukhusets trottoar hänger ihop med gatan. Folk går till dörren, och kontrollen hittar byggnader utan väg in (0 kvar).
 - **2026-12-12** – Världen, steg 1: zoner per ruta, placeringsregler och en krockkontroll som körs när världen skapas (`varld.js`). Det som står fel flyttas automatiskt: gatuträden från trottoarerna in på tomterna, lyktstolpar från parkeringar, hus och busshållplatser, och parkens bänkar får plats. Trafikljusen står i trottoarhörnens yttre hörn och de som väntar vid övergångsställen och hållplatser står inte längre i stolpar eller i varandra. Kontrollen gick från 99 krockar till 0.
 - **2026-12-12** – Budgethuset Granvägen 4, steg 7 (tekniskt): budgethuset är en återanvändbar mall (`budgetHouse`, `budgetLayout`), varje lägenhet har en fast seed ur sitt id, och två lägenheter på samma våning kan aldrig få samma kombination av tapeter, golv, kök, toa och slitage. I 3D ritas bara möblerna på våningen man är på. Lägenheterna har fått nya kombinationer eftersom de nu räknas ur id i stället för ordningen.
 - **2026-12-12** – Budgethuset Granvägen 4, steg 6: grannarna har namn, ålder, personlighet, grupp (studenter, pensionärer, ensamstående, folk med skulder och folk som vill bo billigt) och rutiner som syns i fönstren. Namnen står på dörrarna, postboxarna och en ny namntavla vid porten. Sex grannhändelser: hög musik, låna socker, en granne behöver hjälp, möte i trappan, städdag och rykten, med relationer till varje granne. Ny fil `gvgrannar.js`.

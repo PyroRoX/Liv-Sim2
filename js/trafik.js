@@ -7,7 +7,7 @@
 
 const TR = { cars: [], peds: [], init: 0, nid: 0 };
 // körbanor: en per riktning på varje gata (hemgatan sköts av hemmets egna bilar)
-const TR_ROADS = [...RX.map(r => ({ v: 1, r })), { v: 0, r: RY[0] }, { v: 0, r: RY[2] }];
+const TR_ROADS = [...RX.map(r => ({ v: 1, r })), { v: 0, r: RY[0] }, { v: 0, r: RY[2] }, { v: 0, r: RY[3] }];
 const TR_LANES = TR_ROADS.flatMap(G0 => [1, -1].map(dir => ({ v: G0.v, r: G0.r, dir, c: G0.r + ((dir > 0) === !G0.v ? 3 : 1), a: G0.v ? GY0 : GX0, b: G0.v ? GY1 : GX1 })));
 const trLane = (v, r, dir) => TR_LANES.find(L => L.v === v && L.r === r && L.dir === dir);
 // korsningar längs varje körbana, i färdriktningen. sig = har trafikljus
@@ -47,7 +47,7 @@ const TR_CW = {
   W: { ax: 'y', at: X => X.rx - .5, span: X => [X.ry, X.ry + 4] }, E: { ax: 'y', at: X => X.rx + 4.5, span: X => [X.ry, X.ry + 4] },
   N: { ax: 'x', at: X => X.ry - .5, span: X => [X.rx, X.rx + 4] }, S: { ax: 'x', at: X => X.ry + 4.5, span: X => [X.rx, X.rx + 4] }
 };
-const TR_SIG = RX.flatMap(rx => [RY[0], RY[2]].map(ry => ({ rx, ry, id: rx + ',' + ry })));
+const TR_SIGRY = [RY[0], RY[2], RY[3]], TR_SIG = RX.flatMap(rx => TR_SIGRY.map(ry => ({ rx, ry, id: rx + ',' + ry })));
 const cwIn = L => L.v ? (L.dir > 0 ? 'N' : 'S') : (L.dir > 0 ? 'W' : 'E');
 const cwOut = L => L.v ? (L.dir > 0 ? 'S' : 'N') : (L.dir > 0 ? 'E' : 'W');
 // går eller väntar någon på övergångsstället? (väntande räknas bara när gubben är grön)
@@ -317,13 +317,16 @@ function famDest(pk) {
   if (!pk) return null;
   if (pk.startsWith('hus:')) {
     const slot = city().homes[pk.slice(4)], L = HOME_SLOTS[slot]; if (!L) return null;
-    const x = (L.x0 + L.x1) / 2;
+    // fram till gången som leder till ytterdörren
+    const h = typeof famOf === 'function' ? famOf(pk.slice(4)) : null, x = h ? homeFront(homeGeo(h)) : (L.x0 + L.x1) / 2;
     if (L.face > 0) { const row = TR_ROWS.find(r => r >= L.y1 - .01); return { x, y: L.y1 - .4, row }; }
     const row = [...TR_ROWS].reverse().find(r => r <= L.y0 + .01); return { x, y: L.y0 + .4, row };
   }
   const P = PLACES[pk]; if (!P) return null;
   const fy = P.y + P.d, row = TR_ROWS.find(r => r >= fy - .01) ?? TR_ROWS[TR_ROWS.length - 1];
-  return { x: P.x + P.w / 2, y: fy + .4, row };
+  // mot byggnadens dörr på framsidan om den finns
+  const B = typeof bldAll === 'function' ? bldAll().find(q => q.id === pk && q.walls !== false) : null, D = B && (B.doors || []).find(d => d.side === 's');
+  return { x: D ? B.x + D.at : P.x + P.w / 2, y: fy + .4, row };
 }
 const HOME_ROW = SIDEWALK + .5;
 function famWalker(s, out, dest) {
@@ -422,7 +425,7 @@ function trafficPrims(list) {
     });
   }
   // trafikljus i hörnen, ett för varje håll man kommer ifrån (på högra sidan före korsningen)
-  for (const rx of RX) for (const ry of [RY[0], RY[2]]) {
+  for (const rx of RX) for (const ry of TR_SIGRY) {
     for (const [px, py, v] of TR_POLES(rx, ry)) {
       P1(list, ref, px - .15, py - .15, px + .15, py + .15, 66, c => {
         const st = trLight(rx, ry, v);

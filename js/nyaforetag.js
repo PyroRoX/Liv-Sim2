@@ -4,9 +4,9 @@
 'use strict';
 
 Object.assign(PLACES, {
-  salong: { n: 'Salong Saxen', e: '💇', open: [9, 18], x: -19, y: -42, w: 9, d: 6, lot: [-23, -48, -7, -29], desc: 'Frisörsalong med tre stolar. Klippning, färg och naglar.' },
-  restaurang: { n: 'Restaurang Gaffeln', e: '🍽️', open: [11, 23], x: 26, y: -44, w: 12, d: 8, lot: [24, -48, 40, -29], desc: 'Middag, dagens lunch och efterrätt. Uteservering på sommaren.' },
-  mack: { n: 'Macken', e: '⛽', open: [0, 24], x: 49, y: -45, w: 7, d: 6, lot: [47, -48, 64, -29], desc: 'Dygnet runt: korv med bröd, kaffe, godis och bensin.' }
+  salong: { n: 'Salong Saxen', e: '💇', open: [9, 18], x: -19, y: -42, w: 9, d: 6, lot: [-23, -48, -7, -30], desc: 'Frisörsalong med tre stolar. Klippning, färg och naglar.' },
+  restaurang: { n: 'Restaurang Gaffeln', e: '🍽️', open: [11, 23], x: 26, y: -44, w: 12, d: 8, lot: [24, -48, 40, -30], desc: 'Middag, dagens lunch och efterrätt. Uteservering på sommaren.' },
+  mack: { n: 'Macken', e: '⛽', open: [0, 24], x: 49, y: -45, w: 7, d: 6, lot: [47, -48, 64, -30], desc: 'Dygnet runt: korv med bröd, kaffe, godis och bensin.' }
 });
 // skogen växer inte på tomterna
 for (const k of ['salong', 'restaurang', 'mack']) SERVICE_LOTS.push(PLACES[k].lot);

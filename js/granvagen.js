@@ -4,7 +4,7 @@
 'use strict';
 
 Object.assign(PLACES, {
-  granvagen: { n: 'Granvägen 4', e: '🏢', open: [0, 24], x: 67, y: -46, w: 24.8, d: 8, lot: [65, -48, 98, -29], desc: 'Budgethus med två trapphus och 12 små lägenheter. Billigast i stan.' }
+  granvagen: { n: 'Granvägen 4', e: '🏢', open: [0, 24], x: 67, y: -46, w: 24.8, d: 8, lot: [65, -48, 98, -30], desc: 'Budgethus med två trapphus och 12 små lägenheter. Billigast i stan.' }
 });
 SERVICE_LOTS.push(PLACES.granvagen.lot);   // skogen växer inte på tomten
 ARROW_Z.granvagen = 290;

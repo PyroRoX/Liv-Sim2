@@ -633,7 +633,7 @@ function bldBudget(P, o) {
     const nr = `${o.nr}${e}`;
     yard.push(['entretak', sL + sw / 2 - 1, d, 0, 0, { fac: 1, off: (o.broken || []).includes(e) }], ['husnummer', sL - .9, d, 0, 0, { fac: 1, txt: nr, zb: 60 }],
       ['namntavla', sR + .1, d, 0, 0, { fac: 1, ent: nr, names: apts.filter(q => q.ent === e).sort((a, b) => b.lnr - a.lnr).map(q => [q.lnr, q.name || '']) }]);   // namntavlan vid porten
-    ground.push([sL + .5, d, sR - .5, d + 9, 'plattor']);
+    ground.push([sL + .5, d, sR - .5, d + 8, 'plattor']);
     for (let fl = 0; fl < 3; fl++) for (const [sd, u0] of [['v', b], ['h', sR]]) aptAt[e + (fl + 1) + sd] = u0;
     // trapphuset på varje våning: trappan (räcke högst upp), två lägenhetsdörrar med namn och nummer.
     // Bottenvåningen har postboxar och anslagstavla. Vänster dörr vetter åt +x, höger åt -x (mot trappan).
@@ -654,10 +654,10 @@ function bldBudget(P, o) {
   for (const [u, txt, c] of o.tags || []) yard.push(['klotter', u, d, 0, c || 0, { fac: 1, zb: 3, bg: ext, txt }]);
   yard.push(['vagglampa', w - .9, d, 0, 0, { fac: 1, zb: 56, off: 1 }]);
   // gården: gräsmatta med bänk, cykelställ med gamla cyklar, miljöhus, träd och lyktor
-  ground.unshift([-1.5, d, w + 4.5, d + 9, 'gras'], [w + .4, 1, w + 4.2, 4.4, 'grus']);
+  ground.unshift([-1.5, d, w + 4.5, d + 8, 'gras'], [w + .4, 1, w + 4.2, 4.4, 'grus']);
   yard.push(['miljohus', w + .7, 1.2, 0, 0], ['cykelstall', 8.6, d + 1.4, 0, 1], ['cykel', 8.75, d + 1.05, 1, 4], ['cykel', 9.85, d + 1.05, 1, 1], ['cykel', 10.95, d + 1.05, 1, 3],
     ['bank_ute', 2.4, d + 4.6, 0, 0], ['buske', .6, d + .2], ['buske', 4.6, d + .2], ['buske', w - 2, d + .2], ['trad', -1.2, d + 6, 0, 0, { s: 1.1 }], ['trad', w + 1.6, d + 6.5, 0, 0, { s: 1 }],
-    ['gatlykta', 12.6, d + 7.4], ['gatlykta', w - 1.2, d + 7.4], ['skylt', 4.2, d + 8, 0, 1, { txt: `${o.street} ${o.nr}` }]);
+    ['gatlykta', 12.6, d + 7.65], ['gatlykta', w - 1.2, d + 7.65], ['skylt', -1.2, d + 6.4, 0, 1, { txt: `${o.street} ${o.nr}` }]);
   return bldMake({ ...PS(P), ext, paint: '#efe9d8', floor: '#c9a27a', roof: ['flat', '#5f5f6a'], seed: o.seed || 51, floors: 3, dcol: '#7d6a55',
     win: { w: .8, step: 1.6, z0: 30, z1: 58 }, rooms, parts, doors, wins, yard, ground, objsN, voids, flNames: ['Botten', 'Våning 2', 'Våning 3'],
     winAt: o.winAt || null, lit: () => true });
@@ -715,8 +715,9 @@ const BLD_LAYOUTS = {
     parts: [{ ax: 'x', c: 2.4, a0: 7, a1: 9 }, { ax: 'y', c: 7, a0: 0, a1: 2.4, doors: [[1.2, 2.1]] }], doors: [{ side: 's', at: 4.5, hw: .5, glass: 1 }],
     objs: [['spegel', .6, .2], ['spegel', 2.2, .2], ['spegel', 3.8, .2], ['frisorstol', .6, 1.25], ['frisorstol', 2.2, 1.25], ['frisorstol', 3.8, 1.25], ['handfat', 5.5, .2],
       ['toa', 7.2, .15], ['handfat', 8.1, .15], ['vantbank', .3, 4.8, 2], ['soffbord', 2.5, 4.8], ['kassadisk', 7.6, 3.4, 3], ['vaxt', 8.2, 5], ['menytavla', 5.6, 4.9]],
-    yard: [['skylt_gata', 6.2, 6.6, 0, 0, { txt: 'Drop-in idag!' }], ['blommor', 1, 6.4], ['blommor', 2, 6.4], ['bank_ute', 1.2, 8], ['trad', -1.6, 1, 0, 0, { s: 1.1 }], ['trad', 9.8, 2, 0, 0, { s: 1 }], ['gatlykta', 9.4, 7.4]],
-    ground: [[-1, 6, 10, 9.5, 'plattor']], lit: placeLit('salong') }),
+    // plattor hela vägen från dörren ut till Norra gatans trottoar, och parkering på västra sidan
+    yard: [['skylt_gata', 6.2, 6.6, 0, 0, { txt: 'Drop-in idag!' }], ['blommor', 1, 6.4], ['blommor', 2, 6.4], ['bank_ute', 1.2, 8], ['trad', -1.6, 1, 0, 0, { s: 1.1 }], ['trad', 9.8, 2, 0, 0, { s: 1 }], ['gatlykta', 9.6, 11.65]],
+    ground: [[-1, 6, 10, 12, 'plattor'], [-4, 6.5, -1, 12, 'parkering']], lit: placeLit('salong') }),
   restaurang: () => bldMake({ ...PS(PLACES.restaurang), ext: '#f4e1c1', paint: '#f4e1c1', floor: '#b5865a', sign: ['🍽️ RESTAURANG GAFFELN', '#fff', '#8f2f2f'], roof: ['gable', '#8f2f2f'], seed: 42,
     rooms: [{ u0: 0, v0: 0, u1: 12, v1: 8 }, { u0: 0, v0: 0, u1: 8, v1: 3, floor: '#e8e4dc', paint: '#f4f1ea' }, { u0: 8, v0: 0, u1: 12, v1: 3, floor: '#c9efe1', paint: '#bfe8f7' }],
     parts: [{ ax: 'x', c: 3, a0: 0, a1: 12, doors: [[3.5, 4.5], [10.9, 11.8]] }, { ax: 'y', c: 8, a0: 0, a1: 3 }], doors: [{ side: 's', at: 6, hw: .6, glass: 1 }],
@@ -724,14 +725,16 @@ const BLD_LAYOUTS = {
       ...[.8, 4.2].flatMap(u => [['matbord2', u, 4.6], ['stol', u, 3.65, 0], ['stol', u + 1, 3.65, 0], ['stol', u, 5.55, 2], ['stol', u + 1, 5.55, 2]]),
       ['bardisk', 8.6, 3.3], ['barstol', 8.8, 4.35, 2], ['barstol', 9.8, 4.35, 2], ['cafebord', 10.6, 5.8], ['stol', 9.65, 5.8, 1], ['kassadisk', 8.4, 6.8], ['vaxt', .2, 6.8], ['menytavla', 2.8, 7], ['vaxt2', 11, 6.9]],
     yard: [...[1, 3.6, 8.2, 10.6].flatMap(u => [['cafebord', u, 8.9], ['stol', u - .95, 8.9, 1], ['stol', u + .95, 8.9, 3]]), ['parasoll', 2.3, 9.9], ['parasoll', 9.4, 9.9],
-      ['skylt_gata', 5.2, 10.2, 0, 0, { txt: 'Dagens lunch 119 kr' }], ['blommor', 5.3, 8.4], ['blommor', 6.6, 8.4], ['gatlykta', -1, 10.5], ['gatlykta', 12.4, 10.5], ['trad', -1.8, 2, 0, 0, { s: 1.1 }], ['trad', 13, 4, 0, 0, { s: 1 }]],
-    ground: [[-.5, 8, 12.5, 11, 'trall']], lit: placeLit('restaurang') }),
+      ['skylt_gata', 3.6, 11.6, 0, 0, { txt: 'Dagens lunch 119 kr' }], ['blommor', 4.6, 8.05], ['blommor', 7.4, 8.05], ['gatlykta', .4, 13.65], ['gatlykta', 13.6, 13.65], ['trad', -1.8, 2, 0, 0, { s: 1.1 }], ['trad', 13, 4, 0, 0, { s: 1 }]],
+    // uteserveringen hänger ihop med en gång av plattor ut till trottoaren, och bredvid finns parkering mot gatan
+    ground: [[-.5, 8, 12.5, 11, 'trall'], [-.5, 11, 7.5, 14, 'plattor'], [7.5, 11, 15, 14, 'parkering']], lit: placeLit('restaurang') }),
   mack: () => bldMake({ ...PS(PLACES.mack), ext: '#f4f1ea', paint: '#f4f1ea', floor: '#e8e4dc', sign: ['⛽ MACKEN', '#fff', '#e2553f'], roof: ['flat', '#e2553f'], seed: 43, win: { w: 1.6, step: 2.1, z0: 10, z1: 62 },
     doors: [{ side: 's', at: 2.5, hw: .5, glass: 1 }],
     objs: [['varuhylla', .3, .2], ['varuhylla', 2.5, .2], ['kylmonter', 4.7, .2], ['varuhylla', .2, 2.2, 1], ['kaffe', 6, 1.4, 3], ['kassadisk', 5.8, 3.2, 3], ['cafebord', 3, 3.4], ['stol', 2.05, 3.4, 1], ['varuautomat', .2, 4.9], ['vaxt', 6, 5]],
-    yard: [['macktak', 8.5, 1.2, 0, 0], ['bensinpump', 9.6, 2.7], ['bensinpump', 12.2, 2.7], ['skylt', 14.6, 6.8, 0, 0, { txt: '⛽ 18,95 kr/l' }], ['dackstapel', 7.2, .2], ['dackstapel', 7.2, 1.2],
-      ['gatlykta', -1.2, 7.6], ['gatlykta', 15, .5], ['avsparrning', 9.5, 7.6], ['trad', -2, 1, 0, 0, { s: 1.1 }]],
-    ground: [[-2, 6, 16, 10, 'asfalt'], [7, -.5, 16, 6, 'asfalt']], lit: placeLit('mack') }),
+    // asfalten går hela vägen ut till Norra gatan (bred infart), parkering framför butiken och prisskylten vid infarten
+    yard: [['macktak', 8.5, 1.2, 0, 0], ['bensinpump', 9.4, 3.6], ['bensinpump', 12, 3.6], ['skylt', 14.2, 13, 0, 0, { txt: '⛽ 18,95 kr/l' }], ['dackstapel', 7.2, .2], ['dackstapel', 7.2, 1.2],
+      ['gatlykta', -1.5, 14.65], ['gatlykta', 15, .5], ['trad', -2, 1, 0, 0, { s: 1.1 }]],
+    ground: [[-2, 6, 16, 15, 'asfalt'], [7, -.5, 16, 6, 'asfalt'], [-2, 8.5, 6, 12, 'parkering']], lit: placeLit('mack') }),
   verkstad: () => bldMake({ id: 'verkstad', x: -64, y: 0, w: 6, d: 6, ext: '#c9ced8', paint: '#c9ced8', floor: '#8d8d99', roof: ['flat', '#6b6b78'], seed: 19, doors: [{ side: 's', at: 3, hw: 2 }], noWin: ['s'],
     objs: [['arbetsbank', .2, .2], ['arbetsbank', 2.4, .2], ['dackstapel', 4.8, .2], ['dackstapel', 4.8, 1.3], ['arkivskap', .2, 1.6, 1]], lit: placeLit('taxi') })
 };
@@ -760,7 +763,7 @@ function bldHome(h) {
   const kids = h.members.some(n => ['barn', 'tonaring'].includes(n.stage)), baby = h.members.some(n => n.stage === 'bebis'), tier = S.pool ? 2 : S.big ? 1 : 0, bw = w - T - sx;
   const o1 = [], o2 = [];
   const F = (arr, kind, u, v, r = 0) => { const a = BLD_TIER[kind]; arr.push([a[Math.min(tier, a.length - 1)], u, v, r]); };
-  F(o1, 'lamp', .2, .2); F(o1, 'sofa', .18, mid - 1, 1); F(o1, 'ctable', 1.55, mid - .5); F(o1, 'tv', sx - 1.12, mid - .5, 3); F(o1, 'arm', 1.6, .2); F(o1, 'shelf', sx - 1.12, .2, 3); F(o1, kids ? 'toys' : 'plant', sx - 2.2, .2);
+  F(o1, 'lamp', .2, .2); F(o1, 'sofa', .18, mid - 1, 1); F(o1, 'ctable', 1.55, mid - .5); F(o1, 'tv', sx - 1.12, mid - .5, 3); if (f > 0) F(o1, 'arm', 1.6, .2); F(o1, 'shelf', sx - 1.12, .2, 3); F(o1, kids ? 'toys' : 'plant', sx - 2.2, .2);
   F(o1, 'bed2', w - T - 2.02, .17); if (bw >= 3.2) F(o1, 'night', w - T - 3.04, .17); if (d >= 7) F(o1, 'ward', sx + .1, mid - 1.1, 1); if (baby && q.floors === 1 && d >= 7) F(o1, 'crib', w - T - 1.02, mid - 1.1);
   F(o1, 'fridge', sx + .1, mid + .1); F(o1, 'stove', sx + 1.1, mid + .1); if (bw >= 3.2) F(o1, 'counter', sx + 2.1, mid + .1); F(o1, 'sink', w - T - 1.02, mid + 1.14, 3); if (d >= 7) F(o1, 'counter', w - T - 1.02, mid + 2.14, 3);
   F(o1, 'table', 1.45, d - T - 1.12); F(o1, 'chair', .45, d - T - 1.12, 1); if (sx - 1.12 > 3.4) F(o1, 'chair', 2.45, d - T - 1.12, 3);
@@ -772,7 +775,8 @@ function bldHome(h) {
   return bldMake({ id: 'hus:' + h.sur, x, y, w, d, ext: S.wall, floors: q.floors, seed, roof: [S.roofType, roofCol(S.roof)], house: { S, f, door: q.door - x },
     rooms: [{ u0: 0, v0: 0, u1: sx, v1: d, floor: wood, paint: paint(0) }, { u0: sx, v0: 0, u1: w, v1: mid, floor: wood, paint: paint(1) }, { u0: sx, v0: mid, u1: w, v1: d, floor: tile, paint: paint(2) }],
     parts: [{ ax: 'y', c: sx, a0: 0, a1: d, doors: [[mid - 1.65, mid - .75], [mid + 1.2, mid + 2.1]] }, { ax: 'x', c: mid, a0: sx, a1: w }],
-    doors: [{ side: 's', at: q.door - x, hw: f > 0 ? .4 : 1.05, glass: f < 0 }], win: { w: .9, step: 1.55, z0: 26, z1: 60 }, objs: o1, objs2: o2,
+    // face -1: glasdörr mot trädgården och ytterdörren på norra väggen, mot gatan
+    doors: [{ side: 's', at: q.door - x, hw: f > 0 ? .4 : 1.05, glass: f < 0 }, ...(f < 0 ? [{ side: 'n', at: homeFront(q) - x, hw: .45 }] : [])], win: { w: .9, step: 1.55, z0: 26, z1: 60 }, objs: o1, objs2: o2,
     lit: () => !(typeof glow === 'function' && glow()) || (typeof famLit === 'function' ? famLit(seed) : true) });
 }
 // grannarnas garage: egen liten byggnad bredvid huset, porten mot uppfarten
