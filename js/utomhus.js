@@ -113,6 +113,33 @@ Object.assign(OBJ, {
   glassvagn: { n: 'Glassvagn', cat: 'ute', pr: 1800, w: 2, d: 1, b: 2, draw: 'icecart', cols: ['#ff7eb6', '#3fa7d6', '#f6d04d'], d2: 'Glassvagn med parasoll (står inne på vintern).' },
   stadsfontan: { n: 'Stadsfontän', cat: 'ute', pr: 4200, w: 2, d: 2, b: 5, draw: 'cityfountain', cols: ['#cfc6d8', '#e6d3c3'], d2: 'Stor fontän, med eller utan staty.' }
 });
+// gatans detaljer (världen steg 3): papperskorgar, brandposter, elskåp, brevlådor och mackens luftpump och biltvätt
+Object.assign(OBJ, {
+  papperskorg: { n: 'Papperskorg', cat: 'ute', pr: 120, w: 1, d: 1, b: 0, draw: 'bin', cols: ['#3f7a4a', '#3b3b48', '#2f6f9a'], d2: 'Grön papperskorg vid trottoaren.' },
+  brandpost: { n: 'Brandpost', cat: 'ute', pr: 300, w: 1, d: 1, b: 0, draw: 'hydrant', cols: ['#e2553f', '#f6d04d'], d2: 'Brandkåren kopplar sina slangar här.' },
+  elskap: { n: 'Elskåp', cat: 'ute', pr: 400, w: 1, d: 1, b: 0, draw: 'utility', cols: ['#8fa39a', '#9a9aa6'], d2: 'Grått skåp med el till kvarteret.' },
+  postlada: { n: 'Brevlåda', cat: 'ute', pr: 150, w: 1, d: 1, b: 0, draw: 'citymail', cols: ['#3fa7d6', '#e2553f', '#f6d04d', '#3b3b48'], d2: 'Brevlåda vid tomtgränsen.' },
+  luftpump: { n: 'Luftpump', cat: 'foretag', pr: 900, w: 1, d: 1, b: 1, draw: 'airpump', cols: ['#3fa7d6', '#e2553f'], d2: 'Pumpa däcken gratis.' },
+  biltvatt: { n: 'Biltvätt', cat: 'foretag', pr: 9800, w: 3, d: 4, b: 3, draw: 'carwash', cols: ['#3fa7d6', '#5fbf6f'], walk: 1, d2: 'Biltvätt med stora borstar, man kör rakt igenom.' }
+});
+Object.assign(DRAW, {
+  bin(B, o, D, col) { B.cyl(.5, .5, 0, .19, 20, col, { cap: '#2e2e36' }); B.box(.44, .3, 0, .12, .06, 22, '#6b6b78'); },
+  hydrant(B, o, D, col) { B.cyl(.5, .5, 0, .13, 14, col); B.ball(.5, .5, 12, .1, col); B.box(.3, .44, 7, .4, .12, 3, shade(col, -.15)); B.cyl(.5, .5, 21, .03, 3, '#f4f1ea'); },
+  utility(B, o, D, col) {
+    B.box(.2, .32, 0, .6, .36, 30, col, [B.rect('front', .28, .68, .72, .68, 6, 26, shade(col, -.1), { s: 0 }),
+      { f: 'front', fn: (c, P) => { const [x, y] = P(.5, .68, 18); c.fillStyle = '#f6d04d'; c.font = '9px sans-serif'; c.textAlign = 'center'; c.fillText('⚡', x, y + 3); } }], { top: shade(col, .1) });
+  },
+  citymail(B, o, D, col) { B.box(.45, .45, 0, .1, .1, 26, WOOD); B.box(.3, .3, 26, .4, .4, 14, col); B.box(.7, .4, 32, .04, .06, 16, '#e2553f'); },
+  airpump(B, o, D, col) {
+    B.box(.3, .35, 0, .4, .3, 30, col, [B.rect('front', .36, .65, .64, .65, 16, 25, '#2e3a32', { s: 0 }), B.rect('front', .38, .65, .62, .65, 19, 23, '#7fd0ff', { s: 0 })], { top: '#f4f1ea' });
+    B.custom(.6, .4, .4, .5, 2, 22, (c, P) => { const a = P(.7, .5, 18), b = P(.95, .85, 4), d2 = P(.8, .92, 2); c.strokeStyle = '#2e2e36'; c.lineWidth = 2; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...b, ...d2); c.stroke(); });
+  },
+  carwash(B, o, D, col) {
+    for (const u of [0, 2.85]) B.box(u, 0, 0, .15, 4, 62, '#e8e4dc', [B.rect(u ? 'left' : 'right', u ? u : .15, .3, u ? u : .15, 3.7, 40, 52, col, { s: 0 })]);
+    for (const v of [1.1, 2.9]) { B.cyl(.55, v, 2, .3, 54, col, { cap: shade(col, .2) }); B.cyl(2.45, v, 2, .3, 54, col, { cap: shade(col, .2) }); }
+    B.box(-.05, -.05, 62, 3.1, 4.1, 9, col, [{ f: 'front', fn: (c, P) => { const [x, y] = P(1.5, 4.05, 66); c.fillStyle = '#fff'; c.font = '800 9px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('BILTVÄTT', x, y + 3); } }], { top: '#e8e4dc' });
+  }
+});
 OBJ.gatlykta.fast = (c, o) => lamp(c, o.x + .5, o.y + .5);
 OBJ.gatlykta.glow = [58, 110, '255,225,150', 'lamp'];
 
@@ -193,9 +220,11 @@ Object.assign(BLD_LAYOUTS, {
   natur: () => {
     const yard = [], inPlayer = (x, y) => x >= -1 && x <= W && y >= -1 && y <= 12;
     for (const ry of RY) for (let x = CB.x0 + 3; x < CB.x1; x += 7) { if (isRoadX(x) || isWalkX(x) || isRoadX(x + 1)) continue; const y = ry + 4.85; if (inPlayer(x, y)) continue; yard.push(['gatlykta', x - .5, y - .5]); }
-    for (const rx of RX) for (let y = CB.y0 + 2; y < CB.y1; y += 6) { if (isRoadY(y) || isWalkY(y) || isRoadY(y + 1)) continue; for (const x of [rx - .55, rx + 4.55]) { if (inPlayer(x, y)) continue; yard.push(['trad', x - .5, y - .5, 0, 0, { s: .9 }]); } }
+    for (const rx of RX) for (let y = RY[3] + 7; y < CB.y1; y += 6) { if (isRoadY(y) || isWalkY(y) || isRoadY(y + 1)) continue; for (const x of [rx - .55, rx + 4.55]) { if (inPlayer(x, y)) continue; yard.push(['trad', x - .5, y - .5, 0, 0, { s: .9 }]); } }
     for (let y = GY0 + 1; y < GY1 - 1; y += 2) for (let x = GX0 + 1; x < GX1 - 1; x += 2) {
-      const inside = x >= CB.x0 - 1 && x <= CB.x1 + 1 && y >= CB.y0 - 1 && y <= CB.y1 + 1; if (inside || isRoadX(x) || isRoadY(y) || isRoadX(x + 1) || isRoadY(y + 1) || isRoadX(x - 1) || isRoadY(y - 1)) continue;
+      // norr om Norra gatan växer skog (där slutar de lodräta gatorna)
+      const inside = x >= CB.x0 - 1 && x <= CB.x1 + 1 && y >= RY[3] - 2 && y <= CB.y1 + 1;
+      if (inside || isRoadV(x, y) || isRoadY(y) || isRoadV(x + 1, y) || isRoadY(y + 1) || isRoadV(x - 1, y) || isRoadY(y - 1)) continue;
       if (typeof inServiceLot === 'function' && inServiceLot(x, y)) continue;
       if (typeof inLake === 'function' && inLake(x, y, 2.5)) continue;
       if (hash(x * 5, y * 3) < .45) continue; const tx = x + hash(x, y), ty = y + hash(y, x);

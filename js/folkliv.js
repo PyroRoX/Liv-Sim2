@@ -21,7 +21,7 @@ const HOP_SPOTS = [[-20, 12.4], [36, 35.4], [9, -5.6]];   // mitt på trottoarbi
 
 // ---- trottoarer -----------------------------------------------------------------------------------------
 const WALK_LINES = [];
-for (const r of RX) for (const x of [r - .5, r + 4.5]) WALK_LINES.push({ v: 1, c: x, a: CB.y0 - 2, b: CB.y1 + 2 });
+for (const r of RX) for (const x of [r - .5, r + 4.5]) WALK_LINES.push({ v: 1, c: x, a: RY[3] - .5, b: CB.y1 + 2 });
 for (const r of RY) for (const y of [r - .5, r + 4.5]) WALK_LINES.push({ v: 0, c: y, a: CB.x0 - 2, b: CB.x1 + 2 });
 const BIKE_LINES = [];
 for (const r of RX) for (const [x, d] of [[r + .35, -1], [r + 3.65, 1]]) BIKE_LINES.push({ v: 1, c: x, a: GY0 + 4, b: GY1 - 4, d });

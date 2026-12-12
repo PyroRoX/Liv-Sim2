@@ -733,7 +733,7 @@ const BLD_LAYOUTS = {
     objs: [['varuhylla', .3, .2], ['varuhylla', 2.5, .2], ['kylmonter', 4.7, .2], ['varuhylla', .2, 2.2, 1], ['kaffe', 6, 1.4, 3], ['kassadisk', 5.8, 3.2, 3], ['cafebord', 3, 3.4], ['stol', 2.05, 3.4, 1], ['varuautomat', .2, 4.9], ['vaxt', 6, 5]],
     // asfalten går hela vägen ut till Norra gatan (bred infart), parkering framför butiken och prisskylten vid infarten
     yard: [['macktak', 8.5, 1.2, 0, 0], ['bensinpump', 9.4, 3.6], ['bensinpump', 12, 3.6], ['skylt', 14.2, 13, 0, 0, { txt: '⛽ 18,95 kr/l' }], ['dackstapel', 7.2, .2], ['dackstapel', 7.2, 1.2],
-      ['gatlykta', -1.5, 14.65], ['gatlykta', 15, .5], ['trad', -2, 1, 0, 0, { s: 1.1 }]],
+      ['gatlykta', -1.5, 14.65], ['gatlykta', 15, .5], ['trad', -2, 1, 0, 0, { s: 1.1 }], ['luftpump', 7.3, 6.3], ['biltvatt', 12.4, 7], ['papperskorg', 6.3, 6.3]],
     ground: [[-2, 6, 16, 15, 'asfalt'], [7, -.5, 16, 6, 'asfalt'], [-2, 8.5, 6, 12, 'parkering']], lit: placeLit('mack') }),
   verkstad: () => bldMake({ id: 'verkstad', x: -64, y: 0, w: 6, d: 6, ext: '#c9ced8', paint: '#c9ced8', floor: '#8d8d99', roof: ['flat', '#6b6b78'], seed: 19, doors: [{ side: 's', at: 3, hw: 2 }], noWin: ['s'],
     objs: [['arbetsbank', .2, .2], ['arbetsbank', 2.4, .2], ['dackstapel', 4.8, .2], ['dackstapel', 4.8, 1.3], ['arkivskap', .2, 1.6, 1]], lit: placeLit('taxi') })

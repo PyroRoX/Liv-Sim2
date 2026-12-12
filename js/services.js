@@ -47,7 +47,7 @@ const chk = (a, b) => (x, y) => (x + y) % 2 ? a : b;
 function serviceGround(rect) {
   // polisen
   rect(1, -48, 19, -30, chk('#cfcbd4', '#c6c2cc')); rect(18, -48, 19, -30, '#d4d2da');
-  rect(13, -47, 18, -36, '#6b6b78'); rect(2, -36, 12, -30, chk('#ddd6c8', '#d3ccbd')); rect(12, -33, 18, -31, '#e3dccf');
+  rect(13, -47, 18, -36, '#6b6b78'); rect(2, -36, 12, -30, chk('#ddd6c8', '#d3ccbd')); rect(12, -33, 13, -31, '#e3dccf'); rect(13, -36, 18, -30, '#6b6b78');   // infart från Norra gatan till parkeringen
   rect(2, -46, 7, -42, chk('#8fa3b8', '#879bb0')); rect(2, -42, 7, -36, chk('#b9b9c2', '#b1b1ba'));
   rect(7, -46, 12, -40, chk('#c9a27a', '#bf9670')); rect(7, -40, 12, -36, chk('#e8e4dc', '#d9d4ca'));
   // sjukhuset
@@ -194,7 +194,7 @@ function polisPrims(list) {
   for (const [fx, k] of [[3, 'se'], [4.3, 'polis'], [5.6, 'se']]) P1(list, ref, fx - .1, -33.6, fx + .1, -33.4, 100, c => svFlag(c, fx, -33.5, 96, k));
   P1(list, ref, 7, -34.2, 8.8, -33.8, 16, c => { for (let i = 0; i < 5; i++) { const a = iso(7.2 + i * .35, -34, 0), b = iso(7.2 + i * .35, -34, 12); c.strokeStyle = '#6b6b78'; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } });
   P1(list, ref, 2.6, -30.6, 4.2, -30.2, 20, c => bench(c, 2.6, -30.5, false));
-  P1(list, ref, 17.2, -32.4, 17.6, -30.4, 100, c => svPylon(c, 17.4, -31.4, 'POLISEN', BL, '#fff', '★'));
+  P1(list, ref, 12.3, -32.4, 12.7, -30.4, 100, c => svPylon(c, 12.5, -31.4, 'POLISEN', BL, '#fff', '★'));
   for (const ly of [-46.5, -38]) P1(list, ref, 17.5, ly - .2, 17.9, ly + .2, 70, c => lamp(c, 17.7, ly));
   for (const tx of [3, 6, 9, 12]) P1(list, ref, tx - .3, -47.9, tx + .3, -47.3, 90, c => tree(c, tx, -47.6, .9, tx % 2));
   // parkering: polisbilar med nosen mot huset

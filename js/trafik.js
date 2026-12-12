@@ -8,7 +8,8 @@
 const TR = { cars: [], peds: [], init: 0, nid: 0 };
 // körbanor: en per riktning på varje gata (hemgatan sköts av hemmets egna bilar)
 const TR_ROADS = [...RX.map(r => ({ v: 1, r })), { v: 0, r: RY[0] }, { v: 0, r: RY[2] }, { v: 0, r: RY[3] }];
-const TR_LANES = TR_ROADS.flatMap(G0 => [1, -1].map(dir => ({ v: G0.v, r: G0.r, dir, c: G0.r + ((dir > 0) === !G0.v ? 3 : 1), a: G0.v ? GY0 : GX0, b: G0.v ? GY1 : GX1 })));
+// de lodräta gatorna börjar vid Norra gatan (T-korsning): där svänger man, och inga bilar kommer in norrifrån
+const TR_LANES = TR_ROADS.flatMap(G0 => [1, -1].map(dir => ({ v: G0.v, r: G0.r, dir, c: G0.r + ((dir > 0) === !G0.v ? 3 : 1), a: G0.v ? RY[3] - 2 : GX0, b: G0.v ? GY1 : GX1 })));
 const trLane = (v, r, dir) => TR_LANES.find(L => L.v === v && L.r === r && L.dir === dir);
 // korsningar längs varje körbana, i färdriktningen. sig = har trafikljus
 for (const L of TR_LANES) {
@@ -20,12 +21,14 @@ for (const L of TR_LANES) {
 function trRight(L, X) {
   const v = L.v ? 0 : 1, dir = L.v ? -L.dir : L.dir, r = v ? X.rx : X.ry;
   if (!v && r === RY[1]) return null;
+  if (v && dir < 0 && X.ry === RY[3]) return null;   // T-korsning: ingen gata norrut
   return trLane(v, r, dir);
 }
 // vänstersväng: öster → norr → väster → söder → öster
 function trLeft(L, X) {
   const v = L.v ? 0 : 1, dir = L.v ? L.dir : -L.dir, r = v ? X.rx : X.ry;
   if (!v && r === RY[1]) return null;
+  if (v && dir < 0 && X.ry === RY[3]) return null;   // T-korsning: ingen gata norrut
   return trLane(v, r, dir);
 }
 // trafikljusen: lodräta gatan grönt, gult, allrött, sedan vågräta gatan
@@ -104,6 +107,7 @@ function trLeader(car) {
 }
 function trSpawn(kind, L, opt = {}) {
   const K = TR_KIND[kind] || TR_KIND.car, hl = opt.hl || K.hl, d = L.dir, startS = d > 0 ? L.a + hl : -(L.b - hl);
+  if (L.v && d > 0 && opt.p == null) return null;   // ingen kommer in norrifrån (T-korsningen vid Norra gatan)
   let p = opt.p != null ? opt.p : startS * d;
   const s = p * d;
   if (TR.cars.some(o => o.L === L && Math.abs(trS(o) - s) < o.hl + hl + 1.5)) return null;
@@ -137,6 +141,7 @@ function trStepCar(car, dt) {
       continue;
     }
     if (X.stopS - front > 14) break;
+    if (!(X.id in car.turn) && L.v && L.dir < 0 && X.ry === RY[3]) { const R0 = Math.random() < .5; car.turn[X.id] = R0 ? trRight(L, X) : trLeft(L, X); car.blink = R0 ? 'R' : 'L'; }
     if (!(X.id in car.turn)) {
       if (car.route && X.id in car.route) { const w = car.route[X.id], nl = w === 'R' ? trRight(L, X) : w === 'L' ? trLeft(L, X) : null; car.turn[X.id] = nl; car.blink = nl ? w : null; }
       else {

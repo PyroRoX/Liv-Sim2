@@ -43,6 +43,13 @@ function ownBld(slot, E, side) {
   const x = side ? L.x1 - 1 - def.w : sw ? L.x0 + 1 : L.x0 + Math.floor((lw - def.w) / 2), y = L.face > 0 ? L.y1 - 3 - def.d : L.y0 + 3;
   delete def.lotX; delete def.lotY;
   const B = bldMake({ ...def, id: ownId(slot) + (side ? ':u' : ''), ref: { k: 'place', id: ownId(slot) }, x, y, seed: 60 + slot + (side ? 7 : 0), roof: def.roof || ['gable', ['#8a4a3b', '#4a4f7a', '#2f8f83', '#b5734a'][slot % 4]], ext: def.ext || '#f4e1c1', lit: () => true });
+  // gång av plattor från dörren ut till tomtens framkant (trottoaren); dörrar på sidan får en gång runt hörnet
+  const D = (B.doors || []).find(q => q.side === (L.face > 0 ? 's' : 'n')) || (B.doors || [])[0];
+  if (D) {
+    const fy = (L.face > 0 ? L.y1 : L.y0) - y, a = D.at, span = (v0, v1) => [Math.min(v0, v1), Math.max(v0, v1)];
+    if (D.side === 's' || D.side === 'n') { const [v0, v1] = span(D.side === 's' ? B.d : 0, fy); B.ground.push([a - .5, v0, a + .5, v1, 'plattor']); }
+    else { const u0 = D.side === 'e' ? B.w : -1.5, [v0, v1] = span(a, fy); B.ground.push([u0, a - .5, u0 + 1.5, a + .5, 'plattor'], [u0 + (D.side === 'e' ? .5 : 0), v0 - .5, u0 + (D.side === 'e' ? 1.5 : 1), v1 + .5, 'plattor']); }
+  }
   return B;
 }
 // platserna i PLACES följer det som är byggt

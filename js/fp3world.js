@@ -42,14 +42,16 @@ function f3WGround() {
   for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) { const col = cellCol(x, y) || grassColor(x, y); c.fillStyle = col; c.fillRect((x - GX0) * PX, (y - GY0) * PX, PX + .5, PX + .5); }
   // mittlinjer och kantsten
   c.strokeStyle = '#f4f1ea'; c.lineWidth = 1.4; c.setLineDash([PX * 1.2, PX * 1.4]);
-  for (const r of RX) { const X = (r + 2 - GX0) * PX; c.beginPath(); c.moveTo(X, 0); c.lineTo(X, ny * PX); c.stroke(); }
+  const yN = (RY[3] + 4 - GY0) * PX;   // de lodräta gatorna börjar vid Norra gatan
+  for (const r of RX) { const X = (r + 2 - GX0) * PX; c.beginPath(); c.moveTo(X, yN); c.lineTo(X, ny * PX); c.stroke(); }
   for (const r of RY) { const Y = (r + 2 - GY0) * PX; c.beginPath(); c.moveTo(0, Y); c.lineTo(nx * PX, Y); c.stroke(); }
   c.setLineDash([]); c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1.5;
-  for (const r of RX) for (const X of [r, r + 4]) { c.beginPath(); c.moveTo((X - GX0) * PX, 0); c.lineTo((X - GX0) * PX, ny * PX); c.stroke(); }
+  for (const r of RX) for (const X of [r, r + 4]) { c.beginPath(); c.moveTo((X - GX0) * PX, yN); c.lineTo((X - GX0) * PX, ny * PX); c.stroke(); }
   for (const r of RY) for (const Y of [r, r + 4]) { c.beginPath(); c.moveTo(0, (Y - GY0) * PX); c.lineTo(nx * PX, (Y - GY0) * PX); c.stroke(); }
   // övergångsställen vid korsningarna
   c.fillStyle = 'rgba(244,241,234,.85)';
   for (const rx of RX) for (const ry of RY) for (const [ox, oy, vert] of [[rx, ry - .9, 0], [rx, ry + 4.1, 0], [rx - .9, ry, 1], [rx + 4.1, ry, 1]]) for (let i = 0; i < 6; i++) {
+    if (ry === RY[3] && !vert && oy < ry) break;
     if (vert) c.fillRect((ox - GX0) * PX, (oy + .15 + i * .65 - GY0) * PX, .8 * PX, .35 * PX); else c.fillRect((ox + .15 + i * .65 - GX0) * PX, (oy - GY0) * PX, .35 * PX, .8 * PX);
   }
   const tex = f3Tex(cv); tex.anisotropy = 8;

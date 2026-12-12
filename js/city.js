@@ -21,6 +21,8 @@ const CB = { x0: -97, x1: 89, y0: -49, y1: 57 };
 const COLS = [[-48, -30], [-23, -7], [0, 17], [24, 40], [47, 64]], ROWS = [[-24, -7], [0, 11], [18, 34], [41, 57]];
 const isRoadX = x => RX.some(r => x >= r && x <= r + 3), isRoadY = y => RY.some(r => y >= r && y <= r + 3);
 const isWalkX = x => RX.some(r => x === r - 1 || x === r + 4), isWalkY = y => RY.some(r => y === r - 1 || y === r + 4);
+// de lodräta gatorna slutar i en T-korsning vid Norra gatan (RY[3]); norr om den är det skog
+const isRoadV = (x, y) => isRoadX(x) && y >= RY[3], isWalkV = (x, y) => isWalkX(x) && y >= RY[3] - 1;
 // en tomt: [x0, x1) × [y0, y1), face 1 = framsidan mot +y (syns), -1 = framsidan mot -y (vi ser baksidan och trädgården)
 const lotOf = (c, r, face) => ({ x0: COLS[c][0], x1: COLS[c][1] + 1, y0: ROWS[r][0], y1: ROWS[r][1] + 1, face });
 const HOME_SLOTS = [lotOf(1, 1, 1), lotOf(3, 1, 1), lotOf(2, 0, 1), lotOf(1, 0, 1), lotOf(3, 0, 1), lotOf(0, 1, 1), lotOf(4, 1, 1), lotOf(0, 0, 1), lotOf(4, 0, 1), lotOf(1, 3, -1), lotOf(3, 3, -1), lotOf(0, 3, -1), lotOf(4, 3, -1),
@@ -100,8 +102,8 @@ function buildGrid() {
   const rect = (x0, y0, x1, y1, f) => { for (let y = Math.floor(y0); y < Math.ceil(y1); y++) for (let x = Math.floor(x0); x < Math.ceil(x1); x++) set(x, y, typeof f === 'function' ? f(x, y) : f); };
   for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) {
     const out = x < CB.x0 - 1 || x > CB.x1 + 1 || y < CB.y0 - 1 || y > CB.y1 + 1;
-    const road = (isRoadX(x) && y >= GY0) || isRoadY(y);
-    set(x, y, road ? ROAD : !out && (isWalkX(x) || isWalkY(y)) ? WALK : shade(grassColor(x, y), out ? -.08 : 0));
+    const road = isRoadV(x, y) || isRoadY(y);
+    set(x, y, road ? ROAD : !out && (isWalkV(x, y) || isWalkY(y)) ? WALK : shade(grassColor(x, y), out ? -.08 : 0));
   }
   // grannarnas tomter: uppfart, gång och altan
   for (const h of households()) homeGround(homeGeo(h), rect);
@@ -136,7 +138,7 @@ function groundCache() {
 }
 function cityMarks(c) {
   c.save(); c.strokeStyle = '#f4f1ea'; c.lineWidth = 2; c.setLineDash([10, 12]); c.beginPath();
-  const xs = [GX0, ...[...RX].sort((a, b) => a - b).flatMap(r => [r - 1, r + 5]), GX1], ys = [GY0, ...[...RY].sort((a, b) => a - b).flatMap(r => [r - 1, r + 5]), GY1];
+  const xs = [GX0, ...[...RX].sort((a, b) => a - b).flatMap(r => [r - 1, r + 5]), GX1], ys = [RY[3] + 5, ...[...RY].sort((a, b) => a - b).slice(1).flatMap(r => [r - 1, r + 5]), GY1];
   for (const r of RY) for (let i = 0; i < xs.length; i += 2) { const a = iso(xs[i], r + 2), b = iso(xs[i + 1], r + 2); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
   for (const r of RX) for (let i = 0; i < ys.length; i += 2) { const a = iso(r + 2, ys[i]), b = iso(r + 2, ys[i + 1]); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
   c.stroke(); c.setLineDash([]);
@@ -144,7 +146,9 @@ function cityMarks(c) {
   const Z = '#f1eee6';
   for (const rx of RX) for (const ry of RY) {
     for (const x of [rx - 1, rx + 4]) for (let k = 0; k < 12; k++) { const y0 = ry + .12 + k * .32; poly(c, [iso(x + .12, y0), iso(x + .88, y0), iso(x + .88, y0 + .16), iso(x + .12, y0 + .16)], Z, null); }
-    for (const y of [ry - 1, ry + 4]) for (let k = 0; k < 12; k++) { const x0 = rx + .12 + k * .32; poly(c, [iso(x0, y + .12), iso(x0 + .16, y + .12), iso(x0 + .16, y + .88), iso(x0, y + .88)], Z, null); }
+    for (const y of [ry - 1, ry + 4]) for (let k = 0; k < 12; k++) {
+      if (ry === RY[3] && y === ry - 1) break;   // T-korsning: ingen gata norrut
+      const x0 = rx + .12 + k * .32; poly(c, [iso(x0, y + .12), iso(x0 + .16, y + .12), iso(x0 + .16, y + .88), iso(x0, y + .88)], Z, null); }
   }
   // parkeringsrutor vid gymmet och skolgårdens plan
   c.strokeStyle = '#f1eee6'; c.lineWidth = 1.5; c.beginPath();

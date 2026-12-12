@@ -125,7 +125,7 @@ Senast uppdaterad: 2026-12-12
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (253 totalt)
+## 5. Möbler (259 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
@@ -137,11 +137,11 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 | 🎨 Hobby | 24 | träningsredskap, trumset, karaoke, drejskiva, arkad, biljard, teleskop, odlingslåda m.m. (`hobbygear.js`) |
 | 🧸 Barn | 10 | |
 | 🪴 Dekor | 32 | gardiner, persienn, vägghylla och golvlampa utan kupa. Slitage som följer med lägenheterna på Granvägen och inte går att köpa (sälj det för att laga): fläck på tapeten, fuktfläck, sprucken kakelplatta, tavelkrok, sliten tröskel och röra på golvet |
-| 🌳 Utomhus | 37 | bland annat gatlykta, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`), miljöhus och cykelställ. Balkong, entrétak med lampa, vägglampa, klotter, fläckar på fasaden, trapplopp i betong, trappräcke, lägenhetsdörr, postboxar (med namn), namntavla och anslagstavla används bara i husen i stan och går inte att köpa (`byggnader.js`) |
+| 🌳 Utomhus | 41 | bland annat gatlykta, papperskorg, brandpost, elskåp, brevlåda, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`), miljöhus och cykelställ. Balkong, entrétak med lampa, vägglampa, klotter, fläckar på fasaden, trapplopp i betong, trappräcke, lägenhetsdörr, postboxar (med namn), namntavla och anslagstavla används bara i husen i stan och går inte att köpa (`byggnader.js`) |
 | 🌲 Natur | 13 | lövträd, gran, björk, stor ek, buske, blomrabatt, häck, sten, stenblock, stubbe, damm, ormbunke och vass (`utomhus.js`) |
 | 🪧 Skyltar | 4 | skylt på stolpe, väggskylt, gatupratare och husnummer (bara på husen i stan). Tryck på skylten och välj "Skriv på skylten" för att ändra text och textfärg (`utomhus.js`) |
 | 🐾 Husdjur | 9 | (`pets.js`) |
-| 🏢 Företag | 41 | bensinpump, macktak, bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
+| 🏢 Företag | 43 | bensinpump, macktak, luftpump, biltvätt, bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
 | 🛗 Våningar | 5 | hiss, glashiss, två raka trappor och en spiraltrappa (`vaningar.js`) |
 | 🔧 Garage | 4 | cykel, förrådshylla, frysbox och basketkorg (`byggnader.js`) |
 
@@ -215,6 +215,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Krockkontroll:** körs när världen skapas och loggar varje krock som finns kvar i konsolen (t.ex. "Träd på trottoar vid 12,4"). Tjänsternas parkerade fordon kontrolleras också (inte inne i hus, bara på parkering, uppfart eller väg).
 - **Trafikljusen** står i trottoarhörnets yttre hörn, och de som väntar på grön gubbe ställer sig på var sin plats bredvid och bakom varandra
 - **Busshållplatser:** de som väntar står i en rad framför skärmtaket, och inga lyktstolpar står i taket
+- **Gatans detaljer** (layouten `gatudetaljer`): papperskorgar vid korsningarna, brandposter och elskåp längs trottoarernas ytterkant, cykelställ vid biblioteket, gymmet, torget, parken och skolan, buskar i tomternas främre hörn, rabatter på var sida om gången till husen och brevlådor vid tomma hus. Macken har luftpump, papperskorg och biltvätt.
+- **Vägslut:** de lodräta gatorna slutar i T-korsningar vid Norra gatan och bilarna svänger där. Norr om gatan växer skog bakom företagen. Polisen har en infart från Norra gatan till parkeringen.
 - **Kontroll av väg in:** krockkontrollen letar också efter byggnader där ingen gång leder från trottoaren till en dörr ("Ingen väg in till …")
 
 ### Gemensamt byggnadssystem (`byggnader.js`)
@@ -485,6 +487,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Världen, steg 3: detaljer och vägslut. Sex nya saker (papperskorg, brandpost, elskåp, brevlåda, luftpump och biltvätt). Stan har fått papperskorgar, brandposter, elskåp, cykelställ, buskar i tomthörnen, rabatter vid husen och brevlådor vid tomma hus. Macken har luftpump och biltvätt. De lodräta gatorna slutar i T-korsningar vid Norra gatan i stället för att fortsätta ut i gräset, bilarna svänger där och det växer skog bakom företagen. Polisens parkering har en infart.
 - **2026-12-12** – Världen, steg 2: ny Norra gatan framför företagen i norr (sjön flyttad lite norrut). Restaurang Gaffeln har en gång från uteserveringen ut till trottoaren och parkering, Macken har asfalt ända ut till gatan, parkering, pumparna synliga under taket och prisskylten vid infarten, och Salong Saxen har plattor och parkering. Lyktstolparna står på trottoaren i stället för på terrassen och parkeringen. Husen på södra raden har fått ytterdörr och gång mot gatan, tomma hus till salu har uppfart och gång, och sjukhusets trottoar hänger ihop med gatan. Folk går till dörren, och kontrollen hittar byggnader utan väg in (0 kvar).
 - **2026-12-12** – Världen, steg 1: zoner per ruta, placeringsregler och en krockkontroll som körs när världen skapas (`varld.js`). Det som står fel flyttas automatiskt: gatuträden från trottoarerna in på tomterna, lyktstolpar från parkeringar, hus och busshållplatser, och parkens bänkar får plats. Trafikljusen står i trottoarhörnens yttre hörn och de som väntar vid övergångsställen och hållplatser står inte längre i stolpar eller i varandra. Kontrollen gick från 99 krockar till 0.
 - **2026-12-12** – Budgethuset Granvägen 4, steg 7 (tekniskt): budgethuset är en återanvändbar mall (`budgetHouse`, `budgetLayout`), varje lägenhet har en fast seed ur sitt id, och två lägenheter på samma våning kan aldrig få samma kombination av tapeter, golv, kök, toa och slitage. I 3D ritas bara möblerna på våningen man är på. Lägenheterna har fått nya kombinationer eftersom de nu räknas ur id i stället för ordningen.

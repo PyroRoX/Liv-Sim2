@@ -70,7 +70,7 @@ Object.assign(CACTS, {
 const PUDDLES = [];
 for (let i = 0; i < 90; i++) {
   const v = hash(i, 51) > .5, line = v ? RX[Math.floor(hash(i, 52) * RX.length)] : RY[Math.floor(hash(i, 52) * RY.length)];
-  const along = (v ? CB.y0 : CB.x0) + hash(53, i) * ((v ? CB.y1 - CB.y0 : CB.x1 - CB.x0)), across = line - 1 + hash(i, 54) * 6;
+  const along = (v ? RY[3] : CB.x0) + hash(53, i) * ((v ? CB.y1 - RY[3] : CB.x1 - CB.x0)), across = line - 1 + hash(i, 54) * 6;
   const x = v ? across : along, y = v ? along : across;
   if (x > -2 && x < 20 && y > -1 && y < 19) continue;
   PUDDLES.push([x, y, .4 + hash(i, 55) * .5]);

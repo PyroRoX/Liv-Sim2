@@ -26,10 +26,10 @@ function vBuildZones() {
   const z = new Uint8Array(GNX * GNY), idx = (x, y) => (y - GY0) * GNX + (x - GX0);
   for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) {
     const out = x < CB.x0 - 1 || x > CB.x1 + 1 || y < CB.y0 - 1 || y > CB.y1 + 1;
-    const road = (isRoadX(x) && y >= GY0) || isRoadY(y);
+    const road = isRoadV(x, y) || isRoadY(y);
     let k;
     if (road) k = (isRoadX(x) && isRoadY(y)) ? VZ.VAG : (isWalkX(x) || isWalkY(y)) && !out ? VZ.OVER : VZ.VAG;
-    else if (!out && (isWalkX(x) || isWalkY(y))) k = VZ.TROTT;
+    else if (!out && (isWalkV(x, y) || isWalkY(y))) k = VZ.TROTT;
     else if (inLake(x + .5, y + .5)) k = VZ.VATTEN;
     else {
       const col = cityC.grid ? cellCol(x, y) : null, grass = !col || col === shade(grassColor(x, y), out ? -.08 : 0);
@@ -180,10 +180,11 @@ function worldFix(L) {
   const items = [];
   for (const B of L) for (const o of B.oy || []) { if (o.fac || !OBJ[o.t]) continue; const b = vBox(o); b.cl = vClass(o.t); b.over = V_OVER.has(o.t); b.o = o; b.B = B; items.push(b); }
   const bad = [];
-  items.sort((a, b) => (a.cl === 'trad' || a.cl === 'lykta') - (b.cl === 'trad' || b.cl === 'lykta'));
+  const isSoft = b => b.cl === 'trad' || b.cl === 'lykta' || !!b.B.soft;
+  items.sort((a, b) => isSoft(a) - isSoft(b) || (a.cl === 'trad') - (b.cl === 'trad'));
   for (const b of items) {
     // träd och lyktor flyttas om de står fel eller i något annat; annat bara om det bryter mot reglerna
-    const own = b.B.ref && b.B.ref.id, soft = b.cl === 'trad' || b.cl === 'lykta';
+    const own = b.B.ref && b.B.ref.id, soft = b.cl === 'trad' || b.cl === 'lykta' || !!b.B.soft;
     if (vRule(b.o.t, b.cx, b.cy, own) || (soft && !vFree(H, b, b.cl, null))) bad.push(b); else H.add(b);
   }
   let moved = 0, removed = 0;
@@ -258,6 +259,37 @@ function worldReport(list) {
   for (const e of list) console.warn(`${e.msg} vid ${e.x},${e.y}`);
   console.groupEnd();
 }
+
+// ---- gatans detaljer (steg 3) ----------------------------------------------------------------------------
+// papperskorgar vid korsningarna, brandposter och elskåp längs trottoarernas ytterkant, cykelställ vid platserna,
+// buskar i tomternas hörn, rabatter vid husen och brevlådor vid tomma hus. Står något i vägen flyttas det (soft).
+const V_EDGE = .85;   // trottoarens ytterkant (räknat från gatan)
+BLD_LAYOUTS.gatudetaljer = () => {
+  const yard = [], at = (t, cx, cy, r = 0, c, ex) => { if (!vPlayer(cx, cy)) yard.push([t, cx - .5, cy - .5, r, c, ex]); };
+  // papperskorgar: två hörn i varje korsning, en bit från trafikljuset
+  for (const rx of RX) for (const ry of RY) {
+    at('papperskorg', rx - 2.5, ry - V_EDGE + 0, 0, 0); at('papperskorg', rx + 6.5, ry + 4 + V_EDGE, 0, 0);
+  }
+  // brandposter och elskåp längs de lodräta gatorna (mellan korsningarna)
+  for (const [i, rx] of RX.entries()) for (const ry of [RY[3], RY[0], RY[1], RY[2]]) {
+    const ny = [...RY].sort((a, b) => a - b).find(q => q > ry), y1 = ny != null ? ny - 1 : CB.y1, mid = (ry + 5 + y1) / 2;
+    if (y1 - (ry + 5) < 8) continue;
+    at('brandpost', rx - V_EDGE, mid - 2 + (i % 2) * 3, 0, 0);
+    at('elskap', rx + 4 + V_EDGE, mid + 2, 0, i % 2);
+  }
+  // cykelställ vid platserna dit många cyklar
+  for (const [x, y] of [[36.5, 28.6], [-10.5, 28.3], [-44.5, 34.4], [49.5, 23.4], [13.5, 41.8]]) at('cykelstall', x, y, 0, 0);
+  // grannhusen: buskar i tomtens främre hörn och rabatter på var sida om gången till dörren
+  const homes = [...households(), ...(typeof bo === 'function' && G && G.city ? Object.keys(bo().vac || {}).map(i => vacantH(i)) : [])];
+  for (const h of homes) {
+    let q; try { q = homeGeo(h); } catch (e) { continue; }
+    const L = q.L, fy = q.f > 0 ? L.y1 - .6 : L.y0 + .6;
+    at('buske', L.x0 + .6, fy, 0, h.slot % 3); at('buske', L.x1 - .6, fy, 0, (h.slot + 1) % 3);
+    if (q.f > 0) { const y = q.hy + q.hd + .55; at('blommor', q.door - 1.5, y, 0, h.slot % 4); at('blommor', q.door + 1.5, y, 0, (h.slot + 2) % 4); }
+    if (!h.members.length) at('postlada', q.drive[0] - .5, q.f > 0 ? L.y1 - .45 : L.y0 + .45, 0, h.slot % 4);
+  }
+  const B = bldMake({ id: 'gatudetaljer', ref: { k: 'deco' }, x: 0, y: 0, w: 0, d: 0, walls: false, seed: 34, yard }); B.soft = 1; return B;
+};
 
 // ---- koppla in -----------------------------------------------------------------------------------------
 {
