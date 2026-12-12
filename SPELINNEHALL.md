@@ -517,6 +517,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Verktyg: testskript i `tools/test/` (krockkontroll, trafik, fordon i 2D och 3D) och en kort verktygsdel i CLAUDE.md, så att nya ändringar går snabbare att bygga och testa.
 - **2026-12-12** – Stadsbussen är en ny 3D-modell (röd elbuss från Länstrafiken) i både 2D och 3D. Skylten ovanför framrutan visar "3 Centrum" och skylten bak visar linje 3. Bussen är kortad till 8,9 m med två axlar så att den passar på gatorna. Strålkastare, varselljus, bakljus, bromsljus och blinkers tänds som på de andra fordonen.
 - **2026-12-12** – Polisbilen är en ny 3D-modell (svensk polisbil med gul-blå rutor) i både 2D och 3D. Blåljusen blinkar växelvis med dubbelblixtar under utryckning, blixtljusen i ljusrampen blixtrar och gatan lyser blått på natten. Strålkastare, varselljus och bakljus följer modellen.
 - **2026-12-12** – Flyttbilen är nu en riktig lastbilsmodell (röd hytt, vitt skåp) i rätt storlek i både 2D och 3D, med parkeringsljus, markeringsljus och varningsblinkers som tänds rätt. Bärarna går mellan lådorna och rampen bak.
