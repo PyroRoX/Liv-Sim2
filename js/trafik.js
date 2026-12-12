@@ -231,6 +231,8 @@ function trafficStep(dc) {
 
 // ---- fotgängare -----------------------------------------------------------------------------------------
 // en fotgängare går en lista med punkter; steg med cw är övergångsställen där man väntar på grön gubbe
+// trafikljusens stolpar står i trottoarhörnets yttre hörn, så att de som väntar på grön gubbe inte står i dem
+const TR_POLE = .85, TR_POLES = (rx, ry) => [[rx - TR_POLE, ry + 4 + TR_POLE, 0], [rx + 4 + TR_POLE, ry - TR_POLE, 0], [rx - TR_POLE, ry - TR_POLE, 1], [rx + 4 + TR_POLE, ry + 4 + TR_POLE, 1]];
 const TR_COLS = RX.flatMap(r => [r - .5, r + 4.5]).sort((a, b) => a - b), TR_ROWS = RY.flatMap(r => [r - .5, r + 4.5]).sort((a, b) => a - b);
 // en sträcka längs en trottoar, med övergångsställen där den korsar en gata
 function trLeg(out, ax, x0, y0, x1, y1) {
@@ -283,10 +285,20 @@ function trSpawnPeds(dc) {
   const P = k => C.ax === 'y' ? { x: c, y: k } : { x: k, y: c }, n = pick(pool), p0 = P(st);
   TR.peds.push({ id: ++TR.nid, x: p0.x, y: p0.y, k: 0, steps: [P(c1), { ...P(c2), cw: { xid: X.id, rx: X.rx, ry: X.ry, cw, sig: true } }, P(end)], st: 'walk', sp: .45 + Math.random() * .2, n: n.id, born: cityT, fadeOut: 1, dx: C.ax === 'x' ? d : 0, dy: C.ax === 'y' ? d : 0 });
 }
+// de som väntar vid ett övergångsställe ställer sig på var sin plats (bredvid och bakom varandra), inte i varandra eller i stolpen
+const TR_Q = [[.3, 0], [-.2, 0], [.3, .55], [-.25, 1], [.3, 1.1], [-.25, 1.55]], TR_IN = { W: 1, E: -1, N: 1, S: -1 };
+function trQueue(p, W0, S) {
+  const C = TR_CW[W0.cw], X = { rx: W0.rx, ry: W0.ry }, [s0, s1] = C.span(X), al = C.ax === 'y' ? 'y' : 'x', lat = al === 'y' ? 'x' : 'y', d = Math.sign(S[al] - p[al]) || 1;
+  const taken = new Set(TR.peds.filter(q => q !== p && q.st === 'wait' && q.xid === W0.xid && q.cw === W0.cw && q.qd === d).map(q => q.qs));
+  let i = 0; while (taken.has(i) && i < TR_Q.length - 1) i++;
+  const [l, b] = TR_Q[i]; p.qs = i; p.qd = d;
+  p[lat] = C.at(X) + TR_IN[W0.cw] * l; p[al] = (d > 0 ? s0 - .45 : s1 + .45) - d * b;
+}
 function trStepPed(p, dt) {
   const S = p.steps[p.k]; if (!S) { p.gone = 1; return; }
   if (S.cw && p.st !== 'cross') {
     const W0 = S.cw; p.st = 'wait'; p.xid = W0.xid; p.cw = W0.cw; p.rx = W0.rx; p.ry = W0.ry; p.sig = W0.sig;
+    if (p.qk !== p.k) { p.qk = p.k; trQueue(p, W0, S); }
     const X = { rx: W0.rx, ry: W0.ry, id: W0.xid };
     if ((W0.sig && trWalk(W0.rx, W0.ry, TR_CW[W0.cw].ax) !== 'g') || trCarsCross(X, W0.cw) || (!W0.sig && trCarNear(X, W0.cw))) return;
     p.st = 'cross';
@@ -411,7 +423,7 @@ function trafficPrims(list) {
   }
   // trafikljus i hörnen, ett för varje håll man kommer ifrån (på högra sidan före korsningen)
   for (const rx of RX) for (const ry of [RY[0], RY[2]]) {
-    for (const [px, py, v] of [[rx - .55, ry + 4.55, 0], [rx + 4.55, ry - .55, 0], [rx - .55, ry - .55, 1], [rx + 4.55, ry + 4.55, 1]]) {
+    for (const [px, py, v] of TR_POLES(rx, ry)) {
       P1(list, ref, px - .15, py - .15, px + .15, py + .15, 66, c => {
         const st = trLight(rx, ry, v);
         drawBox(c, px - .05, py - .05, 0, px + .05, py + .05, 48, '#5b5b66');
@@ -472,7 +484,7 @@ function trafficPrims(list) {
         c.fillStyle = g; c.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
       };
       const LC = { r: '255,70,60', y: '255,200,60', g: '80,240,110' };
-      for (const { rx, ry } of TR_SIG) for (const [px, py, v] of [[rx - .55, ry + 4.55, 0], [rx + 4.55, ry - .55, 0], [rx - .55, ry - .55, 1], [rx + 4.55, ry + 4.55, 1]]) {
+      for (const { rx, ry } of TR_SIG) for (const [px, py, v] of TR_POLES(rx, ry)) {
         const st = trLight(rx, ry, v); spot(px + .14, py + .14, st === 'r' ? 61 : st === 'y' ? 56 : 51, 34, LC[st], .55);
         spot(px, py, 0, 26, LC[st], .25);   // skenet på asfalten
         const w = trWalk(rx, ry, v ? 'y' : 'x'); if (w !== 'f' || Math.sin(R.time * 10) > 0) spot(px + .11, py + .11, 33, 14, w === 'r' ? LC.r : LC.g, .45);

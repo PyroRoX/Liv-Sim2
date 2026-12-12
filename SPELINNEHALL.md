@@ -206,6 +206,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - "Riv bygget" i platsens meny ger tillbaka 40 % av priset
 - **Rykte i stan och stadens historia** (`spar.js`)
 
+### Världens regler och krockkontroll (`varld.js`)
+- **Zoner per ruta:** väg, övergångsställe, trottoar, tomt, park, parkering, byggnad, gång, uppfart, terrass och vatten (`zoneAt(x, y)`)
+- **Placeringsregler:** träd bara på tomt eller i park, minst en ruta från väggar och vägar. Lyktstolpar, skyltar och annat på trottoaren bara vid ytterkanten. Inga lyktor på parkeringar eller terrasser. Inget utom fordon på körbanan. Två saker står aldrig på samma plats.
+- **Automatisk flytt:** det som står fel flyttas när världen byggs till närmaste lediga plats som följer reglerna, eller tas bort om ingen plats finns. Gatuträden står nu på tomterna längs trottoaren i stället för på den.
+- **Krockkontroll:** körs när världen skapas och loggar varje krock som finns kvar i konsolen (t.ex. "Träd på trottoar vid 12,4"). Tjänsternas parkerade fordon kontrolleras också (inte inne i hus, bara på parkering, uppfart eller väg).
+- **Trafikljusen** står i trottoarhörnets yttre hörn, och de som väntar på grön gubbe ställer sig på var sin plats bredvid och bakom varandra
+- **Busshållplatser:** de som väntar står i en rad framför skärmtaket, och inga lyktstolpar står i taket
+
 ### Gemensamt byggnadssystem (`byggnader.js`)
 - Alla hus och företag beskrivs som data (rum, väggar, dörrar, möbler och skylt) och ritas av samma motor i 2D och 3D
 - **Tak eller inredning i 2D:** grannhus och företag visas stängda med tak, fönster och dörrar. När någon i familjen går dit (besök, jobb, skola, sjukhus) öppnas just den byggnaden och inredningen syns. Saker utanför byggnaden, som basketkorgen, syns alltid. Familjens eget hus är alltid uppskuret.
@@ -474,6 +482,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-12** – Världen, steg 1: zoner per ruta, placeringsregler och en krockkontroll som körs när världen skapas (`varld.js`). Det som står fel flyttas automatiskt: gatuträden från trottoarerna in på tomterna, lyktstolpar från parkeringar, hus och busshållplatser, och parkens bänkar får plats. Trafikljusen står i trottoarhörnens yttre hörn och de som väntar vid övergångsställen och hållplatser står inte längre i stolpar eller i varandra. Kontrollen gick från 99 krockar till 0.
 - **2026-12-12** – Budgethuset Granvägen 4, steg 7 (tekniskt): budgethuset är en återanvändbar mall (`budgetHouse`, `budgetLayout`), varje lägenhet har en fast seed ur sitt id, och två lägenheter på samma våning kan aldrig få samma kombination av tapeter, golv, kök, toa och slitage. I 3D ritas bara möblerna på våningen man är på. Lägenheterna har fått nya kombinationer eftersom de nu räknas ur id i stället för ordningen.
 - **2026-12-12** – Budgethuset Granvägen 4, steg 6: grannarna har namn, ålder, personlighet, grupp (studenter, pensionärer, ensamstående, folk med skulder och folk som vill bo billigt) och rutiner som syns i fönstren. Namnen står på dörrarna, postboxarna och en ny namntavla vid porten. Sex grannhändelser: hög musik, låna socker, en granne behöver hjälp, möte i trappan, städdag och rykten, med relationer till varje granne. Ny fil `gvgrannar.js`.
 - **2026-12-12** – Budgethuset Granvägen 4, steg 5: hyra en lägenhet. Billigast i stan (290–350 kr/vecka med el och vatten), låg eller ingen deposition och kontrakt även med betalningsanmärkning. Fliken Hyra i Mäklaren med planlösning, Visa och Hyr. Hyran kommer som räkning, och man kan flytta ut till ett eget hus och få tillbaka depositionen. Avhyst av Kronofogden: en ledig lägenhet på Granvägen, annars kö och tillfälligt boende hos en vän eller på härbärget. Grannar flyttar ut och in. Ny fil `gvhyra.js`.

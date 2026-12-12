@@ -190,7 +190,8 @@ function busStopDraw(list, ref, st, waiting) {
     drawBox(c, x + 1.1, y - .04, 0, x + 1.18, y + .04, 46, '#8d8d99');
     sign(c, x + 1.14, y, 52, '🚌 ' + st.n, '#fff', '#2f8fd6', 8);
   });
-  for (let i = 0; i < waiting; i++) { const px = x - .55 + i * .55, py = y - dy * (.45 + (i % 2) * .1); P1(list, ref, px - .2, py - .2, px + .2, py + .2, 40, c => person(c, px, py, Math.abs(11 + i * 5 + Math.round(st.x)), 0, { s: 1.8 })); }
+  // de som väntar står i en rad framför skärmtaket (mot gatan), inte i glaset eller i varandra
+  for (let i = 0; i < waiting; i++) { const px = x - .6 + i * .6, py = y - dy * .6; P1(list, ref, px - .2, py - .2, px + .2, py + .2, 40, c => person(c, px, py, Math.abs(11 + i * 5 + Math.round(st.x)), 0, { s: 1.8 })); }
 }
 
 // ---- allt som ritas varje bildruta --------------------------------------------------------------------
