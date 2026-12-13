@@ -545,6 +545,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Världen är större åt öster och norr (`GX1`/`GY0` i `city.js`), så att kameran når hela kyrkogården vid Heliga Kors kyrka och skogen växer runt den (v165).
 - **2026-12-13** – Heliga Kors kyrka och kyrkogården (ny modul `kyrka.js`): ny plats nordost om Granvägen 4, 12 nya föremål (kategori Kyrka), alla som dör begravs på kyrkogården (83 gravplatser och minneslund), 10 aktiviteter, 7 stämningar, tre val vid begravning, vigsel i kyrkan (5 000 kr), ceremonier för NPC:er, fler kyrkklockor och folkliv vid kyrkan. Version livet2-v164.
 - **2026-12-13** – Hjärtsvep lever mer (ny modul `hjartsvep2.js`, texter i `hjartsvepdata.js`): matchningar skriver och föreslår träff själva, oärliga NPC:er i förhållanden ljuger att de är singlar (avslöjas ofta), varning och drama om man själv har partner (rykten, konfrontation, långvarigt groll, skilsmässa och utflytt). Version livet2-v163.
 - **2026-12-12** – Dejtingappen Hjärtsvep (16:e appen, från 18 år): profil, svep, matchning, chatt, dejt och drama (ghosting, catfish, partner som hittar appen). 11 nya samtalsval i `samtal4.js` (första intrycket, förhållandet, paus och slut) och 4 nya val under dejten. Romantik bara mellan kvinna och man (`romOk`). Version livet2-v162.

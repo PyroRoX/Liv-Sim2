@@ -110,7 +110,7 @@ function traitWords(h) {
 
 // ---- ritning: mark och gator ---------------------------------------------------------------------
 // marken når ut i utkanten där polisen (norr), sjukhuset (söder) och taxistationen (väster) ligger
-const GX0 = CB.x0 - 14, GX1 = CB.x1 + 14, GY0 = CB.y0 - 3, GY1 = CB.y1 + 14, GNX = GX1 - GX0, GNY = GY1 - GY0;
+const GX0 = CB.x0 - 14, GX1 = CB.x1 + 24, GY0 = CB.y0 - 9, GY1 = CB.y1 + 14, GNX = GX1 - GX0, GNY = GY1 - GY0;
 const ROAD = '#5d5d6b', WALK = '#d4d2da';
 const cityC = { key: '', grid: null, cache: null, prims: null, glow: [] };
 const cityKeyNow = () => seasonOf()[0] + '|' + households().map(h => h.slot + h.sur + (homeStyle(h).seed)).join(',');
