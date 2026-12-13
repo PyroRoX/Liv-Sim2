@@ -322,6 +322,13 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
 ## 8. Folkliv och grannar
+- **Stadens puls – den levande staden, steg 1** (`stadspuls.js`): mäter varje speldag hur det går för staden. Inget i spelet ändras av mätningen ännu.
+  - **Per plats:** besök (NPC:ernas vardag, familjens besök och ett grundflöde från stadens övriga invånare), intäkt och dagskostnad, kassa och trend de senaste 7 dagarna jämfört med veckan innan. Butikerna har pris och grundflöde efter butikstyp.
+  - **Grundflödet** styrs av veckodag (klubben lever på helgen, salongen har stängt på söndagar), årstid (glass och torg på sommaren, gym på våren), väder och trivseln i stadsdelen. Utan NPC-besök går en plats ungefär jämnt ut.
+  - **Per stadsdel:** trivsel efter de boendes humör och sociala liv, minus andelen ovänskaper.
+  - **Befolkning:** antal invånare, arbetslösa och hushållens ekonomi per dag.
+  - NPC:erna går nu också till restaurangen, salongen, macken, butikerna och kyrkan (6 nya handlingar).
+  - Testskript: `node tools/test/stad.js [dagar]` kör speldagar utan grafik och skriver ut pulsen.
 - **NPC-liv – grannarna lever egna liv** (`npcliv.js`):
   - **Personlighet:** varje granne har fem drag 0–100 (🗣️ social, 🤝 ärlig, 🚀 ambitiös, 🌋 temperament, 🔍 nyfiken), som bygger på egenskaperna plus slump.
   - **Behov:** ekonomi, socialt och humör.
@@ -545,6 +552,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Stadens puls (ny modul `stadspuls.js`, steg 1 av den levande staden): besök, kassa och trend per plats, trivsel per stadsdel och befolkning sparas per speldag i `G.stad`. NPC:erna går nu också till restaurang, salong, mack, butiker och kyrka. Nytt testskript `tools/test/stad.js` (v166).
 - **2026-12-13** – Världen är större åt öster och norr (`GX1`/`GY0` i `city.js`), så att kameran når hela kyrkogården vid Heliga Kors kyrka och skogen växer runt den (v165).
 - **2026-12-13** – Heliga Kors kyrka och kyrkogården (ny modul `kyrka.js`): ny plats nordost om Granvägen 4, 12 nya föremål (kategori Kyrka), alla som dör begravs på kyrkogården (83 gravplatser och minneslund), 10 aktiviteter, 7 stämningar, tre val vid begravning, vigsel i kyrkan (5 000 kr), ceremonier för NPC:er, fler kyrkklockor och folkliv vid kyrkan. Version livet2-v164.
 - **2026-12-13** – Hjärtsvep lever mer (ny modul `hjartsvep2.js`, texter i `hjartsvepdata.js`): matchningar skriver och föreslår träff själva, oärliga NPC:er i förhållanden ljuger att de är singlar (avslöjas ofta), varning och drama om man själv har partner (rykten, konfrontation, långvarigt groll, skilsmässa och utflytt). Version livet2-v163.
