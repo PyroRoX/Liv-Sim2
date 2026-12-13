@@ -324,14 +324,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## 8. Folkliv och grannar
 - **Eget företag** (`foretag.js`): familjen kan öppna en butik i en ledig lokal på Butiksgatan (telefonen: Jobb → Eget företag).
   - Välj bland branscherna som inte redan finns på gatan. Startkostnad 25 000 kr. Rutan visar kunder och pris per kund och om det är hög- eller lågsäsong.
-  - Varje dag går butikens resultat (intäkt minus kostnad) till eller från familjens pengar, med ett veckobrev på söndagar. En bokhandel ger ca 100 kr om dagen och en glassbar mycket på sommaren men förlust på vintern.
+  - Varje dag går butikens resultat (intäkt minus kostnad, hyra och moms på 8 % av en vanlig dags omsättning) till eller från familjens pengar, med ett veckobrev på söndagar. En bokhandel ger ca 100 kr om dagen och en glassbar mycket på sommaren men förlust på vintern.
   - Familjens rykte ger upp till 20 % fler kunder. Marknadsföring kostar 2 000 kr och ger 25 % fler kunder i 7 dagar. 🧾 Stå i kassan (2 timmar i butiken) ger fler kunder och tränar charm.
   - Sälja (40 % av startkostnaden plus tre veckors vinst) eller lägga ned (två dagars slutrea). Stadsmotorn stänger aldrig familjens butik, men med minus i kassan i 14 dagar och slut på pengar blir det konkurs.
   - Öppning, försäljning och konkurs syns i nyheterna och i stadskrönikan.
   - Grannar handlar oftare där de känner ägaren eller den anställda (vänskap 30+ ger lite, 60+ mer). Det gäller familjens butik och grannarnas egna butiker.
-  - **Anställd granne** (`anstalld.js`): familjen kan anställa en granne utan jobb eller en pensionär (5 sökande med ålder och personlighet). Den anställda står i butiken under öppettiderna utom söndagar och lockar 25–50 % fler kunder (mer ju mer social hen är). Lönen är 250 kr om dagen. Grannen blir gladare, får bättre ekonomi och tycker bättre om familjen. Säger man upp hen blir hen ledsen och tycker sämre om er. Hen slutar om hen får annat jobb, flyttar eller om butiken säljs eller stängs.
+  - **Anställd granne** (`anstalld.js`): familjen kan anställa en granne utan jobb eller en pensionär (5 sökande med ålder och personlighet). Den anställda står i butiken under öppettiderna utom söndagar och lockar 20–40 % fler kunder (mer ju mer social hen är). Lönen är 30 % av en vanlig dags omsättning (minst 200 kr), så personal lönar sig lagom i alla branscher. Grannen blir gladare, får bättre ekonomi och tycker bättre om familjen. Säger man upp hen blir hen ledsen och tycker sämre om er. Hen slutar om hen får annat jobb, flyttar eller om butiken säljs eller stängs.
     - Ibland är den anställda sjuk (oftare vid dåligt humör). Då stannar hen hemma och butiken får inga extra kunder, men lönen betalas ändå.
-    - Efter en månad kan hen be om löneförhöjning (+50 kr om dagen), oftare om butiken går bra eller hen är ambitiös. Familjen svarar i rutan Eget företag inom 5 dagar. Ja gör hen glad. Nej eller inget svar gör hen besviken, och 30–60 % säger upp sig.
+    - Efter en månad kan hen be om löneförhöjning (+15 %), oftare om butiken går bra eller hen är ambitiös. Familjen svarar i rutan Eget företag inom 5 dagar. Ja gör hen glad. Nej eller inget svar gör hen besviken, och 30–60 % säger upp sig.
 - **Spelaren och stadsdelarnas skick** (`stadsskick.js`): familjen kan göra stan finare när den är ute (4 handlingar). Skicket stiger direkt, ett gott skick höjer trivseln (högst ±4), och insatsen ger rykte och syns i stadskrönikan.
   - 🧤 Plocka skräp i kvarteret (45 min, +3 skick, en gång per dag och stadsdel, när skicket är under 80).
   - 🧽 Tvätta bort klotter (60 min, 80 kr, +5, när skicket är under 60).
@@ -587,6 +587,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Balans för eget företag efter en genomspelning: familjen betalar hyra och moms (8 %), den anställdas lön följer butikens storlek och hen lockar 20–40 % fler kunder. En butik ger nu ca 80–200 kr om dagen och betalar tillbaka sig på 4–6 månader (förut 1 månad). Nytt testskript `tools/test/foretag.js` spelar igenom hela kedjan (v178).
 - **2026-12-13** – Grannar handlar oftare i butiker där de känner ägaren eller den anställda, så vänskaper lönar sig för familjens butik. Butiksgatan med tre butiker är kontrollerad i 3D-vyn (v177).
 - **2026-12-13** – Den anställda i familjens butik kan bli sjuk och be om löneförhöjning. Familjen svarar ja eller nej i rutan Eget företag, och ett nej kan få hen att sluta (v176).
 - **2026-12-13** – Butiksgatan har nu tre mindre butikslokaler i stället för två stora. Inredningen är anpassad efter de smalare lokalerna och skyltarna står till vänster om dörren. I äldre sparfiler står den nya lokalen ledig från början (v175).

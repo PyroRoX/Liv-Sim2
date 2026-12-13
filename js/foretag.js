@@ -8,6 +8,7 @@
 
 const FTG = {
   start: 25000,          // startkostnad: hyresdeposition, inredning och första varorna
+  hyra: .08,             // familjen betalar också hyra och moms: 8 % av en vanlig dags omsättning
   mark: 2000, markDagar: 7, markF: 1.25,   // marknadsföring: fler kunder en vecka
   ryktF: 500,            // ryktet (0–100) ger upp till 20 % fler kunder
   kassaTimmar: 4,        // att stå i kassan själv ger så här många extra kunder
@@ -16,6 +17,7 @@ const FTG = {
 const ftgUnits = () => shops().map((u, i) => [u, i]);
 const ftgMin = () => ftgUnits().find(([u]) => u.spel) || null;
 const ftgK = i => 'butik' + (i + 1);
+const ftgHyra = u => { const B = SP_BUTIK[u.type] || [100, 5]; return Math.round(B[0] * B[1] * FTG.hyra); };
 const ftgNamn = i => { const u = shops()[i]; return u && SHOP_TYPES[u.type] ? SHOP_TYPES[u.type].n : 'Butiken'; };
 
 // ---- kunderna: ryktet och marknadsföringen ------------------------------------------------------------------------------------
@@ -68,7 +70,7 @@ function ftgDag() {
     if (!u.spel) continue;
     if (u.phase === 'ledig') { delete u.spel; delete u.slut; continue; }
     const P = stad().p[ftgK(i)]; if (!P || !P.in.length) continue;
-    const net = Math.round(P.in[P.in.length - 1] - P.ut[P.ut.length - 1]);
+    const net = Math.round(P.in[P.in.length - 1] - P.ut[P.ut.length - 1] - ftgHyra(u));
     u.res = (u.res || []).concat(net).slice(-28); u.tot = (u.tot || 0) + net;
     if (net > 0) earn(net); else if (net < 0) spend(-net, false);
     // veckobrev på söndagar
@@ -106,7 +108,7 @@ function ftgModal(val = {}) {
         <div><p>🚶 Ungefär ${Math.round(spBesok(k, 7))} kunder om dagen · trend ${spTrend(k) >= 1.05 ? 'uppåt 📈' : spTrend(k) <= .95 ? 'nedåt 📉' : 'stadig'}</p></div>
         <div><p>⭐ Familjens rykte lockar kunder.${mark ? ` Marknadsföringen pågår till ${dateStr(u.mark * 1440)}.` : ''}</p></div>
       </div>
-      <p class="sub">Stå i kassan själv när ni är i butiken så kommer fler kunder. Butiken har ${T.open[0]}–${T.open[1]} öppet.</p>
+      <p class="sub">Hyra och moms (${kr(ftgHyra(u))} om dagen) är redan dragna från resultatet. Stå i kassan själv när ni är i butiken så kommer fler kunder. Butiken har ${T.open[0]}–${T.open[1]} öppet.</p>
       <div class="row end">${u.slut ? '' : `<button id="ftg-mark" ${mark || G.money < FTG.mark ? 'disabled' : ''}>📣 Marknadsför (${kr(FTG.mark)})</button><button id="ftg-salj">🤝 Sälj (${kr(ftgVarde(u))})</button><button id="ftg-stang">🔒 Lägg ned</button>`}<button id="ok" class="primary">Stäng</button></div>`;
   } else {
     const lediga = ftgUnits().filter(([u]) => u.phase === 'ledig'), taken = shops().map(u => u.type), ses = seasonOf()[0];
@@ -118,7 +120,7 @@ function ftgModal(val = {}) {
       h = `<h2>🏪 Starta eget företag</h2><p class="sub">En butikslokal på Butiksgatan står ledig. Välj bransch. Startkostnaden är ${kr(FTG.start)} (deposition, inredning och de första varorna). Sedan går butikens resultat varje dag till eller från familjens pengar.</p>
         <div class="chips">${typer.map(t => `<button data-typ="${t}" class="${t === typ ? 'on' : ''}">${SHOP_TYPES[t].e} ${esc(SHOP_TYPES[t].n.split(' ')[0])}</button>`).join('')}</div>
         <div class="news"><div><p><b>${SHOP_TYPES[typ].e} ${esc(SHOP_TYPES[typ].n)}</b>: ${esc(SHOP_TYPES[typ].desc)}</p></div>
-        <div><p>🚶 Ungefär ${Math.round(B[1] * f)} kunder om dagen nu (${f > 1.05 ? 'högsäsong' : f < .95 ? 'lågsäsong' : 'jämnt året runt'}) · ${B[0]} kr per kund</p></div>
+        <div><p>🚶 Ungefär ${Math.round(B[1] * f)} kunder om dagen nu (${f > 1.05 ? 'högsäsong' : f < .95 ? 'lågsäsong' : 'jämnt året runt'}) · ${B[0]} kr per kund · hyra och moms ca ${kr(Math.round(B[0] * B[1] * FTG.hyra))} om dagen</p></div>
         <div><p>⭐ Ett gott rykte, marknadsföring och att stå i kassan själv ger fler kunder.</p></div></div>
         <div class="row end"><button id="ftg-oppna" class="primary" ${G.money < FTG.start || !hh().some(isAdult) ? 'disabled' : ''}>Öppna (${kr(FTG.start)})</button><button id="ok">Stäng</button></div>`;
       h += `<input type="hidden" id="ftg-i" value="${i}"><input type="hidden" id="ftg-typ" value="${typ}">`;

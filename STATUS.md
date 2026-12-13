@@ -39,4 +39,6 @@ Den anställda kan bli sjuk och be om löneförhöjning (v176).
 
 Butiksgatan med tre butiker är kontrollerad i 3D-vyn (fasader, skyltar och inredning ser rätt ut). Grannar handlar oftare där de känner ägaren eller den anställda (`spKand` i `stadspuls.js`, v177).
 
-**Nästa:** provspela hela kedjan i spelet (ledig lokal → eget företag → anställd → lönekrav) och justera siffrorna efter känslan.
+Företagskedjan är genomspelad med `node tools/test/foretag.js [dagar] [--utan-anst] [--nej]` (v178). En butik ger ca 80–200 kr om dagen och betalar tillbaka sig på 4–6 månader, och en anställd ger lite mer men med risk.
+
+**Nästa:** provspela i riktiga spelet hur det känns, eller gå vidare till något nytt område.
