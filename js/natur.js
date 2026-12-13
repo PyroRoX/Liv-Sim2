@@ -220,7 +220,7 @@ function ambTick() {
     AMB.nextCricket = now + .4 + Math.random() * .6;
   }
   // kyrkklockor kl 12 och på söndagsmorgonen
-  const m = minOfDay(); if ((m === 12 * 60 || (weekday(G.t) === 6 && m === 10 * 60)) && AMB.bellAt !== Math.floor(G.t)) { AMB.bellAt = Math.floor(G.t); for (let i = 0; i < 4; i++) { tone(392, 1.6, 'sine', .05, i * 1.1); tone(784, 1.2, 'sine', .015, i * 1.1); } }
+  const m = minOfDay(); if ((m === 12 * 60 || (weekday(G.t) === 6 && m === 10 * 60) || (typeof kyrkaBells === 'function' && kyrkaBells(m))) && AMB.bellAt !== Math.floor(G.t)) { AMB.bellAt = Math.floor(G.t); for (let i = 0; i < 4; i++) { tone(392, 1.6, 'sine', .05, i * 1.1); tone(784, 1.2, 'sine', .015, i * 1.1); } }
 }
 function ambThunder() {
   if (!AU.amb || !ACX || (typeof QUIET !== 'undefined' && QUIET)) return; const a = ACX, N = ambNodes(); if (!N) return;

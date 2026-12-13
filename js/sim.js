@@ -1209,8 +1209,8 @@ function passAway(s) {
   logEv(`${s.name} ${s.sur} somnade in fridfullt, gammal och mätt på dagar.`);
   toast(`${s.name} har somnat in fridfullt. Vila i frid.`, '🕊️'); notify(`${s.name} har somnat in.`);
   for (const o of hh()) if (o !== s) addMood(o, 'sorg');
-  // gravsten på tomten
-  for (let tries = 0; tries < 80; tries++) { const x = 1 + rnd(W - 2), y = 1 + rnd(LOT_H - 2); if (roomAt(x, y) === 0 && canPlace('stenhog', x, y, 0).ok) { const g = addObj('stenhog', x, y, 0, 0, { who: s.name + ' ' + s.sur }); if (blocksOthers(g) || doorBlocked()) { removeObj(g); rebuildWorld(); continue; } break; } }
+  // graven på kyrkogården vid Heliga Kors kyrka (kyrka.js)
+  if (typeof kyrkaBury === 'function') kyrkaBury(s, 'hh');
   clearQueue(s); despawn(s);
   G.graves = (G.graves || 0) + 1;
   { const heir = hh().find(o => isAdult(o)) || hh()[0]; if (heir && typeof evFire === 'function') evFire('avsked', heir, { dname: s.name, did: s.id }); }

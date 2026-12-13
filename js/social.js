@@ -226,6 +226,7 @@ function hoodDay() {
         G.npcs = G.npcs.filter(x => x !== n); { const nm = `${n.name} ${n.sur}`; news('🕊️', nvar('dod', [`${nm} har somnat in, omgiven av sin familj.`, `${nm} har gått bort. Kvarteret har förlorat en av sina mest omtyckta grannar.`, `Minnesstund i parken för ${nm}, som somnade in stilla i går.`, `${nm} har lämnat oss. Hen blir saknad – särskilt av fåglarna som hen matade varje morgon.`, `Kvarteret sörjer ${nm}. Blommor och ljus har lagts vid brevlådan.`])); }
         const close = hh().filter(s => (G.rels[relKey(s.id, n.id)] || {}).f >= 35);
         for (const s of close) addMood(s, 'sorg_granne');
+        if (typeof kyrkaNpcDeath === 'function') kyrkaNpcDeath(n, close);
         if (close.length) toast(`${n.name} har gått bort. ${close.map(s => s.name).join(' och ')} sörjer en god vän.`, '🕊️');
         for (const m of G.npcs) { const r = G.rels[relKey(n.id, m.id)]; if (r && (r.st === 'gift' || r.st === 'partner')) r.st = 'ex'; }
       }
@@ -251,7 +252,7 @@ function hoodDay() {
   for (const a of G.npcs) {
     const p = npcPartner(a); if (!p || p[0].id < a.id || p[0].role === 'hh') continue; // ihop med någon i familjen: det avgör familjen själv
     const b = p[0], r = rel(a, b);
-    if (r.st === 'partner' && chance(.05)) { r.st = 'gift'; b.sur = a.sur; news('💒', nvar('gift', [`${a.name} och ${b.name} ${a.sur} har gift sig! Bröllopet hölls i kvarterets park.`, `Ris och jubel när ${a.name} och ${b.name} ${a.sur} gifte sig i stadens kyrka.`, `${a.name} och ${b.name} ${a.sur} sa ja till varandra en solig eftermiddag – festen pågick till midnatt.`, `Bröllop i kvarteret! ${a.name} och ${b.name} ${a.sur} är nu gifta och åker på smekmånad till ${pick(['Paris', 'Rom', 'Skagen', 'Lofoten'])}.`]));
+    if (r.st === 'partner' && chance(.05)) { r.st = 'gift'; b.sur = a.sur; if (typeof kyrkaNpcWedding === 'function') kyrkaNpcWedding(a, b); news('💒', nvar('gift', [`${a.name} och ${b.name} ${a.sur} har gift sig! Bröllopet hölls i kvarterets park.`, `Ris och jubel när ${a.name} och ${b.name} ${a.sur} gifte sig i stadens kyrka.`, `${a.name} och ${b.name} ${a.sur} sa ja till varandra en solig eftermiddag – festen pågick till midnatt.`, `Bröllop i kvarteret! ${a.name} och ${b.name} ${a.sur} är nu gifta och åker på smekmånad till ${pick(['Paris', 'Rom', 'Skagen', 'Lofoten'])}.`]));
       const s = hh().find(m => present(m) && (G.rels[relKey(m.id, a.id)] || {}).f >= 20); if (s) evFire('grannfest_inb', s, { nid: a.id }); }
     else if (r.st === 'gift' && a.stage !== 'aldre' && b.stage !== 'aldre' && (typeof nlHappy !== 'function' || nlHappy(r)) && chance(kidsN < 4 ? .12 : .04) && G.npcs.length < 24) {
       const kid = newSim({ stage: 'bebis', role: 'npc', sur: a.sur, parents: [a.id, b.id] }); delete kid.x; kid.age = 0; G.npcs.push(kid);

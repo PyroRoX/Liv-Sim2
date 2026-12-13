@@ -140,7 +140,7 @@ Senast uppdaterad: 2026-12-13
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (259 totalt)
+## 5. Möbler (271 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
@@ -158,6 +158,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 | 🐾 Husdjur | 9 | (`pets.js`) |
 | 🏢 Företag | 43 | bensinpump, macktak, luftpump, biltvätt, bardisk, DJ-bord, dansgolv, scen, fotobås, bakverksdisk, kassadisk, menytavla, omklädningsskåp, bastu, bibliotekshylla, skolbänk, kateder, svarta tavlan, arkivskåp, arrestcell, sjukhussäng, brits, droppställ, varuautomat, butikshyllor, frisörstol, arbetsbänk, däckstapel m.m. (`byggnader.js`) |
 | 🛗 Våningar | 5 | hiss, glashiss, två raka trappor och en spiraltrappa (`vaningar.js`) |
+| ⛪ Kyrka | 12 | kyrktorn, gravsten (fyra former med namn, blommor och gravljus), kyrkmur, grindstolpe, kyrkbank, altare, altartavla, predikstol, orgel, dopfunt, ljusbärare och minneslund (`kyrka.js`) |
 | 🔧 Garage | 4 | cykel, förrådshylla, frysbox och basketkorg (`byggnader.js`) |
 
 ## 6. Staden
@@ -169,7 +170,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Norra gatan** går längs framsidan av polisen, Salong Saxen, Restaurang Gaffeln, Macken och Granvägen 4, med trottoarer, trafikljus och lyktor. Sjön ligger lite längre norrut, bortom gatan.
 - **Väg in till varje byggnad:** gång av plattor från trottoaren till dörren, uppfart till garaget, och företagen har bred entré och parkering. Husen på södra raden (framsidan bort från kameran) har en ytterdörr mot gatan och glasdörr mot trädgården. Familjen och grannarna går fram till dörren i stället för mitt på tomten.
 - **Grannhus** i full storlek, byggda efter grannarnas personligheter
-- **Platser (13):** Klubben Nova, Kafé Kanel, Gymmet Puls, Biblioteket, Torget, Stadsparken, skolan, polisstationen, sjukhuset, taxistationen, två butikslokaler och budgethuset Granvägen 4 (`city.js`, `lokaler.js`, `services.js`, `granvagen.js`)
+- **Platser (14, inklusive Heliga Kors kyrka):** Klubben Nova, Kafé Kanel, Gymmet Puls, Biblioteket, Torget, Stadsparken, skolan, polisstationen, sjukhuset, taxistationen, två butikslokaler och budgethuset Granvägen 4 (`city.js`, `lokaler.js`, `services.js`, `granvagen.js`)
 - **Butiksgatan:** butiker öppnar och stänger. Det finns 9 sorter: glassbar, blomsterhandel, bokhandel, pizzeria, second hand, leksaksaffär, spelbutik, bageri och frisör (`stad.js`).
 - Staden förändras med byggen, renoveringar, flyttbilar och nyhetstidningen **Lokalbladet**
 - Pilar över byggnaderna, och dubbeltryck på en plats för att gå dit
@@ -186,6 +187,12 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Salong Saxen** (öppen 9–18): klippning, hårfärg (byter hårfärg), naglar och läsa tidningar
   - **Macken** (öppen dygnet runt): tanka, korv, kaffe, godis och varuautomat. Bensinpumparna och taket står ute på gården.
   - Alla tre lyser på natten och syns inne i 2D och 3D
+- **Heliga Kors kyrka och kyrkogården (`kyrka.js`):** platsen `kyrka` nordost om Granvägen 4 vid Norra gatans östra ände (tomt x 99–131, y -51 till -30), öppet 7–21, i stil med kyrkan i Ronneby. Layout i `BLD_LAYOUTS`: vitkalkat långhus med brant rött tegeltak, vitt torn med urtavla och åttkantig kopparspira med guldkors, kyrkogård med vitkalkad stenmur med tegelkrön, grindstolpar, lindar, granar, grusgångar, gatlyktor, bänk, skylt och minneslund. Inne: altartavla, altare, predikstol, dopfunt, 8 kyrkbänkar, orgel och ljusbärare. Kyrkan lyser på kvällen, och pilen och 3D-vyn fungerar.
+  - **Gravar:** alla som dör begravs här, både familjen (`passAway`) och stadens invånare. 83 gravplatser, och de som inte får plats vilar i minneslunden. Gamla gravstenar på tomten och i förrådet flyttas hit vid laddning (husdjurens gravar blir kvar hemma). Nytt fält `G.kyrka` med standardvärden i `fixState`, sparformatet är oförändrat.
+  - **Aktiviteter (10):** gå på gudstjänst (söndag och högtider 10–13), sitta i stillhet, tända ett ljus (10 kr, ljus på graven), besöka graven (40 kr, blommor, sorgen lättar, ett minne), sjunga i kyrkokören (onsdag 18–20, musik), lyssna på orgeln (12–13), julbön (julafton 14–17), julotta (juldagen 7–9), påskmässa (påskdagen) och gå på ceremonin (begravning eller vigsel). 7 nya stämningar.
+  - **Ceremonier:** när en NPC familjen kände dör hålls begravning i kyrkan i övermorgon kl 11 (notis). När NPC-vänner gifter sig blir familjen bjuden till vigsel nästa dag kl 14.
+  - **Klockor:** kl 12 och söndag kl 10, före ceremonier, julafton 14.30, juldagen 6.30, nyårsnatten, påskdagen 9.30 och när familjen gifter sig eller begraver någon.
+  - **Folkliv:** folk samlas utanför porten före och efter gudstjänsten, några besöker gravar på dagen, och fotgängare är "På väg till kyrkan" på söndagsmorgonen.
 - **Budgethuset Granvägen 4 (`granvagen.js`):** ett grått trevåningshus från 60-talet öster om Macken, med 12 små billiga lägenheter. Det byggs i omgångar.
   - Platt tak, grå puts, små fönster och mellanbjälklag mellan våningarna. Två portar, **4A** och **4B**, med husnummer, betongtak och en lampa ovanför varje port
   - Slitet: regnränder under fönstren, klotter på fasaden, en sliten brun port, trasig lampa över 4B och en trasig vägglampa på gaveln
@@ -505,6 +512,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## 13. Livet och händelser
 - **Livshändelser med val (47):** händelsekort och milstolpar. Valen görs automatiskt i bakgrunden om man inte svarar (`events.js`).
 - **Fester för stora livshändelser** (`firande.js`)
+- **Begravning och vigsel:** "Ett sista farväl" har tre val: begravning i kyrkan med minnesstund (4 000 kr, nära vänner kommer), enkel begravning i kyrkan (1 500 kr) eller enkel minnesstund hemma (500 kr). Bröllop har valet "Vigsel i Heliga Kors kyrka" (5 000 kr). Se kyrkan under Staden (`kyrka.js`).
 - **Minnen:** livets stora ögonblick sparas med ögonblicksbild i ett minnesalbum (`memories.js`)
 - **Arv och generationer:** släktträd, krönika, ärvda talanger, arvegods och arvtagare (`legacy.js`)
 - **Resor:** dagsutflykter och semestrar, till exempel badstranden, nöjesfältet, museet och fjällstugan, med vykort och souvenirer (`travel.js`)
@@ -537,6 +545,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Heliga Kors kyrka och kyrkogården (ny modul `kyrka.js`): ny plats nordost om Granvägen 4, 12 nya föremål (kategori Kyrka), alla som dör begravs på kyrkogården (83 gravplatser och minneslund), 10 aktiviteter, 7 stämningar, tre val vid begravning, vigsel i kyrkan (5 000 kr), ceremonier för NPC:er, fler kyrkklockor och folkliv vid kyrkan. Version livet2-v164.
 - **2026-12-13** – Hjärtsvep lever mer (ny modul `hjartsvep2.js`, texter i `hjartsvepdata.js`): matchningar skriver och föreslår träff själva, oärliga NPC:er i förhållanden ljuger att de är singlar (avslöjas ofta), varning och drama om man själv har partner (rykten, konfrontation, långvarigt groll, skilsmässa och utflytt). Version livet2-v163.
 - **2026-12-12** – Dejtingappen Hjärtsvep (16:e appen, från 18 år): profil, svep, matchning, chatt, dejt och drama (ghosting, catfish, partner som hittar appen). 11 nya samtalsval i `samtal4.js` (första intrycket, förhållandet, paus och slut) och 4 nya val under dejten. Romantik bara mellan kvinna och man (`romOk`). Version livet2-v162.
 - **2026-12-12** – Levnadsår (livet2-v161): nya `alder.js` och `graviditet.js`. Ett levnadsår är en spelvecka, och ett liv på ca 85 år tar ca 600 dagar. Faserna följer åldern (bebis 0–2, barn 3–12, tonåring 13–19, ung vuxen 20–29, vuxen 30–66, äldre 67–84), hälsosam livsstil ger upp till ±5 år och `STAGES.days` är 21/70/49/70/259/126. Födelsedagar var 7:e dag med gratulation, humöret "Födelsedag!" och kalas vid jämna år och fasbyten, synliga i kalendern och i fliken Om. Husdjur: unge 1 år, vuxen 8 år, senior 4 år. Grannarna i Granvägen och stadens NPC:er åldras, och över 88 år flyttar grannar till äldreboende. Graviditeten varar 5 dagar. Lån räknas per levnadsår (ränta per år, löptid i år, Riksbanken var nionde dag), och betalningsanmärkningen syns 1/2/3 år (veckor). Gamla sparfiler räknas om automatiskt.
