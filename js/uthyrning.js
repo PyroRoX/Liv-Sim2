@@ -104,3 +104,34 @@ function uhDag() {
   };
   try { return _pm.apply(this, arguments); } finally { showMenu = _sh; }
 }; }
+
+// ---- hyresgästerna syns i stan: ljus i fönstren när de är hemma, och ute på gården ibland --------------------
+const uhHemma = (h = hourOf()) => weekday() >= 5 ? !(h >= 11 && h < 15) : (h < 8 || h >= 16.5);
+const uhUte = (h = hourOf()) => !['regn', 'sno'].includes(G.weather) && (weekday() >= 5 ? (h >= 10 && h < 11) || (h >= 15 && h < 19.5) : h >= 16.5 && h < 19.5);
+{ const _ob = ownBld; ownBld = function (slot, E, side) {
+  const B = _ob.apply(this, arguments); if (!B || side || !E || E.kind !== 'hus') return B;
+  const id = ownId(slot);
+  B.lit = () => { const H = E.hyr; if (H && H.st === 'bor') { const h = hourOf(); return uhHemma(h) && !(h >= 23.5 || h < 6); } return hh().some(s => s.awayKind === 'stad' && s.trip && s.trip.p === id); };
+  return B;
+}; }
+{ const _fp = folkPrims; folkPrims = function (list) {
+  const r = _fp.apply(this, arguments);
+  try {
+    const ref = { k: 'deco' }, rt = R.time, h = hourOf(); if (!uhUte(h)) return r;
+    for (const [k, E] of Object.entries(city().own || {})) {
+      const H = E.hyr, L = HOME_SLOTS[+k]; if (!H || H.st !== 'bor' || !L) continue;
+      const B = ownBld(+k, E); if (!B) continue;
+      const seed = Math.floor(hash(H.sur.length * 31 + +k, 5) * 1000), cyc = Math.floor(G.t / 40);
+      if (hash(seed, cyc) > .7) continue;                                     // ibland inne
+      const D = (B.doors || []).find(q => q.side === (L.face > 0 ? 's' : 'n')), dx = B.x + (D ? D.at : B.w / 2), fy = L.face > 0 ? B.y + B.d + 1 : B.y - 1, out = L.face > 0 ? 1 : -1;
+      const ppl = [[300 + seed % 97, dx + .9, fy + .3 * out, 0], [400 + seed % 89, 0, 0, 1]];
+      if (hash(seed + 1, cyc) < .35) ppl.pop();                                // ibland bara en ute
+      for (const [pk, x0, y0, walk] of ppl) {
+        let x = x0, y = y0, dir = [-1, out * .3];
+        if (walk) { const span = Math.max(2, B.w - 2), u = (rt * .25 + hash(seed, 3) * 9) % (span * 2), back = u > span; x = B.x + 1 + (back ? span * 2 - u : u); y = fy + .8 * out; dir = [back ? -1 : 1, 0]; }
+        P1(list, ref, x - .2, y - .2, x + .2, y + .2, 40, c => person(c, x, y, pk, walk ? rt : 0, { s: 1.35, walk, dir, talk: !walk && Math.floor(rt / 2) % 2 }));
+      }
+    }
+  } catch (e) { }
+  return r;
+}; }
