@@ -82,7 +82,7 @@ function nlWorldDay() {
       else if (n.pers.nyfiken > 70 && chance(.008)) nlChangeJob(n, 'för att hen ville prova något nytt');
     }
     // pank länge: flyttar till något billigare
-    K.pank = n.nb.ekonomi < 10 ? (K.pank || 0) + 1 : 0;
+    K.pank = n.nb.ekonomi < 10 && n.stage !== 'tonaring' ? (K.pank || 0) + 1 : 0;   // tonåringarnas fickpengar räknas inte
     if (K.pank >= 7 && chance(.25)) { nlMoveOut(n, 'till en billigare lägenhet'); continue; }
     // ovänner överallt och dåligt humör: trivs inte längre
     const foes = G.npcs.filter(m => m !== n && (G.rels[relKey(n.id, m.id)] || {}).f <= -15).length;
@@ -90,7 +90,9 @@ function nlWorldDay() {
   }
   // kvarteret är fullt: någon som har ett skäl flyttar (nytt jobb någon annanstans, eller ensam här)
   const vis = G.npcs.filter(n => n.stage !== 'bebis');
-  if (vis.length > 18 && chance(.15)) {
+  // hur benägna folk är att flytta följer stadens trivsel (stadspuls.js): trivs man stannar man
+  let triv = 60; try { const A = Object.keys(stad().a); if (A.length) triv = A.reduce((a, k) => a + spTrivsel(k), 0) / A.length; } catch (e) { }
+  if (vis.length > NL_FULL && chance(clamp(.15 * (1.8 - triv / 50), .03, .25))) {
     const ok = n => G.npcs.includes(n) && !hh().some(s => (G.rels[relKey(s.id, n.id)] || {}).f >= 20) && !(typeof npcKin === 'function' && npcKin(n));
     const friends = n => G.npcs.filter(m => m !== n && (G.rels[relKey(n.id, m.id)] || {}).f >= 35).length;
     const career = nlAgents().filter(n => ok(n) && n.wk && !n.wk.ret && n.pers.ambitios > 60 && n.wk.lvl >= 2);
@@ -100,6 +102,7 @@ function nlWorldDay() {
   }
   nlLoveDay();
 }
+const NL_FULL = 22;   // så många (bebisar oräknade) får plats innan någon med skäl flyttar
 const nlSameHomeAny = n => G.npcs.some(m => m !== n && nlSameHome(m, n) && stageIdx(m) >= 2);
 {
   const _mt = minuteTick;

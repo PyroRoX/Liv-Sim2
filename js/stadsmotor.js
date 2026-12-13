@@ -15,7 +15,7 @@ const SM = {
   stora: 2, vecka: 7,                          // högst 2 stora förändringar per 7 dagar
   minOppen: 14, stangKassa: -50, stangDagar: 10, // en butik som haft öppet minst 14 dagar stänger om kassan i snitt gått mer än 50 kr minus per dag de senaste 10 dagarna
   ledigMin: 4, ledigMax: 10,                    // en ledig lokal står tom 4–10 dagar innan en kedja tar den
-  byggPaus: 12, byggTrivsel: 58, byggEko: 45, byggMinBef: 26, // nybygge: minst 12 dagar mellan byggen, folk trivs och har råd (eller stan krymper)
+  byggPaus: 12, byggTrivsel: 58, byggEko: 45, byggMinBef: 20, // nybygge: minst 12 dagar mellan byggen, folk trivs och har råd (eller stan krymper)
   skickFart: .08, skickMax: 1.5, skick0: 65,    // skicket följer trivseln med högst 1,5 per dag
   agarBonus: 1.25                                // en butik med en ägare från stan lockar vänner och grannar
 };

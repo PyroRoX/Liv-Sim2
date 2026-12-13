@@ -21,8 +21,8 @@ Version: livet2-v167 (cache-versionen i `sw.js`, syns i Inställningar)
 3. Stadsmotorn (`stadsmotor.js`): klar. Butiker stänger efter kassan, lediga lokaler fylls efter årstiden, nybyggen kräver trivsel och ekonomi, och stadsdelarnas skick ger skräp eller blomlådor. Reglerna ligger i `SM`. Händelserna sparas i `G.stad.kr`. Alla tomter är oftast tagna, så nybyggen är ovanliga.
 4. Stadskrönikan (`kronika.js`): klar. Ett kapitel per månad i Stadsarkivet, byggt av `G.stad.kr` och stadens puls.
 
-Alla fyra stegen är klara. Observation från testet: Salong Saxen går back varje månad (kostnaden är för hög för besöken), och många NPC:er flyttar ut.
+Alla fyra stegen är klara. Balansen är justerad (v170): alla platser går plus utom torget, som går ungefär jämnt. Utflyttningen följer trivseln och befolkningen ligger på 21–30 under 300 testdagar.
 
 Observation från testet: NPC:erna stannar ofta hemma. Parken lockar nu mer vid fint väder och på helger och torget på lördagar, men på hösten och vintern är parken nästan tom.
 
-**Nästa:** balansera platsernas kassa (salongen) och utflyttningen, eller låta spelaren påverka stadsdelarnas skick.
+**Nästa:** låta spelaren påverka stadsdelarnas skick (plocka skräp, skänka blomlådor) och kanske starta ett eget företag i en ledig lokal.

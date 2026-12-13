@@ -21,14 +21,17 @@ const SP_PLATS = {
 const SP_BUTIK = { glass: [55, 14], blommor: [120, 6], bok: [150, 5], pizza: [110, 12], second: [90, 8], leksak: [160, 5], spel: [200, 4], bageri: [50, 18], frisor: [250, 3] };
 // årstid och väder: vissa platser lever på sommaren, andra på vintern
 const SP_SES = { glass: { sommar: 1.7, var: 1, host: .6, vinter: .3 }, torg: { sommar: 1.3, vinter: .6 }, kafe: { vinter: 1.15, sommar: .9 }, gym: { var: 1.2, vinter: 1.1, sommar: .8 }, blommor: { var: 1.5, vinter: .7 } };
-const spButik = k => { const i = +k.slice(5) - 1, u = shops()[i], T = shopOf(i); return T && SP_BUTIK[u.type] ? { typ: u.type, pris: SP_BUTIK[u.type][0], bas: SP_BUTIK[u.type][1], kost: Math.round(SP_BUTIK[u.type][0] * SP_BUTIK[u.type][1] * .95) } : null; };
-for (const D of Object.values(SP_PLATS)) if (D.bas && D.kost == null) D.kost = Math.round(D.pris * D.bas * .95);
+const spButik = k => { const i = +k.slice(5) - 1, u = shops()[i], T = shopOf(i); return T && SP_BUTIK[u.type] ? { typ: u.type, pris: SP_BUTIK[u.type][0], bas: SP_BUTIK[u.type][1], kost: Math.round(SP_BUTIK[u.type][0] * SP_BUTIK[u.type][1] * spVeckoSnitt(k) * .95) } : null; };
+// veckodagen: klubben lever på helgen, salongen har stängt på söndagar, de flesta har färre kunder på söndagen
+const spVeckoF = (k, wd) => ({ klubb: wd === 4 || wd === 5 ? 2.6 : .35, restaurang: wd >= 4 ? 1.5 : .85, torg: wd === 5 ? 1.8 : wd === 6 ? .5 : 1, salong: wd === 6 ? 0 : 1 }[k] ?? (wd === 6 ? .7 : 1));
+const spVeckoSnitt = k => [0, 1, 2, 3, 4, 5, 6].reduce((a, wd) => a + spVeckoF(k, wd), 0) / 7;   // kostnaden räknas på en hel veckas snitt
+for (const [k, D] of Object.entries(SP_PLATS)) if (D.bas && D.kost == null) D.kost = Math.round(D.pris * D.bas * spVeckoSnitt(k) * .95);
 const spDef = k => SP_PLATS[k] && SP_PLATS[k].butik ? spButik(k) : SP_PLATS[k];
 // dagens grundflöde: veckodag, årstid, väder, trivseln i stadsdelen och lite slump
 function spBas(k, d = dayOf()) {
   const D = spDef(k); if (!D || !D.bas) return 0;
   const wd = weekday(d * 1440), se = seasonOf(d * 1440)[0], typ = D.typ || k, P = PLACES[k];
-  let f = { klubb: wd === 4 || wd === 5 ? 2.6 : .35, restaurang: wd >= 4 ? 1.5 : .85, torg: wd === 5 ? 1.8 : wd === 6 ? .5 : 1, salong: wd === 6 ? 0 : 1 }[k] ?? (wd === 6 ? .7 : 1);
+  let f = spVeckoF(k, wd);
   f *= (SP_SES[typ] && SP_SES[typ][se]) || 1;
   if (['torg', 'glass'].includes(typ) && ['regn', 'storm', 'sno'].includes(G.weather)) f *= .7;
   try { if (P) f *= .8 + spTrivsel(areaAt(P.x + P.w / 2, P.y + P.d / 2).k) / 250; } catch (e) { }
@@ -134,12 +137,12 @@ Object.assign(NL_ACT, {
       const P = n.pers, N = n.nb, old = n.stage === 'aldre', teen = n.stage === 'tonaring', add = (k, s) => { if (s > 0 && PLACES[NL_ACT[k].at] && isOpen(PLACES[NL_ACT[k].at], h)) out.push([k, s]); };
       if (!teen && N.ekonomi > 40 && ((h >= 11 && h < 14) || (h >= 17 && h < 21))) add('restaurang', (N.ekonomi - 40) / 3 + P.social / 10 + (wd >= 4 ? 4 : 0));
       if (N.ekonomi > 35 && h >= 9 && h < 18) add('salong', 2 + (N.humor < 40 ? 6 : 0) + (hash(n.id, dayOf() >> 3) < .15 ? 14 : 0));
-      if (!teen && !old) add('mack', 3 + (h >= 6 && h < 9 ? 4 : 0));
-      for (const k of ['butik1', 'butik2']) if (shopOf(+k.slice(5) - 1)) add(k, (N.ekonomi > 60 ? 10 : N.ekonomi > 30 ? 5 : 0) + P.nyfiken / 12);
+      if (!teen && !old && N.ekonomi > 15) add('mack', 3 + (h >= 6 && h < 9 ? 4 : 0));
+      for (const k of ['butik1', 'butik2']) if (shopOf(+k.slice(5) - 1) && N.ekonomi > 20) add(k, (N.ekonomi > 60 ? 10 : N.ekonomi > 30 ? 5 : 0) + P.nyfiken / 12);
       // parken och torget lockar när vädret är fint, särskilt på helger och efter jobbet
       const fint = !['regn', 'storm', 'sno'].includes(G.weather), se = seasonOf()[0];
       if (fint && se !== 'vinter' && h >= 9 && h < 20) add('park', 8 + (wd >= 5 ? 8 : 0) + (h >= 16 ? 4 : 0) + (n.stage === 'aldre' ? 6 : 0));
-      if (h >= 9 && h < 17) add('torg', 4 + (wd === 5 ? 12 : 0) + (N.ekonomi > 50 ? 4 : 0));
+      if (h >= 9 && h < 17 && N.ekonomi > 15) add('torg', 4 + (wd === 5 ? 12 : 0) + (N.ekonomi > 50 ? 4 : 0));
       if (PLACES.kyrka) add('kyrka', wd === 6 && h >= 10 && h < 12 ? (old ? 40 : 8) + (typeof kyHoly === 'function' && kyHoly() ? 25 : 0) : old ? 3 : 0);
     } catch (e) { console.warn('stadspuls', e); }
     return out;

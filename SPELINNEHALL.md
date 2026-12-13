@@ -570,6 +570,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Balans i den levande staden: platsernas kostnad räknas på veckans snitt (salongen, klubben och andra med lugna dagar gick back förut). NPC:er utan pengar går inte till torget, macken eller butikerna, och tonåringarnas fickpengar får inte längre familjen att flytta. Utflyttningen följer stadens trivsel och taket är 22 invånare i stället för 18. Under 300 testdagar ligger befolkningen på 21–30 (v170).
 - **2026-12-13** – Stadskrönikan (ny modul `kronika.js`, steg 4 av den levande staden): ett skrivet kapitel om stan varje månad och en ny flik i Stadsarkivet. Testskriptet `stad.js` visar de senaste kapitlen (v169).
 - **2026-12-13** – Stadsmotorn (ny modul `stadsmotor.js`, steg 3 av den levande staden): butiker stänger efter kassan och lediga lokaler tas av NPC:er eller kedjor efter årstiden, nya hus byggs bara när folk trivs och har råd, och stadsdelarnas skick ger skräp och klotter eller blomlådor längs gatorna. 3 nya utomhussaker. Testskriptet `stad.js` visar motorns beslut och går nu fram en dag per varv (v168).
 - **2026-12-13** – Mål för NPC:er (ny modul `npcmal.js`, steg 2 av den levande staden): 9 mål som styr grannarnas vardag, lyckas eller misslyckas, och syns i Kvarteret-appen. Den som sparat till företag tar en ledig butikslokal. 3 nya samtalsval. Parken och torget lockar mer vid fint väder och på helger. Testskriptet `stad.js` kör nu även NPC-världens dagliga händelser (v167).
