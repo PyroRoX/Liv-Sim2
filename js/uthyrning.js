@@ -22,7 +22,7 @@ const uhBor = i => { const E = uhE(i); return E && E.hyr && E.hyr.st === 'bor' ?
 const uhHyra = (i, niva) => Math.max(150, Math.round(slotVal(i) * UH.andel * UH.niva[niva || 'normal'].f / 10) * 10);
 const uhNojdWord = n => n >= 80 ? 'mycket nöjda' : n >= 60 ? 'nöjda' : n >= 40 ? 'lite missnöjda' : 'missnöjda';
 function uhSur() {
-  const used = new Set([...households().map(h => h.sur), ...Object.values(city().own || {}).map(E => E.hyr && E.hyr.sur)]);
+  const used = new Set([...households().map(h => h.sur), ...Object.values(city().own || {}).flatMap(E => E.hyr ? [E.hyr.sur, ...(E.hyr.sok || []).map(a => a.sur)] : [])]);
   const free = SURNAMES.filter(s => !used.has(s)); return pick(free.length ? free : SURNAMES);
 }
 
@@ -48,9 +48,22 @@ function uhStopp(i, why) {
   } else toast('Annonsen är borttagen.', '🔑');
   delete E.hyr; ownChanged();
 }
-function uhInflytt(i) {
-  const E = uhE(i), H = E.hyr, N = UH.niva[H.niva] || UH.niva.normal;
-  Object.assign(H, { st: 'bor', sur: uhSur(), hyra: uhHyra(i, H.niva), nojd: N.nojd, from: dayOf(), c0: E.cond ?? 90, tot: 0 });
+// sorters hyresgäster: betalar (pay), sliter (slit), bryr sig om skicket (krav), trivs från början (nojd), önskar sig (ons)
+const UH_TYP = {
+  familj: { n: 'Barnfamilj', e: '👨‍👩‍👧', pay: 0, slit: 1.4, krav: 1, nojd: 5, ons: ['gunga', 'sandlada'], d: 'Stannar gärna länge, men barnen sliter på huset.' },
+  par: { n: 'Par', e: '💑', pay: .01, slit: 1, krav: 1, nojd: 0, ons: ['grill', 'parasoll'], d: 'Lugna och pålitliga.' },
+  student: { n: 'Studenter', e: '🎓', pay: -.04, slit: 1.6, krav: .5, nojd: 8, ons: ['grill'], d: 'Bryr sig inte så mycket om skicket, men sliter och betalar ibland sent.' },
+  pension: { n: 'Pensionärer', e: '👵', pay: .015, slit: .6, krav: 1.4, nojd: -5, ons: ['blommor', 'bank_ute'], d: 'Betalar alltid och sliter lite, men vill ha det fint.' }
+};
+const uhTyp = H => UH_TYP[(H && H.typ) || 'par'] || UH_TYP.par;
+function uhSokande(i) {
+  const n = 2 + rnd(2), typer = Object.keys(UH_TYP).sort(() => Math.random() - .5), out = [], used = new Set();
+  for (let k = 0; k < n; k++) { let sur = uhSur(); for (let g = 0; g < 5 && used.has(sur); g++) sur = uhSur(); used.add(sur); out.push({ sur, typ: typer[k % typer.length] }); }
+  return out;
+}
+function uhInflytt(i, a) {
+  const E = uhE(i), H = E.hyr, N = UH.niva[H.niva] || UH.niva.normal, typ = a ? a.typ : pick(Object.keys(UH_TYP));
+  Object.assign(H, { st: 'bor', sur: a ? a.sur : uhSur(), typ, hyra: uhHyra(i, H.niva), nojd: clamp(N.nojd + UH_TYP[typ].nojd, 0, 100), from: dayOf(), c0: E.cond ?? 90, tot: 0, sok: null });
   H.w = 1;
   notify(`🔑 Familjen ${H.sur} har flyttat in i ${E.n}. Hyran är ${kr(H.hyra)} i veckan och betalas på fredagar.`);
   news('🔑', `Familjen ${H.sur} har flyttat in i ${E.n}, som familjen ${G.name} hyr ut.`);
@@ -65,13 +78,21 @@ function uhDag() {
   for (const [k, E] of Object.entries(city().own || {})) {
     const i = +k, H = E.hyr; if (!H) continue;
     if (E.kind !== 'hus') { delete E.hyr; continue; }
-    if (H.st === 'sok') { if (dayOf() >= H.in) uhInflytt(i); continue; }
-    const c = E.cond = clamp((E.cond ?? 90) - UH.slit, 5, 100);
+    if (H.st === 'sok') {
+      if (dayOf() < H.in) continue;
+      if (!H.sok) {
+        H.sok = uhSokande(i);
+        if (E.forv) { uhInflytt(i, H.sok.slice().sort((a, b) => uhPoang(b) - uhPoang(a))[0]); continue; }
+        notify(`📨 ${H.sok.length} har sökt ${E.n}. Välj hyresgäst i Mäklaren under Uthyrning.`);
+      } else if (dayOf() >= H.in + 5) { H.sok = null; H.in = dayOf() + 2; notify(`📨 De som sökte ${E.n} hittade annat. Nya sökande hör av sig om några dagar.`); }
+      continue;
+    }
+    const T = uhTyp(H), c = E.cond = clamp((E.cond ?? 90) - UH.slit * T.slit, 5, 100);
     if (c > H.c0 + 10) { H.nojd = clamp(H.nojd + 15, 0, 100); notify(`🔨 Familjen ${H.sur} tackar för renoveringen av ${E.n}.`); }
     H.c0 = c;
-    H.nojd = clamp(H.nojd + (c < 35 ? -1.2 : c < 50 ? -.6 : c > 75 ? .25 : 0) + (H.niva === 'hog' ? -.1 : 0), 0, 100);
+    H.nojd = clamp(H.nojd + (c < 35 ? -1.2 : c < 50 ? -.6 : c > 75 ? .25 : 0) * (c > 75 ? 1 : T.krav) + (H.niva === 'hog' ? -.1 : 0), 0, 100);
     if (!first || H.from === dayOf()) continue;
-    const N = UH.niva[H.niva] || UH.niva.normal, pay = N.pay - (H.nojd < 40 ? .25 : 0);
+    const N = UH.niva[H.niva] || UH.niva.normal, pay = N.pay + T.pay - (H.nojd < 40 ? .25 : 0);
     if (Math.random() < pay) { earn(H.hyra); H.tot = (H.tot || 0) + H.hyra; paid.push([H.sur, H.hyra]); }
     else { H.nojd = clamp(H.nojd - 3, 0, 100); notify(`⚠️ Familjen ${H.sur} i ${E.n} betalade inte hyran den här veckan.`); }
     const ch = UH.flytt.find(([n]) => H.nojd < n)[1];
@@ -159,7 +180,8 @@ function uhPlats(def, t) {
 function uhNyOnskan(E) {
   const H = E.hyr, has = new Set((E.def.yard || []).map(r => r[0]));
   const c = UH_ONSK.filter(([t]) => !has.has(t) && uhPlats(E.def, t)); if (!c.length) return;
-  H.ons = { t: pick(c)[0], d: dayOf() };
+  const fav = c.filter(([t]) => uhTyp(H).ons.includes(t));
+  H.ons = { t: pick(fav.length && chance(.75) ? fav : c)[0], d: dayOf() };
 }
 function uhKnacka(i) {
   const E = uhE(i), H = E && E.hyr; if (!H || H.st !== 'bor') return; hideMenu();
@@ -299,7 +321,7 @@ function uhTab() {
   } else _mk.apply(this, arguments);
   const T = $('#mbox .bo-tabs'); if (!T || T.querySelector('[data-t="uthyr"]')) return;
   if (!Object.values(city().own || {}).some(E => E.kind === 'hus') && !uhKrav().length) return;
-  const n = Object.values(city().own || {}).filter(E => E.hyr && E.hyr.st === 'bor').length, warn = Object.values(city().own || {}).some(E => E.hyr && (E.hyr.ons || (E.hyr.skuld && !E.hyr.vrak)));
+  const n = Object.values(city().own || {}).filter(E => E.hyr && E.hyr.st === 'bor').length, warn = Object.values(city().own || {}).some(E => E.hyr && (E.hyr.ons || E.hyr.sok || (E.hyr.skuld && !E.hyr.vrak)));
   const b = document.createElement('button'); b.dataset.t = 'uthyr'; b.className = MK.tab === 'uthyr' ? 'on' : ''; b.textContent = `Uthyrning (${n})${warn ? ' ❗' : ''}`; b.onclick = () => mkModal('uthyr'); T.appendChild(b);
 }; }
 
@@ -355,3 +377,29 @@ function uhForvModal(i) {
   return h;
 }; }
 { const _oa = mkOwnAct; mkOwnAct = function (k, i) { if (k === 'forv') return uhForvModal(i); return _oa.apply(this, arguments); }; }
+
+// ---- välja hyresgäst bland de sökande ----------------------------------------------------------------------------
+const uhPoang = a => { const T = UH_TYP[a.typ]; return T.pay * 400 - T.slit * 6 + T.nojd * .3; };   // förvaltarens val
+function uhValModal(i) {
+  const E = uhE(i), H = E && E.hyr; if (!H || H.st !== 'sok' || !H.sok) return;
+  modal(`<h2>📨 Sökande till ${esc(E.n)}</h2><p class="sub">Hyran är ${kr(uhHyra(i, H.niva))} i veckan. De väntar på svar i ${Math.max(0, H.in + 5 - dayOf())} dagar till.</p>
+    <div class="cplaces">${H.sok.map((a, k) => { const T = UH_TYP[a.typ]; return `<button class="cplace" data-s="${k}"><span>${T.e}</span><b>Familjen ${esc(a.sur)} · ${T.n}</b><small>${T.d}</small></button>`; }).join('')}</div>
+    <div class="row end"><button id="uh-vt">Vänta</button></div>`);
+  $('#uh-vt').onclick = () => mkModal('uthyr');
+  $$('#mbox [data-s]').forEach(b => b.onclick = () => { uhInflytt(i, H.sok[+b.dataset.s]); mkModal('uthyr'); });
+}
+{ const _oa = mkOwnAct; mkOwnAct = function (k, i) { if (k === 'val') return uhValModal(i); return _oa.apply(this, arguments); }; }
+{ const _ut = uhTab; uhTab = function () {
+  let h = _ut.apply(this, arguments);
+  for (const [k, E] of Object.entries(city().own || {})) {
+    const H = E.hyr; if (!H) continue;
+    if (H.st === 'sok' && H.sok) h = h.replace(`<button data-uo="hyrstopp" data-i="${k}">✖ Ta bort annonsen</button>`, `<button data-uo="val" data-i="${k}">📨 ${H.sok.length} sökande, välj</button><button data-uo="hyrstopp" data-i="${k}">✖ Ta bort annonsen</button>`);
+    if (H.st === 'bor') h = h.replace(`Familjen ${esc(H.sur)} · ${kr(H.hyra)}/vecka`, `${uhTyp(H).e} Familjen ${esc(H.sur)} (${uhTyp(H).n.toLowerCase()}) · ${kr(H.hyra)}/vecka`);
+  }
+  return h;
+}; }
+{ const _oc = mkOwnCard; mkOwnCard = function (i, E) {
+  let h = _oc.apply(this, arguments); const H = E && E.hyr;
+  if (H && H.st === 'sok' && H.sok) h = h.replace('<small>🔑 Utannonserat för uthyrning</small>', `<small>📨 ${H.sok.length} har sökt</small>`).replace('<div class="bo-acts">', `<div class="bo-acts"><button data-o="val" data-i="${i}">📨 Välj hyresgäst</button>`);
+  return h;
+}; }
