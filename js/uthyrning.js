@@ -138,6 +138,7 @@ const uhUte = (h = hourOf()) => !['regn', 'sno'].includes(G.weather) && (weekday
 
 // ---- knacka på: prata med hyresgästerna, bjuda på fika, påminna om hyran och fixa deras önskemål ---------------
 const UH_ONSK = [['grill', 'en grill på gården'], ['gunga', 'en gunga till barnen'], ['sandlada', 'en sandlåda till barnen'], ['parasoll', 'ett parasoll på gården'], ['bank_ute', 'en bänk utanför huset'], ['blommor', 'blommor vid huset']];
+const uhOnskTxt = t => (UH_ONSK.find(([k]) => k === t) || [t, OBJ[t].n.toLowerCase()])[1];
 const uhOnskPris = t => (OBJ[t].pr || 0) + 150;
 // en ledig plats framför huset (söder om väggen i layouten, inte framför dörren)
 function uhPlats(def, t) {
@@ -174,7 +175,7 @@ function uhKnacka(i) {
       const t = H.ons.t, at = uhPlats(E.def, t); if (!at) { toast('Det finns ingen plats för det framför huset.', '📏'); delete H.ons; return closeModal(); }
       if (!spend(uhOnskPris(t))) return;
       (E.def.yard = E.def.yard || []).push([t, at[0], at[1], 0]); E.pr += OBJ[t].pr || 0; delete H.ons;
-      H.nojd = clamp(H.nojd + 12, 0, 100); ownChanged(); toast(`Familjen ${H.sur} har fått ${OBJ[t].n.toLowerCase()}. De är jätteglada!`, '🛠️');
+      H.nojd = clamp(H.nojd + 12, 0, 100); ownChanged(); toast(`Familjen ${H.sur} har fått ${uhOnskTxt(t)}. De är jätteglada!`, '🛠️');
     }
     if (k === 'hyra') {
       if (Math.random() < .55 + H.nojd / 250) { earn(skuld); H.tot = (H.tot || 0) + skuld; H.skuld = 0; H.nojd = clamp(H.nojd - 2, 0, 100); toast(`Familjen ${H.sur} betalade de ${kr(skuld)} de var skyldiga.`, '💸'); }
@@ -271,7 +272,7 @@ function uhTab() {
   for (const [k, E] of hus) {
     const i = +k, H = E.hyr, c = Math.round(E.cond ?? 90);
     const st = !H ? 'Står tomt' : H.st === 'sok' ? 'Utannonserat, väntar på hyresgäst' : H.vrak ? `Familjen ${esc(H.sur)} · uppsagda, flyttar om ${Math.max(0, H.vrak - dayOf())} dagar` : `Familjen ${esc(H.sur)} · ${kr(H.hyra)}/mån · ${uhNojdWord(H.nojd)}`;
-    const extra = H && H.st === 'bor' ? [H.skuld ? `⚠️ skyldiga ${kr(H.skuld)}` : '', H.ons ? `💬 önskar ${OBJ[H.ons.t].n.toLowerCase()}` : '', `bott ${dayOf() - H.from} dagar · betalat ${kr(H.tot || 0)}`].filter(Boolean).join(' · ') : '';
+    const extra = H && H.st === 'bor' ? [H.skuld ? `⚠️ skyldiga ${kr(H.skuld)}` : '', H.ons ? `💬 önskar ${uhOnskTxt(H.ons.t)}` : '', `bott ${dayOf() - H.from} dagar · betalat ${kr(H.tot || 0)}`].filter(Boolean).join(' · ') : '';
     const b = (o, n) => `<button data-uo="${o}" data-i="${i}">${n}</button>`;
     const acts = !H ? [b('hyr', '🔑 Hyr ut')] : H.st === 'sok' ? [b('hyrstopp', '✖ Ta bort annonsen')] : [b('knacka', '🚪 Knacka på'), uhKanVraka(H) ? b('vrak', '⚖️ Säg upp för obetald hyra') : '', H.vrak ? '' : b('hyrstopp', '🚪 Säg upp')];
     if (c < 98) acts.push(b('reno', `🔨 Renovera`));
@@ -294,3 +295,56 @@ function uhTab() {
   const n = Object.values(city().own || {}).filter(E => E.hyr && E.hyr.st === 'bor').length, warn = Object.values(city().own || {}).some(E => E.hyr && (E.hyr.ons || (E.hyr.skuld && !E.hyr.vrak)));
   const b = document.createElement('button'); b.dataset.t = 'uthyr'; b.className = MK.tab === 'uthyr' ? 'on' : ''; b.textContent = `Uthyrning (${n})${warn ? ' ❗' : ''}`; b.onclick = () => mkModal('uthyr'); T.appendChild(b);
 }; }
+
+// ---- förvaltare: sköter huset mot 10 % av hyran -------------------------------------------------------------------
+// Annonserar igen när någon flyttar, renoverar när skicket är under 55 (om pengarna räcker), fixar önskemål efter
+// 3 dagar, påminner om obetald hyra varje fredag och säger upp efter tre obetalda hyror. Sparas i E.forv (och E.forvTot).
+const UH_FV = { andel: .1, reno: 55, buffert: 2000, ons: 3, paminn: .4, vrak: 3 };
+function uhForvDag() {
+  const fre = weekday() === 4;
+  for (const [k, E] of Object.entries(city().own || {})) {
+    if (!E.forv || E.kind !== 'hus') continue;
+    const i = +k, H = E.hyr;
+    if (!H) { E.hyr = { st: 'sok', niva: E.forvNiva || 'normal', from: dayOf(), in: dayOf() + 2 + rnd(3) }; notify(`🧑‍💼 Förvaltaren har annonserat ut ${E.n} igen.`); ownChanged(); continue; }
+    if (H.st !== 'bor') continue;
+    E.forvNiva = H.niva;
+    const cond = E.cond ?? 90, cost = boRenoCost(cond, renoBase(i));
+    if (cond < UH_FV.reno && cost && G.money >= cost + UH_FV.buffert && spend(cost)) { E.cond = 100; E.forvTot = (E.forvTot || 0); notify(`🧑‍💼 Förvaltaren har renoverat ${E.n} för ${kr(cost)}.`); logEv(`Förvaltaren renoverade ${E.n} för ${kr(cost)}.`); }
+    if (H.ons && dayOf() - H.ons.d >= UH_FV.ons) {
+      const t = H.ons.t, at = uhPlats(E.def, t), pr = uhOnskPris(t);
+      if (!at) delete H.ons;
+      else if (G.money >= pr + UH_FV.buffert && spend(pr)) { (E.def.yard = E.def.yard || []).push([t, at[0], at[1], 0]); E.pr += OBJ[t].pr || 0; delete H.ons; H.nojd = clamp(H.nojd + 12, 0, 100); ownChanged(); notify(`🧑‍💼 Förvaltaren har fixat ${uhOnskTxt(t)} åt familjen ${H.sur} (${kr(pr)}).`); }
+    }
+    if (fre && H.skuld && !H.vrak && chance(UH_FV.paminn)) { const s = H.skuld; earn(s); H.tot = (H.tot || 0) + s; H.skuld = 0; notify(`🧑‍💼 Förvaltaren fick familjen ${H.sur} att betala ${kr(s)} i obetald hyra.`); }
+    if (uhKanVraka(H) && H.skuld >= H.hyra * UH_FV.vrak) uhVrak(i);
+  }
+}
+{ const _ud = uhDag; uhDag = function () {
+  const before = {}; for (const [k, E] of Object.entries(city().own || {})) if (E.forv && E.hyr && E.hyr.st === 'bor') before[k] = E.hyr.tot || 0;
+  _ud.apply(this, arguments);
+  for (const [k, t0] of Object.entries(before)) {
+    const E = uhE(+k), now = E && E.hyr ? E.hyr.tot || 0 : null; if (now == null || now <= t0) continue;
+    const fee = Math.round((now - t0) * UH_FV.andel / 10) * 10; if (fee && spend(fee)) E.forvTot = (E.forvTot || 0) + fee;
+  }
+  try { uhForvDag(); } catch (e) { console.warn('uhForvDag', e); }
+}; }
+function uhForvModal(i) {
+  const E = uhE(i); if (!E) return;
+  modal(`<h2>🧑‍💼 Förvaltare för ${esc(E.n)}</h2><p class="sub">${E.forv ? `Förvaltaren har tagit ${kr(E.forvTot || 0)} hittills.` : `En förvaltare sköter huset åt er mot ${Math.round(UH_FV.andel * 100)} % av hyran:`}</p>
+    <ul class="sub"><li>annonserar ut huset igen när någon flyttar</li><li>renoverar när skicket är under ${UH_FV.reno}/100</li><li>fixar hyresgästernas önskemål efter ${UH_FV.ons} dagar</li><li>påminner om obetald hyra varje fredag och säger upp efter ${UH_FV.vrak} obetalda hyror</li></ul>
+    <p class="sub">Renoveringar och önskemål betalas av er, men bara när ni har minst ${kr(UH_FV.buffert)} kvar efteråt.</p>
+    <div class="row end"><button id="fv-no">Tillbaka</button><button id="fv-ok" class="primary">${E.forv ? 'Säg upp förvaltaren' : 'Anlita förvaltaren'}</button></div>`);
+  $('#fv-no').onclick = () => mkModal('uthyr');
+  $('#fv-ok').onclick = () => { E.forv = !E.forv; if (E.forv && E.hyr) E.forvNiva = E.hyr.niva; toast(E.forv ? `Förvaltaren sköter nu ${E.n}.` : `Ni sköter ${E.n} själva igen.`, '🧑‍💼'); mkModal('uthyr'); };
+}
+// knappen och raden i fliken Uthyrning
+{ const _ut = uhTab; uhTab = function () {
+  let h = _ut.apply(this, arguments);
+  for (const [k, E] of Object.entries(city().own || {})) {
+    if (E.kind !== 'hus') continue;
+    const re = new RegExp(`(<button data-uo="[a-z]+" data-i="${k}">)`); if (!re.test(h)) continue;
+    h = h.replace(re, `<button data-uo="forv" data-i="${k}">${E.forv ? '🧑‍💼 Förvaltare: på' : '🧑‍💼 Förvaltare'}</button>$1`);
+  }
+  return h;
+}; }
+{ const _oa = mkOwnAct; mkOwnAct = function (k, i) { if (k === 'forv') return uhForvModal(i); return _oa.apply(this, arguments); }; }
