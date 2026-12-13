@@ -37,4 +37,6 @@ Butiksgatan har tre butikslokaler (v175). Butikerna är listade i `SHOP_UNITS` o
 
 Den anställda kan bli sjuk och be om löneförhöjning (v176).
 
-**Nästa:** visa den anställda och familjens butik i 3D-vyn (kontrollera Butiksgatan med tre butiker där) eller låta grannar handla oftare i butiker där de känner ägaren.
+Butiksgatan med tre butiker är kontrollerad i 3D-vyn (fasader, skyltar och inredning ser rätt ut). Grannar handlar oftare där de känner ägaren eller den anställda (`spKand` i `stadspuls.js`, v177).
+
+**Nästa:** provspela hela kedjan i spelet (ledig lokal → eget företag → anställd → lönekrav) och justera siffrorna efter känslan.

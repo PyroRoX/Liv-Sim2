@@ -118,6 +118,16 @@ function spRapport(n = 7) {
   return { plats, del, bef: stad().h.slice(-1)[0] || null };
 }
 
+// man handlar gärna där man känner ägaren eller den som står i kassan (familjen, en granne som äger butiken, den anställda)
+function spKand(n, u) {
+  if (!u) return 0;
+  const f = id => ((G.rels[relKey(n.id, id)] || {}).f || 0), bonus = v => v >= 60 ? 12 : v >= 30 ? 6 : 0;
+  let b = 0;
+  if (u.spel) b = Math.max(b, ...hh().map(s => bonus(f(s.id))));
+  if (u.agare != null && u.agare !== n.id) b = Math.max(b, bonus(f(u.agare)));
+  if (u.anst != null && u.anst !== n.id) b = Math.max(b, bonus(f(u.anst)));
+  return b;
+}
 // ---- NPC:erna går till fler platser ------------------------------------------------------------------------------
 Object.assign(NL_ACT, {
   restaurang: { n: 'Äter på restaurang', e: '🍽️', at: 'restaurang', fx: { socialt: 6, humor: 5, ekonomi: -8 } },
@@ -139,7 +149,7 @@ Object.assign(NL_ACT, {
       if (!teen && N.ekonomi > 40 && ((h >= 11 && h < 14) || (h >= 17 && h < 21))) add('restaurang', (N.ekonomi - 40) / 3 + P.social / 10 + (wd >= 4 ? 4 : 0));
       if (N.ekonomi > 35 && h >= 9 && h < 18) add('salong', 2 + (N.humor < 40 ? 6 : 0) + (hash(n.id, dayOf() >> 3) < .15 ? 14 : 0));
       if (!teen && !old && N.ekonomi > 15) add('mack', 3 + (h >= 6 && h < 9 ? 4 : 0));
-      for (const k of SHOP_IDS) if (shopOf(+k.slice(5) - 1) && N.ekonomi > 20) add(k, (N.ekonomi > 60 ? 10 : N.ekonomi > 30 ? 5 : 0) + P.nyfiken / 12);
+      for (const k of SHOP_IDS) if (shopOf(+k.slice(5) - 1) && N.ekonomi > 20) add(k, (N.ekonomi > 60 ? 10 : N.ekonomi > 30 ? 5 : 0) + P.nyfiken / 12 + spKand(n, shops()[+k.slice(5) - 1]));
       // parken och torget lockar när vädret är fint, särskilt på helger och efter jobbet
       const fint = !['regn', 'storm', 'sno'].includes(G.weather), se = seasonOf()[0];
       if (fint && se !== 'vinter' && h >= 9 && h < 20) add('park', 8 + (wd >= 5 ? 8 : 0) + (h >= 16 ? 4 : 0) + (n.stage === 'aldre' ? 6 : 0));
