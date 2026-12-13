@@ -300,6 +300,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Nio färdiga hus att flytta till eller bygga på en tom tomt (`HEM_LAYOUTS` i `hemhus.js`). Vilka som passar beror på tomtens storlek
   - Layouter kan ha övervåningar: `up: [{ rooms, parts, wins, objs, cuts }]`. Byggs en sådan i stan blir den en byggnad med flera våningar.
   - Ett L-format hus kan sparas och byggas tillbaka med formen kvar
+  - **Bygga och inreda på egna tomter** (`egnatomt.js`): på ett hus, en trädgård eller en tom tomt som familjen äger i stan finns **🛠️ Bygg och inred här…**. Tomten läggs ut i byggläget med vanliga Köpa och Bygga (möbler, väggar, golv, våningar). **✔️ Klar** sparar tillbaka den som hus eller trädgård, och **✖ Avbryt** återställer allt, även pengarna. Tiden står still och familjen syns inte medan man bygger. Sparar spelet mitt i bygget sparas läget från före bygget
+  - **Planritning i byggrutan:** varje hus och mall visar en liten planritning (rum, väggar, dörrar och möbler) med mått och antal våningar
   - **🏠 Spara hela huset** (i ⋯-menyn bredvid Köpa/Bygga) sparar ditt hus. Det finns sedan att flytta till under 🚚 Flytta, i alla dina spel. "📋 Kod" kopierar huset som en layout till `BLD_LAYOUTS`, så att det kan bli ett grannhus eller ett företag.
 
 ## 6b. Tomter och bostadsmarknad (`bostad.js`)
@@ -593,6 +595,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Bygg och inred på tomter man äger i stan, utöver hemmet (🛠️ Bygg och inred här…). Planritningar på husen i byggrutan.
 - **2026-12-13** – Fem nya husmallar att bygga på en tom tomt eller flytta till: Torpet, Stadsradhuset (två våningar), Funkisvillan, Bungalowen och Herrgården.
 - **2026-12-13** – Balans för eget företag efter en genomspelning: familjen betalar hyra och moms (8 %), den anställdas lön följer butikens storlek och hen lockar 20–40 % fler kunder. En butik ger nu ca 80–200 kr om dagen och betalar tillbaka sig på 4–6 månader (förut 1 månad). Nytt testskript `tools/test/foretag.js` spelar igenom hela kedjan (v178).
 - **2026-12-13** – Grannar handlar oftare i butiker där de känner ägaren eller den anställda, så vänskaper lönar sig för familjens butik. Butiksgatan med tre butiker är kontrollerad i 3D-vyn (v177).
