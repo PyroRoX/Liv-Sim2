@@ -24,7 +24,7 @@ function belModal(i, amt) {
   modal(`<h2>🏦 Belåna ${esc(E.n)}</h2><p class="sub">Banken lånar ut upp till ${Math.round(BEL.ltv * 100)} % av husets värde, med huset som säkerhet. Pengarna kan ni använda till vad ni vill, till exempel nästa hus. Hyresintäkterna räknas in i er inkomst (${Math.round(BEL.hyraF * 100)} %).</p>
     <div class="tsum">${row('Värdering', kr(val))}${row('Lån på huset nu', kr(skuld))}${row('Ni kan låna högst', kr(max))}</div>
     ${max ? `<div class="chips" style="margin:8px 0">${steps.map(v => `<button data-a="${v}" class="${v === amt ? 'on' : ''}">${kr(v)}</button>`).join('')}</div>
-    <div class="tsum">${row('Bankens svar', R.res === 'ok' ? '✅ Godkänt' : R.res === 'lagre' ? `🟡 Högst ${kr(R.amt)}` : '❌ Nej')}${R.amt ? row('Ränta', pct(lanCalc('bo', R.amt, R.term, 0, R.cs).rate)) + row('Kostnad per vecka', kr(lanCalc('bo', R.amt, R.term, 0, R.cs).week)) : ''}</div>
+    <div class="tsum">${row('Bankens svar', R.res === 'ok' ? '✅ Godkänt' : R.res === 'lagre' ? `🟡 Högst ${kr(R.amt)}` : '❌ Nej')}${R.amt ? row('Ränta', pct(lanCalc('bo', R.amt, R.term, 0, R.cs).rate)) + row('Kostnad per vecka', kr(lanCalc('bo', R.amt, R.term, 0, R.cs).week)) + row('Det blir per månad', kr(Math.round(lanCalc('bo', R.amt, R.term, 0, R.cs).week * 30 / 7))) + (E.hyr && E.hyr.st === 'bor' ? row('Hyran ger per månad', kr(E.hyr.hyra)) : '') : ''}</div>
     <p class="sub">${esc(R.why)}</p>` : '<p class="sub">Huset är redan belånat så mycket det går.</p>'}
     <div class="row end"><button id="bel-no">Tillbaka</button>${R && R.amt ? `<button id="bel-ok" class="primary">Låna ${kr(R.amt)}</button>` : ''}</div>`);
   $('#bel-no').onclick = () => mkModal('uthyr');
@@ -46,3 +46,33 @@ function belModal(i, amt) {
   return h;
 }; }
 { const _oa = mkOwnAct; mkOwnAct = function (k, i) { if (k === 'belana') return belModal(i); return _oa.apply(this, arguments); }; }
+
+// ---- vad varje hus ger netto i månaden: hyra minus lån och förvaltare --------------------------------------------
+function belEko(i) {
+  const E = (city().own || {})[i], H = E && E.hyr, bor = H && H.st === 'bor' && !H.vrak;
+  const hyra = bor ? H.hyra : 0, forv = bor && E.forv ? Math.round(hyra * UH_FV.andel) : 0;
+  const lanM = Math.round(belLan(i).reduce((a, l) => a + lanDue(l).sum, 0) * 30 / 7);
+  return { hyra, forv, lan: lanM, netto: hyra - forv - lanM, skuld: belSkuld(i) };
+}
+const belRad = (i, e = belEko(i)) => `💰 ${e.netto >= 0 ? '+' : '−'}${kr(Math.abs(e.netto))}/mån netto${e.hyra || e.lan ? ` (hyra ${kr(e.hyra)}${e.lan ? ` − lån ${kr(e.lan)}` : ''}${e.forv ? ` − förvaltare ${kr(e.forv)}` : ''})` : ''}`;
+{ const _ut = uhTab; uhTab = function () {
+  let h = _ut.apply(this, arguments);
+  const hus = Object.entries(city().own || {}).filter(([, E]) => E.kind === 'hus');
+  const tot = hus.reduce((a, [k]) => a + belEko(+k).netto, 0);
+  h = h.replace('</div>', `<div><span>Netto varje månad (efter lån och förvaltare)</span><b>${tot >= 0 ? '' : '−'}${kr(Math.abs(tot))}</b></div></div>`);
+  for (const [k] of hus) { const re = new RegExp(`(<div class="bo-acts"><button data-uo="belana" data-i="${k}">)`); h = h.replace(re, `<small>${belRad(+k)}</small>$1`); }
+  return h;
+}; }
+// Banken, översikten: husen med lån, hyra och netto
+{ const _lm = lanModal; lanModal = function (tab) {
+  const r = _lm.apply(this, arguments);
+  try {
+    if (LN.tab !== 'over') return r;
+    const hus = Object.entries(city().own || {}).filter(([, E]) => E.kind === 'hus'); if (!hus.length) return r;
+    const bank = $('#mbox .bank'); if (!bank || $('#bel-hus')) return r;
+    const rows = hus.map(([k, E]) => { const e = belEko(+k); return `<li><span>${E.e} ${esc(E.n)}<small class="sub"> · lån ${kr(e.skuld)} · ${E.hyr && E.hyr.st === 'bor' ? `hyra ${kr(e.hyra)}` : 'ingen hyresgäst'}</small></span><b class="${e.netto >= 0 ? 'up' : 'down'}">${e.netto >= 0 ? '+' : '−'}${kr(Math.abs(e.netto))}/mån</b></li>`; }).join('');
+    bank.insertAdjacentHTML('afterend', `<div id="bel-hus"><h4>🏘️ Era hus i stan</h4><ul class="lan-parts">${rows}</ul><div class="row lan-acts"><button id="bel-mk">🏡 Uthyrning i Mäklaren</button></div></div>`);
+    $('#bel-mk').onclick = () => { closeModal(); if (typeof telClose === 'function' && typeof TEL !== 'undefined' && TEL.open) telClose(); mkModal('uthyr'); };
+  } catch (e) { console.warn('belBank', e); }
+  return r;
+}; }
