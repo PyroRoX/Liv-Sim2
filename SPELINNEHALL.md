@@ -328,6 +328,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Familjens rykte ger upp till 20 % fler kunder. Marknadsföring kostar 2 000 kr och ger 25 % fler kunder i 7 dagar. 🧾 Stå i kassan (2 timmar i butiken) ger fler kunder och tränar charm.
   - Sälja (40 % av startkostnaden plus tre veckors vinst) eller lägga ned (två dagars slutrea). Stadsmotorn stänger aldrig familjens butik, men med minus i kassan i 14 dagar och slut på pengar blir det konkurs.
   - Öppning, försäljning och konkurs syns i nyheterna och i stadskrönikan.
+  - **Anställd granne** (`anstalld.js`): familjen kan anställa en granne utan jobb eller en pensionär (5 sökande med ålder och personlighet). Den anställda står i butiken under öppettiderna utom söndagar och lockar 25–50 % fler kunder (mer ju mer social hen är). Lönen är 250 kr om dagen. Grannen blir gladare, får bättre ekonomi och tycker bättre om familjen. Säger man upp hen blir hen ledsen och tycker sämre om er. Hen slutar om hen får annat jobb, flyttar eller om butiken säljs eller stängs.
 - **Spelaren och stadsdelarnas skick** (`stadsskick.js`): familjen kan göra stan finare när den är ute (4 handlingar). Skicket stiger direkt, ett gott skick höjer trivseln (högst ±4), och insatsen ger rykte och syns i stadskrönikan.
   - 🧤 Plocka skräp i kvarteret (45 min, +3 skick, en gång per dag och stadsdel, när skicket är under 80).
   - 🧽 Tvätta bort klotter (60 min, 80 kr, +5, när skicket är under 60).
@@ -582,6 +583,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Anställd i den egna butiken (ny modul `anstalld.js`): anställ en granne utan jobb eller en pensionär, som står i butiken och lockar fler kunder mot 250 kr om dagen i lön. Buggfix: grannar som blivit arbetslösa fick automatiskt ett nytt jobb nästa dag (`grannar.js`), nu måste de söka själva (v173).
 - **2026-12-13** – Eget företag (ny modul `foretag.js`): familjen kan öppna en butik i en ledig lokal på Butiksgatan via telefonen (Jobb → Eget företag). Dagens resultat går till familjens pengar, och man kan stå i kassan, marknadsföra, sälja eller lägga ned. Konkurs om pengarna tar slut (v172).
 - **2026-12-13** – Spelaren påverkar stadsdelarnas skick (ny modul `stadsskick.js`): plocka skräp, tvätta bort klotter, skänka blomlådor och ordna städdag på torget. Ett gott skick höjer trivseln lite. Skicket visas i Stadskrönikan (v171).
 - **2026-12-13** – Balans i den levande staden: platsernas kostnad räknas på veckans snitt (salongen, klubben och andra med lugna dagar gick back förut). NPC:er utan pengar går inte till torget, macken eller butikerna, och tonåringarnas fickpengar får inte längre familjen att flytta. Utflyttningen följer stadens trivsel och taket är 22 invånare i stället för 18. Under 300 testdagar ligger befolkningen på 21–30 (v170).

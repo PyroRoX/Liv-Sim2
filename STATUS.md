@@ -29,4 +29,6 @@ Spelaren kan påverka stadsdelarnas skick (`stadsskick.js`, v171).
 
 Spelaren kan driva ett eget företag i en ledig butikslokal (`foretag.js`, v172). Det kan bara öppnas när en lokal är ledig, och det händer bara ibland.
 
-**Nästa:** anställa en granne i den egna butiken (lön mot fler kunder) eller provspela hur ofta en lokal blir ledig.
+Familjen kan anställa en granne i butiken (`anstalld.js`, v173). Grannar som blivit arbetslösa får inte längre automatiskt ett nytt jobb (`nbInit` delar ut jobbet en gång, `n.wkInit`).
+
+**Nästa:** provspela hur ofta en butikslokal blir ledig, så att spelaren får chansen att starta företag.

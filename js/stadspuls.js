@@ -65,7 +65,7 @@ function spBesokare(k, w = 1) { const I = stad().idag; I.b[k] = (I.b[k] || 0) + 
   const _nt = nlTick;
   nlTick = function () {
     _nt.apply(this, arguments);
-    try { for (const n of nlAgents()) { const at = n.akt && n.akt.at; if (at && PLACES[at] && n.akt.k !== 'jobba') spBesokare(at); } } catch (e) { console.warn('stadspuls', e); }
+    try { for (const n of nlAgents()) { const at = n.akt && n.akt.at; if (at && PLACES[at] && n.akt.k !== 'jobba' && !String(n.akt.k).startsWith('butiksjobb')) spBesokare(at); } } catch (e) { console.warn('stadspuls', e); }
   };
 }
 // familjen: ett besök räknas som två besökstimmar, och det man köper går till platsens kassa

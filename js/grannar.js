@@ -17,7 +17,10 @@ function nbInit(n) {
   const si = stageIdx(n);
   if (si >= 2 && !n.asp) n.asp = pick(NB_ASP);
   if (n.lmT == null) { n.lmT = n.stage === 'vuxen' ? rnd(2) + (chance(.4) ? 1 : 0) : n.stage === 'aldre' ? 1 + rnd(3) : 0; n.lmP = Math.random() * .5; }
-  if ((n.stage === 'ung' || n.stage === 'vuxen' || n.stage === 'aldre') && !n.wk) {
+  // jobbet delas ut en gång. Den som senare blir arbetslös (npckedja.js) söker själv nytt jobb.
+  if (n.wk) n.wkInit = 1;
+  if ((n.stage === 'ung' || n.stage === 'vuxen' || n.stage === 'aldre') && !n.wk && !n.wkInit && !n.ftgJobb) {
+    n.wkInit = 1;
     const c = pick(Object.keys(CAREERS)); n.wk = { c, lvl: n.stage === 'ung' ? rnd(2) : n.stage === 'vuxen' ? 1 + rnd(3) : 2 + rnd(3) };
     if (n.asp === 'karriar' || n.asp === 'rikedom') n.wk.lvl = Math.min(5, Math.max(n.wk.lvl, n.lmT + 1));
   }
