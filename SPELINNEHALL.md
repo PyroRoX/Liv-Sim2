@@ -322,6 +322,10 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
 ## 8. Folkliv och grannar
+- **Stadskrönikan – den levande staden, steg 4** (`kronika.js`): stadens historia månad för månad.
+  - Stora händelser samlas i `G.stad.kr`: stadsmotorns beslut, grannarnas uppfyllda mål, bröllop, dödsfall och flyttar.
+  - Den 1:a varje månad skrivs ett kapitel om månaden som gått. Texten byggs av stadens puls: årstiden, befolkningen, månadens samlingsplats, vem som gick bäst och sämst, var folk trivdes bättre eller sämre, och stämningen. Högst 36 kapitel sparas.
+  - Läses i Stadsarkivet (Nyheter-appen), under den nya fliken 🏙️ Stadskrönikan, med den pågående månadens händelser överst.
 - **Stadsmotorn – den levande staden, steg 3** (`stadsmotor.js`): staden förändras efter hur det går, med reglerna i `SM`.
   - Butikerna stänger efter kassan i stället för slumpen. En butik som haft öppet minst 14 dagar stänger om kassan gått mer än 50 kr minus per dag de senaste 10 dagarna och trenden inte vänt. En ägare från stan blir nedstämd.
   - En ledig lokal står tom 4–10 dagar. Sedan tar en NPC som sparat till företag den, annars en kedja som väljer det som passar årstiden (inte samma som nyss stängde). En butik med ägare från stan lockar 25 % fler kunder.
@@ -566,6 +570,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Stadskrönikan (ny modul `kronika.js`, steg 4 av den levande staden): ett skrivet kapitel om stan varje månad och en ny flik i Stadsarkivet. Testskriptet `stad.js` visar de senaste kapitlen (v169).
 - **2026-12-13** – Stadsmotorn (ny modul `stadsmotor.js`, steg 3 av den levande staden): butiker stänger efter kassan och lediga lokaler tas av NPC:er eller kedjor efter årstiden, nya hus byggs bara när folk trivs och har råd, och stadsdelarnas skick ger skräp och klotter eller blomlådor längs gatorna. 3 nya utomhussaker. Testskriptet `stad.js` visar motorns beslut och går nu fram en dag per varv (v168).
 - **2026-12-13** – Mål för NPC:er (ny modul `npcmal.js`, steg 2 av den levande staden): 9 mål som styr grannarnas vardag, lyckas eller misslyckas, och syns i Kvarteret-appen. Den som sparat till företag tar en ledig butikslokal. 3 nya samtalsval. Parken och torget lockar mer vid fint väder och på helger. Testskriptet `stad.js` kör nu även NPC-världens dagliga händelser (v167).
 - **2026-12-13** – Stadens puls (ny modul `stadspuls.js`, steg 1 av den levande staden): besök, kassa och trend per plats, trivsel per stadsdel och befolkning sparas per speldag i `G.stad`. NPC:erna går nu också till restaurang, salong, mack, butiker och kyrka. Nytt testskript `tools/test/stad.js` (v166).
