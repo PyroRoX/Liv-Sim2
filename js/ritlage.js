@@ -4,10 +4,10 @@
    och Måla återanvänder buildDrag/buildTap; Rum är nytt (golv + väggar runt om i ett drag). */
 'use strict';
 
-const RL = { on: false, tool: 'rum', drag: null, prev: null };
+const RL = { on: false, tool: 'rum', drag: null, prev: null, vb: null, pts: new Map(), pinch: null };
 const RL_TOOLS = [['rum', 'Rum', '⬛'], ['vagg', 'Vägg', '🧱'], ['dorr', 'Dörr', '🚪'], ['fonster', 'Fönster', '🪟'], ['riv', 'Riv vägg', '🔨'], ['golv', 'Golv', '🟫'], ['rivgolv', 'Riv golv', '🌱'], ['tapet', 'Måla', '🖌️']];
 const RL_HINT = {
-  rum: 'Dra en rektangel: golv och väggar runt om. Bredvid ett annat rum delar de vägg.',
+  rum: 'Dra en rektangel: golv och väggar runt om. Nyp med två fingrar för att zooma.',
   vagg: 'Dra längs rutnätets linjer.', riv: 'Dra över väggar för att riva dem.',
   dorr: 'Tryck på en vägg. Tryck igen för att göra den till vägg.', fonster: 'Tryck på en vägg.',
   golv: 'Dra över rutor för att lägga golv.', rivgolv: 'Dra över golv för att riva det.', tapet: 'Tryck på en vägg, eller i ett rum för hela rummet.'
@@ -51,8 +51,10 @@ body:has(#ritlage) #toasts{z-index:61;top:auto;bottom:calc(90px + env(safe-area-
 function rlOpen() {
   if (!G || UI.mode !== 'build') return;
   RL.on = true; RL.prev = UI.build.tool; UI.build.tool = null; UI.build.preview = null;
-  document.body.insertAdjacentHTML('beforeend', `<div id="ritlage"><div class="rl-top"><h2>📐 Ritläge</h2><button id="rl-back" title="Ångra">↶</button><button id="rl-fwd" title="Gör om">↷</button><button id="rl-x" class="primary">Visa huset</button></div><div class="rl-tools"></div><div class="rl-sw"></div><div class="rl-hint"></div><div class="rl-paper"></div><div class="rl-bot"></div></div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div id="ritlage"><div class="rl-top"><h2>📐 Ritläge</h2><button id="rl-back" title="Ångra">↶</button><button id="rl-fwd" title="Gör om">↷</button><button id="rl-fit" title="Visa hela ritningen">⤢</button><button id="rl-x" class="primary">Visa huset</button></div><div class="rl-tools"></div><div class="rl-sw"></div><div class="rl-hint"></div><div class="rl-paper"></div><div class="rl-bot"></div></div>`);
+  RL.vb = null; RL.pts.clear(); RL.pinch = null;
   $('#rl-x').onclick = () => rlClose();
+  $('#rl-fit').onclick = () => { RL.vb = null; rlSvg(); };
   $('#rl-back').onclick = () => { undoStep(true); rlDraw(); };
   $('#rl-fwd').onclick = () => { undoStep(false); rlDraw(); };
   rlDraw(); sfx('click');
@@ -101,7 +103,8 @@ const gvLockedSafe = () => typeof gvLocked === 'function' && gvLocked();
 function rlSvg() {
   const paper = $('#ritlage .rl-paper'); if (!paper) return;
   const f = n => +n.toFixed(2), L = G.lot, Wd = W, Hd = LOT_H + 1;
-  let s = `<svg viewBox="-.4 -.4 ${Wd + .8} ${Hd + .8}" preserveAspectRatio="xMidYMid meet">`;
+  const V = RL.vb || rlFull();
+  let s = `<svg viewBox="${V.join(' ')}" preserveAspectRatio="xMidYMid meet">`;
   s += `<rect x="0" y="0" width="${Wd}" height="${LOT_H}" fill="#cfe6b8"/><rect x="0" y="${LOT_H}" width="${Wd}" height="1" fill="#c9c6cf"/>`;
   // våningen under som skugga
   if (LV > 0) { const F = lvLot(LV - 1).floor; for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (F[y][x] >= 0) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="#9aa0b4" opacity=".35"/>`; }
@@ -149,21 +152,45 @@ function rlPvDraw() {
 
 // ---- tryck och drag på ritningen ------------------------------------------------------------------------
 function rlPt(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+function rlFull() { return [-.4, -.4, W + .8, LOT_H + 1.8]; }
+function rlSetVb(svg, V) {
+  const F = rlFull(), w = clamp(V[2], F[2] * .25, F[2]), h = w * F[3] / F[2];
+  RL.vb = [clamp(V[0], F[0] - w * .5, F[0] + F[2] - w * .5), clamp(V[1], F[1] - h * .5, F[1] + F[3] - h * .5), w, h];
+  svg.setAttribute('viewBox', RL.vb.join(' '));
+}
+// zooma så att punkten c (ritningens koordinater) står kvar under fingrarna/musen på skärmen (cx, cy)
+function rlZoom(svg, V0, k, c, cx, cy) {
+  rlSetVb(svg, [V0[0], V0[1], V0[2] * k, V0[3] * k]);
+  const q = rlPt(svg, { clientX: cx, clientY: cy }), V = RL.vb;
+  rlSetVb(svg, [V[0] + c[0] - q[0], V[1] + c[1] - q[1], V[2], V[3]]);
+}
 function rlWire(svg) {
-  svg.onpointerdown = e => { svg.setPointerCapture(e.pointerId); RL.drag = { a: rlPt(svg, e), moved: false, pv: null }; };
+  const mid = () => { const [a, b] = [...RL.pts.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1]) || 1]; };
+  svg.onwheel = e => { e.preventDefault(); rlZoom(svg, RL.vb || rlFull(), e.deltaY > 0 ? 1.15 : 1 / 1.15, rlPt(svg, e), e.clientX, e.clientY); };
+  svg.onpointerdown = e => {
+    svg.setPointerCapture(e.pointerId); RL.pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (RL.pts.size === 2) { RL.drag = null; rlPvDraw(); const [cx, cy, d] = mid(); RL.pinch = { d, V: (RL.vb || rlFull()).slice(), c: rlPt(svg, { clientX: cx, clientY: cy }) }; return; }
+    if (RL.pts.size > 2 || RL.pinch) return;
+    RL.drag = { a: rlPt(svg, e), moved: false, pv: null };
+  };
+  const _up = e => { RL.pts.delete(e.pointerId); if (RL.pinch) { if (!RL.pts.size) RL.pinch = null; RL.drag = null; return true; } return false; };
   svg.onpointermove = e => {
+    if (RL.pts.has(e.pointerId)) RL.pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (RL.pinch && RL.pts.size === 2) { const [cx, cy, d] = mid(); rlZoom(svg, RL.pinch.V, RL.pinch.d / d, RL.pinch.c, cx, cy); return; }
+    if (RL.pinch) return;
     const D = RL.drag; if (!D) return; const b = rlPt(svg, e);
     if (!D.moved && Math.hypot(b[0] - D.a[0], b[1] - D.a[1]) < .3) return; D.moved = true;
     D.pv = rlPreview(D.a, b); rlPvDraw();
   };
   svg.onpointerup = e => {
+    if (_up(e)) return;
     const D = RL.drag; RL.drag = null; if (!D) return; const b = rlPt(svg, e), T = RL.tool;
     if (['dorr', 'fonster', 'tapet'].includes(T)) rlWith(T, () => buildTap(...b));
     else if (T === 'rum') rlRoom(D.a, b, true);
     else rlWith(T, () => buildDrag(D.a, b, true));
     UI.build.preview = null; rebuildWorld(); rlDraw();
   };
-  svg.onpointercancel = () => { RL.drag = null; rlDraw(); };
+  svg.onpointercancel = e => { RL.pts.delete(e.pointerId); if (!RL.pts.size) RL.pinch = null; RL.drag = null; rlDraw(); };
 }
 function rlPreview(a, b) {
   const T = RL.tool;

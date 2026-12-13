@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-13
-Version: livet2-v194 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v195 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -49,6 +49,6 @@ Egna hus kan hyras ut (`uthyrning.js`, v181). Ett hus värt ca 36 000 kr ger 2 2
 
 Byggytan för egna tomter förblir 18×10 (bestämt: inte värt en ombyggnad av motorn).
 
-Ritläge (`ritlage.js`, v194): bygg huset ovanifrån som planritning från knappen 📐 i Bygga. Använder buildDrag/buildTap och väntande bygget, så kostnad, Godkänn och ångra är samma som i vanliga byggläget.
+Ritläge (`ritlage.js`, v194): bygg huset ovanifrån som planritning från knappen 📐 i Bygga. Använder buildDrag/buildTap och väntande bygget, så kostnad, Godkänn och ångra är samma som i vanliga byggläget. Nypzoom i ritläget (v195).
 
 **Nästa:** provspela i riktiga spelet hur det känns, eller gå vidare till något nytt område.
