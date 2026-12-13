@@ -140,7 +140,7 @@ Senast uppdaterad: 2026-12-13
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-## 5. Möbler (271 totalt)
+## 5. Möbler (274 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 | Kategori | Antal | Fil |
@@ -152,7 +152,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 | 🎨 Hobby | 24 | träningsredskap, trumset, karaoke, drejskiva, arkad, biljard, teleskop, odlingslåda m.m. (`hobbygear.js`) |
 | 🧸 Barn | 10 | |
 | 🪴 Dekor | 32 | gardiner, persienn, vägghylla och golvlampa utan kupa. Slitage som följer med lägenheterna på Granvägen och inte går att köpa (sälj det för att laga): fläck på tapeten, fuktfläck, sprucken kakelplatta, tavelkrok, sliten tröskel och röra på golvet |
-| 🌳 Utomhus | 41 | bland annat gatlykta, papperskorg, brandpost, elskåp, brevlåda, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`), miljöhus och cykelställ. Balkong, entrétak med lampa, vägglampa, klotter, fläckar på fasaden, trapplopp i betong, trappräcke, lägenhetsdörr, postboxar (med namn), namntavla och anslagstavla används bara i husen i stan och går inte att köpa (`byggnader.js`) |
+| 🌳 Utomhus | 44 | bland annat gatlykta, papperskorg, brandpost, elskåp, brevlåda, marknadsstånd, paviljong, rutschkana, sandlåda, avspärrning, klocktorn, stadsfontän, korvkiosk och glassvagn (`utomhus.js`), miljöhus och cykelställ. Balkong, entrétak med lampa, vägglampa, klotter, fläckar på fasaden, trapplopp i betong, trappräcke, lägenhetsdörr, postboxar (med namn), namntavla och anslagstavla används bara i husen i stan och går inte att köpa (`byggnader.js`). Blomlåda (köpbar), skräp och klottrat elskåp (bara stadsmotorn) i `stadsmotor.js` |
 | 🌲 Natur | 13 | lövträd, gran, björk, stor ek, buske, blomrabatt, häck, sten, stenblock, stubbe, damm, ormbunke och vass (`utomhus.js`) |
 | 🪧 Skyltar | 4 | skylt på stolpe, väggskylt, gatupratare och husnummer (bara på husen i stan). Tryck på skylten och välj "Skriv på skylten" för att ändra text och textfärg (`utomhus.js`) |
 | 🐾 Husdjur | 9 | (`pets.js`) |
@@ -322,6 +322,12 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
 ## 8. Folkliv och grannar
+- **Stadsmotorn – den levande staden, steg 3** (`stadsmotor.js`): staden förändras efter hur det går, med reglerna i `SM`.
+  - Butikerna stänger efter kassan i stället för slumpen. En butik som haft öppet minst 14 dagar stänger om kassan gått mer än 50 kr minus per dag de senaste 10 dagarna och trenden inte vänt. En ägare från stan blir nedstämd.
+  - En ledig lokal står tom 4–10 dagar. Sedan tar en NPC som sparat till företag den, annars en kedja som väljer det som passar årstiden (inte samma som nyss stängde). En butik med ägare från stan lockar 25 % fler kunder.
+  - Nya hus byggs bara när folk trivs (snitt minst 58), ekonomin är god (minst 45) och det gått 12 dagar sedan förra bygget, eller när stan har färre än 26 invånare.
+  - Varje stadsdel har ett skick som följer trivseln (högst 1,5 per dag). Lågt skick ger skräp och klottrade elskåp längs gatorna, högt ger blomlådor och papperskorgar. Husen målas om oftare där folk trivs. Nyheter när skicket tydligt passerar en gräns.
+  - Högst 2 stora förändringar per vecka. Allt stort sparas i `G.stad.kr` (för stadskrönikan, steg 4).
 - **Mål för NPC:er – den levande staden, steg 2** (`npcmal.js`): grannarna har konkreta planer som styr vardagen.
   - **9 mål:** öppna eget företag 🏪, hitta kärleken 💘, komma i form 💪, skriva en bok 📖, lära känna fler 🤝, ställa ut konst 🎨, engagera sig i kyrkan ⛪, bli befordrad 📈 och spara till en resa ✈️.
   - Målet väljs efter livsdrömmen, personligheten och läget, med högst ett mål åt gången och en vila efteråt.
@@ -560,6 +566,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Stadsmotorn (ny modul `stadsmotor.js`, steg 3 av den levande staden): butiker stänger efter kassan och lediga lokaler tas av NPC:er eller kedjor efter årstiden, nya hus byggs bara när folk trivs och har råd, och stadsdelarnas skick ger skräp och klotter eller blomlådor längs gatorna. 3 nya utomhussaker. Testskriptet `stad.js` visar motorns beslut och går nu fram en dag per varv (v168).
 - **2026-12-13** – Mål för NPC:er (ny modul `npcmal.js`, steg 2 av den levande staden): 9 mål som styr grannarnas vardag, lyckas eller misslyckas, och syns i Kvarteret-appen. Den som sparat till företag tar en ledig butikslokal. 3 nya samtalsval. Parken och torget lockar mer vid fint väder och på helger. Testskriptet `stad.js` kör nu även NPC-världens dagliga händelser (v167).
 - **2026-12-13** – Stadens puls (ny modul `stadspuls.js`, steg 1 av den levande staden): besök, kassa och trend per plats, trivsel per stadsdel och befolkning sparas per speldag i `G.stad`. NPC:erna går nu också till restaurang, salong, mack, butiker och kyrka. Nytt testskript `tools/test/stad.js` (v166).
 - **2026-12-13** – Världen är större åt öster och norr (`GX1`/`GY0` i `city.js`), så att kameran når hela kyrkogården vid Heliga Kors kyrka och skogen växer runt den (v165).

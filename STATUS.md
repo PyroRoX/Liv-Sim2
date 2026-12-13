@@ -18,9 +18,9 @@ Version: livet2-v167 (cache-versionen i `sw.js`, syns i Inställningar)
 **Den levande staden (plan):**
 1. Stadens puls (`stadspuls.js`): klar. Mäter besök, kassa, trend, trivsel och befolkning per dag. Testa med `node tools/test/stad.js 120`.
 2. Mål för NPC:er (`npcmal.js`): klar. 9 mål som styr vardagen, där företagsmålet tar lediga butikslokaler. Under 120 testdagar blir ca 30 mål klara och 10 misslyckas.
-3. Stadsmotorn (`stadsmotor.js`), nästa: butiker stänger och öppnar efter kassan, tomma tomter bebyggs, förfall och upprustning. Den ersätter butikernas slumpade byten i `stad.js`.
-4. Stadskrönikan.
+3. Stadsmotorn (`stadsmotor.js`): klar. Butiker stänger efter kassan, lediga lokaler fylls efter årstiden, nybyggen kräver trivsel och ekonomi, och stadsdelarnas skick ger skräp eller blomlådor. Reglerna ligger i `SM`. Händelserna sparas i `G.stad.kr`. Alla tomter är oftast tagna, så nybyggen är ovanliga.
+4. Stadskrönikan, nästa: visa `G.stad.kr` som en krönika i telefonen.
 
 Observation från testet: NPC:erna stannar ofta hemma. Parken lockar nu mer vid fint väder och på helger och torget på lördagar, men på hösten och vintern är parken nästan tom.
 
-**Nästa:** steg 3, stadsmotorn.
+**Nästa:** steg 4, stadskrönikan.
