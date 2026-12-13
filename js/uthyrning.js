@@ -202,3 +202,59 @@ function uhKnacka(i) {
   const _sh = showMenu; showMenu = function (x, y, title, items) { items.splice(1, 0, { n: `Knacka på hos familjen ${H.sur}${H.ons ? ' (har ett önskemål)' : ''}`, e: '🚪', fn: () => uhKnacka(P.own) }); return _sh.call(this, x, y, title, items); };
   try { return _pm.apply(this, arguments); } finally { showMenu = _sh; }
 }; }
+
+// ---- vräkning och Kronofogden: hyresgäster som inte betalar -------------------------------------------------------
+// Efter två obetalda månadshyror kan man säga upp hyresgästen för obetald hyra: de har 7 dagar på sig att flytta.
+// Skulden som finns kvar när någon flyttar går till Kronofogden (avgift 300 kr), som driver in en del i taget
+// på fredagar i upp till tio veckor. Det som inte har kommit in då skrivs av.
+const UH_KF = { avgift: 300, frist: 7, veckor: 10, chans: .5, del: .3 };
+const uhKrav = () => { const C = city(); if (!C.uhKrav) C.uhKrav = []; return C.uhKrav; };
+const uhKanVraka = H => H && H.st === 'bor' && !H.vrak && (H.skuld || 0) >= H.hyra * 2;
+function uhVrak(i) {
+  const E = uhE(i), H = E && E.hyr; if (!uhKanVraka(H)) return;
+  H.vrak = dayOf() + UH_KF.frist; H.nojd = 0;
+  notify(`⚖️ Familjen ${H.sur} har sagts upp från ${E.n} för obetald hyra. De måste flytta inom ${UH_KF.frist} dagar.`);
+  news('⚖️', `Familjen ${H.sur} vräks från ${E.n} efter obetalda hyror.`);
+  if (typeof krPost === 'function') krPost('⚖️', `Familjen ${H.sur} vräktes från ${E.n} för obetald hyra.`, 'flytt');
+  logEv(`Familjen ${G.name} sa upp familjen ${H.sur} för ${kr(H.skuld)} i obetald hyra.`);
+}
+{ const _st = uhStopp; uhStopp = function (i, why) {
+  const E = uhE(i), H = E && E.hyr;
+  if (H && H.st === 'bor' && why === 'vrakt') { notify(`🚚 Familjen ${H.sur} har flyttat från ${E.n}. Huset är ledigt att hyra ut igen.`); logEv(`Familjen ${H.sur} vräktes från ${E.n}.`); delete E.hyr; ownChanged(); }
+  else _st.apply(this, arguments);
+  if (H && H.st === 'bor' && (H.skuld || 0) > 0) {
+    const fee = Math.min(UH_KF.avgift, Math.max(0, G.money)); if (fee) spend(fee);
+    uhKrav().push({ sur: H.sur, hus: E.n, belopp: H.skuld, kvar: H.skuld, from: dayOf() });
+    notify(`⚖️ Skulden på ${kr(H.skuld)} från familjen ${H.sur} har lämnats till Kronofogden (avgift ${kr(UH_KF.avgift)}).`);
+  }
+}; }
+{ const _ud = uhDag; uhDag = function () {
+  _ud.apply(this, arguments);
+  for (const [k, E] of Object.entries(city().own || {})) { const H = E.hyr; if (H && H.st === 'bor' && H.vrak && dayOf() >= H.vrak) uhStopp(+k, 'vrakt'); }
+  if (weekday() !== 4) return;
+  const L = uhKrav();
+  for (const K of L.slice()) {
+    if (chance(UH_KF.chans)) {
+      const del = Math.min(K.kvar, Math.max(200, Math.round(K.kvar * UH_KF.del / 10) * 10)); K.kvar -= del; earn(del);
+      notify(K.kvar > 0 ? `⚖️ Kronofogden har drivit in ${kr(del)} från familjen ${K.sur}. Kvar: ${kr(K.kvar)}.` : `⚖️ Kronofogden har drivit in resten från familjen ${K.sur}. Hela skulden på ${kr(K.belopp)} är betald.`);
+    }
+    if (K.kvar <= 0) L.splice(L.indexOf(K), 1);
+    else if (dayOf() - K.from >= UH_KF.veckor * 7) { L.splice(L.indexOf(K), 1); notify(`⚖️ Kronofogden har gett upp skulden från familjen ${K.sur}. ${kr(K.kvar)} kom aldrig in.`); }
+  }
+}; }
+// knapparna: i knacka-på-rutan och i Mina bostäder
+{ const _kn = uhKnacka; uhKnacka = function (i) {
+  const H = uhBor(i);
+  if (H && H.vrak) { hideMenu(); toast(`Familjen ${H.sur} packar och ska flytta inom ${Math.max(0, H.vrak - dayOf())} dagar. De vill inte prata.`, '📦'); return; }
+  _kn.apply(this, arguments);
+  if (!uhKanVraka(H) || !$('#mbox .cplaces')) return;
+  $('#mbox .cplaces').insertAdjacentHTML('beforeend', `<button class="cplace" id="uh-vrak"><span>⚖️</span><b>Säg upp för obetald hyra</b><small>De är skyldiga ${kr(H.skuld)}. De får ${UH_KF.frist} dagar att flytta, och skulden går till Kronofogden.</small></button>`);
+  $('#uh-vrak').onclick = () => { uhVrak(i); closeModal(); };
+}; }
+{ const _oc = mkOwnCard; mkOwnCard = function (i, E) {
+  let h = _oc.apply(this, arguments); const H = E && E.hyr; if (!H || H.st !== 'bor') return h;
+  if (H.vrak) h = h.replace('<div class="bo-acts">', `<small>⚖️ Uppsagda för obetald hyra, flyttar om ${Math.max(0, H.vrak - dayOf())} dagar</small><div class="bo-acts">`);
+  else if (H.skuld) h = h.replace('<div class="bo-acts">', `<small>⚠️ Skyldiga ${kr(H.skuld)} i hyra</small><div class="bo-acts">${uhKanVraka(H) ? `<button data-o="vrak" data-i="${i}">⚖️ Säg upp för obetald hyra</button>` : ''}`);
+  return h;
+}; }
+{ const _oa = mkOwnAct; mkOwnAct = function (k, i) { if (k === 'vrak') { uhVrak(i); return mkModal('own'); } return _oa.apply(this, arguments); }; }
