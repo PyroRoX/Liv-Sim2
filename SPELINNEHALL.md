@@ -332,7 +332,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **NPC-liv – grannarna lever egna liv** (`npcliv.js`):
   - **Personlighet:** varje granne har fem drag 0–100 (🗣️ social, 🤝 ärlig, 🚀 ambitiös, 🌋 temperament, 🔍 nyfiken), som bygger på egenskaperna plus slump.
   - **Behov:** ekonomi, socialt och humör.
-  - **Vardag:** varje speltimme väljer grannen en av 12 handlingar utifrån behov, drag och slump. Handlingarna är sova, jobba, skola, vila hemma, umgås med en vän, kafé, park, klubb, gym, bibliotek, torget och söka jobb. Arbetslösa kan få jobb.
+  - **Vardag:** varje speltimme väljer grannen en av 18 handlingar utifrån behov, drag och slump. Handlingarna är sova, jobba, skola, vila hemma, umgås med en vän, kafé, park, klubb, gym, bibliotek, torget och söka jobb. Arbetslösa kan få jobb.
   - **I stan:** grannarna syns på den plats de faktiskt är på. De som jobbar, är i skolan eller sover är inte ute.
   - **Relationer mellan alla**, även granne–granne: "gillar" (-100 till 100) och "känner" (0–100). De växer när man träffas på samma ställe, på jobbet, hemma eller när man umgås.
   - **Personkemi:** lika personligheter dras till varandra och olika skaver. Heta temperament grälar oftare, och ovänner undviker varandra.
