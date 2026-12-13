@@ -596,6 +596,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Grannliv med hyresgästerna: goda vänner bjuder ibland familjen på middag på lördagskvällen (kl 17–22, gå dit och ät vid deras bord) och kommer själva förbi på besök på söndagar.
 - **2026-12-13** – Hyresgästerna är riktiga människor i stan som går att prata med och bli vän med. Vänskapen påverkar hur nöjda de är.
 - **2026-12-13** – Välj hyresgäst bland 2–3 sökande: barnfamilj, par, studenter eller pensionärer, med olika betalning, slitage och önskemål.
 - **2026-12-13** – Hyran för egna hus betalas varje fredag (ca 2 % av värdet i veckan) i stället för den 1:a i månaden, så att den går att jämföra med lånen. Gamla hyresgäster räknas om. Rättat: städdagen är på lördagar och den anställda kan inte bli sjuk på söndagar (veckodagarna räknades fel).
