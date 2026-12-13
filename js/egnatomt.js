@@ -143,11 +143,20 @@ function etBar() {
 // menyerna: egna hus, mallar och tomma tomter
 { const _pm = placeMenu; placeMenu = function (id, sx, sy) {
   const P = PLACES[id]; if (!P || P.own == null) return _pm.apply(this, arguments);
-  const _sh = showMenu; showMenu = function (x, y, title, items) { items.push({ n: 'Bygg och inred här…', e: '🛠️', fn: () => etStart(P.own) }); return _sh.call(this, x, y, title, items); };
+  const _sh = showMenu; showMenu = function (x, y, title, items) { items.splice(Math.min(2, items.length), 0, { n: 'Bygg och inred här…', e: '🛠️', fn: () => etStart(P.own) }); return _sh.call(this, x, y, title, items); };
   try { return _pm.apply(this, arguments); } finally { showMenu = _sh; }
 }; }
 { const _lm = lotMenu; lotMenu = function (i) {
   const E = ownAll()[i]; if (!E || E.kind !== 'tomt') return _lm.apply(this, arguments);
   const _sh = showMenu; showMenu = function (x, y, title, items) { items.splice(2, 0, { n: 'Bygg och inred själv…', e: '🛠️', fn: () => etStart(i) }); return _sh.call(this, x, y, title, items); };
   try { return _lm.apply(this, arguments); } finally { showMenu = _sh; }
+}; }
+// Mäklaren: knappen "Bygg och inred" på varje ägd tomt och hus
+{ const _oc = mkOwnCard; mkOwnCard = function (i, E) {
+  const h = _oc.apply(this, arguments); if (i === 'hem' || !E || !['hus', 'mall', 'tomt'].includes(E.kind)) return h;
+  return h.replace('<div class="bo-acts">', `<div class="bo-acts"><button data-o="inred" data-i="${i}">🛠️ Bygg och inred</button>`);
+}; }
+{ const _oa = mkOwnAct; mkOwnAct = function (k, i) {
+  if (k !== 'inred') return _oa.apply(this, arguments);
+  closeModal(); if (typeof telClose === 'function' && typeof TEL !== 'undefined' && TEL.open) telClose(); etStart(+i);
 }; }
