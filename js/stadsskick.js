@@ -43,7 +43,7 @@ Object.assign(CACTS, {
       if (typeof krPost === 'function') krPost('🌷', `Familjen ${G.name} skänkte blomlådor till ${SK_DEL_N[A]}.`, 'spelare');
       vlog(s, 'Blomlådorna står nu längs gatan.'); } },
   stadag: { n: 'Ordna städdag med grannarna', e: '🧹', dur: 120, at: ['torg'], hours: [9, 15], adult: 1,
-    ok: () => weekday() === 5 && dayOf() - (smState().stadag ?? -99) >= 14, eff: { socialt: .6, energi: -.15 }, anim: 'use', meet: .6, mood: 'stadag',
+    ok: () => weekday() === 6 && dayOf() - (smState().stadag ?? -99) >= 14, eff: { socialt: .6, energi: -.15 }, anim: 'use', meet: .6, mood: 'stadag',
     done: s => {
       const S = smState(); S.stadag = dayOf();
       // grannarna som kommer: sociala, på gott humör och gärna lediga

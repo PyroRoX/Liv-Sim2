@@ -1,5 +1,5 @@
 /* Liv_Sim 2 – hyra ut egna hus i stan. Ett hus som familjen äger (men inte bor i) kan hyras ut:
-   välj hyresnivå, en familj flyttar in efter några dagar och betalar hyran den 1:a varje månad.
+   välj hyresnivå, en familj flyttar in efter några dagar och betalar hyran varje fredag (som lånen och räkningarna).
    Hyresgästens nöjdhet följer husets skick (renovera för att hålla dem kvar). Missnöjda hyresgäster
    betalar sent och flyttar till slut. Medan huset är uthyrt kan familjen inte flytta dit, gå dit,
    bygga om eller riva det.
@@ -7,14 +7,19 @@
 'use strict';
 
 const UH = {
-  andel: .06,                                              // månadshyra = andel av husets värdering
-  niva: { lag: { n: 'Låg hyra', f: .85, vant: [1, 2], nojd: 90, pay: .99 }, normal: { n: 'Normal hyra', f: 1, vant: [2, 4], nojd: 78, pay: .96 }, hog: { n: 'Hög hyra', f: 1.2, vant: [4, 8], nojd: 62, pay: .92 } },
+  andel: .02,                                              // veckohyra = andel av husets värdering
+  dag: 5,                                                  // fredag (weekday: 0 = söndag)
+  niva: { lag: { n: 'Låg hyra', f: .85, vant: [1, 2], nojd: 90, pay: .995 }, normal: { n: 'Normal hyra', f: 1, vant: [2, 4], nojd: 78, pay: .98 }, hog: { n: 'Hög hyra', f: 1.2, vant: [4, 8], nojd: 62, pay: .95 } },
   slit: .08,                                               // extra slitage per dag med hyresgäst
-  flytt: [[30, .5], [50, .15], [101, .03]]                // chans att flytta vid månadsskiftet, efter nöjdhet
+  flytt: [[30, .15], [50, .04], [101, .008]]              // chans att flytta efter varje hyresdag, efter nöjdhet
 };
-const uhE = i => (city().own || {})[i];
+// hyresgäster från när hyran var per månad (före v189): räkna om till veckohyra
+function uhMig(E) { const H = E && E.hyr; if (H && H.st === 'bor' && !H.w) { H.w = 1; H.hyra = Math.max(150, Math.round(H.hyra * 7 / 30 / 10) * 10); if (H.skuld) H.skuld = Math.round(H.skuld * 7 / 30 / 10) * 10; } return E; }
+const uhMigAll = () => { for (const E of Object.values((G && G.city && G.city.own) || {})) uhMig(E); };
+const uhHelg = () => weekday() === 0 || weekday() === 6;
+const uhE = i => uhMig((city().own || {})[i]);
 const uhBor = i => { const E = uhE(i); return E && E.hyr && E.hyr.st === 'bor' ? E.hyr : null; };
-const uhHyra = (i, niva) => Math.max(500, Math.round(slotVal(i) * UH.andel * UH.niva[niva || 'normal'].f / 100) * 100);
+const uhHyra = (i, niva) => Math.max(150, Math.round(slotVal(i) * UH.andel * UH.niva[niva || 'normal'].f / 10) * 10);
 const uhNojdWord = n => n >= 80 ? 'mycket nöjda' : n >= 60 ? 'nöjda' : n >= 40 ? 'lite missnöjda' : 'missnöjda';
 function uhSur() {
   const used = new Set([...households().map(h => h.sur), ...Object.values(city().own || {}).map(E => E.hyr && E.hyr.sur)]);
@@ -24,8 +29,8 @@ function uhSur() {
 // ---- hyra ut, sluta hyra ut ----------------------------------------------------------------------------------
 function uhModal(i) {
   const E = uhE(i); if (!E || E.kind !== 'hus') return;
-  const row = k => { const N = UH.niva[k]; return `<button class="cplace" data-n="${k}"><span>${k === 'lag' ? '🙂' : k === 'normal' ? '🏡' : '💰'}</span><b>${N.n} · ${kr(uhHyra(i, k))}/mån</b><small>${k === 'lag' ? 'En hyresgäst hittas på 1–2 dagar. Mycket nöjda och betalar alltid.' : k === 'normal' ? 'En hyresgäst hittas på 2–4 dagar.' : 'Tar 4–8 dagar att hitta någon. Mindre nöjda, betalar ibland sent.'}</small></button>`; };
-  modal(`<h2>🔑 Hyr ut ${esc(E.n)}</h2><p class="sub">Hyran betalas den 1:a varje månad. Huset slits lite snabbare med hyresgäster, och de trivs bäst i ett hus i fint skick (nu ${condWord(E.cond ?? 90).toLowerCase()}). Medan huset är uthyrt kan ni inte flytta dit, gå dit eller bygga om det.</p>
+  const row = k => { const N = UH.niva[k]; return `<button class="cplace" data-n="${k}"><span>${k === 'lag' ? '🙂' : k === 'normal' ? '🏡' : '💰'}</span><b>${N.n} · ${kr(uhHyra(i, k))}/vecka</b><small>${k === 'lag' ? 'En hyresgäst hittas på 1–2 dagar. Mycket nöjda och betalar alltid.' : k === 'normal' ? 'En hyresgäst hittas på 2–4 dagar.' : 'Tar 4–8 dagar att hitta någon. Mindre nöjda, betalar ibland sent.'}</small></button>`; };
+  modal(`<h2>🔑 Hyr ut ${esc(E.n)}</h2><p class="sub">Hyran betalas varje fredag. Huset slits lite snabbare med hyresgäster, och de trivs bäst i ett hus i fint skick (nu ${condWord(E.cond ?? 90).toLowerCase()}). Medan huset är uthyrt kan ni inte flytta dit, gå dit eller bygga om det.</p>
     <div class="cplaces">${['lag', 'normal', 'hog'].map(row).join('')}</div><div class="row end"><button id="uh-no">Avbryt</button></div>`);
   $('#uh-no').onclick = () => mkModal('own');
   $$('#mbox [data-n]').forEach(b => b.onclick = () => {
@@ -46,17 +51,17 @@ function uhStopp(i, why) {
 function uhInflytt(i) {
   const E = uhE(i), H = E.hyr, N = UH.niva[H.niva] || UH.niva.normal;
   Object.assign(H, { st: 'bor', sur: uhSur(), hyra: uhHyra(i, H.niva), nojd: N.nojd, from: dayOf(), c0: E.cond ?? 90, tot: 0 });
-  const d = calDate(dayOf()).d, first = Math.round(H.hyra * clamp((31 - d) / 30, .1, 1) / 10) * 10;
-  earn(first); H.tot += first;
-  notify(`🔑 Familjen ${H.sur} har flyttat in i ${E.n}. Hyran är ${kr(H.hyra)} i månaden. Första delen, ${kr(first)}, är betald.`);
+  H.w = 1;
+  notify(`🔑 Familjen ${H.sur} har flyttat in i ${E.n}. Hyran är ${kr(H.hyra)} i veckan och betalas på fredagar.`);
   news('🔑', `Familjen ${H.sur} har flyttat in i ${E.n}, som familjen ${G.name} hyr ut.`);
   if (typeof krPost === 'function') krPost('🔑', `Familjen ${H.sur} flyttade in i ${E.n}.`, 'flytt');
-  logEv(`Familjen ${H.sur} började hyra ${E.n} för ${kr(H.hyra)} i månaden.`);
+  logEv(`Familjen ${H.sur} började hyra ${E.n} för ${kr(H.hyra)} i veckan.`);
   ownChanged();
 }
-// varje dag: inflyttning, nöjdhet och slitage; den 1:a i månaden hyran
+// varje dag: inflyttning, nöjdhet och slitage; på fredagar hyran
 function uhDag() {
-  const first = calDate(dayOf()).d === 1;
+  uhMigAll();
+  const first = weekday() === UH.dag, paid = [];
   for (const [k, E] of Object.entries(city().own || {})) {
     const i = +k, H = E.hyr; if (!H) continue;
     if (E.kind !== 'hus') { delete E.hyr; continue; }
@@ -67,20 +72,21 @@ function uhDag() {
     H.nojd = clamp(H.nojd + (c < 35 ? -1.2 : c < 50 ? -.6 : c > 75 ? .25 : 0) + (H.niva === 'hog' ? -.1 : 0), 0, 100);
     if (!first || H.from === dayOf()) continue;
     const N = UH.niva[H.niva] || UH.niva.normal, pay = N.pay - (H.nojd < 40 ? .25 : 0);
-    if (Math.random() < pay) { earn(H.hyra); H.tot = (H.tot || 0) + H.hyra; notify(`🔑 Hyran från familjen ${H.sur} i ${E.n}: ${kr(H.hyra)}.`); }
-    else { H.nojd = clamp(H.nojd - 3, 0, 100); notify(`⚠️ Familjen ${H.sur} i ${E.n} betalade inte hyran den här månaden.`); }
+    if (Math.random() < pay) { earn(H.hyra); H.tot = (H.tot || 0) + H.hyra; paid.push([H.sur, H.hyra]); }
+    else { H.nojd = clamp(H.nojd - 3, 0, 100); notify(`⚠️ Familjen ${H.sur} i ${E.n} betalade inte hyran den här veckan.`); }
     const ch = UH.flytt.find(([n]) => H.nojd < n)[1];
     if (Math.random() < ch) uhStopp(i, 'flytt');
   }
+  if (paid.length) notify(`🔑 Veckans hyra: ${kr(paid.reduce((a, p) => a + p[1], 0))} från ${paid.map(p => 'familjen ' + p[0]).join(', ')}.`);
 }
 { const _bd = boDay; boDay = function () { const r = _bd.apply(this, arguments); try { uhDag(); } catch (e) { console.warn('uhDag', e); } return r; }; }
 
 // ---- Mina bostäder: knapparna -------------------------------------------------------------------------------
 { const _oc = mkOwnCard; mkOwnCard = function (i, E) {
-  let h = _oc.apply(this, arguments); if (i === 'hem' || !E || E.kind !== 'hus') return h;
+  if (i !== 'hem') uhMig(E); let h = _oc.apply(this, arguments); if (i === 'hem' || !E || E.kind !== 'hus') return h;
   const H = E.hyr, dis = H ? (H.st === 'bor' ? `Uthyrt till familjen ${H.sur}` : 'Huset är utannonserat') : '';
   if (dis) h = h.replace(/<button data-o="(move|build|self)" data-i="(\d+)" >/g, `<button data-o="$1" data-i="$2" disabled title="${esc(dis)}">`);
-  const info = !H ? '' : H.st === 'bor' ? `<small>🔑 Uthyrt till familjen ${esc(H.sur)} · ${kr(H.hyra)}/mån · ${uhNojdWord(H.nojd)}</small>` : `<small>🔑 Utannonserat för uthyrning</small>`;
+  const info = !H ? '' : H.st === 'bor' ? `<small>🔑 Uthyrt till familjen ${esc(H.sur)} · ${kr(H.hyra)}/vecka · ${uhNojdWord(H.nojd)}</small>` : `<small>🔑 Utannonserat för uthyrning</small>`;
   const btn = H ? `<button data-o="hyrstopp" data-i="${i}">${H.st === 'bor' ? '🚪 Säg upp hyresgästen' : '✖ Ta bort annonsen'}</button>` : `<button data-o="hyr" data-i="${i}">🔑 Hyr ut</button>`;
   return h.replace('<div class="bo-acts">', `${info}<div class="bo-acts">${btn}`);
 }; }
@@ -98,7 +104,7 @@ function uhDag() {
 { const _pm = placeMenu; placeMenu = function (id, sx, sy) {
   const P = PLACES[id], H = P && P.own != null && uhE(P.own) && uhE(P.own).hyr; if (!H) return _pm.apply(this, arguments);
   const _sh = showMenu; showMenu = function (x, y, title, items) {
-    items.unshift(H.st === 'bor' ? { n: `Uthyrt till familjen ${H.sur} · ${kr(H.hyra)}/mån · ${uhNojdWord(H.nojd)}`, e: '🔑', dis: true, fn: () => { } } : { n: 'Utannonserat för uthyrning', e: '🔑', dis: true, fn: () => { } });
+    items.unshift(H.st === 'bor' ? { n: `Uthyrt till familjen ${H.sur} · ${kr(H.hyra)}/vecka · ${uhNojdWord(H.nojd)}`, e: '🔑', dis: true, fn: () => { } } : { n: 'Utannonserat för uthyrning', e: '🔑', dis: true, fn: () => { } });
     for (const it of items) if (/Bygg och inred|Flytta hit|Riv bygget/.test(it.n)) { it.dis = true; it.fn = () => { }; }
     return _sh.call(this, x, y, title, items);
   };
@@ -106,8 +112,8 @@ function uhDag() {
 }; }
 
 // ---- hyresgästerna syns i stan: ljus i fönstren när de är hemma, och ute på gården ibland --------------------
-const uhHemma = (h = hourOf()) => weekday() >= 5 ? !(h >= 11 && h < 15) : (h < 8 || h >= 16.5);
-const uhUte = (h = hourOf()) => !['regn', 'sno'].includes(G.weather) && (weekday() >= 5 ? (h >= 10 && h < 11) || (h >= 15 && h < 19.5) : h >= 16.5 && h < 19.5);
+const uhHemma = (h = hourOf()) => uhHelg() ? !(h >= 11 && h < 15) : (h < 8 || h >= 16.5);
+const uhUte = (h = hourOf()) => !['regn', 'sno'].includes(G.weather) && (uhHelg() ? (h >= 10 && h < 11) || (h >= 15 && h < 19.5) : h >= 16.5 && h < 19.5);
 { const _ob = ownBld; ownBld = function (slot, E, side) {
   const B = _ob.apply(this, arguments); if (!B || side || !E || E.kind !== 'hus') return B;
   const id = ownId(slot);
@@ -160,7 +166,7 @@ function uhKnacka(i) {
   if (!uhHemma()) { toast(`Ingen öppnar hos familjen ${H.sur}. De är nog på jobbet.`, '🚪'); return; }
   const fikaOk = !H.fika || dayOf() - H.fika >= 7, ons = H.ons && UH_ONSK.find(([t]) => t === H.ons.t), skuld = H.skuld || 0;
   const sag = H.nojd >= 80 ? 'Vi trivs jättebra här! Tack för att ni är så bra hyresvärdar.' : H.nojd >= 60 ? 'Vi trivs bra, det är ett fint hus.' : H.nojd >= 40 ? 'Det är okej, men huset börjar bli lite slitet.' : 'Ärligt talat trivs vi inte. Huset behöver verkligen fixas.';
-  modal(`<h2>🚪 Familjen ${esc(H.sur)}</h2><p class="sub">${esc(E.n)} · bott här ${dayOf() - H.from} dagar · ${kr(H.hyra)} i månaden</p>
+  modal(`<h2>🚪 Familjen ${esc(H.sur)}</h2><p class="sub">${esc(E.n)} · bott här ${dayOf() - H.from} dagar · ${kr(H.hyra)} i veckan</p>
     <p>”${sag}${ons ? ` Förresten, vi skulle gärna vilja ha ${ons[1]}.` : ''}”</p>
     <div class="cplaces">
       <button class="cplace" data-u="fika" ${fikaOk && G.money >= 60 ? '' : 'disabled'}><span>🍰</span><b>Bjud på fika · 60 kr</b><small>${fikaOk ? 'De blir gladare av lite omtanke.' : 'Ni fikade nyss. Vänta en vecka.'}</small></button>
@@ -184,16 +190,16 @@ function uhKnacka(i) {
     closeModal();
   });
 }
-// önskemål och skulder: ny önskan ibland vid månadsskiftet, en gammal önskan gör dem missnöjda
+// önskemål och skulder: ny önskan ibland på hyresdagen, en gammal önskan gör dem missnöjda
 { const _ud = uhDag; uhDag = function () {
-  const first = calDate(dayOf()).d === 1, before = {};
+  const first = weekday() === UH.dag, before = {};
   for (const [k, E] of Object.entries(city().own || {})) if (E.hyr && E.hyr.st === 'bor') before[k] = E.hyr.tot || 0;
   _ud.apply(this, arguments);
   for (const [k, E] of Object.entries(city().own || {})) {
     const H = E.hyr; if (!H || H.st !== 'bor' || before[k] == null) continue;
     if (first && H.from !== dayOf()) {
       if ((H.tot || 0) === before[k]) H.skuld = (H.skuld || 0) + H.hyra;          // hyran kom inte
-      if (!H.ons && chance(.3)) { uhNyOnskan(E); if (H.ons) notify(`🚪 Familjen ${H.sur} i ${E.n} har ett önskemål. Knacka på och fråga.`); }
+      if (!H.ons && chance(.08)) { uhNyOnskan(E); if (H.ons) notify(`🚪 Familjen ${H.sur} i ${E.n} har ett önskemål. Knacka på och fråga.`); }
     }
     if (H.ons && dayOf() - H.ons.d > 30) H.nojd = clamp(H.nojd - .2, 0, 100);
   }
@@ -205,7 +211,7 @@ function uhKnacka(i) {
 }; }
 
 // ---- vräkning och Kronofogden: hyresgäster som inte betalar -------------------------------------------------------
-// Efter två obetalda månadshyror kan man säga upp hyresgästen för obetald hyra: de har 7 dagar på sig att flytta.
+// Efter två obetalda veckohyror kan man säga upp hyresgästen för obetald hyra: de har 7 dagar på sig att flytta.
 // Skulden som finns kvar när någon flyttar går till Kronofogden (avgift 300 kr), som driver in en del i taget
 // på fredagar i upp till tio veckor. Det som inte har kommit in då skrivs av.
 const UH_KF = { avgift: 300, frist: 7, veckor: 10, chans: .5, del: .3 };
@@ -232,7 +238,7 @@ function uhVrak(i) {
 { const _ud = uhDag; uhDag = function () {
   _ud.apply(this, arguments);
   for (const [k, E] of Object.entries(city().own || {})) { const H = E.hyr; if (H && H.st === 'bor' && H.vrak && dayOf() >= H.vrak) uhStopp(+k, 'vrakt'); }
-  if (weekday() !== 4) return;
+  if (weekday() !== UH.dag) return;
   const L = uhKrav();
   for (const K of L.slice()) {
     if (chance(UH_KF.chans)) {
@@ -263,15 +269,16 @@ function uhVrak(i) {
 // ---- Mäklaren: fliken Uthyrning med alla hus, hyror, skulder och krav ----------------------------------------------
 { const _st = uhStopp; uhStopp = function (i) { const E = uhE(i), H = E && E.hyr; if (H && H.tot) { const C = city(); C.uhSum = (C.uhSum || 0) + H.tot; } return _st.apply(this, arguments); }; }
 function uhTab() {
+  uhMigAll();
   const hus = Object.entries(city().own || {}).filter(([, E]) => E.kind === 'hus'), C = city(), K = uhKrav();
   const bor = hus.filter(([, E]) => E.hyr && E.hyr.st === 'bor'), man = bor.reduce((a, [, E]) => a + E.hyr.hyra, 0);
   const tot = (C.uhSum || 0) + bor.reduce((a, [, E]) => a + (E.hyr.tot || 0), 0), skuld = bor.reduce((a, [, E]) => a + (E.hyr.skuld || 0), 0), kf = K.reduce((a, k) => a + k.kvar, 0);
   const row = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
-  let h = `<div class="tsum">${row('Hyra varje månad', kr(man))}${row('Hyror hittills', kr(tot))}${skuld ? row('Obetald hyra', kr(skuld)) : ''}${kf ? row('Hos Kronofogden', kr(kf)) : ''}</div>`;
+  let h = `<div class="tsum">${row('Hyra varje vecka', kr(man))}${row('Hyror hittills', kr(tot))}${skuld ? row('Obetald hyra', kr(skuld)) : ''}${kf ? row('Hos Kronofogden', kr(kf)) : ''}</div>`;
   if (!hus.length) return h + '<p class="sub">Ni har inga hus i stan att hyra ut. Köp ett hus under Till salu, eller bygg på en tomt.</p>';
   for (const [k, E] of hus) {
     const i = +k, H = E.hyr, c = Math.round(E.cond ?? 90);
-    const st = !H ? 'Står tomt' : H.st === 'sok' ? 'Utannonserat, väntar på hyresgäst' : H.vrak ? `Familjen ${esc(H.sur)} · uppsagda, flyttar om ${Math.max(0, H.vrak - dayOf())} dagar` : `Familjen ${esc(H.sur)} · ${kr(H.hyra)}/mån · ${uhNojdWord(H.nojd)}`;
+    const st = !H ? 'Står tomt' : H.st === 'sok' ? 'Utannonserat, väntar på hyresgäst' : H.vrak ? `Familjen ${esc(H.sur)} · uppsagda, flyttar om ${Math.max(0, H.vrak - dayOf())} dagar` : `Familjen ${esc(H.sur)} · ${kr(H.hyra)}/vecka · ${uhNojdWord(H.nojd)}`;
     const extra = H && H.st === 'bor' ? [H.skuld ? `⚠️ skyldiga ${kr(H.skuld)}` : '', H.ons ? `💬 önskar ${uhOnskTxt(H.ons.t)}` : '', `bott ${dayOf() - H.from} dagar · betalat ${kr(H.tot || 0)}`].filter(Boolean).join(' · ') : '';
     const b = (o, n) => `<button data-uo="${o}" data-i="${i}">${n}</button>`;
     const acts = !H ? [b('hyr', '🔑 Hyr ut')] : H.st === 'sok' ? [b('hyrstopp', '✖ Ta bort annonsen')] : [b('knacka', '🚪 Knacka på'), uhKanVraka(H) ? b('vrak', '⚖️ Säg upp för obetald hyra') : '', H.vrak ? '' : b('hyrstopp', '🚪 Säg upp')];
@@ -301,7 +308,7 @@ function uhTab() {
 // 3 dagar, påminner om obetald hyra varje fredag och säger upp efter tre obetalda hyror. Sparas i E.forv (och E.forvTot).
 const UH_FV = { andel: .1, reno: 55, buffert: 2000, ons: 3, paminn: .4, vrak: 3 };
 function uhForvDag() {
-  const fre = weekday() === 4;
+  const fre = weekday() === UH.dag;
   for (const [k, E] of Object.entries(city().own || {})) {
     if (!E.forv || E.kind !== 'hus') continue;
     const i = +k, H = E.hyr;

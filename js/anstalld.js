@@ -84,7 +84,7 @@ function anstSluta(u, varfor) {
 function anstHandelser(u, n) {
   const d = dayOf(), T = SHOP_TYPES[u.type];
   // sjuk idag (oftare när humöret är dåligt). Lönen betalas ändå, men butiken får inga extra kunder.
-  if (weekday() !== 6 && chance(ANST.sjuk + (n.nb.humor < 35 ? .03 : 0))) { u.sjuk = d; notify(`🤒 ${n.name} är sjuk idag och stannar hemma från ${T.n}.`); }
+  if (weekday() !== 0 && chance(ANST.sjuk + (n.nb.humor < 35 ? .03 : 0))) { u.sjuk = d; notify(`🤒 ${n.name} är sjuk idag och stannar hemma från ${T.n}.`); }
   // svar på löneförhöjningen dröjer: räknas som nej
   if (u.hoj && d - u.hoj.d >= ANST.hojSvar) { anstHojSvar(u, false); return; }
   // ber om löneförhöjning efter en månad (oftare om butiken går bra eller hen är ambitiös)
