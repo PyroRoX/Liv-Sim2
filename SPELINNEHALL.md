@@ -108,6 +108,7 @@ Senast uppdaterad: 2026-12-13
   - Ångra/gör om är två små runda glasknappar under toppraden till höger, och våningsväljaren är en smal lodrät pill (▲, våningens namn, ▼) under dem. Telefonknappen döljs medan man inreder.
   - På en liggande mobil står katalogen som en smal kolumn till höger (bredare i utfällt läge), korten rullas uppåt och nedåt i ett rutnät, och verktygsraden hamnar nere till vänster. Allt följer telefonens säkra kanter och animationerna stängs av om enheten vill ha mindre rörelse.
   - Raden Köpa/Bygga har en liten **⋯-meny** med "Spara ett område som mall", "Spara hela huset" och Hjälp. Ingen hjälpruta ovanför katalogen längre: första gången man inreder visas en liten tipsbubbla som försvinner efter några sekunder eller vid tryck.
+- **Ritläge (`ritlage.js`):** knappen 📐 Ritläge i Bygga öppnar huset ovanifrån som en planritning (samma stil som ritningarna i Mäklaren). Verktyg: Rum (dra en rektangel = golv + väggar runt om), Vägg, Dörr, Fönster, Riv vägg, Golv, Riv golv och Måla. Rummen får namn efter möblerna (Kök, Bad, Sovrum …) och visar antal rutor. Våningsval, ångra/gör om, kostnad och ✔ Godkänn finns i ritläget. Inte i hyresrätten.
 - Vägsökning, och dubbeltryck för att gå både inomhus och utomhus
 - **Golv och tapeter (Bygga):** 19 golv och 19 tapeter. Billiga golv: slitet laminat, mörkt laminat, brun och grön linoleum, enkel parkett, mönstrad plastmatta, vitt, ljusblått och rosa 70-talskakel. Budgettapeter: beige randig, blommig 70-tal, ljusgrå, gulnad vit, ljusblå, grönrandig och strukturtapet (mönstren syns på väggarna hemma och i husen i stan)
 - **Våningar, hissar och trappor (`vaningar.js`, `world.js`):** huset kan ha upp till tre våningar (bottenvåning och två till).
@@ -596,6 +597,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Ritläge i Bygga: rita huset ovanifrån som en planritning, med ett nytt Rum-verktyg som lägger golv och väggar i ett drag (v194).
 - **2026-12-13** – "Bygg och inred" för egna hus och tomter ligger nu högt upp i platsmenyn och finns också som knapp på varje hus i Mäklaren.
 - **2026-12-13** – Grannliv med hyresgästerna: goda vänner bjuder ibland familjen på middag på lördagskvällen (kl 17–22, gå dit och ät vid deras bord) och kommer själva förbi på besök på söndagar.
 - **2026-12-13** – Hyresgästerna är riktiga människor i stan som går att prata med och bli vän med. Vänskapen påverkar hur nöjda de är.
