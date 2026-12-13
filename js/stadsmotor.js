@@ -14,7 +14,8 @@
 const SM = {
   stora: 2, vecka: 7,                          // högst 2 stora förändringar per 7 dagar
   minOppen: 14, stangKassa: -50, stangDagar: 10, // en butik som haft öppet minst 14 dagar stänger om kassan i snitt gått mer än 50 kr minus per dag de senaste 10 dagarna
-  ledigMin: 4, ledigMax: 10,                    // en ledig lokal står tom 4–10 dagar innan en kedja tar den
+  ledigMin: 7, ledigMax: 14,                    // en ledig lokal står tom 7–14 dagar innan en kedja tar den (så att familjen hinner ta den)
+  flyttMin: 45, flyttChans: .006, svagKassa: 40, svagChans: .015, // efter 45 dagar kan en butik stänga av andra skäl (pension, flytt, kontraktet), oftare om kassan är svag
   byggPaus: 12, byggTrivsel: 58, byggEko: 45, byggMinBef: 20, // nybygge: minst 12 dagar mellan byggen, folk trivs och har råd (eller stan krymper)
   skickFart: .08, skickMax: 1.5, skick0: 65,    // skicket följer trivseln med högst 1,5 per dag
   agarBonus: 1.25                                // en butik med en ägare från stan lockar vänner och grannar
@@ -40,6 +41,11 @@ function smOppna(u) {
   news('🎈', nvar('oppning', [`Nyöppning på Butiksgatan: ${N.n} slår upp dörrarna idag! ${N.desc}`, `Ballonger och bandklippning när ${N.n} öppnade på Butiksgatan. ${N.desc}`, `${N.n} har öppnat på Butiksgatan och bjuder de första kunderna på kaffe.`]));
   smKronika(N.e, `${N.n} öppnade på Butiksgatan.`); smDirty();
 }
+// en lokal har blivit ledig: den står tom några dagar, och familjen får veta det (foretag.js)
+function smLedig(u) {
+  u.smLedig = 1; u.last = u.type; u.until = dayOf() + SM.ledigMin + rnd(SM.ledigMax - SM.ledigMin + 1); delete u.smStang;
+  if (typeof ftgMin === 'function' && !ftgMin()) notify(`🏪 En butikslokal på Butiksgatan står ledig. Vill ni starta eget företag? Telefonen: Jobb → Eget företag (i ca ${u.until - dayOf()} dagar).`);
+}
 function smButikDag() {
   const d = dayOf();
   shops().forEach((u, i) => {
@@ -54,9 +60,17 @@ function smButikDag() {
         smStor('🔒', `${T.n} gick inte runt och stängde.${n ? ' Ägaren var ' + n.name + ' ' + n.sur + '.' : ''}`);
         if (n) { news('😞', `${n.name} måste stänga ${T.n}. Det kom för få kunder.`); if (typeof nlSet === 'function') { nlSet(n, 'nedstamd'); nlStep(n, '😞', `Fick stänga ${T.n}`, true); } n.nb.ekonomi = clamp(n.nb.ekonomi - 30, 0, 100); }
         if (typeof nlLog === 'function') nlLog('🔒', `${T.n} stänger. ${why}`, n ? [n.id] : [], 'varld');
-      } else u.until = Math.max(u.until, d + 3);   // ingen slumpad slutrea: bara kassan avgör
+      } else if (d - u.since >= SM.flyttMin && smStoraKvar() > 0 && (u.agare && !npcById(u.agare) || chance(SM.flyttChans + (spKassa(k, 28) < SM.svagKassa ? SM.svagChans : 0)))) {
+        // andra skäl att stänga: ägaren har flyttat eller går i pension, butiken flyttar, kontraktet går ut
+        const n = u.agare && npcById(u.agare), gone = u.agare && !n;
+        const why = gone ? 'Ägaren har flyttat från stan.' : n && n.stage === 'aldre' ? `${n.name} går i pension.` : pick(['Butiken flyttar till en större lokal i grannstaden.', 'Hyreskontraktet gick ut och förnyades inte.', 'Kedjan samlar sina butiker i köpcentret utanför stan.', 'Ägaren vill prova något nytt.']);
+        u.smStang = 1; u.until = d + 2;
+        smStor('🔒', `${T.n} stängde. ${why}`);
+        news('🔒', `${T.n} stänger om två dagar. ${why}`);
+        if (n) { nlStep(n, '🔒', `Stängde ${T.n}`, true); delete u.agare; }
+      } else u.until = Math.max(u.until, d + 3);   // ingen slumpad slutrea: bara motorns regler avgör
     } else if (u.phase === 'ledig') {
-      if (!u.smLedig) { u.smLedig = 1; u.last = u.type; u.until = d + SM.ledigMin + rnd(SM.ledigMax - SM.ledigMin + 1); delete u.smStang; }
+      if (!u.smLedig) smLedig(u);
       if (d >= u.until) { if (!(typeof malLokal === 'function' && malLokal(u))) smOppna(u); else { delete u.smLedig; smKronika('🏪', `${SHOP_TYPES[u.type].n} öppnade på Butiksgatan. Ägaren kommer från stan.`); } }
     }
   });
@@ -67,7 +81,7 @@ function smButikDag() {
     try { smButikDag(); } catch (e) { console.warn('stadsmotor', e); }
     _sd.apply(this, arguments);
     // en butik som just stängt står tom några dagar
-    try { const d = dayOf(); for (const u of shops()) if (u.phase === 'ledig' && !u.smLedig) { u.smLedig = 1; u.last = u.type; u.until = d + SM.ledigMin + rnd(SM.ledigMax - SM.ledigMin + 1); delete u.smStang; } } catch (e) { }
+    try { for (const u of shops()) if (u.phase === 'ledig' && !u.smLedig) smLedig(u); } catch (e) { }
   };
 }
 // en butik med en ägare från stan lockar vänner och grannar

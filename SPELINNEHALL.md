@@ -341,7 +341,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Läses i Stadsarkivet (Nyheter-appen), under den nya fliken 🏙️ Stadskrönikan, med den pågående månadens händelser överst.
 - **Stadsmotorn – den levande staden, steg 3** (`stadsmotor.js`): staden förändras efter hur det går, med reglerna i `SM`.
   - Butikerna stänger efter kassan i stället för slumpen. En butik som haft öppet minst 14 dagar stänger om kassan gått mer än 50 kr minus per dag de senaste 10 dagarna och trenden inte vänt. En ägare från stan blir nedstämd.
-  - En ledig lokal står tom 4–10 dagar. Sedan tar en NPC som sparat till företag den, annars en kedja som väljer det som passar årstiden (inte samma som nyss stängde). En butik med ägare från stan lockar 25 % fler kunder.
+  - Efter 45 dagar kan en butik också stänga av andra skäl: ägaren går i pension eller har flyttat, butiken flyttar eller kontraktet går ut. Svag kassa gör det vanligare. Det blir 4–5 lediga lokaler per år.
+  - En ledig lokal står tom 7–14 dagar, och familjen får en notis om att den kan starta eget företag. Sedan tar en NPC som sparat till företag den, annars en kedja som väljer det som passar årstiden (inte samma som nyss stängde). En butik med ägare från stan lockar 25 % fler kunder.
   - Nya hus byggs bara när folk trivs (snitt minst 58), ekonomin är god (minst 45) och det gått 12 dagar sedan förra bygget, eller när stan har färre än 26 invånare.
   - Varje stadsdel har ett skick som följer trivseln (högst 1,5 per dag). Lågt skick ger skräp och klottrade elskåp längs gatorna, högt ger blomlådor och papperskorgar. Husen målas om oftare där folk trivs. Nyheter när skicket tydligt passerar en gräns.
   - Högst 2 stora förändringar per vecka. Allt stort sparas i `G.stad.kr` (för stadskrönikan, steg 4).
@@ -583,6 +584,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Lediga butikslokaler: butiker stänger nu också av naturliga skäl (pension, flytt, kontrakt), så en lokal blir ledig 4–5 gånger per år i stället för ungefär en gång. Lokalen står tom 7–14 dagar och familjen får en notis (v174).
 - **2026-12-13** – Anställd i den egna butiken (ny modul `anstalld.js`): anställ en granne utan jobb eller en pensionär, som står i butiken och lockar fler kunder mot 250 kr om dagen i lön. Buggfix: grannar som blivit arbetslösa fick automatiskt ett nytt jobb nästa dag (`grannar.js`), nu måste de söka själva (v173).
 - **2026-12-13** – Eget företag (ny modul `foretag.js`): familjen kan öppna en butik i en ledig lokal på Butiksgatan via telefonen (Jobb → Eget företag). Dagens resultat går till familjens pengar, och man kan stå i kassan, marknadsföra, sälja eller lägga ned. Konkurs om pengarna tar slut (v172).
 - **2026-12-13** – Spelaren påverkar stadsdelarnas skick (ny modul `stadsskick.js`): plocka skräp, tvätta bort klotter, skänka blomlådor och ordna städdag på torget. Ett gott skick höjer trivseln lite. Skicket visas i Stadskrönikan (v171).

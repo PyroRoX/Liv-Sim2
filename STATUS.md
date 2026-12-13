@@ -31,4 +31,6 @@ Spelaren kan driva ett eget företag i en ledig butikslokal (`foretag.js`, v172)
 
 Familjen kan anställa en granne i butiken (`anstalld.js`, v173). Grannar som blivit arbetslösa får inte längre automatiskt ett nytt jobb (`nbInit` delar ut jobbet en gång, `n.wkInit`).
 
-**Nästa:** provspela hur ofta en butikslokal blir ledig, så att spelaren får chansen att starta företag.
+En butikslokal blir ledig 4–5 gånger per år och står tom 7–14 dagar, med en notis till familjen (v174).
+
+**Nästa:** fler lokaler att hyra (t.ex. en tredje butik på Butiksgatan) eller låta den anställda ibland bli sjuk eller be om löneförhöjning.
