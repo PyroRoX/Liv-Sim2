@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-12
+Senast uppdaterad: 2026-12-13
 
 ---
 
@@ -79,7 +79,10 @@ Senast uppdaterad: 2026-12-12
   - **Registrering:** profilbild (6 val, t.ex. med hund eller selfie i spegeln), bio (12 val, några bra och några pinsamma) och upp till tre intressen. Bättre profil och charm ger fler matchningar.
   - **Svep:** 8 profiler per dag med porträtt, ålder, bio och intressen (gemensamma markeras). Gilla/Nej-knappar eller svep med fingret. Profilerna är singlar i stan och nya personer som flyttar in i stan när man ses.
   - **Matchning och chatt:** ungefär var fjärde gilla blir en match (svårighet "Mellan"). Chatt i fyra steg med färdiga repliker (öppning, lära känna, föreslå träff), och bra repliker höjer chansen att få ja. Dejten väljs bland de vanliga dejtplatserna.
-  - **Drama:** ghosting i chatten, fejkprofiler (catfish) som avslöjas vid träffen, dejter som aldrig dyker upp och en partner som hittar appen (ca 10 % per dag om man har en partner och profilen är aktiv).
+  - **Drama:** ghosting i chatten, fejkprofiler (catfish) som avslöjas vid träffen och dejter som aldrig dyker upp.
+  - **Matchningar hör av sig (`hjartsvep2.js`):** ungefär var tredje dag skriver de först eller påminner, och efter ett tag kan de själva föreslå att ses ("Ja, gärna!" / "Nej tack"). Notis, röd bricka på appen och "🔴 Nytt meddelande" / "💌 Vill träffa dig!" i listan.
+  - **Oärliga i förhållanden:** folk i förhållanden är normalt inte på appen. Undantaget är oärliga NPC:er (Ärlig under 40) i ett svagt förhållande, ca 1 av 10 profiler, som ljuger att de är singel. Dejtar man en sådan blir man avslöjad i ca 55 %: partnern dyker upp eller ringer, och man väljer att be om ursäkt och gå, "Jag visste ingenting!" eller stanna kvar och ta striden. Det otrogna paret kan göra slut eller skiljas, och ibland flyttar den ena från stan.
+  - **Egen partner:** varning vid registreringen ("Är du säker?"). Med partner och aktiv profil kommer drama: rykten i kvarteret (nyhet, lägre rykte för familjen, skvallret kan nå partnern), och partnern hittar appen eller hör skvallret och konfronterar med fyra val: erkänna och be om förlåtelse (kontot raderas), ljuga ("Det är ett gammalt konto", åker man dit igen inom 14 dagar tar det slut direkt), skylla på en kompis eller göra slut. Groll som håller länge. Gifta par skiljer sig, och bor partnern i familjen flyttar hen ut och blir en vanlig invånare i stan (bara om en annan vuxen finns kvar).
   - **Profilfliken:** ändra, pausa eller ta bort kontot.
 - **Samtal 3 (`samtal3.js`):**
   - **24 nya samtalsval:** Vänlig (👗 komplimang för stilen, 📸 minnas något kul ihop, 🌠 framtidsdrömmar, 🤔 filosofera om livet, 💐 tacka för senast), Rolig (🥁 ordvits, 🤪 grimaser, 🐸 härma ett djur, 💪 armbrytning), Stöd (✨ uppmuntra drömmen, 🤲 erbjuda hjälp, 🤗 stor kram, 💭 fråga hur det är på riktigt), Romantisk (👀 fina ögon, 📜 kärleksdikt, 🐻 smeknamn, 🏡 framtiden ihop), Be om (🫶 kram, 📝 tips), Familj (📻 berätta om förr, 🙈 kurragömma), Drama (🎲 slå vad om 50 kr) och Elak (😏 håna ett intresse, 🙉 låtsas inte höra).
@@ -534,6 +537,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Hjärtsvep lever mer (ny modul `hjartsvep2.js`, texter i `hjartsvepdata.js`): matchningar skriver och föreslår träff själva, oärliga NPC:er i förhållanden ljuger att de är singlar (avslöjas ofta), varning och drama om man själv har partner (rykten, konfrontation, långvarigt groll, skilsmässa och utflytt). Version livet2-v163.
 - **2026-12-12** – Dejtingappen Hjärtsvep (16:e appen, från 18 år): profil, svep, matchning, chatt, dejt och drama (ghosting, catfish, partner som hittar appen). 11 nya samtalsval i `samtal4.js` (första intrycket, förhållandet, paus och slut) och 4 nya val under dejten. Romantik bara mellan kvinna och man (`romOk`). Version livet2-v162.
 - **2026-12-12** – Levnadsår (livet2-v161): nya `alder.js` och `graviditet.js`. Ett levnadsår är en spelvecka, och ett liv på ca 85 år tar ca 600 dagar. Faserna följer åldern (bebis 0–2, barn 3–12, tonåring 13–19, ung vuxen 20–29, vuxen 30–66, äldre 67–84), hälsosam livsstil ger upp till ±5 år och `STAGES.days` är 21/70/49/70/259/126. Födelsedagar var 7:e dag med gratulation, humöret "Födelsedag!" och kalas vid jämna år och fasbyten, synliga i kalendern och i fliken Om. Husdjur: unge 1 år, vuxen 8 år, senior 4 år. Grannarna i Granvägen och stadens NPC:er åldras, och över 88 år flyttar grannar till äldreboende. Graviditeten varar 5 dagar. Lån räknas per levnadsår (ränta per år, löptid i år, Riksbanken var nionde dag), och betalningsanmärkningen syns 1/2/3 år (veckor). Gamla sparfiler räknas om automatiskt.
 - **2026-12-12** – Riktig kalender (livet2-v160): nytt `kalender.js` med 365 dagar om året och start 1 juni år 1, svenska årstider efter månad, helgdagar på riktiga datum (Valborg, Midsommar, Kanelbullens dag, Lucia, Julafton och påsk), dagsljus som följer datumet (korta vinterdagar, ljusa sommarnätter), kalender med månadsbläddring och datum som "12 juni" i klockraden, räkningar och prislistor. Stadsevenemang och pynt på datum, och staden fyller år varje 1 juni. Låneperioden på 28 dagar heter nu "månad". Ekonomin och livsfaserna har samma balans som förut.

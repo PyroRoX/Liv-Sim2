@@ -24,7 +24,7 @@ function hsChance(s, o) {
 // kandidater: vuxna singlar av motsatt kön i stan, och nya personer som skapas vid behov (flyttar hit först vid en dejt)
 function hsCandidates(s) {
   const H = hs(), done = new Set(H.m.filter(m => m.sid === s.id).map(m => m.nid).concat((H.day[s.id] || {}).seen || []));
-  const ok = o => o && o.id !== s.id && isAdult(o) && o.stage !== 'aldre' === (s.stage !== 'aldre') && romOk(s, o) && !partnersOf(o).length && !done.has(o.id) && Math.abs(ageY(s) - ageY(o)) <= 15;
+  const ok = o => o && o.id !== s.id && isAdult(o) && o.stage !== 'aldre' === (s.stage !== 'aldre') && romOk(s, o) && (!partnersOf(o).length || (typeof hsCheat === 'function' && hsCheat(o))) && !partnersOf(o).includes(s.id) && !done.has(o.id) && Math.abs(ageY(s) - ageY(o)) <= 15;
   const town = G.npcs.filter(n => ok(n) && !(n.parents || []).some(p => hh().some(h => h.id === p))).slice(0, 4);
   const pool = H.pool.filter(ok);
   while (town.length + pool.length < HS.deck && H.pool.length < 40) {
@@ -79,6 +79,7 @@ function hsDrag(el, done) {
 }
 function hsStatus(m) {
   if (m.ghost) return '👻 Slutade svara'; if (m.end) return m.end;
+  if (m.unread) return m.inv ? '💌 Vill träffa dig!' : '🔴 Nytt meddelande';
   return ['Ni har matchat! Skriv något', 'Ni chattar', 'Ni chattar', 'Dags att föreslå en träff?'][m.step] || 'Ni chattar';
 }
 
@@ -95,6 +96,13 @@ function hsRegister(s) {
   $$('[data-int]').forEach(b => b.onclick = () => { const k = b.dataset.int, i = R0.int.indexOf(k); if (i >= 0) R0.int.splice(i, 1); else if (R0.int.length < 3) R0.int.push(k); hsRegister(s); });
   $('#hs-x').onclick = () => { UI.hsReg = null; H.reg[s.id] ? hsApp() : closeModal(); };
   $('#hs-ok').onclick = () => {
+    const pa = partnersOf(s).map(sxP).find(Boolean);
+    if (!H.reg[s.id] && pa && !R0.warned) { R0.warned = 1; modal(`<h2>⚠️ Är du säker?</h2><p>${esc(s.name)} är ju ihop med ${esc(pa.name)}. Att vara på en dejtingapp när man har en partner brukar sluta i drama: rykten, bråk och kanske ett uppbrott.</p><div class="row end"><button id="hs-x" class="ghost">Avbryt</button><button id="hs-ok" class="primary">Registrera ändå</button></div>`); $('#hs-x').onclick = () => { UI.hsReg = null; closeModal(); }; $('#hs-ok').onclick = () => hsRegisterSave(s, R0, P); return; }
+    hsRegisterSave(s, R0, P);
+  };
+}
+function hsRegisterSave(s, R0, P) {
+  const H = hs(); {
     const first = !H.reg[s.id]; H.reg[s.id] = { pic: R0.pic, bio: R0.bio, int: R0.int.slice(), on: true, d0: P.d0 }; UI.hsReg = null;
     if (first) { toast(`${s.name} har skapat ett konto på Hjärtsvep. Lycka till!`, '💘', s); logEv(`${s.name} laddade ner Hjärtsvep.`); }
     UI.hsTab = 'svep'; hsApp();
@@ -114,13 +122,17 @@ function hsSwipe(s, o, yes) {
 // ---- chatten ---------------------------------------------------------------------------------------------
 function hsChat(s, mid) {
   const H = hs(), m = H.m.find(x => x.id === mid), o = m && hsPerson(m.nid); if (!o) return hsApp('match');
+  m.unread = 0;
   const key = HS.steps[m.step], opts = !m.ghost && !m.end && key ? [0, 1, 2].map(i => HS_CHAT[key][Math.floor(hsSeed(m.id * 7 + m.step, i) * HS_CHAT[key].length)]).filter((x, i, a) => a.indexOf(x) === i) : [];
   modal(`<h2>💬 ${esc(o.name)}, ${ageY(o)}</h2><div class="hs-chat">${m.log.map(([w, t]) => `<p class="${w ? 'me' : 'them'}">${esc(t)}</p>`).join('') || `<p class="sub">Ni matchade ${dateStr(m.d * 1440)}. Säg hej!</p>`}${m.ghost || m.end ? `<p class="sub">${esc(m.ghost || m.end)}</p>` : ''}</div>
-    <div class="hs-opts">${opts.map((x, i) => `<button data-rep="${HS_CHAT[key].indexOf(x)}">${esc(hsTxt(x.t, { namn: o.name }))}</button>`).join('')}</div>
+    ${m.inv ? '<div class="row hs-btns"><button id="hs-inv-no" class="ghost">Nej tack</button><button id="hs-inv-ja" class="primary">Ja, gärna!</button></div>' : ''}<div class="hs-opts">${(m.inv ? [] : opts).map((x, i) => `<button data-rep="${HS_CHAT[key].indexOf(x)}">${esc(hsTxt(x.t, { namn: o.name }))}</button>`).join('')}</div>
     <div class="row end">${!m.ghost && !m.end ? '<button id="hs-unm" class="ghost">Ta bort matchningen</button>' : '<button id="hs-unm" class="ghost">Ta bort</button>'}<button id="ok" class="primary">Tillbaka</button></div>`);
   $('#ok').onclick = () => hsApp('match');
   $('#hs-unm').onclick = () => { m.gone = 1; hsApp('match'); };
   $$('[data-rep]').forEach(b => b.onclick = () => hsSay(s, m, o, HS_CHAT[key][+b.dataset.rep]));
+  const iy = $('#hs-inv-ja'), inn = $('#hs-inv-no');
+  if (iy) iy.onclick = () => { m.inv = 0; m.log.push([1, 'Ja, gärna!']); m.step = 3; m.sc = Math.max(m.sc, 2); hsAskYes(s, m, o); };
+  if (inn) inn.onclick = () => { m.inv = 0; m.log.push([1, 'Nej tack, inte just nu.']); m.sc -= 1; hsChat(s, m.id); };
 }
 function hsSay(s, m, o, R) {
   m.log.push([1, hsTxt(R.t, { namn: o.name })]); m.sc += R.q;
@@ -134,10 +146,12 @@ function hsSay(s, m, o, R) {
 function hsAsk(s, m, o) {
   const p = clamp(.35 + m.sc * .1 + (s.skills.charm || 0) * .02 + hsQual(s) * .03, .08, .92);
   if (Math.random() >= p) { m.end = `${o.name} vill inte ses just nu.`; sxMood(s, 'sx_nej_dejt'); return hsChat(s, m.id); }
-  m.log.push([0, 'Gärna! Vad vill du hitta på?']);
+  m.log.push([0, 'Gärna! Vad vill du hitta på?']); hsAskYes(s, m, o);
+}
+function hsAskYes(s, m, o) {
   const rows = Object.entries(SX_DATES).filter(([, P]) => !(P.ok && !P.ok())).map(([k, P]) => `<button class="cplace ${G.money < P.cost ? 'dis' : ''}" data-dt="${k}" ${G.money < P.cost ? 'disabled' : ''}><span>${P.e}</span><b>${P.n}</b><small>${P.cost ? P.cost + ' kr' : 'Gratis'}</small></button>`).join('');
   modal(`<h2>🌹 ${esc(o.name)} sa ja!</h2><p class="sub">Var ska ni ses?</p><div class="cplaces">${rows}</div><div class="row end"><button id="ok" class="ghost">Inte nu</button></div>`);
-  $('#ok').onclick = () => { m.step = 3; m.log.pop(); hsChat(s, m.id); };
+  $('#ok').onclick = () => { m.step = 3; hsChat(s, m.id); };
   $$('[data-dt]').forEach(b => b.onclick = () => { closeModal(); hsMeet(s, m, o, b.dataset.dt); });
 }
 function hsMeet(s, m, o, place) {
@@ -148,18 +162,21 @@ function hsMeet(s, m, o, place) {
   if (o.hsNew) { H.pool = H.pool.filter(x => x.id !== o.id); delete o.hsNew; G.npcs.push(o); news('📦', `${o.name} ${o.sur} har nyss flyttat till stan.`); }
   const r = rel(s, o); r.met = 1; r.r = clamp(Math.max(r.r || 0, 25) + Math.max(0, m.sc) * 3, 0, 100); r.f = clamp((r.f || 0) + 10, -100, 100); r.hs = 1;
   sxDateGo(s, o, place);
+  if (partnersOf(o).length && typeof hsReveal === 'function' && chance(.55)) H.wait.push({ k: 'reveal', at: G.t + 60 + rnd(40), sid: s.id, nid: o.id });
 }
 // väntande händelser: fejkprofil och utebliven dejt
 function hsTick() {
   const H = G.hs; if (!H || !H.wait || !H.wait.length) return;
   for (const w of H.wait.filter(w => G.t >= w.at)) {
     const s = simById(w.sid), o = hsPerson(w.nid); H.wait.splice(H.wait.indexOf(w), 1); if (!s || !o) continue;
+    if (w.k === 'reveal') { if (typeof hsReveal === 'function') hsReveal(s, o); continue; }
     const P = SX_DATES[w.place] || {}; spend(Math.round((P.cost || 0) / 2), false);
     if (w.k === 'fake') { toast(hsTxt(pick(HS_CATFISH), { namn: o.name }), '🎣', s); logEv(`${s.name} blev lurad av en fejkprofil på Hjärtsvep.`); sxMood(s, 'sx_dejt_stel'); H.pool = H.pool.filter(x => x.id !== o.id); }
     else { toast(hsTxt(pick(HS_NOSHOW), { namn: o.name }), '⌛', s); sxMood(s, 'sx_nej_dejt'); }
     const m = H.m.find(x => x.sid === s.id && x.nid === o.id); if (m) m.end = w.k === 'fake' ? 'Profilen var fejk.' : `${o.name} dök aldrig upp.`;
   }
 }
+const r0Caught = (s, pa) => { const r = G.rels[relKey(s.id, pa.id)]; return r && r.hsCaught != null && dayOf() - r.hsCaught < 3; };   // högst en upptäckt var tredje dag
 // en gång per dag: en partner kan hitta appen i mobilen
 function hsNewDay() {
   const H = G.hs; if (!H) return;
@@ -167,9 +184,11 @@ function hsNewDay() {
     const s = simById(+id), P = H.reg[id]; if (!s || !P.on) continue;
     const pid = partnersOf(s).find(p => !H.m.some(m => m.sid === s.id && m.nid === p && !m.gone)); if (pid == null || !chance(HS.caught)) continue;
     const pa = sxP(pid); if (!pa) continue;
+    if (r0Caught(s, pa)) continue;
     const r = rel(s, pa); r.r = clamp(r.r - 25, 0, 100); r.f = clamp(r.f - 15, -100, 100); r.hsCaught = dayOf();
     toast(hsTxt(pick(HS_CAUGHT), { namn: s.name, partner: pa.name }), '📱', s); logEv(`${pa.name} hittade Hjärtsvep i ${s.name}s mobil.`); sxMood(s, 'sx_dejt_stel');
     if (pa.role === 'hh') addMood(pa, 'sorg');
+    if (typeof hsConfront === 'function') hsConfront(s, pa, 'mobil');
   }
 }
 { const _a = aging; aging = function () { _a.apply(this, arguments); hsTick(); }; }

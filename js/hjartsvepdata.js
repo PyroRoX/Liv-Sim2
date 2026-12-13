@@ -162,3 +162,60 @@ const HS_CAUGHT = [
   '{partner} lånade {namn}s mobil och hittade Hjärtsvep gömt i en mapp.',
   '{partner} fick syn på Hjärtsvep hos {namn} och hade många frågor.'
 ];
+
+const HS_NUDGE = [
+  'Hej! Jag såg att du också gillar att vandra. Eller ja, att gå långsamt.',
+  'Hallå, försvann du? Jag lovar att jag inte bits.',
+  'Hej! Din profilbild var så fin att jag blev lite nervös.',
+  'God morgon! Jag har druckit kaffe och fått mod. Hur är läget?',
+  'Hej hej! Jag såg att du gillar pasta. Då har vi redan något gemensamt.',
+  'Hörru, du verkar trevlig. Vill du berätta något roligt om din vecka?',
+  'Hej! Jag skriver bara för att säga att din hund är väldigt charmig.',
+  'Tänkte bara pinga dig. Hoppas du har en lagom bra dag!',
+  'Hej! Jag har tänkt på vad du sa om fika. Fortfarande sugen?',
+  'Hallå där! Jag fastnade på din bio och skrattade högt på bussen.',
+  'Hej! Vad gör du en vanlig söndag? Jag gissar soffan, jag med.',
+  'Är du kvar? Jag tänkte bara kolla innan jag börjar prata med växterna.'
+];
+
+const HS_INVITE = [
+  'Ska vi ta en fika i helgen?',
+  'Vad säger du om en promenad och en glass på lördag?',
+  'Jag känner ett bra ställe med kanelbullar. Vill du hänga med?',
+  'Ska vi ses och prata på riktigt? Jag bjuder på kaffet.',
+  'Har du lust att ta en lunch en dag den här veckan?',
+  'Det finns en fin park i närheten. Ska vi ta med varsin macka dit?',
+  'Jag skulle gärna träffa dig. Passar det någon kväll?',
+  'Ska vi gå på bio? Jag lovar att inte prata under filmen. Mycket.'
+];
+
+const HS_RUMOR = [
+  'En granne tyckte sig se {namn} på Hjärtsvep. {partner} är ju ihop med {namn}, så nu pratas det.',
+  'Någon i kvarteret skvallrar om att {namn} har en profil på Hjärtsvep. Vad tror {partner} om det?',
+  'En vän hade sett {namn}s bild på Hjärtsvep och undrade tyst: vet {partner} om det?',
+  'Ryktet går: {namn} swajpar på Hjärtsvep fast {partner} väntar hemma.',
+  'Grannarna viskar vid brevlådorna om {namn}s Hjärtsvep-profil. {partner} har inte hört något än.',
+  'Nån på jobbet visade en skärmdump av {namn} på Hjärtsvep. {partner} borde nog få veta.',
+  'En gammal kompis sa att {namn} finns på Hjärtsvep. Det är ju lite konstigt med tanke på {partner}.',
+  'Skvallret går vilt: {namn} syntes på Hjärtsvep, och {partner} verkar vara den sista som vet.'
+];
+
+const HS_REVEAL = [
+  'Mitt i middagen kom {partner} fram till bordet. {namn} hade inte nämnt att hen var ihop med någon.',
+  'Mobilen på bordet lyste: "Älskling" ringde. Det var {partner}, och {namn} blev alldeles röd.',
+  '{namn} fick ett sms från {partner} med ett hjärta. Du såg det råka ligga uppslaget på bordet.',
+  'Dörren till caféet gick upp och in kom {partner}. "Jaha, så det här är dejten?" sa hen.',
+  'Under efterrätten ringde {namn}s telefon. Det var {partner}, och samtalet var ganska långt.',
+  '{namn} hade glömt att byta kontaktnamn. På skärmen stod "{partner} (sambo)". Awkward.',
+  'En vän till {partner} kände igen {namn} och sa högt: "Är du inte ihop med {partner}?"',
+  'Du fick veta sanningen när {partner} dök upp på parkeringen. {namn} såg ut att vilja sjunka genom marken.'
+];
+
+const HS_CONFRONT = [
+  '{partner} stod med armarna i kors. "{namn}, vi måste prata om Hjärtsvep."',
+  '"Förklara", sa {partner} lugnt och höll upp mobilen med {namn}s profil.',
+  '{partner} drog ett djupt andetag. "{namn}, varför finns du på Hjärtsvep?"',
+  '"Jag hörde en sak", började {partner}. "Om dig, {namn}, och en dejtingapp."',
+  '{partner} satte sig mitt emot {namn}. "Nu ska vi vara ärliga båda två."',
+  '"Är det sant?" frågade {partner}. {namn} tittade i golvet och sa ingenting.'
+];
