@@ -35,4 +35,6 @@ En butikslokal blir ledig 4–5 gånger per år och står tom 7–14 dagar, med 
 
 Butiksgatan har tre butikslokaler (v175). Butikerna är listade i `SHOP_UNITS` och `SHOP_IDS` i `stad.js` och koden fungerar för valfritt antal, utom posterna `butik3` och `butiksjobb3` som behöver en ny rad per lokal i `stadspuls.js` och `anstalld.js`.
 
-**Nästa:** låta den anställda ibland bli sjuk eller be om löneförhöjning.
+Den anställda kan bli sjuk och be om löneförhöjning (v176).
+
+**Nästa:** visa den anställda och familjens butik i 3D-vyn (kontrollera Butiksgatan med tre butiker där) eller låta grannar handla oftare i butiker där de känner ägaren.

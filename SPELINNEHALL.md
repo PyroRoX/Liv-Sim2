@@ -329,6 +329,8 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Sälja (40 % av startkostnaden plus tre veckors vinst) eller lägga ned (två dagars slutrea). Stadsmotorn stänger aldrig familjens butik, men med minus i kassan i 14 dagar och slut på pengar blir det konkurs.
   - Öppning, försäljning och konkurs syns i nyheterna och i stadskrönikan.
   - **Anställd granne** (`anstalld.js`): familjen kan anställa en granne utan jobb eller en pensionär (5 sökande med ålder och personlighet). Den anställda står i butiken under öppettiderna utom söndagar och lockar 25–50 % fler kunder (mer ju mer social hen är). Lönen är 250 kr om dagen. Grannen blir gladare, får bättre ekonomi och tycker bättre om familjen. Säger man upp hen blir hen ledsen och tycker sämre om er. Hen slutar om hen får annat jobb, flyttar eller om butiken säljs eller stängs.
+    - Ibland är den anställda sjuk (oftare vid dåligt humör). Då stannar hen hemma och butiken får inga extra kunder, men lönen betalas ändå.
+    - Efter en månad kan hen be om löneförhöjning (+50 kr om dagen), oftare om butiken går bra eller hen är ambitiös. Familjen svarar i rutan Eget företag inom 5 dagar. Ja gör hen glad. Nej eller inget svar gör hen besviken, och 30–60 % säger upp sig.
 - **Spelaren och stadsdelarnas skick** (`stadsskick.js`): familjen kan göra stan finare när den är ute (4 handlingar). Skicket stiger direkt, ett gott skick höjer trivseln (högst ±4), och insatsen ger rykte och syns i stadskrönikan.
   - 🧤 Plocka skräp i kvarteret (45 min, +3 skick, en gång per dag och stadsdel, när skicket är under 80).
   - 🧽 Tvätta bort klotter (60 min, 80 kr, +5, när skicket är under 60).
@@ -584,6 +586,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Den anställda i familjens butik kan bli sjuk och be om löneförhöjning. Familjen svarar ja eller nej i rutan Eget företag, och ett nej kan få hen att sluta (v176).
 - **2026-12-13** – Butiksgatan har nu tre mindre butikslokaler i stället för två stora. Inredningen är anpassad efter de smalare lokalerna och skyltarna står till vänster om dörren. I äldre sparfiler står den nya lokalen ledig från början (v175).
 - **2026-12-13** – Lediga butikslokaler: butiker stänger nu också av naturliga skäl (pension, flytt, kontrakt), så en lokal blir ledig 4–5 gånger per år i stället för ungefär en gång. Lokalen står tom 7–14 dagar och familjen får en notis (v174).
 - **2026-12-13** – Anställd i den egna butiken (ny modul `anstalld.js`): anställ en granne utan jobb eller en pensionär, som står i butiken och lockar fler kunder mot 250 kr om dagen i lön. Buggfix: grannar som blivit arbetslösa fick automatiskt ett nytt jobb nästa dag (`grannar.js`), nu måste de söka själva (v173).
