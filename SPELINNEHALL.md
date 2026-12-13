@@ -322,6 +322,12 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
 ## 8. Folkliv och grannar
+- **Spelaren och stadsdelarnas skick** (`stadsskick.js`): familjen kan göra stan finare när den är ute (4 handlingar). Skicket stiger direkt, ett gott skick höjer trivseln (högst ±4), och insatsen ger rykte och syns i stadskrönikan.
+  - 🧤 Plocka skräp i kvarteret (45 min, +3 skick, en gång per dag och stadsdel, när skicket är under 80).
+  - 🧽 Tvätta bort klotter (60 min, 80 kr, +5, när skicket är under 60).
+  - 🌷 Skänka blomlådor (1 500 kr, +8, en gång i veckan per stadsdel, med en nyhet).
+  - 🧹 Ordna städdag med grannarna (lördagar på torget, var 14:e dag): 2–5 grannar hjälper till, Centrum +8 och övriga +4, och man blir bättre vän med dem.
+  - Stadsdelarnas skick visas överst i Stadskrönikan.
 - **Stadskrönikan – den levande staden, steg 4** (`kronika.js`): stadens historia månad för månad.
   - Stora händelser samlas i `G.stad.kr`: stadsmotorns beslut, grannarnas uppfyllda mål, bröllop, dödsfall och flyttar.
   - Den 1:a varje månad skrivs ett kapitel om månaden som gått. Texten byggs av stadens puls: årstiden, befolkningen, månadens samlingsplats, vem som gick bäst och sämst, var folk trivdes bättre eller sämre, och stämningen. Högst 36 kapitel sparas.
@@ -570,6 +576,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Spelaren påverkar stadsdelarnas skick (ny modul `stadsskick.js`): plocka skräp, tvätta bort klotter, skänka blomlådor och ordna städdag på torget. Ett gott skick höjer trivseln lite. Skicket visas i Stadskrönikan (v171).
 - **2026-12-13** – Balans i den levande staden: platsernas kostnad räknas på veckans snitt (salongen, klubben och andra med lugna dagar gick back förut). NPC:er utan pengar går inte till torget, macken eller butikerna, och tonåringarnas fickpengar får inte längre familjen att flytta. Utflyttningen följer stadens trivsel och taket är 22 invånare i stället för 18. Under 300 testdagar ligger befolkningen på 21–30 (v170).
 - **2026-12-13** – Stadskrönikan (ny modul `kronika.js`, steg 4 av den levande staden): ett skrivet kapitel om stan varje månad och en ny flik i Stadsarkivet. Testskriptet `stad.js` visar de senaste kapitlen (v169).
 - **2026-12-13** – Stadsmotorn (ny modul `stadsmotor.js`, steg 3 av den levande staden): butiker stänger efter kassan och lediga lokaler tas av NPC:er eller kedjor efter årstiden, nya hus byggs bara när folk trivs och har råd, och stadsdelarnas skick ger skräp och klotter eller blomlådor längs gatorna. 3 nya utomhussaker. Testskriptet `stad.js` visar motorns beslut och går nu fram en dag per varv (v168).

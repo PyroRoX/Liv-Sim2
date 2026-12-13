@@ -25,4 +25,6 @@ Alla fyra stegen är klara. Balansen är justerad (v170): alla platser går plus
 
 Observation från testet: NPC:erna stannar ofta hemma. Parken lockar nu mer vid fint väder och på helger och torget på lördagar, men på hösten och vintern är parken nästan tom.
 
-**Nästa:** låta spelaren påverka stadsdelarnas skick (plocka skräp, skänka blomlådor) och kanske starta ett eget företag i en ledig lokal.
+Spelaren kan påverka stadsdelarnas skick (`stadsskick.js`, v171).
+
+**Nästa:** låta spelaren starta ett eget företag i en ledig butikslokal.
