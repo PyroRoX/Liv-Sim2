@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-13
-Version: livet2-v182 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v183 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -45,6 +45,6 @@ Nio husmallar att bygga på en tom tomt (`HEM_LAYOUTS` i `hemhus.js`), varav fem
 
 Egna tomter i stan går att bygga och inreda med vanliga byggläget (`egnatomt.js`, v180). Tomten lånar hemmets byggplan (18×12) en stund, så ett hus där får vara högst ca 18×10 även om tomten är större. Byggrutan visar planritningar (`husPlan`).
 
-Egna hus kan hyras ut (`uthyrning.js`, v181). Ett hus värt ca 36 000 kr ger 2 200 kr i månaden med normal hyra. Det slits ca 0,3 skick per dag, så det behöver renoveras ungefär var femte månad. En dålig hyresvärd (skick under 35) blir av med hyresgästen på 1–2 månader. Hyresgästerna syns i stan (v182): fönsterljus enligt `uhHemma` och figurer vid dörren enligt `uhUte`. På tomter med gatan i norr står de bakom huset sett från kameran. Byggytan för egna tomter förblir 18×10 (bestämt: inte värt en ombyggnad av motorn).
+Egna hus kan hyras ut (`uthyrning.js`, v181). Ett hus värt ca 36 000 kr ger 2 200 kr i månaden med normal hyra. Det slits ca 0,3 skick per dag, så det behöver renoveras ungefär var femte månad. En dålig hyresvärd (skick under 35) blir av med hyresgästen på 1–2 månader. Hyresgästerna syns i stan (v182): fönsterljus enligt `uhHemma` och figurer vid dörren enligt `uhUte`. På tomter med gatan i norr står de bakom huset sett från kameran. Man kan knacka på hos hyresgästerna (`uhKnacka`, v183): fika, obetald hyra (`H.skuld`) och önskemål (`H.ons`, sådant som ställs ut på gården via `uhPlats`). Byggytan för egna tomter förblir 18×10 (bestämt: inte värt en ombyggnad av motorn).
 
 **Nästa:** provspela i riktiga spelet hur det känns, eller gå vidare till något nytt område.

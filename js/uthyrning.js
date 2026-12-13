@@ -135,3 +135,70 @@ const uhUte = (h = hourOf()) => !['regn', 'sno'].includes(G.weather) && (weekday
   } catch (e) { }
   return r;
 }; }
+
+// ---- knacka på: prata med hyresgästerna, bjuda på fika, påminna om hyran och fixa deras önskemål ---------------
+const UH_ONSK = [['grill', 'en grill på gården'], ['gunga', 'en gunga till barnen'], ['sandlada', 'en sandlåda till barnen'], ['parasoll', 'ett parasoll på gården'], ['bank_ute', 'en bänk utanför huset'], ['blommor', 'blommor vid huset']];
+const uhOnskPris = t => (OBJ[t].pr || 0) + 150;
+// en ledig plats framför huset (söder om väggen i layouten, inte framför dörren)
+function uhPlats(def, t) {
+  const O = OBJ[t], D = (def.doors || []).find(q => q.side === 's'), yard = def.yard || [];
+  const busy = (u, v) => yard.some(([t2, u2, v2, r2 = 0]) => { const P = OBJ[t2]; if (!P) return false; const [w2, d2] = r2 & 1 ? [P.d, P.w] : [P.w, P.d]; return u < u2 + w2 && u + O.w > u2 && v < v2 + d2 && v + O.d > v2; });
+  for (const v of [def.d, def.d + 1]) for (let u = 0; u + O.w <= def.w; u++) {
+    if (D && u < D.at + 1 && u + O.w > D.at - 1) continue;
+    if (!busy(u, v)) return [u, v];
+  }
+  return null;
+}
+function uhNyOnskan(E) {
+  const H = E.hyr, has = new Set((E.def.yard || []).map(r => r[0]));
+  const c = UH_ONSK.filter(([t]) => !has.has(t) && uhPlats(E.def, t)); if (!c.length) return;
+  H.ons = { t: pick(c)[0], d: dayOf() };
+}
+function uhKnacka(i) {
+  const E = uhE(i), H = E && E.hyr; if (!H || H.st !== 'bor') return; hideMenu();
+  if (!uhHemma()) { toast(`Ingen öppnar hos familjen ${H.sur}. De är nog på jobbet.`, '🚪'); return; }
+  const fikaOk = !H.fika || dayOf() - H.fika >= 7, ons = H.ons && UH_ONSK.find(([t]) => t === H.ons.t), skuld = H.skuld || 0;
+  const sag = H.nojd >= 80 ? 'Vi trivs jättebra här! Tack för att ni är så bra hyresvärdar.' : H.nojd >= 60 ? 'Vi trivs bra, det är ett fint hus.' : H.nojd >= 40 ? 'Det är okej, men huset börjar bli lite slitet.' : 'Ärligt talat trivs vi inte. Huset behöver verkligen fixas.';
+  modal(`<h2>🚪 Familjen ${esc(H.sur)}</h2><p class="sub">${esc(E.n)} · bott här ${dayOf() - H.from} dagar · ${kr(H.hyra)} i månaden</p>
+    <p>”${sag}${ons ? ` Förresten, vi skulle gärna vilja ha ${ons[1]}.` : ''}”</p>
+    <div class="cplaces">
+      <button class="cplace" data-u="fika" ${fikaOk && G.money >= 60 ? '' : 'disabled'}><span>🍰</span><b>Bjud på fika · 60 kr</b><small>${fikaOk ? 'De blir gladare av lite omtanke.' : 'Ni fikade nyss. Vänta en vecka.'}</small></button>
+      ${ons ? `<button class="cplace" data-u="ons" ${G.money >= uhOnskPris(ons[0]) ? '' : 'disabled'}><span>🛠️</span><b>Fixa ${esc(OBJ[ons[0]].n.toLowerCase())} · ${kr(uhOnskPris(ons[0]))}</b><small>Ni köper och ställer ut det åt dem. De blir mycket nöjdare.</small></button>` : ''}
+      ${skuld ? `<button class="cplace" data-u="hyra"><span>💸</span><b>Påminn om hyran · ${kr(skuld)}</b><small>De är skyldiga hyra. De kanske betalar, men blir lite sura.</small></button>` : ''}
+    </div><div class="row end"><button id="uh-hej">Hejdå</button></div>`);
+  $('#uh-hej').onclick = closeModal;
+  $$('#mbox [data-u]').forEach(b => b.onclick = () => {
+    const k = b.dataset.u;
+    if (k === 'fika' && spend(60)) { H.fika = dayOf(); H.nojd = clamp(H.nojd + 6, 0, 100); for (const s of hh().filter(isAdult)) s.needs && (s.needs.socialt = clamp((s.needs.socialt || 0) + 8, 0, 100)); toast(`Ni fikade med familjen ${H.sur}. De var glada för besöket.`, '🍰'); }
+    if (k === 'ons') {
+      const t = H.ons.t, at = uhPlats(E.def, t); if (!at) { toast('Det finns ingen plats för det framför huset.', '📏'); delete H.ons; return closeModal(); }
+      if (!spend(uhOnskPris(t))) return;
+      (E.def.yard = E.def.yard || []).push([t, at[0], at[1], 0]); E.pr += OBJ[t].pr || 0; delete H.ons;
+      H.nojd = clamp(H.nojd + 12, 0, 100); ownChanged(); toast(`Familjen ${H.sur} har fått ${OBJ[t].n.toLowerCase()}. De är jätteglada!`, '🛠️');
+    }
+    if (k === 'hyra') {
+      if (Math.random() < .55 + H.nojd / 250) { earn(skuld); H.tot = (H.tot || 0) + skuld; H.skuld = 0; H.nojd = clamp(H.nojd - 2, 0, 100); toast(`Familjen ${H.sur} betalade de ${kr(skuld)} de var skyldiga.`, '💸'); }
+      else { H.nojd = clamp(H.nojd - 5, 0, 100); toast(`Familjen ${H.sur} kan inte betala just nu och blev sura.`, '😠'); }
+    }
+    closeModal();
+  });
+}
+// önskemål och skulder: ny önskan ibland vid månadsskiftet, en gammal önskan gör dem missnöjda
+{ const _ud = uhDag; uhDag = function () {
+  const first = calDate(dayOf()).d === 1, before = {};
+  for (const [k, E] of Object.entries(city().own || {})) if (E.hyr && E.hyr.st === 'bor') before[k] = E.hyr.tot || 0;
+  _ud.apply(this, arguments);
+  for (const [k, E] of Object.entries(city().own || {})) {
+    const H = E.hyr; if (!H || H.st !== 'bor' || before[k] == null) continue;
+    if (first && H.from !== dayOf()) {
+      if ((H.tot || 0) === before[k]) H.skuld = (H.skuld || 0) + H.hyra;          // hyran kom inte
+      if (!H.ons && chance(.3)) { uhNyOnskan(E); if (H.ons) notify(`🚪 Familjen ${H.sur} i ${E.n} har ett önskemål. Knacka på och fråga.`); }
+    }
+    if (H.ons && dayOf() - H.ons.d > 30) H.nojd = clamp(H.nojd - .2, 0, 100);
+  }
+}; }
+{ const _pm = placeMenu; placeMenu = function (id, sx, sy) {
+  const P = PLACES[id], H = P && P.own != null && uhBor(P.own); if (!H) return _pm.apply(this, arguments);
+  const _sh = showMenu; showMenu = function (x, y, title, items) { items.splice(1, 0, { n: `Knacka på hos familjen ${H.sur}${H.ons ? ' (har ett önskemål)' : ''}`, e: '🚪', fn: () => uhKnacka(P.own) }); return _sh.call(this, x, y, title, items); };
+  try { return _pm.apply(this, arguments); } finally { showMenu = _sh; }
+}; }
