@@ -154,9 +154,10 @@ const uhUte = (h = hourOf()) => !['regn', 'sno'].includes(G.weather) && (uhHelg(
       const ppl = [[300 + seed % 97, dx + .9, fy + .3 * out, 0], [400 + seed % 89, 0, 0, 1]];
       if (hash(seed + 1, cyc) < .35) ppl.pop();                                // ibland bara en ute
       for (const [pk, x0, y0, walk] of ppl) {
+        const nn = H.ids && G.npcs.find(n => n.id === H.ids[walk ? 1 : 0]), lk = nn ? lookCol(nn) : {};
         let x = x0, y = y0, dir = [-1, out * .3];
         if (walk) { const span = Math.max(2, B.w - 2), u = (rt * .25 + hash(seed, 3) * 9) % (span * 2), back = u > span; x = B.x + 1 + (back ? span * 2 - u : u); y = fy + .8 * out; dir = [back ? -1 : 1, 0]; }
-        P1(list, ref, x - .2, y - .2, x + .2, y + .2, 40, c => person(c, x, y, pk, walk ? rt : 0, { s: 1.35, walk, dir, talk: !walk && Math.floor(rt / 2) % 2 }));
+        P1(list, ref, x - .2, y - .2, x + .2, y + .2, 40, c => person(c, x, y, pk, walk ? rt : 0, { s: 1.35, walk, dir, talk: !walk && Math.floor(rt / 2) % 2, ...lk }));
       }
     }
   } catch (e) { }
