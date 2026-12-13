@@ -33,4 +33,6 @@ Familjen kan anställa en granne i butiken (`anstalld.js`, v173). Grannar som bl
 
 En butikslokal blir ledig 4–5 gånger per år och står tom 7–14 dagar, med en notis till familjen (v174).
 
-**Nästa:** fler lokaler att hyra (t.ex. en tredje butik på Butiksgatan) eller låta den anställda ibland bli sjuk eller be om löneförhöjning.
+Butiksgatan har tre butikslokaler (v175). Butikerna är listade i `SHOP_UNITS` och `SHOP_IDS` i `stad.js` och koden fungerar för valfritt antal, utom posterna `butik3` och `butiksjobb3` som behöver en ny rad per lokal i `stadspuls.js` och `anstalld.js`.
+
+**Nästa:** låta den anställda ibland bli sjuk eller be om löneförhöjning.

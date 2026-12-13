@@ -740,19 +740,20 @@ const BLD_LAYOUTS = {
 };
 const SHOP_LAYOUT = {
   glass: [['glassdisk', .4, .2], ['kylmonter', 2.6, .2], ['cafebord', .6, 3.2], ['cafebord', 2.4, 3.2], ['stol', .6, 2.25, 0], ['stol', 2.4, 2.25, 0], ['menytavla', .3, 5.3]],
-  blommor: [['blomsterhylla', .4, .2], ['blomsterhylla', 2.6, .2], ['vaxt', 4.8, .2], ['vaxt2', 5.8, .2], ['vaxt2', .3, 2.5], ['kaktus', .3, 3.6], ['blommor', 2.4, 3]],
-  bok: [['bokhylla_butik', .4, .2], ['bokhylla_butik', 2.6, .2], ['bibliotekshylla', .2, 1.6, 1], ['lasfatolj', 2.6, 3], ['jordglob', 4.8, .3]],
-  pizza: [['bakugn', .3, .2], ['bank', 1.3, .2], ['bank', 2.3, .2], ['kylmonter', 3.5, .2], ['cafebord', .8, 3.3], ['cafebord', 2.8, 3.3], ['stol', .8, 2.35, 0], ['stol', 2.8, 2.35, 0], ['stol', .8, 4.25, 2], ['stol', 2.8, 4.25, 2]],
-  second: [['kladstall', .4, .2], ['kladstall', 2.6, .2], ['kladstall', .4, 2.4], ['spegel', 4.8, .2], ['varuhylla', 2.6, 2.6]],
-  leksak: [['leksakshylla', .4, .2], ['leksakshylla', 2.6, .2], ['leksaker2', .6, 2.6], ['gunghast', 2.4, 2.6], ['leksaker', 4.8, .2]],
-  spel: [['spelhylla', .4, .2], ['spelhylla', 2.6, .2], ['arkad', 4.8, .2], ['arkad', 5.8, .2], ['tv', .4, 2.6]],
-  bageri: [['brodhylla', .4, .2], ['bakverksdisk', 2.6, .2], ['kaffe', 4.8, .2], ['cafebord', 1, 3.2], ['stol', 1, 2.25, 0]],
-  frisor: [['spegel', .6, .2], ['spegel', 2.2, .2], ['frisorstol', .6, 1.25], ['frisorstol', 2.2, 1.25], ['handfat', 4, .2], ['vantbank', .4, 4.9, 2]]
+  blommor: [['blomsterhylla', .2, .2], ['blomsterhylla', 2.2, .2], ['vaxt', 4.3, .2], ['vaxt2', 4.3, 1.4], ['vaxt2', .3, 2.5], ['kaktus', .3, 3.6], ['blommor', 2.4, 3]],
+  bok: [['bokhylla_butik', .2, .2], ['bokhylla_butik', 2.2, .2], ['bibliotekshylla', .2, 1.6, 1], ['lasfatolj', 2.6, 3], ['jordglob', 4.3, .3]],
+  pizza: [['bakugn', .3, .2], ['bank', 1.3, .2], ['bank', 2.3, .2], ['kylmonter', 3.3, .2], ['cafebord', .8, 3.3], ['cafebord', 2.8, 3.3], ['stol', .8, 2.35, 0], ['stol', 2.8, 2.35, 0], ['stol', .8, 4.25, 2], ['stol', 2.8, 4.25, 2]],
+  second: [['kladstall', .2, .2], ['kladstall', 2.2, .2], ['kladstall', .4, 2.4], ['spegel', 4.3, .2], ['varuhylla', .4, 4.6]],
+  leksak: [['leksakshylla', .2, .2], ['leksakshylla', 2.2, .2], ['leksaker2', .6, 2.6], ['gunghast', 2.4, 2.6], ['leksaker', 4.3, .2]],
+  spel: [['spelhylla', .2, .2], ['spelhylla', 2.2, .2], ['arkad', 4.3, .2], ['arkad', 4.3, 1.6], ['tv', .4, 2.6]],
+  bageri: [['brodhylla', .2, .2], ['bakverksdisk', 2.2, .2], ['kaffe', 4.3, .2], ['cafebord', 1, 3.2], ['stol', 1, 2.25, 0]],
+  frisor: [['spegel', .6, .2], ['spegel', 2.2, .2], ['frisorstol', .6, 1.25], ['frisorstol', 2.2, 1.25], ['handfat', 4.1, .2], ['vantbank', .4, 4.9, 2]]
 };
 function bldShop(i) {
-  const U = SHOP_UNITS[i], T = typeof shopOf === 'function' ? shopOf(i) : null, P = i ? PLACES.butik2 : PLACES.butik1, key = T ? Object.keys(SHOP_TYPES).find(k => SHOP_TYPES[k] === T) : null;
+  const U = SHOP_UNITS[i], T = typeof shopOf === 'function' ? shopOf(i) : null, P = PLACES[SHOP_IDS[i]], key = T ? Object.keys(SHOP_TYPES).find(k => SHOP_TYPES[k] === T) : null;
   return bldMake({ id: 'butik' + (i + 1), x: U.x, y: U.y, w: U.w, d: U.d, ext: T ? T.col : '#cfcac2', paint: '#f7f3ea', floor: T ? '#e8e4dc' : '#c9c6cf', sign: T ? [`${T.e} ${T.n}`, '#fff', T.aw] : ['ATT HYRA', '#3b3b48', '#fff'], roof: ['flat', '#8a8a96'],
-    seed: 20 + i, win: { w: 1.6, step: 2.1, z0: 10, z1: 62 }, doors: [{ side: 's', at: U.w * .62 + .55, hw: .5, glass: 1 }], objs: key ? [...(SHOP_LAYOUT[key] || []), ['kassadisk', 5.9, 3.3, 3]] : [], lit: () => !!T && (!P || isOpen(P)) });
+    seed: 20 + i, win: { w: 1.6, step: 2.1, z0: 10, z1: 62 }, doors: [{ side: 's', at: U.w * .62 + .55, hw: .5, glass: 1 }], signU: U.w * .42,   // skylten till vänster om dörren, så att grannbutiken inte skymmer den
+    objs: key ? [...(SHOP_LAYOUT[key] || []), ['kassadisk', U.w - 1.5, 3.3, 3]] : [], lit: () => !!T && (!P || isOpen(P)) });
 }
 // grannarnas hus: planlösning efter husets storlek och familjens stil
 const BLD_TIER = { sofa: ['soffa', 'soffa2', 'soffa3'], tv: ['tv', 'tv2', 'tv3'], bed2: ['sang2', 'sang2b', 'sang2c'], bed1: ['sang1', 'sang1b'], fridge: ['kyl', 'kyl2'], stove: ['spis', 'spis2', 'spis3'], counter: ['bank', 'bank2'], chair: ['stol', 'stol', 'stol2'], arm: ['fatolj', 'fatolj2'], shelf: ['bokhylla', 'bokhylla2'], ward: ['garderob', 'garderob2'], night: ['nattduksbord', 'nattduksbord2'], lamp: ['golvlampa', 'golvlampa2', 'golvlampa3'], toilet: ['toa', 'toa2'], basin: ['handfat', 'handfat2'], shower: ['dusch', 'dusch2'], table: ['matbord'], ctable: ['soffbord', 'soffbord2'], sink: ['diskho'], plant: ['vaxt'], toys: ['leksaker'], desk: ['dator', 'dator2'], crib: ['spjals', 'spjals2'] };
@@ -872,7 +873,7 @@ function bldPrims(B, list0) {
   }
   // skylt på en stolpe framför entrén
   if (B.sign) {
-    const dr = B.doors.find(q => q.side === 's'), sx = B.x + (dr ? dr.at + dr.hw + .35 : B.w / 2), sy = B.y + B.d + .35, [txt, fg, bg] = B.sign;
+    const dr = B.doors.find(q => q.side === 's'), sx = B.x + (B.signU != null ? B.signU : dr ? dr.at + dr.hw + .35 : B.w / 2), sy = B.y + B.d + .35, [txt, fg, bg] = B.sign;
     always.push({ x0: sx - .06, x1: sx + .06, y0: sy - .06, y1: sy + .06, z0: 0, z1: 70, ref, draw: c => { drawBox(c, sx - .04, sy - .04, 0, sx + .04, sy + .04, 48, '#3b3b48'); sign(c, sx, sy, 62, txt, fg, bg, 11); if (B.ref.k === 'place' && PLACES[B.ref.id] && typeof closedSign === 'function' && B.id !== 'verkstad') { try { if (!isOpen(PLACES[B.ref.id])) sign(c, sx, sy, 42, 'Stängt', '#fff', '#8d8d99', 9); } catch (e) { } } } });
   }
   // områden utan hus: nålen som visar att familjen är här

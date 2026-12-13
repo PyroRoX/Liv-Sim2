@@ -82,7 +82,7 @@ function ftgDag() {
 // ---- att stå i kassan själv --------------------------------------------------------------------------------------------
 Object.assign(MOODLETS, { egen_butik: { n: 'Stod i egna butiken', v: 5, emo: 'glad', dur: 480 } });
 Object.assign(CACTS, {
-  egen_kassa: { n: 'Stå i kassan', e: '🧾', dur: 120, at: ['butik1', 'butik2'], adult: 1, hours: [8, 20], ok: s => { const p = s.trip && s.trip.p, u = p && shops()[+p.slice(5) - 1]; return !!(u && u.spel && u.phase !== 'ledig'); },
+  egen_kassa: { n: 'Stå i kassan', e: '🧾', dur: 120, at: SHOP_IDS, adult: 1, hours: [8, 20], ok: s => { const p = s.trip && s.trip.p, u = p && shops()[+p.slice(5) - 1]; return !!(u && u.spel && u.phase !== 'ledig'); },
     eff: { energi: -.2, socialt: .3 }, anim: 'use', meet: .4, mood: 'egen_butik', skill: ['charm', .4],
     done: s => { const p = s.trip.p; spBesokare(p, FTG.kassaTimmar); vlog(s, pick(['Kunderna gillade att ägaren själv stod i kassan.', 'Sålde mer än vanligt idag.', 'En stamkund kom förbi och pratade en stund.'])); } }
 });

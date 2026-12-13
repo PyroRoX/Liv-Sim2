@@ -77,7 +77,8 @@ function anstSluta(u, varfor) {
 // ---- den anställda står i butiken under öppettiderna ----------------------------------------------------------------------
 Object.assign(NL_ACT, {
   butiksjobb1: { n: 'Jobbar i butiken', e: '🧾', at: 'butik1', fx: { socialt: 2, humor: -.3 } },
-  butiksjobb2: { n: 'Jobbar i butiken', e: '🧾', at: 'butik2', fx: { socialt: 2, humor: -.3 } }
+  butiksjobb2: { n: 'Jobbar i butiken', e: '🧾', at: 'butik2', fx: { socialt: 2, humor: -.3 } },
+  butiksjobb3: { n: 'Jobbar i butiken', e: '🧾', at: 'butik3', fx: { socialt: 2, humor: -.3 } }
 });
 {
   const _ns = nlScores;

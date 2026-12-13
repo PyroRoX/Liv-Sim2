@@ -14,7 +14,7 @@
 // familjens besök som avgör om det går bra eller dåligt. pub = offentlig plats utan kassa.
 const SP_PLATS = {
   kafe: { pris: 45, bas: 16 }, klubb: { pris: 140, bas: 5 }, gym: { pris: 60, bas: 10 }, torg: { pris: 70, bas: 14 },
-  restaurang: { pris: 190, bas: 7 }, salong: { pris: 260, bas: 3 }, mack: { pris: 60, bas: 14 }, taxi: { pris: 150, bas: 4 }, butik1: { butik: 1 }, butik2: { butik: 1 },
+  restaurang: { pris: 190, bas: 7 }, salong: { pris: 260, bas: 3 }, mack: { pris: 60, bas: 14 }, taxi: { pris: 150, bas: 4 }, butik1: { butik: 1 }, butik2: { butik: 1 }, butik3: { butik: 1 },
   park: { pub: 1 }, bibliotek: { pub: 1 }, kyrka: { pub: 1 }, skola: { pub: 1 }, polis: { pub: 1 }, sjukhus: { pub: 1 }
 };
 // butikerna: pris och grundflöde efter vad det är för butik (kostnaden blir lika stor som grundflödet ger)
@@ -125,6 +125,7 @@ Object.assign(NL_ACT, {
   mack: { n: 'Tankar och köper kaffe', e: '⛽', at: 'mack', fx: { ekonomi: -3, humor: 1 } },
   butik1: { n: 'Handlar i butiken', e: '🛍️', at: 'butik1', fx: { humor: 4, ekonomi: -5 } },
   butik2: { n: 'Handlar i butiken', e: '🛍️', at: 'butik2', fx: { humor: 4, ekonomi: -5 } },
+  butik3: { n: 'Handlar i butiken', e: '🛍️', at: 'butik3', fx: { humor: 4, ekonomi: -5 } },
   kyrka: { n: 'Är i kyrkan', e: '⛪', at: 'kyrka', fx: { humor: 4, socialt: 4 } }
 });
 {
@@ -138,7 +139,7 @@ Object.assign(NL_ACT, {
       if (!teen && N.ekonomi > 40 && ((h >= 11 && h < 14) || (h >= 17 && h < 21))) add('restaurang', (N.ekonomi - 40) / 3 + P.social / 10 + (wd >= 4 ? 4 : 0));
       if (N.ekonomi > 35 && h >= 9 && h < 18) add('salong', 2 + (N.humor < 40 ? 6 : 0) + (hash(n.id, dayOf() >> 3) < .15 ? 14 : 0));
       if (!teen && !old && N.ekonomi > 15) add('mack', 3 + (h >= 6 && h < 9 ? 4 : 0));
-      for (const k of ['butik1', 'butik2']) if (shopOf(+k.slice(5) - 1) && N.ekonomi > 20) add(k, (N.ekonomi > 60 ? 10 : N.ekonomi > 30 ? 5 : 0) + P.nyfiken / 12);
+      for (const k of SHOP_IDS) if (shopOf(+k.slice(5) - 1) && N.ekonomi > 20) add(k, (N.ekonomi > 60 ? 10 : N.ekonomi > 30 ? 5 : 0) + P.nyfiken / 12);
       // parken och torget lockar när vädret är fint, särskilt på helger och efter jobbet
       const fint = !['regn', 'storm', 'sno'].includes(G.weather), se = seasonOf()[0];
       if (fint && se !== 'vinter' && h >= 9 && h < 20) add('park', 8 + (wd >= 5 ? 8 : 0) + (h >= 16 ? 4 : 0) + (n.stage === 'aldre' ? 6 : 0));

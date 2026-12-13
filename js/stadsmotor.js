@@ -15,7 +15,7 @@ const SM = {
   stora: 2, vecka: 7,                          // högst 2 stora förändringar per 7 dagar
   minOppen: 14, stangKassa: -50, stangDagar: 10, // en butik som haft öppet minst 14 dagar stänger om kassan i snitt gått mer än 50 kr minus per dag de senaste 10 dagarna
   ledigMin: 7, ledigMax: 14,                    // en ledig lokal står tom 7–14 dagar innan en kedja tar den (så att familjen hinner ta den)
-  flyttMin: 45, flyttChans: .006, svagKassa: 40, svagChans: .015, // efter 45 dagar kan en butik stänga av andra skäl (pension, flytt, kontraktet), oftare om kassan är svag
+  flyttMin: 45, flyttChans: .004, svagKassa: 40, svagChans: .015, // efter 45 dagar kan en butik stänga av andra skäl (pension, flytt, kontraktet), oftare om kassan är svag
   byggPaus: 12, byggTrivsel: 58, byggEko: 45, byggMinBef: 20, // nybygge: minst 12 dagar mellan byggen, folk trivs och har råd (eller stan krymper)
   skickFart: .08, skickMax: 1.5, skick0: 65,    // skicket följer trivseln med högst 1,5 per dag
   agarBonus: 1.25                                // en butik med en ägare från stan lockar vänner och grannar

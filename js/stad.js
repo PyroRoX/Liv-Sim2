@@ -16,13 +16,18 @@ const SHOP_TYPES = {
   bageri: { n: 'Bageriet Vete', e: '🥖', col: '#f4e1c1', aw: '#b5734a', open: [7, 17], desc: 'Nybakat bröd, bullar och tårtor.' },
   frisor: { n: 'Frisören Lugg', e: '💇', col: '#d4f0ee', aw: '#2f8f83', open: [9, 18], desc: 'Klippning och ny frisyr.' }
 };
-const SHOP_UNITS = [{ x: 48.5, y: -15, w: 7, d: 6.5 }, { x: 57, y: -15, w: 7, d: 6.5 }];
+// tre butikslokaler på Butiksgatans tomt (x 47–65)
+const SHOP_UNITS = [{ x: 47.4, y: -15, w: 5.4, d: 6.5 }, { x: 53.3, y: -15, w: 5.4, d: 6.5 }, { x: 59.2, y: -15, w: 5.4, d: 6.5 }];
+const SHOP_IDS = SHOP_UNITS.map((_, i) => 'butik' + (i + 1));
+const shopIdx = p => (p && /^butik\d$/.test(p) ? +p.slice(5) - 1 : -1);
 function shops() {
   const C = city();
   if (!C.shops) {
     const ts = Object.keys(SHOP_TYPES).sort(() => Math.random() - .5), d = dayOf();
     C.shops = SHOP_UNITS.map((_, i) => ({ type: ts[i], phase: 'open', since: d - 10, until: d + 4 + rnd(10) + i * 3 }));
   }
+  // äldre sparfiler har två butiker: den nya lokalen står ledig (och då kan familjen eller en granne ta den)
+  while (C.shops.length < SHOP_UNITS.length) { const d = dayOf(); C.shops.push({ type: '', phase: 'ledig', since: d, until: d + 7 }); try { news('🏗️', 'Butiksgatan har byggts om till tre mindre butiker. Den nya lokalen står ledig!'); } catch (e) { } }
   return C.shops;
 }
 const shopOf = i => { const u = shops()[i]; return u && u.phase !== 'ledig' ? SHOP_TYPES[u.type] : null; };
@@ -40,14 +45,13 @@ function shopPlace(i) {
     x: U.x, y: U.y, w: U.w, d: U.d, shop: i
   };
 }
-PLACES.butik1 = shopPlace(0); PLACES.butik2 = shopPlace(1);
-ARROW_Z.butik1 = ARROW_Z.butik2 = 120;
-const shopTypeAt = s => { const p = s && s.trip && s.trip.p; const i = p === 'butik1' ? 0 : p === 'butik2' ? 1 : -1; const T = i >= 0 && shopOf(i); return T ? shops()[i].type : null; };
+SHOP_IDS.forEach((id, i) => { PLACES[id] = shopPlace(i); ARROW_Z[id] = 120; });
+const shopTypeAt = s => { const p = s && s.trip && s.trip.p; const i = shopIdx(p); const T = i >= 0 && shopOf(i); return T ? shops()[i].type : null; };
 const shopRea = type => shops().some(u => u.type === type && u.phase === 'rea');
 // aktiviteter per butikstyp – priset halveras under slutrean
 function shopAct(type, id, D) {
   const base = D.cost || 0;
-  CACTS[id] = Object.assign(D, { at: ['butik1', 'butik2'], ok: s => shopTypeAt(s) === type && (!D.ok0 || D.ok0(s)) });
+  CACTS[id] = Object.assign(D, { at: SHOP_IDS, ok: s => shopTypeAt(s) === type && (!D.ok0 || D.ok0(s)) });
   if (base) Object.defineProperty(CACTS[id], 'cost', { get: () => shopRea(type) ? Math.round(base / 2) : base, enumerable: true });
 }
 Object.assign(MOODLETS, {
@@ -77,9 +81,9 @@ shopAct('frisor', 'sh_klipp', { n: 'Klippa sig', e: '💇', dur: 40, cost: 250, 
 // fallback om färdigheten inte finns
 for (const k of ['sh_froer']) if (!SKILLS.some(x => x[0] === 'tradgard')) delete CACTS[k].skill;
 // scenen inne i butiken
-SCENE.butik1 = SCENE.butik2 = { floor: (x, y) => (x + y) % 2 ? '#e8e2d6' : '#ddd5c6', wall: '#f4efe6', wall2: '#e6dfd2' };
-SCENE_PROPS.butik1 = SCENE_PROPS.butik2 = (c, t, V) => {
-  const i = V.p === 'butik1' ? 0 : 1, T = shopOf(i); if (!T) return;
+for (const id of SHOP_IDS) SCENE[id] = { floor: (x, y) => (x + y) % 2 ? '#e8e2d6' : '#ddd5c6', wall: '#f4efe6', wall2: '#e6dfd2' };
+const shopScene = (c, t, V) => {
+  const i = shopIdx(V.p), T = shopOf(i); if (!T) return;
   const type = shops()[i].type;
   drawBox(c, 3.4, 0, 0, 5.9, .9, 30, shade(T.aw, -.1), { top: '#f4f1ea' });
   sign(c, 3, 0, 100, `${T.e} ${T.n}`, '#fff', T.aw, 11);
@@ -94,6 +98,7 @@ SCENE_PROPS.butik1 = SCENE_PROPS.butik2 = (c, t, V) => {
   else if (type === 'pizza') { drawBox(c, .1, 1, 0, 1.3, 2.6, 46, '#a0462f'); const [ox, oy] = iso(1.3, 1.8, 20); c.beginPath(); c.arc(ox, oy, 7, Math.PI, 0); c.fillStyle = `rgba(255,${140 + Math.sin(t * 6) * 40},40,.9)`; c.fill(); }
   else if (type === 'glass' || type === 'bageri') drawBox(c, .2, 1.5, 0, 1.2, 4.5, 30, '#f4f1ea', { top: '#bfe0ff' });
 };
+for (const id of SHOP_IDS) SCENE_PROPS[id] = shopScene;
 
 // ---- livscykeln: öppet → slutrea → tom lokal → nyöppning ------------------------------------------------
 function shopDay() {
@@ -195,7 +200,7 @@ function moveTruck(slot, kind) {
 // ---- ritning ---------------------------------------------------------------------------------------------
 function shopDraw(c, i) {
   const U = SHOP_UNITS[i], u = shops()[i], T = shopOf(i), { x, y, w, d } = U, H = 74;
-  const P = i ? PLACES.butik2 : PLACES.butik1, open = T && isOpen(P), wall = T ? T.col : '#cfcac2';
+  const P = PLACES[SHOP_IDS[i]], open = T && isOpen(P), wall = T ? T.col : '#cfcac2';
   drawBox(c, x, y, 0, x + w, y + d, H, wall, { top: '#8a8a96' });
   drawBox(c, x - .05, y - .05, H, x + w + .05, y + d + .05, H + 5, shade(wall, -.25));
   // skyltfönster och dörr
@@ -236,9 +241,9 @@ function shopFestive(list, i) {
     // parkering bakom och bänkar, lyktor och blomlådor framför
     const ref = { k: 'deco' }, L = HOME_SLOTS[SHOP_SLOT];
     [[49, -21, '#3fa7d6'], [55, -21, '#e2553f'], [61, -19.5, '#5fbf6f']].forEach(([px, py, col], k) => P1(list, ref, px - .8, py - 1.7, px + .8, py + 1.7, 56, c => carDraw(c, px, py, true, col, k === 1, false)));
-    for (const lx of [L.x0 + .6, (L.x0 + L.x1) / 2, L.x1 - .8]) P1(list, ref, lx - .1, -7.3, lx + .1, -7.1, 60, c => lamp(c, lx, -7.2));
-    for (const fx of [L.x0 + 4, L.x1 - 5]) P1(list, ref, fx - .6, -7.6, fx + .6, -7, 20, c => { drawBox(c, fx - .6, -7.6, 0, fx + .6, -7, 9, '#8a5a3b'); for (let k = 0; k < 4; k++) { const [px, py] = iso(fx - .45 + k * .3, -7.3, 13); c.beginPath(); c.arc(px, py, 3.5, 0, 7); c.fillStyle = seasonOf()[0] === 'vinter' ? '#eef3f7' : ['#ff7eb6', '#f6d04d', '#fff', '#e2553f'][k]; c.fill(); } });
-    P1(list, ref, L.x0 + 9.6, -7.9, L.x0 + 11, -7.4, 24, c => { drawBox(c, L.x0 + 9.6, -7.9, 6, L.x0 + 11, -7.5, 8, '#b5734a'); drawBox(c, L.x0 + 9.6, -7.9, 8, L.x0 + 11, -7.8, 16, '#b5734a'); });
+    for (const lx of [L.x0 + .3, 53.05, 58.95, L.x1 - .3]) P1(list, ref, lx - .1, -7.3, lx + .1, -7.1, 60, c => lamp(c, lx, -7.2));
+    for (const fx of [49.2, 61.1]) P1(list, ref, fx - .6, -7.6, fx + .6, -7, 20, c => { drawBox(c, fx - .6, -7.6, 0, fx + .6, -7, 9, '#8a5a3b'); for (let k = 0; k < 4; k++) { const [px, py] = iso(fx - .45 + k * .3, -7.3, 13); c.beginPath(); c.arc(px, py, 3.5, 0, 7); c.fillStyle = seasonOf()[0] === 'vinter' ? '#eef3f7' : ['#ff7eb6', '#f6d04d', '#fff', '#e2553f'][k]; c.fill(); } });
+    P1(list, ref, 54.4, -7.9, 55.8, -7.4, 24, c => { drawBox(c, 54.4, -7.9, 6, 55.8, -7.5, 8, '#b5734a'); drawBox(c, 54.4, -7.9, 8, 55.8, -7.8, 16, '#b5734a'); });
     sign2(list, L);
   };
 }
@@ -401,7 +406,7 @@ function pram(c, x, y, seed) {
     return _pm.apply(this, arguments);
   };
   const _cg = canGo;
-  canGo = function (s, p) { if ((p === 'butik1' || p === 'butik2') && !shopOf(p === 'butik1' ? 0 : 1) && s && s.role === 'hh' && s.state !== 'away') return 'Lokalen står tom just nu.'; return _cg.apply(this, arguments); };
+  canGo = function (s, p) { if (shopIdx(p) >= 0 && !shopOf(shopIdx(p)) && s && s.role === 'hh' && s.state !== 'away') return 'Lokalen står tom just nu.'; return _cg.apply(this, arguments); };
 }
 
 // ---- Lokalbladet -------------------------------------------------------------------------------------------
