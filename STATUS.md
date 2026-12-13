@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-13
-Version: livet2-v167 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v179 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -40,5 +40,7 @@ Den anställda kan bli sjuk och be om löneförhöjning (v176).
 Butiksgatan med tre butiker är kontrollerad i 3D-vyn (fasader, skyltar och inredning ser rätt ut). Grannar handlar oftare där de känner ägaren eller den anställda (`spKand` i `stadspuls.js`, v177).
 
 Företagskedjan är genomspelad med `node tools/test/foretag.js [dagar] [--utan-anst] [--nej]` (v178). En butik ger ca 80–200 kr om dagen och betalar tillbaka sig på 4–6 månader, och en anställd ger lite mer men med risk.
+
+Nio husmallar att bygga på en tom tomt (`HEM_LAYOUTS` i `hemhus.js`), varav fem nya i v179: Torpet, Stadsradhuset, Funkisvillan, Bungalowen och Herrgården. Alla möbler får plats (kontrollerat med `canPlace`). Herrgården (16×10) passar bara på de större tomterna.
 
 **Nästa:** provspela i riktiga spelet hur det känns, eller gå vidare till något nytt område.
