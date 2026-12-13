@@ -258,3 +258,39 @@ function uhVrak(i) {
   return h;
 }; }
 { const _oa = mkOwnAct; mkOwnAct = function (k, i) { if (k === 'vrak') { uhVrak(i); return mkModal('own'); } return _oa.apply(this, arguments); }; }
+
+// ---- Mäklaren: fliken Uthyrning med alla hus, hyror, skulder och krav ----------------------------------------------
+{ const _st = uhStopp; uhStopp = function (i) { const E = uhE(i), H = E && E.hyr; if (H && H.tot) { const C = city(); C.uhSum = (C.uhSum || 0) + H.tot; } return _st.apply(this, arguments); }; }
+function uhTab() {
+  const hus = Object.entries(city().own || {}).filter(([, E]) => E.kind === 'hus'), C = city(), K = uhKrav();
+  const bor = hus.filter(([, E]) => E.hyr && E.hyr.st === 'bor'), man = bor.reduce((a, [, E]) => a + E.hyr.hyra, 0);
+  const tot = (C.uhSum || 0) + bor.reduce((a, [, E]) => a + (E.hyr.tot || 0), 0), skuld = bor.reduce((a, [, E]) => a + (E.hyr.skuld || 0), 0), kf = K.reduce((a, k) => a + k.kvar, 0);
+  const row = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+  let h = `<div class="tsum">${row('Hyra varje månad', kr(man))}${row('Hyror hittills', kr(tot))}${skuld ? row('Obetald hyra', kr(skuld)) : ''}${kf ? row('Hos Kronofogden', kr(kf)) : ''}</div>`;
+  if (!hus.length) return h + '<p class="sub">Ni har inga hus i stan att hyra ut. Köp ett hus under Till salu, eller bygg på en tomt.</p>';
+  for (const [k, E] of hus) {
+    const i = +k, H = E.hyr, c = Math.round(E.cond ?? 90);
+    const st = !H ? 'Står tomt' : H.st === 'sok' ? 'Utannonserat, väntar på hyresgäst' : H.vrak ? `Familjen ${esc(H.sur)} · uppsagda, flyttar om ${Math.max(0, H.vrak - dayOf())} dagar` : `Familjen ${esc(H.sur)} · ${kr(H.hyra)}/mån · ${uhNojdWord(H.nojd)}`;
+    const extra = H && H.st === 'bor' ? [H.skuld ? `⚠️ skyldiga ${kr(H.skuld)}` : '', H.ons ? `💬 önskar ${OBJ[H.ons.t].n.toLowerCase()}` : '', `bott ${dayOf() - H.from} dagar · betalat ${kr(H.tot || 0)}`].filter(Boolean).join(' · ') : '';
+    const b = (o, n) => `<button data-uo="${o}" data-i="${i}">${n}</button>`;
+    const acts = !H ? [b('hyr', '🔑 Hyr ut')] : H.st === 'sok' ? [b('hyrstopp', '✖ Ta bort annonsen')] : [b('knacka', '🚪 Knacka på'), uhKanVraka(H) ? b('vrak', '⚖️ Säg upp för obetald hyra') : '', H.vrak ? '' : b('hyrstopp', '🚪 Säg upp')];
+    if (c < 98) acts.push(b('reno', `🔨 Renovera`));
+    h += `<div class="bo-card own"><div><b>${E.e} ${esc(E.n)}</b><small>${st}</small>${extra ? `<small>${extra}</small>` : ''}<small>${condWord(c)} (${c}/100)</small><div class="bo-acts">${acts.join('')}</div></div></div>`;
+  }
+  if (K.length) h += `<h4>Hos Kronofogden</h4>` + K.map(k => `<p class="sub">⚖️ Familjen ${esc(k.sur)} (${esc(k.hus)}): ${kr(k.kvar)} kvar av ${kr(k.belopp)} · ${Math.max(0, UH_KF.veckor * 7 - (dayOf() - k.from))} dagar innan den skrivs av</p>`).join('');
+  return h;
+}
+{ const _mk = mkModal; mkModal = function (tab, adId) {
+  if (!G) return;
+  const mine = tab === 'uthyr' || (tab == null && adId == null && MK.tab === 'uthyr');
+  if (mine) {
+    MK.tab = 'sale'; _mk.call(this, 'sale'); MK.tab = 'uthyr';
+    const L = $('#mbox .bo-list'); if (L) L.innerHTML = uhTab();
+    $$('#mbox .bo-tabs [data-t]').forEach(b => b.classList.remove('on'));
+    $$('#mbox [data-uo]').forEach(b => b.onclick = () => { const o = b.dataset.uo, i = +b.dataset.i; if (o === 'knacka') return uhKnacka(i); mkOwnAct(o, i); if (o === 'vrak' || o === 'hyrstopp') { if ($('#mbox .bo-tabs')) mkModal('uthyr'); } });
+  } else _mk.apply(this, arguments);
+  const T = $('#mbox .bo-tabs'); if (!T || T.querySelector('[data-t="uthyr"]')) return;
+  if (!Object.values(city().own || {}).some(E => E.kind === 'hus') && !uhKrav().length) return;
+  const n = Object.values(city().own || {}).filter(E => E.hyr && E.hyr.st === 'bor').length, warn = Object.values(city().own || {}).some(E => E.hyr && (E.hyr.ons || (E.hyr.skuld && !E.hyr.vrak)));
+  const b = document.createElement('button'); b.dataset.t = 'uthyr'; b.className = MK.tab === 'uthyr' ? 'on' : ''; b.textContent = `Uthyrning (${n})${warn ? ' ❗' : ''}`; b.onclick = () => mkModal('uthyr'); T.appendChild(b);
+}; }
