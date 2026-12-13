@@ -27,4 +27,6 @@ Observation från testet: NPC:erna stannar ofta hemma. Parken lockar nu mer vid 
 
 Spelaren kan påverka stadsdelarnas skick (`stadsskick.js`, v171).
 
-**Nästa:** låta spelaren starta ett eget företag i en ledig butikslokal.
+Spelaren kan driva ett eget företag i en ledig butikslokal (`foretag.js`, v172). Det kan bara öppnas när en lokal är ledig, och det händer bara ibland.
+
+**Nästa:** anställa en granne i den egna butiken (lön mot fler kunder) eller provspela hur ofta en lokal blir ledig.

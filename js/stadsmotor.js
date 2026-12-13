@@ -46,6 +46,7 @@ function smButikDag() {
     const k = 'butik' + (i + 1), T = SHOP_TYPES[u.type];
     if (u.phase === 'open') {
       if (u.smStang) return;
+      if (u.spel) { u.until = Math.max(u.until, d + 3); return; }   // familjens butik (foretag.js): familjen bestämmer själv
       const dagar = Math.min(SM.stangDagar, d - u.since), kassa = dagar >= 5 ? spKassa(k, dagar) : 0;
       if (d - u.since >= SM.minOppen && kassa < SM.stangKassa && spTrend(k) < 1.05 && smStoraKvar() > 0) {
         u.smStang = 1; u.until = d + 2;   // stad.js gör slutrea i två dagar och stänger sedan
