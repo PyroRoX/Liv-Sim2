@@ -13,17 +13,19 @@ const { starta } = require('./spel');
       for (let h = 0; h < 24; h++) { G.t = d0 * 1440 + h * 60; try { nlTick(); } catch (e) { console.error('nlTick', e.message); } }
       G.t = (d0 + 1) * 1440;
       try { newDay(); } catch (e) { console.error('newDay', e.message); }
-      try { nlDecay(); } catch (e) { }
+      try { nlDecay(); } catch (e) { } for (const f of ['nlChainDay', 'nlWorldDay', 'nlMemFade']) try { if (typeof window[f] === 'function') window[f](); } catch (e) { console.error(f, e.message); }
       G.ev.q = []; if (typeof closeModal === 'function') closeModal();
       if ((d + 1) % 20 === 0) snap.push([d + 1, spRapport(7)]);
     }
-    return { snap, h: stad().h.slice(-1)[0], bytes: JSON.stringify(G.stad).length };
+    const mal = typeof malStat === 'function' ? { stat: malStat(), nu: nlAgents().filter(n => n.mal).map(n => `${n.name}: ${malRad(n)}`), logg: nl().log.filter(e => e.k === 'mal').slice(0, 12).map(e => e.txt), butiker: shops().map(u => [u.type, u.phase, u.agare || '']) } : null;
+    return { snap, h: stad().h.slice(-1)[0], bytes: JSON.stringify(G.stad).length, mal };
   }, dagar);
   for (const [d, R] of r.snap) {
     console.log(`\n== dag ${d}  (bef ${R.bef && R.bef.bef}, arbetslösa ${R.bef && R.bef.arb}, ekonomi ${R.bef && R.bef.eko})`);
     for (const [k, v] of Object.entries(R.plats)) console.log(`  ${k.padEnd(11)} besök/dag ${String(v.besok).padStart(6)} (npc ${String(v.npc).padStart(5)})  kassa/dag ${String(v.kassa).padStart(6)}  trend ${v.trend}${v.aktiv ? '' : '  (stängd/tom)'}`);
     console.log('  trivsel: ' + Object.entries(R.del).map(([a, v]) => `${a} ${v}`).join(', '));
   }
+  if (r.mal) { console.log('\n== mål: klara', JSON.stringify(r.mal.stat.klar), ' misslyckade', JSON.stringify(r.mal.stat.miss)); console.log('  pågår:\n   ' + r.mal.nu.join('\n   ')); console.log('  senaste:\n   ' + r.mal.logg.join('\n   ')); console.log('  butiker:', JSON.stringify(r.mal.butiker)); }
   console.log(`\nG.stad: ${r.bytes} byte, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   process.exitCode = (await S.klar()) ? 1 : 0;
 })();

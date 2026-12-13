@@ -322,6 +322,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
 ## 8. Folkliv och grannar
+- **Mål för NPC:er – den levande staden, steg 2** (`npcmal.js`): grannarna har konkreta planer som styr vardagen.
+  - **9 mål:** öppna eget företag 🏪, hitta kärleken 💘, komma i form 💪, skriva en bok 📖, lära känna fler 🤝, ställa ut konst 🎨, engagera sig i kyrkan ⛪, bli befordrad 📈 och spara till en resa ✈️.
+  - Målet väljs efter livsdrömmen, personligheten och läget, med högst ett mål åt gången och en vila efteråt.
+  - **Styr vardagen:** vissa handlingar väljs oftare och andra mer sällan. Den som sparar till företag jobbar över och går mer sällan på klubben, och den som vill komma i form går till gymmet och parken.
+  - **Går framåt** av det personen gör timme för timme, och lyckas eller misslyckas inom en viss tid. Den som letar kärlek går på dejter med singlar som passar.
+  - **Eget företag:** den som sparat ihop tar nästa lediga butikslokal och blir ägare. Högst två sparar samtidigt, och den som väntat över 40 dagar ger upp.
+  - **Syns** i Kvarteret-appen (ny flik "Mål och drömmar") och i NPC-listan. De stora målen hamnar också i nyheterna.
+  - **Samtal (3 nya val):** "Fråga om framtidsplaner", "Uppmuntra planen" och "Låna ut 5 000 kr till företaget". Lånet betalas tillbaka med ränta (6 000 kr) när butiken kommit igång, eller till hälften om den redan stängt.
 - **Stadens puls – den levande staden, steg 1** (`stadspuls.js`): mäter varje speldag hur det går för staden. Inget i spelet ändras av mätningen ännu.
   - **Per plats:** besök (NPC:ernas vardag, familjens besök och ett grundflöde från stadens övriga invånare), intäkt och dagskostnad, kassa och trend de senaste 7 dagarna jämfört med veckan innan. Butikerna har pris och grundflöde efter butikstyp.
   - **Grundflödet** styrs av veckodag (klubben lever på helgen, salongen har stängt på söndagar), årstid (glass och torg på sommaren, gym på våren), väder och trivseln i stadsdelen. Utan NPC-besök går en plats ungefär jämnt ut.
@@ -552,6 +560,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Mål för NPC:er (ny modul `npcmal.js`, steg 2 av den levande staden): 9 mål som styr grannarnas vardag, lyckas eller misslyckas, och syns i Kvarteret-appen. Den som sparat till företag tar en ledig butikslokal. 3 nya samtalsval. Parken och torget lockar mer vid fint väder och på helger. Testskriptet `stad.js` kör nu även NPC-världens dagliga händelser (v167).
 - **2026-12-13** – Stadens puls (ny modul `stadspuls.js`, steg 1 av den levande staden): besök, kassa och trend per plats, trivsel per stadsdel och befolkning sparas per speldag i `G.stad`. NPC:erna går nu också till restaurang, salong, mack, butiker och kyrka. Nytt testskript `tools/test/stad.js` (v166).
 - **2026-12-13** – Världen är större åt öster och norr (`GX1`/`GY0` i `city.js`), så att kameran når hela kyrkogården vid Heliga Kors kyrka och skogen växer runt den (v165).
 - **2026-12-13** – Heliga Kors kyrka och kyrkogården (ny modul `kyrka.js`): ny plats nordost om Granvägen 4, 12 nya föremål (kategori Kyrka), alla som dör begravs på kyrkogården (83 gravplatser och minneslund), 10 aktiviteter, 7 stämningar, tre val vid begravning, vigsel i kyrkan (5 000 kr), ceremonier för NPC:er, fler kyrkklockor och folkliv vid kyrkan. Version livet2-v164.

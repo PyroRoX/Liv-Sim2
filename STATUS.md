@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-13
-Version: livet2-v166 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v167 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -17,10 +17,10 @@ Version: livet2-v166 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Den levande staden (plan):**
 1. Stadens puls (`stadspuls.js`): klar. Mäter besök, kassa, trend, trivsel och befolkning per dag. Testa med `node tools/test/stad.js 120`.
-2. Mål för NPC:er (`npcmal.js`): nästa.
-3. Stadsmotorn (`stadsmotor.js`): butiker stänger och öppnar efter kassan, tomma tomter bebyggs, förfall och upprustning. Den ersätter butikernas slumpade byten i `stad.js`.
+2. Mål för NPC:er (`npcmal.js`): klar. 9 mål som styr vardagen, där företagsmålet tar lediga butikslokaler. Under 120 testdagar blir ca 30 mål klara och 10 misslyckas.
+3. Stadsmotorn (`stadsmotor.js`), nästa: butiker stänger och öppnar efter kassan, tomma tomter bebyggs, förfall och upprustning. Den ersätter butikernas slumpade byten i `stad.js`.
 4. Stadskrönikan.
 
-Observation från testet: NPC:ernas parkbesök sjunker mot noll efter ca 60 dagar (de umgås hemma i stället), och torget får nästan inga NPC-besök. Det kan justeras i steg 2.
+Observation från testet: NPC:erna stannar ofta hemma. Parken lockar nu mer vid fint väder och på helger och torget på lördagar, men på hösten och vintern är parken nästan tom.
 
-**Nästa:** steg 2, mål för NPC:er.
+**Nästa:** steg 3, stadsmotorn.

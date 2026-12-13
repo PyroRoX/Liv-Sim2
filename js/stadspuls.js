@@ -136,6 +136,10 @@ Object.assign(NL_ACT, {
       if (N.ekonomi > 35 && h >= 9 && h < 18) add('salong', 2 + (N.humor < 40 ? 6 : 0) + (hash(n.id, dayOf() >> 3) < .15 ? 14 : 0));
       if (!teen && !old) add('mack', 3 + (h >= 6 && h < 9 ? 4 : 0));
       for (const k of ['butik1', 'butik2']) if (shopOf(+k.slice(5) - 1)) add(k, (N.ekonomi > 60 ? 10 : N.ekonomi > 30 ? 5 : 0) + P.nyfiken / 12);
+      // parken och torget lockar när vädret är fint, särskilt på helger och efter jobbet
+      const fint = !['regn', 'storm', 'sno'].includes(G.weather), se = seasonOf()[0];
+      if (fint && se !== 'vinter' && h >= 9 && h < 20) add('park', 8 + (wd >= 5 ? 8 : 0) + (h >= 16 ? 4 : 0) + (n.stage === 'aldre' ? 6 : 0));
+      if (h >= 9 && h < 17) add('torg', 4 + (wd === 5 ? 12 : 0) + (N.ekonomi > 50 ? 4 : 0));
       if (PLACES.kyrka) add('kyrka', wd === 6 && h >= 10 && h < 12 ? (old ? 40 : 8) + (typeof kyHoly === 'function' && kyHoly() ? 25 : 0) : old ? 3 : 0);
     } catch (e) { console.warn('stadspuls', e); }
     return out;
