@@ -311,6 +311,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Till salu:** kommunen och privata ägare lägger ut tomter, och grannfamiljer säljer sina hus, slumpvis över tid. När en granne flyttar blir huset tomt och läggs ut till salu. Tryck på en ledig tomt i stan och fråga om den är till salu.
 - **Skick:** husen slits lite varje dag och grannarna renoverar ibland. Skicket (0–100) påverkar priset.
 - **Mäklaren (app i mobilen):** flikarna Till salu, Mina bud, Mina bostäder, Hyra (lediga lägenheter på Granvägen 4) och Fastigheter (hela hyreshuset Granvägen 4 när det är till salu, eller ert eget hus). Varje annons har bild, läge, tomtyta, boyta, skick, värdering, utgångspris, säljare och tid kvar.
+  - **Hyra ut egna hus** (`uthyrning.js`): i Mina bostäder har varje eget hus i stan knappen **🔑 Hyr ut**, med låg, normal eller hög hyra (ca 6 % av värderingen i månaden). En familj flyttar in efter 1–8 dagar och betalar den 1:a varje månad. Hyresgästerna sliter på huset, trivs efter skicket, tackar för renoveringar, betalar ibland sent när de är missnöjda och flyttar till slut. Man kan säga upp dem. Ett uthyrt hus går inte att flytta till, gå till, bygga om eller riva
 - **Budgivning:** 0–4 andra köpare lägger bud under dagen, med ett tak som de inte går över. Ett bud i slutet förlänger budgivningen med tre timmar. Man får en notis när någon bjuder över, och man måste ha råd med sitt bud. Pengarna dras först när man vinner. Har man inte råd när budgivningen avslutas går bostaden till nästa budgivare.
 - **Egen tom tomt:** bygga ett färdigt eller sparat hus, flytta dit och bygga själv i Bygga-läget, eller bygga ett uthus vid kanten: garage, förråd, växthus eller gäststuga.
 - **Egna hus:** flytta dit (möblerna följer med eller blir kvar), renovera och sälja. Familjens hem står alltid på samma ställe i stan. När man flyttar byter husen plats, och det gamla huset står kvar som ert på den andra tomten.
@@ -595,6 +596,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-13** – Hyr ut egna hus i stan till hyresgäster (🔑 Hyr ut i Mina bostäder), med månadshyra, nöjdhet och utflyttning.
 - **2026-12-13** – Bygg och inred på tomter man äger i stan, utöver hemmet (🛠️ Bygg och inred här…). Planritningar på husen i byggrutan.
 - **2026-12-13** – Fem nya husmallar att bygga på en tom tomt eller flytta till: Torpet, Stadsradhuset (två våningar), Funkisvillan, Bungalowen och Herrgården.
 - **2026-12-13** – Balans för eget företag efter en genomspelning: familjen betalar hyra och moms (8 %), den anställdas lön följer butikens storlek och hen lockar 20–40 % fler kunder. En butik ger nu ca 80–200 kr om dagen och betalar tillbaka sig på 4–6 månader (förut 1 månad). Nytt testskript `tools/test/foretag.js` spelar igenom hela kedjan (v178).
