@@ -175,7 +175,7 @@ function b3Wire(cv) {
     B3.g0 = { orb: { ...B3.orb }, pts: pts.map(p => p.slice()), btn: e.button };
   });
   cv.addEventListener('pointermove', e => {
-    const H = B3.hook; if (H && P.has(e.pointerId)) { if (!H.moved && Math.hypot(e.clientX - H.x, e.clientY - H.y) < 7) return; H.moved = true; H.move(e); B3.dirty = true; return; }
+    const H = B3.hook; if (H && P.has(e.pointerId)) { if (!H.moved && Math.hypot(e.clientX - H.x, e.clientY - H.y) < 7) return; if (!H.moved) blBusy(true); H.moved = true; H.move(e); B3.dirty = true; return; }
     if (!P.has(e.pointerId) || !B3.g0) return; P.set(e.pointerId, [e.clientX, e.clientY]);
     const g = B3.g0, O = B3.orb, pts = [...P.values()];
     if (pts.length === 1 && g.pts.length === 1) {
@@ -190,7 +190,7 @@ function b3Wire(cv) {
     }
     B3.dirty = true;
   });
-  const up = e => { const H = B3.hook; if (H) { B3.hook = null; P.delete(e.pointerId); if (e.type !== 'pointercancel') H.end(e, H.moved); else b3Ghost(null); B3.dirty = true; return; }
+  const up = e => { const H = B3.hook; if (H) { blBusy(false); B3.hook = null; P.delete(e.pointerId); if (e.type !== 'pointercancel') H.end(e, H.moved); else b3Ghost(null); B3.dirty = true; return; }
     const tp = B3.tap; B3.tap = null;
     if (tp && e.type === 'pointerup' && P.size === 1 && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 7 && BL.tab === 'mobler' && typeof bmTap3 === 'function') { P.delete(e.pointerId); B3.g0 = null; bmTap3(e); return; }
     P.delete(e.pointerId); const pts = [...P.values()]; B3.g0 = pts.length ? { orb: { ...B3.orb }, pts: pts.map(p => p.slice()), btn: 0 } : null; };

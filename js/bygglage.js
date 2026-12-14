@@ -62,6 +62,29 @@ const blLocked = () => typeof gvLocked === 'function' && gvLocked();
 #bygg .bl-tabs button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;font-size:16px;padding:4px}
 #bygg .bl-cost{align-items:center}
 #bygg .bl-cost span{background:rgba(255,255,255,.8);border-radius:12px;padding:8px 12px;font-size:13px}
+#bygg .bl-show{display:none;align-self:center}
+#bygg.hide .bl-show{display:block}
+#bygg.hide .bl-hint,#bygg.hide .bl-tools,#bygg.hide .bm-cats,#bygg.hide .bm-items,#bygg.hide .bl-tabs,#bygg.hide .bl-cost:not(.has){display:none}
+#bygg.drag .bl-bot,#bygg.drag .bl-pop{opacity:0;pointer-events:none!important}
+#bygg.drag .bl-bot>*{pointer-events:none}
+#bygg .bl-bot,#bygg .bl-pop{transition:opacity .15s}
+@media (orientation:landscape) and (max-height:520px){
+#bygg .bl-top{padding:4px 8px}
+#bygg .bl-top button{min-height:34px;padding:4px 8px}
+#bygg .bl-seg button{min-width:38px;padding:4px 8px}
+#bygg .bl-bot{gap:4px;padding:4px 8px}
+#bygg .bl-hint{display:none}
+#bygg .bl-tools button{min-width:46px;font-size:15px;padding:2px 4px;min-height:0}
+#bygg .bl-tabs button{font-size:14px;padding:2px;min-height:0;flex-direction:row;gap:4px;justify-content:center}
+#bygg .bl-cost span{padding:4px 10px;font-size:12px}
+#bygg .bl-cost button{min-height:32px;padding:4px 10px}
+#bygg .bm-cats button{min-height:30px;padding:2px 8px;font-size:12px}
+#bygg .bm-items button{width:76px;font-size:10px}
+#bygg .bm-items canvas{width:36px!important;height:36px!important}
+#bygg .bm-items small:last-child{display:none}
+#bygg .bl-pop{padding:4px 6px;gap:4px}
+#bygg .bl-pop button{min-height:32px;padding:4px 8px;font-size:13px}
+}
 body:has(#bygg) #toasts{z-index:71;top:calc(64px + env(safe-area-inset-top))}
 `; document.head.appendChild(st); }
 
@@ -125,22 +148,24 @@ function blUi() {
   const box = $('#bygg'); if (!box) return;
   const lock = blLocked(), nLv = levelsN();
   box.querySelector('.bl-top').innerHTML = `<button id="bl-x" title="Stäng">✕</button><div class="bl-seg">${BL_VIEWS.map(([k, n, t]) => `<button data-v="${k}" class="${BL.view === k ? 'on' : ''}" title="${t}">${n}</button>`).join('')}</div><span class="sp"></span>`
-    + `<button id="bl-lv" title="Byt våning">🏢 ${LV + 1}${nLv > 1 ? '/' + nLv : ''}</button><button id="bl-back" title="Ångra">↶</button><button id="bl-fwd" title="Gör om">↷</button>`;
+    + `<button id="bl-hide" title="${BL.hide ? 'Visa menyerna' : 'Dölj menyerna'}">${BL.hide ? '▴' : '▾'}</button><button id="bl-lv" title="Byt våning">🏢 ${LV + 1}${nLv > 1 ? '/' + nLv : ''}</button><button id="bl-back" title="Ångra">↶</button><button id="bl-fwd" title="Gör om">↷</button>`;
   $('#bl-x').onclick = () => blClose(false);
   $$('#bygg [data-v]').forEach(b => b.onclick = () => blView(b.dataset.v));
   $('#bl-back').onclick = () => { undoStep(true); blAfter(); }; $('#bl-fwd').onclick = () => { undoStep(false); blAfter(); };
   $('#bl-back').disabled = !UNDO.st.length; $('#bl-fwd').disabled = !UNDO.re.length;
   $('#bl-lv').onclick = () => blLevelMenu();
+  $('#bl-hide').onclick = () => { BL.hide = !BL.hide; blUi(); blFit($('#bygg canvas.b2')); blDraw(); };
+  box.classList.toggle('hide', !!BL.hide);
   const tools = BL_TOOLS[BL.tab] || [];
   let mid = '';
   if (BL.view === '3d' && (BL.tab === 'bygg' || BL.tab === 'matt')) mid = `<div class="bl-tools">${typeof B3_CUT !== 'undefined' ? B3_CUT.map(([k, n]) => `<button data-cut="${k}" class="${B3.cut === k ? 'on' : ''}">${k === 'auto' ? '✂️' : k === 'low' ? '⬇️' : '⬆️'}<small>${n.replace('Väggar: ', '')}</small></button>`).join('') : ''}<button data-v2="2d">✏️<small>Rita i 2D</small></button></div>`;
   else if (BL.tab === 'bygg' || BL.tab === 'matt') mid = `<div class="bl-tools">${tools.map(([k, n, e]) => `<button data-t="${k}" class="${BL.tool === k ? 'on' : ''} ${lock && BL.tab === 'bygg' ? 'lock' : ''}">${e}<small>${n}</small></button>`).join('')}${BL.tab === 'matt' ? `<button id="bl-mat" class="${BL.mat ? 'on' : ''}">📐<small>Mått ${BL.mat ? 'på' : 'av'}</small></button>` : ''}${BL.tool === 'vagg' && BL.chain ? '<button id="bl-chain" class="primary">✔<small>Klar</small></button>' : ''}</div>`;
   else if (BL.tab === 'ytor') mid = `<div class="bl-tools"><span class="bl-hint">Golv och väggfärg i editorn kommer i ett senare steg. Tills vidare: Golv och Måla i det gamla byggläget.</span></div>`;
-  else mid = typeof bmMid === 'function' ? bmMid() : '';
+  else mid = BL.sel ? '' : typeof bmMid === 'function' ? bmMid() : '';
   const hint = BL.sel || (typeof bmArmed === 'function' && BL.tab === 'mobler' && bmArmed()) ? '' : BL.view === '3d' ? 'Dra för att snurra runt huset, nyp för att zooma och dra med två fingrar för att flytta.' : lock && BL.tab === 'bygg' ? '🔒 Hyresrätt: väggar och planlösning är låsta. Möbler går bra.' : BL_HINT[BL.tool] || '';
   const P = blTotal();
   const cost = P.n ? `<span>🏗️ ${P.plan.n || 1} ändring${(P.plan.n || 1) === 1 ? '' : 'ar'} · ${P.net > 0 ? `kostar <b>${kr(P.net)}</b>` : P.net < 0 ? `ger tillbaka <b>${kr(-P.net)}</b>` : 'gratis'}</span><button id="bl-undoall">Avbryt</button><button id="bl-ok" class="primary">✔ Spara & bygg</button>` : `<span>💰 ${kr(G.money)} · huset är värt ${kr(lotValue())}</span>`;
-  box.querySelector('.bl-bot').innerHTML = `${hint ? `<div class="bl-hint">${hint}</div>` : ''}${mid}<div class="bl-cost">${cost}</div><div class="bl-tabs">${BL_TABS.map(([k, n, e]) => `<button data-tab="${k}" class="${BL.tab === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div>`;
+  box.querySelector('.bl-bot').innerHTML = `${hint ? `<div class="bl-hint">${hint}</div>` : ''}${mid}<div class="bl-cost${P.n ? ' has' : ''}">${cost}</div><button id="bl-show" class="bl-show">▴ Visa menyn</button><div class="bl-tabs">${BL_TABS.map(([k, n, e]) => `<button data-tab="${k}" class="${BL.tab === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div>`;
   $$('#bygg [data-tab]').forEach(b => b.onclick = () => { BL.tab = b.dataset.tab; const T = BL_TOOLS[BL.tab]; if (T) BL.tool = T[0][0]; BL.chain = null; blUi(); });
   $$('#bygg [data-t]').forEach(b => b.onclick = () => { if (lock && BL.tab === 'bygg') { toast('Väggarna är låsta i en hyresrätt.', '🔒'); return; } BL.tool = b.dataset.t; BL.chain = null; BL.sel = null; blUi(); });
   $$('#bygg [data-cut]').forEach(b => b.onclick = () => { B3.cut = b.dataset.cut; B3.dirty = true; blUi(); });
@@ -149,9 +174,12 @@ function blUi() {
   $('#bl-chain') && ($('#bl-chain').onclick = () => { BL.chain = null; blUi(); });
   $('#bl-buy') && ($('#bl-buy').onclick = () => { if (UI.build.orig) { toast('Spara eller avbryt bygget först.', '🏗️'); return; } blClose(true, 'buy'); });
   if (P.n) { $('#bl-ok').onclick = () => { blSave(); blAfter(); }; $('#bl-undoall').onclick = () => { blRevert(); blAfter(); }; }
+  $('#bl-show').onclick = () => { BL.hide = false; blUi(); blFit($('#bygg canvas.b2')); blDraw(); };
   if (BL.tab === 'mobler' && typeof bmWire === 'function') bmWire();
   blPop(); blDraw();
 }
+// döljer menyerna medan något dras (2D och 3D)
+function blBusy(on) { const b = $('#bygg'); if (b) b.classList.toggle('drag', !!on); }
 // vyerna: 2D ritning, 3D dockskåp (bygg3d.js) och gå runt (kommer)
 function blView(v) {
   if (v === 'fp') { toast('Gå-runt-läget kommer senare.', '🚶'); return; }
@@ -465,6 +493,7 @@ function blWire(cv) {
     const D = BL.down; const w = blToW(...p);
     if (!D) { if (BL.tool === 'vagg' && BL.chain && e.pointerType === 'mouse') { const L = blLine(BL.chain, w); BL.pv = { segs: L.segs, lab: [blM(L.segs.length), L.end] }; blDraw(); } return; }
     if (!D.moved && Math.hypot(p[0] - D.p[0], p[1] - D.p[1]) < 8) return;
+    if (!D.moved && !D.pan && (D.hook || D.drag)) blBusy(true);
     D.moved = true;
     if (D.hook && !D.pan) { D.hook.move && D.hook.move(w); blDraw(); return; }
     if (D.pan) { BL.cam.x = D.cam.x + p[0] - D.p[0]; BL.cam.y = D.cam.y + p[1] - D.p[1]; blDraw(); blPop(); return; }
@@ -475,6 +504,7 @@ function blWire(cv) {
     BL.ptr.delete(e.pointerId);
     if (BL.pinch) { if (!BL.ptr.size) BL.pinch = null; BL.down = null; return; }
     const D = BL.down; BL.down = null; if (!D) return;
+    blBusy(false);
     const w = blToW(...pos(e)); BL.pv = null;
     if (e.type === 'pointercancel' || D.pan) { blDraw(); if (!D.moved && D.pan && e.type !== 'pointercancel') { blTap(w); blAfter(); } return; }
     if (D.hook && !D.pan) { D.hook.end && D.hook.end(w, D.moved); blAfter(); return; }
