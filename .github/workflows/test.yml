@@ -1,0 +1,30 @@
+# Kör de snabba testerna (tools/test/alla.js) vid varje push och pull request som rör spelets kod.
+name: Tester
+on:
+  push:
+    paths: ['js/**', 'css/**', 'index.html', 'sw.js', 'tools/test/**', '.github/workflows/test.yml']
+  pull_request:
+    paths: ['js/**', 'css/**', 'index.html', 'sw.js', 'tools/test/**', '.github/workflows/test.yml']
+  workflow_dispatch:
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright och Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Testerna
+        run: node tools/test/alla.js
+      - name: Bilder från testerna
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testbilder
+          path: tools/test/ut/
+          if-no-files-found: ignore

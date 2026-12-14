@@ -4,3 +4,4 @@ tools/models/waqas-*.glb
 
 # bilder från testerna i tools/test
 tools/test/ut/
+node_modules/
