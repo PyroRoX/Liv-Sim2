@@ -126,7 +126,7 @@ function blRevert() {
   const O = BL.o0; if (O && blObjCost().n || O && O.money !== G.money) { UNDO.busy = true; try { bRestore(JSON.stringify({ objs: JSON.parse(O.objs), lot: G.lot, money: O.money, inv: JSON.parse(O.inv), orig: null })); } finally { UNDO.busy = false; } }
   BL.sel = null;
 }
-function blSave() { if (UI.build.orig && !planAccept()) return false; blSnap(); return true; }
+function blSave() { if (UI.build.orig && !planAccept()) return false; if (trimLevels() && viewLv() >= levelsN()) setViewLv(levelsN() - 1); blSnap(); return true; }
 // spara = betala och bygg, annars läggs allt tillbaka
 function blClose(keep, next = 'live') {
   if (!BL.on) return;
@@ -198,8 +198,29 @@ function blView(v) {
 function blLevelMenu() {
   const n = levelsN(), lock = blLocked();
   const opts = Array.from({ length: n }, (_, l) => `<button data-l="${l}" class="${l === LV ? 'on' : ''}">Våning ${l + 1}</button>`).join('') + (!lock && n < MAX_LV ? `<button data-l="${n}">＋ Ny våning</button>` : '');
-  blPopHtml(`<b>🏢</b>${opts}`);
+  const del = !lock && n > 1 ? `<button data-ldel>🗑️ Riv våning ${n}</button>` : '';
+  blPopHtml(`<b>🏢</b>${opts}${del}`);
   $$('#bygg .bl-pop [data-l]').forEach(b => b.onclick = () => { setViewLv(+b.dataset.l); BL.sel = null; BL.chain = null; blAfter(); });
+  const d = $('#bygg .bl-pop [data-ldel]'); if (d) d.onclick = blDelLevel;
+}
+// riv översta våningen: golv och väggar rivs (räknas in i bygget), möblerna där och trapporna dit upp läggs i förrådet
+function blDelLevel() {
+  const l = levelsN() - 1; if (l < 1 || blLocked()) return;
+  const back = () => { closeModal(); $('#modal').style.zIndex = ''; UI.paused = true; };
+  modal(`<h2>🗑️ Riv våning ${l + 1}?</h2><p>Golv och väggar rivs. Möblerna på våningen och trapporna som går dit upp läggs i förrådet. Inget är gjort förrän du trycker Spara & bygg.</p><div class="row end"><button id="bl-d-no">Behåll</button><button class="primary" id="bl-d-ok">Riv våningen</button></div>`);
+  $('#modal').style.zIndex = 80;
+  $('#bl-d-no').onclick = back;
+  $('#bl-d-ok').onclick = () => {
+    back();
+    const up = o => { const D = OBJ[o.t]; return D && !D.lift && (objLv(o) === l || (D.stair && objLv(o) === l - 1)); };
+    const gone = G.objs.filter(up);
+    for (const o of gone) { for (const s of G.sims) if (s.cur && s.cur.obj === o.id) cancelCur(s); const { id, x, y, r, t, c, baby, on, hidden, lv, ...extra } = o; (G.inv = G.inv || []).push({ t, c: c || 0, extra }); removeObj(o); }
+    planStart();
+    withLv(l, () => { const L = G.lot; L.floor.forEach(r => r.fill(-1)); for (const a of [L.hw, L.vw]) a.forEach(r => r.fill(0)); });
+    setViewLv(l - 1); BL.sel = null; BL.chain = null; worldDirty = true; sfx('click');
+    if (gone.length) toast(`${gone.length} sak${gone.length === 1 ? '' : 'er'} lades i förrådet.`, '📦');
+    blAfter();
+  };
 }
 function blAfter() { rebuildWorld(); blUi(); }
 

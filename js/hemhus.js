@@ -13,17 +13,19 @@ const paintIdx = col => { const i = PAINTS.findIndex(P => P.c === col); return i
 
 // ---- layout -> tomten -------------------------------------------------------------------------------
 // def.up = [{ rooms, parts, wins, doors, objs, cuts }] är våningarna ovanför (samma w × d; cuts ärvs om de saknas).
+// trappor och hissar ställs ut sist: en trappa får bara stå där våningen ovanför redan finns
 function lotFromBld(def) {
-  const r = lotLevel(def, null);
+  const later = [], r = lotLevel(def, null, later);
   (def.up || []).forEach((sub, i) => {
     const l = i + 1; while (levelsN() <= l && addLevel());
     if (levelsN() <= l) return;
-    withLv(l, () => lotLevel({ ...def, rooms: sub.rooms || [], parts: sub.parts || [], doors: sub.doors || [], wins: sub.wins || [], cuts: sub.cuts !== undefined ? sub.cuts : def.cuts, objs: sub.objs || [], yard: [], up: undefined, floors: 1 }, r));
+    withLv(l, () => lotLevel({ ...def, rooms: sub.rooms || [], parts: sub.parts || [], doors: sub.doors || [], wins: sub.wins || [], cuts: sub.cuts !== undefined ? sub.cuts : def.cuts, objs: sub.objs || [], yard: [], up: undefined, floors: 1 }, r, later));
   });
   if ((def.up || []).length) rebuildWorld();
+  for (const [l, t, x, y, rr, c, ex] of later) if (l < levelsN()) withLv(l, () => { if (canPlace(t, x, y, rr).ok) { addObj(t, x, y, rr, c, { ...(ex || {}) }); rebuildWorld(); r.n++; } });
   return r;
 }
-function lotLevel(def, at) {
+function lotLevel(def, at, later) {
   const B = bldMake(JSON.parse(JSON.stringify({ ...def, up: undefined, floors: 1 }))), L = G.lot, w = Math.round(B.w), d = Math.round(B.d);
   const ox = at ? at.ox : clamp(def.lotX != null ? def.lotX : Math.floor((W - w) / 2), 0, Math.max(0, W - w)), oy = at ? at.oy : clamp(def.lotY != null ? def.lotY : Math.max(1, LOT_H - 2 - d), 0, Math.max(0, LOT_H - 1 - d));
   if (w > 0 && d > 0 && B.walls !== false) {
@@ -67,6 +69,7 @@ function lotLevel(def, at) {
   let n = 0;
   for (const list of [B.objs || [], B.yard || []]) for (const [t, u, v, r = 0, c = 0, ex] of list) {
     if (!OBJ[t]) continue; const x = ox + Math.round(u), y = oy + Math.round(v);
+    if (later && (OBJ[t].stair || OBJ[t].lift)) { later.push([LV, t, x, y, r & 3, c, ex]); continue; }
     if (canPlace(t, x, y, r & 3).ok) { addObj(t, x, y, r & 3, c, { ...(ex || {}) }); rebuildWorld(); n++; }
   }
   if (at) { at.n += n; return at; }
