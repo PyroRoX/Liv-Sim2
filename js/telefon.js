@@ -100,6 +100,8 @@ function telApp(id) { return TEL_APPS.find(a => a.id === id) || (id === 'ovrigt'
   function telHarvest() {
     const src = document.getElementById('telsrc'), mb = document.getElementById('mbox');
     if (document.getElementById('modal').hidden && mb) mb.innerHTML = ''; // inga gamla id:n som krockar
+    for (const k in BTN) BTN[k].remove(); // förra gångens knappar i appen, annars hittar $('#ph-…') dem i stället för de nya
+    src.innerHTML = '';
     const realModal = modal, wasPaused = UI.paused;
     modal = function (html) { src.innerHTML = html; };
     try { _phoneMenu(); } catch (e) { console.warn(e); }
