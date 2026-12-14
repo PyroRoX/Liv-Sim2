@@ -164,7 +164,7 @@ const DRAW = {
   },
   sink(B, o, D, col) {
     DRAW.counter(B, o, D, col);
-    B.custom(.2, .25, .6, .55, 24, 25, (c, P) => { poly(c, [P(.22, .28, 24.2), P(.78, .28, 24.2), P(.78, .78, 24.2), P(.22, .78, 24.2)], '#a9c4cf'); });
+    B.box(.2, .25, 24, .6, .55, .8, METAL); B.box(.24, .29, 24.8, .52, .47, .2, '#a9c4cf', [], { noStroke: true });   // vasken: stålkant och blå botten
     B.box(.46, .1, 24, .08, .1, 14, METAL); B.box(.46, .18, 34, .08, .16, 3, METAL);
   },
   coffee(B, o, D, col) {

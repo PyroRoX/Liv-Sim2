@@ -8,6 +8,7 @@ const F3 = { ready: false, loading: false, failed: false, R: null, scene: null, 
   lotKey: null, lot: null, objs: new Map(), sims: new Map(), doors: [], mats: new Map(), geo: new Map(), lamps: [], tex: [] };
 const TZ = 45;                                      // z-enheter per ruta
 const S3 = 2;                                       // texturupplösning (pixlar per iso-pixel)
+const S3F = 6;                                      // möblernas målade sidor (luckor, handtag) är skarpa även på nära håll
 
 function f3Load() {
   if (F3.loading || F3.ready || F3.failed) return; F3.loading = true;
@@ -69,7 +70,7 @@ function Builder3(o) {
   const faceMat = (name, base, decos, u, v, z, w, d, h) => {
     const list = decos.filter(x => (x.f || 'front') === name); if (!list.length) return base;
     const z1 = z + h, wpx = (name === 'left' || name === 'right') ? d * TZ : w * TZ, hpx = name === 'top' ? d * TZ : h;
-    const cw = Math.min(1024, Math.max(8, Math.ceil(wpx * S3))), ch = Math.min(1024, Math.max(8, Math.ceil(hpx * S3)));
+    const cw = Math.min(1024, Math.max(8, Math.ceil(wpx * S3F))), ch = Math.min(1024, Math.max(8, Math.ceil(hpx * S3F)));
     const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const c = cv.getContext('2d');
     c.fillStyle = f3Col(base.userData.col).c; c.fillRect(0, 0, cw, ch);
     c.setTransform(cw / Math.max(wpx, .01), 0, 0, ch / Math.max(hpx, .01), 0, 0); c.lineJoin = 'round'; c.lineCap = 'round';
