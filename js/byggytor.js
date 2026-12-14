@@ -143,10 +143,11 @@ function byRoof3() {
   if (!B3.root || !byRoofShow()) return;
   const def = withLv(0, () => bldFromLot()); if (!def.w) return;
   const [rt, rc] = G.lot.roof || ROOF_DEF, ext = EXTERIOR[G.lot.ext % EXTERIOR.length], o = .25;
+  const grp = new THREE.Group(), add = m => { const mt = m.material.clone(); mt.userData.own = 1; m.material = mt; grp.add(m); }; B3.root.add(grp);
   const x0 = def.lotX - o, x1 = def.lotX + def.w + o, z0 = def.lotY - o, z1 = def.lotY + def.d + o, y0 = (viewLv() + 1) * B3_WH;
-  const mesh = (pos, col) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); g.userData.own = 1; const m = new THREE.Mesh(g, f3Mat(col)); m.material.side = THREE.DoubleSide; B3.root.add(m); };
+  const mesh = (pos, col) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); g.userData.own = 1; const m = new THREE.Mesh(g, f3Mat(col)); m.material.side = THREE.DoubleSide; add(m); };
   if (rt === 'flat') {
-    const g = new THREE.BoxGeometry(x1 - x0, .12, z1 - z0); g.userData.own = 1; const m = new THREE.Mesh(g, f3Mat(rc)); m.position.set((x0 + x1) / 2, y0 + .06, (z0 + z1) / 2); B3.root.add(m); return;
+    const g = new THREE.BoxGeometry(x1 - x0, .12, z1 - z0); g.userData.own = 1; const m = new THREE.Mesh(g, f3Mat(rc)); m.position.set((x0 + x1) / 2, y0 + .06, (z0 + z1) / 2); add(m); return byRoofFade(grp, rt + rc);
   }
   // nock längs x som husen i stan, höjden som i bldClosed (z-enheter / TZ)
   const h = (rt === 'steep' ? Math.min(70, def.d * 11) : Math.min(48, def.d * 7.5)) / TZ, zm = (z0 + z1) / 2, yt = y0 + h;
@@ -154,9 +155,21 @@ function byRoof3() {
   mesh([x0, y0, z0, x1, y0, z0, x1, yt, zm, x0, y0, z0, x1, yt, zm, x0, yt, zm], shade(rc, -.16));
   mesh([x0, y0, z1, x0, yt, zm, x1, yt, zm, x0, y0, z1, x1, yt, zm, x1, y0, z1], shade(rc, .06));
   // skorsten som i stan (byRoofChim): tegel med mörk hatt
-  const [cx, cz, ch] = byRoofChim(def), box = (w, hh, d, x, y, z, col) => { const g = new THREE.BoxGeometry(w, hh, d); g.userData.own = 1; const m = new THREE.Mesh(g, f3Mat(col)); m.position.set(x, y, z); B3.root.add(m); };
+  const [cx, cz, ch] = byRoofChim(def), box = (w, hh, d, x, y, z, col) => { const g = new THREE.BoxGeometry(w, hh, d); g.userData.own = 1; const m = new THREE.Mesh(g, f3Mat(col)); m.position.set(x, y, z); add(m); };
   box(.6, ch, .6, cx + .3, y0 + ch / 2, cz + .3, '#9a5a45'); box(.7, .08, .7, cx + .3, y0 + ch + .04, cz + .3, '#3b3b48');
   mesh([x0 + o, y0, z0 + o, x0 + o, y0, z1 - o, x0 + o, yt - .02, zm, x1 - o, y0, z0 + o, x1 - o, yt - .02, zm, x1 - o, y0, z1 - o], ext);
+  byRoofFade(grp, rt + rc);
+}
+// nytt tak (annan typ eller färg): sänks ner och tonas in på 0,4 s i stället för att bara bytas
+function byRoofFade(grp, key) {
+  const old = B3.roofKey; B3.roofKey = key; if (old == null || old === key) return;
+  const mats = []; grp.traverse(m => { if (m.material) { m.material.transparent = true; m.material.depthWrite = false; mats.push(m.material); } });
+  const t0 = performance.now(), step = () => {
+    if (!grp.parent) return; const k = Math.min(1, (performance.now() - t0) / 400), e = 1 - (1 - k) ** 3;
+    grp.position.y = (1 - e) * .6; for (const m of mats) { m.opacity = e; if (k >= 1) { m.transparent = false; m.depthWrite = true; m.needsUpdate = true; } }
+    B3.dirty = true; if (k < 1) requestAnimationFrame(step);
+  };
+  for (const m of mats) m.opacity = 0; step();
 }
 { const _b = b3Build; b3Build = function () { const r = _b.apply(this, arguments); B3.roofOn = byRoofShow(); try { byRoof3(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
 // byte av verktyg: bygg om 3D-scenen när taket ska synas eller försvinna
