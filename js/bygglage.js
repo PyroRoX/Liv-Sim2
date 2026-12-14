@@ -53,8 +53,11 @@ const blLocked = () => typeof gvLocked === 'function' && gvLocked();
 #bygg .bl-bot{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);z-index:2;display:flex;flex-direction:column;gap:6px;padding:8px 10px;pointer-events:none}
 #bygg .bl-bot>*{pointer-events:auto}
 #bygg .bl-hint{align-self:center;font-size:12px;background:rgba(255,255,255,.8);border-radius:10px;padding:4px 10px;max-width:520px;text-align:center}
-#bygg .bl-tools,#bygg .bl-tabs,#bygg .bl-cost{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-#bygg .bl-tools button{display:flex;flex-direction:column;align-items:center;min-width:64px;font-size:18px;padding:6px 8px}
+#bygg .bl-tabs,#bygg .bl-cost{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#bygg .bl-tools{display:flex;gap:6px;justify-content:safe center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
+#bygg .bl-pop.row{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;left:10px!important;right:10px}
+#bygg .bl-pop.row button{flex:none;font-size:13px}
+#bygg .bl-tools button{flex:none;display:flex;flex-direction:column;align-items:center;min-width:56px;font-size:18px;padding:6px 6px}
 #bygg .bl-tools small,#bygg .bl-tabs small{font-size:11px}
 #bygg .bl-tabs button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;font-size:16px;padding:4px}
 #bygg .bl-cost{align-items:center}
@@ -76,6 +79,7 @@ function blOpen() {
   if (BL.on || !G) return;
   BL.mode0 = UI.mode; blMode('build');
   BL.on = true; BL.paused = UI.paused; UI.paused = true;
+  blSnap();
   BL.chain = null; BL.sel = null; BL.ruler = null; BL.pv = null; BL.ptr.clear(); BL.pinch = null; BL.down = null; BL.cam = null;
   if (blLocked()) { BL.tab = 'mobler'; }
   document.body.insertAdjacentHTML('beforeend', `<div id="bygg"><canvas class="b2"></canvas><div class="bl-top"></div><div class="bl-bot"></div></div>`);
@@ -83,12 +87,22 @@ function blOpen() {
   BL.ro = new ResizeObserver(() => blDraw()); BL.ro.observe(cv);
   blUi(); sfx('click');
 }
+// föremål (trappor, möbler) köps direkt men räknas in i bygget: Avbryt lägger tillbaka dem och pengarna
+function blSnap() { BL.o0 = { objs: JSON.stringify(G.objs.map(({ hidden, ...r }) => r)), money: G.money, inv: JSON.stringify(G.inv || []) }; }
+function blObjCost() { const O = BL.o0; if (!O) return { n: 0, kr: 0 }; const now = JSON.stringify(G.objs.map(({ hidden, ...r }) => r)); return { n: now !== O.objs || JSON.stringify(G.inv || []) !== O.inv ? 1 : 0, kr: O.money - G.money }; }
+function blTotal() { const P = UI.build.orig ? planCost() : { n: 0, net: 0 }, B = blObjCost(); return { n: P.n + B.n, net: P.net + B.kr, plan: P }; }
+function blRevert() {
+  if (UI.build.orig) planCancel();
+  const O = BL.o0; if (O && blObjCost().n || O && O.money !== G.money) { UNDO.busy = true; try { bRestore(JSON.stringify({ objs: JSON.parse(O.objs), lot: G.lot, money: O.money, inv: JSON.parse(O.inv), orig: null })); } finally { UNDO.busy = false; } }
+  BL.sel = null;
+}
+function blSave() { if (UI.build.orig && !planAccept()) return false; blSnap(); return true; }
 // spara = betala och bygg, annars läggs allt tillbaka
 function blClose(keep, next = 'live') {
   if (!BL.on) return;
-  if (UI.build.orig) {
+  if (blTotal().n) {
     if (keep === false) {
-      const P = planCost();
+      const P = blTotal();
       modal(`<h2>🏗️ Spara bygget?</h2><p>${P.n} ändring${P.n === 1 ? '' : 'ar'}. ${P.net > 0 ? `Det kostar ${kr(P.net)}.` : P.net < 0 ? `Du får tillbaka ${kr(-P.net)}.` : 'Det är gratis.'}</p><div class="row end"><button id="bl-c-back">Fortsätt bygga</button><button id="bl-c-undo">Avbryt bygget</button><button class="primary" id="bl-c-ok">Spara & bygg</button></div>`);
       $('#bl-c-back').onclick = () => { closeModal(); UI.paused = true; };
       $('#bl-c-undo').onclick = () => { closeModal(); blClose('undo', next); };
@@ -96,7 +110,7 @@ function blClose(keep, next = 'live') {
       $('#modal').style.zIndex = 80;
       return;
     }
-    if (keep === true) { if (!planAccept()) { UI.paused = true; return; } } else planCancel();
+    if (keep === true) { if (!blSave()) { UI.paused = true; return; } } else blRevert();
   }
   $('#modal').style.zIndex = '';
   BL.on = false; BL.ro && BL.ro.disconnect();
@@ -124,8 +138,8 @@ function blUi() {
   else if (BL.tab === 'ytor') mid = `<div class="bl-tools"><span class="bl-hint">Golv och väggfärg i editorn kommer i ett senare steg. Tills vidare: Golv och Måla i det gamla byggläget.</span></div>`;
   else mid = `<div class="bl-tools"><button id="bl-buy" class="primary">🛋️<small>Möbler (gamla läget)</small></button></div>`;
   const hint = BL.view === '3d' ? 'Dra för att snurra runt huset, nyp för att zooma och dra med två fingrar för att flytta.' : lock && BL.tab === 'bygg' ? '🔒 Hyresrätt: väggar och planlösning är låsta. Möbler går bra.' : (BL.tab === 'bygg' || BL.tab === 'matt') ? BL_HINT[BL.tool] || '' : '';
-  const P = UI.build.orig ? planCost() : { n: 0, net: 0 };
-  const cost = P.n ? `<span>🏗️ ${P.n} ändring${P.n === 1 ? '' : 'ar'} · ${P.net > 0 ? `kostar <b>${kr(P.net)}</b>` : P.net < 0 ? `ger tillbaka <b>${kr(-P.net)}</b>` : 'gratis'}</span><button id="bl-undoall">Avbryt</button><button id="bl-ok" class="primary">✔ Spara & bygg</button>` : `<span>💰 ${kr(G.money)} · huset är värt ${kr(lotValue())}</span>`;
+  const P = blTotal();
+  const cost = P.n ? `<span>🏗️ ${P.plan.n || 1} ändring${(P.plan.n || 1) === 1 ? '' : 'ar'} · ${P.net > 0 ? `kostar <b>${kr(P.net)}</b>` : P.net < 0 ? `ger tillbaka <b>${kr(-P.net)}</b>` : 'gratis'}</span><button id="bl-undoall">Avbryt</button><button id="bl-ok" class="primary">✔ Spara & bygg</button>` : `<span>💰 ${kr(G.money)} · huset är värt ${kr(lotValue())}</span>`;
   box.querySelector('.bl-bot').innerHTML = `${hint ? `<div class="bl-hint">${hint}</div>` : ''}${mid}<div class="bl-cost">${cost}</div><div class="bl-tabs">${BL_TABS.map(([k, n, e]) => `<button data-tab="${k}" class="${BL.tab === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div>`;
   $$('#bygg [data-tab]').forEach(b => b.onclick = () => { BL.tab = b.dataset.tab; const T = BL_TOOLS[BL.tab]; if (T) BL.tool = T[0][0]; BL.chain = null; blUi(); });
   $$('#bygg [data-t]').forEach(b => b.onclick = () => { if (lock && BL.tab === 'bygg') { toast('Väggarna är låsta i en hyresrätt.', '🔒'); return; } BL.tool = b.dataset.t; BL.chain = null; BL.sel = null; blUi(); });
@@ -134,7 +148,7 @@ function blUi() {
   $('#bl-mat') && ($('#bl-mat').onclick = () => { BL.mat = !BL.mat; blUi(); });
   $('#bl-chain') && ($('#bl-chain').onclick = () => { BL.chain = null; blUi(); });
   $('#bl-buy') && ($('#bl-buy').onclick = () => { if (UI.build.orig) { toast('Spara eller avbryt bygget först.', '🏗️'); return; } blClose(true, 'buy'); });
-  if (P.n) { $('#bl-ok').onclick = () => { planAccept(); blAfter(); }; $('#bl-undoall').onclick = () => { planCancel(); BL.sel = null; blAfter(); }; }
+  if (P.n) { $('#bl-ok').onclick = () => { blSave(); blAfter(); }; $('#bl-undoall').onclick = () => { blRevert(); blAfter(); }; }
   blPop(); blDraw();
 }
 // vyerna: 2D ritning, 3D dockskåp (bygg3d.js) och gå runt (kommer)
@@ -242,6 +256,7 @@ function blDraw() {
   if (P && P.line) { const [[ax, ay], [bx, by]] = P.line; c.strokeStyle = '#3f8f7a'; c.lineWidth = .14; c.setLineDash([.3, .2]); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.setLineDash([]); }
   if (BL.chain) { c.fillStyle = '#3f8f7a'; c.beginPath(); c.arc(BL.chain[0], BL.chain[1], .22, 0, 7); c.fill(); }
   const RU = BL.ruler; if (RU) { c.strokeStyle = '#e07a3a'; c.lineWidth = .08; c.beginPath(); c.moveTo(...RU[0]); c.lineTo(...RU[1]); c.stroke(); c.fillStyle = '#e07a3a'; for (const p of RU) { c.beginPath(); c.arc(p[0], p[1], .14, 0, 7); c.fill(); } }
+  if (typeof blHookDraw === 'function') blHookDraw(c, s);
   c.restore();
   // texter i skärmpixlar
   const pill = (txt, x, y, bg = 'rgba(255,255,255,.9)', fg = '#2b2b36', fs = 12, bold = false) => {
@@ -275,14 +290,15 @@ function blRoomName(id, tl) {
 }
 
 // ---- popup för markerat ---------------------------------------------------------------------------------------
-function blPopHtml(html) {
+function blPopHtml(html, row) {
   const box = $('#bygg'); let p = box.querySelector('.bl-pop'); if (!p) { box.insertAdjacentHTML('beforeend', '<div class="bl-pop"></div>'); p = box.querySelector('.bl-pop'); }
-  p.innerHTML = html; const bot = box.querySelector('.bl-bot');
+  p.classList.toggle('row', !!row); p.innerHTML = html; const bot = box.querySelector('.bl-bot');
   p.style.left = Math.max(10, (box.clientWidth - p.offsetWidth) / 2) + 'px'; p.style.bottom = ((bot ? bot.offsetHeight : 0) + 6) + 'px';
 }
 function blPop() {
   const box = $('#bygg'); if (!box) return; const old = box.querySelector('.bl-pop'); old && old.remove();
   const S = BL.sel; if (!S || !BL.cam) return;
+  if (typeof blHookPop === 'function' && blHookPop(S)) return;
   if (S.k === 'wall') {
     const r = S.run, n = r.a1 - r.a0;
     blPopHtml(`<b>Vägg ${blM(n)}</b><input id="bl-len" type="number" inputmode="decimal" step="${RUTA_M}" min="${RUTA_M}" value="${n * RUTA_M}"><button id="bl-len-ok">m ✔</button><button id="bl-del">🗑️ Radera</button>`);
@@ -420,6 +436,8 @@ function blWire(cv) {
     BL.down = { p, w, moved: false, pan: e.button === 1 || e.button === 2, cam: { ...BL.cam } };
     if (!lock && BL.tool === 'val' && BL.sel && BL.sel.k === 'wall' && blRunAt(...w) && blRunAt(...w).k === BL.sel.run.k && blRunAt(...w).c === BL.sel.run.c) BL.down.drag = BL.sel.run;
     else if (lock || BL.tool === 'val') BL.down.pan = true;
+    const hk = typeof blHookDown === 'function' && blHookDown(w, lock);
+    if (hk) { BL.down.hook = hk; BL.down.pan = e.button === 1 || e.button === 2; BL.down.drag = null; }
   };
   cv.onpointermove = e => {
     const p = pos(e); if (BL.ptr.has(e.pointerId)) BL.ptr.set(e.pointerId, p);
@@ -431,6 +449,7 @@ function blWire(cv) {
     if (!D) { if (BL.tool === 'vagg' && BL.chain && e.pointerType === 'mouse') { const L = blLine(BL.chain, w); BL.pv = { segs: L.segs, lab: [blM(L.segs.length), L.end] }; blDraw(); } return; }
     if (!D.moved && Math.hypot(p[0] - D.p[0], p[1] - D.p[1]) < 8) return;
     D.moved = true;
+    if (D.hook && !D.pan) { D.hook.move && D.hook.move(w); blDraw(); return; }
     if (D.pan) { BL.cam.x = D.cam.x + p[0] - D.p[0]; BL.cam.y = D.cam.y + p[1] - D.p[1]; blDraw(); blPop(); return; }
     if (D.drag) { const r = D.drag, to = Math.round(r.k === 'h' ? w[1] : w[0]); BL.pv = { segs: Array.from({ length: r.a1 - r.a0 }, (_, i) => r.k === 'h' ? ['h', r.a0 + i, to] : ['v', to, r.a0 + i]), lab: [`${to > r.c ? '+' : ''}${blM(to - r.c)}`, r.k === 'h' ? [(r.a0 + r.a1) / 2, to] : [to, (r.a0 + r.a1) / 2]] }; blDraw(); return; }
     BL.pv = blPreview(D.w, w); blDraw();
@@ -441,6 +460,7 @@ function blWire(cv) {
     const D = BL.down; BL.down = null; if (!D) return;
     const w = blToW(...pos(e)); BL.pv = null;
     if (e.type === 'pointercancel' || D.pan) { blDraw(); if (!D.moved && D.pan && e.type !== 'pointercancel') { blTap(w); blAfter(); } return; }
+    if (D.hook && !D.pan) { D.hook.end && D.hook.end(w, D.moved); blAfter(); return; }
     if (D.drag) { if (D.moved) { BL.sel = { k: 'wall', run: blMoveRun(D.drag, Math.round(D.drag.k === 'h' ? w[1] : w[0])) }; } blAfter(); return; }
     if (D.moved) blCommit(D.w, w); else blTap(w);
     blAfter();
