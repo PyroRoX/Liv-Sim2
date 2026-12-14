@@ -877,8 +877,8 @@ function planAccept() {
   if (P.net < 0) earn(-P.net);
   UI.build.orig = null; worldDirty = true; rebuildWorld(); sfx('build');
   // väggföremål (tavlor m.m.) vars vägg har rivits läggs i förrådet
-  const loose = G.objs.filter(o => OBJ[o.t].wall && !canPlace(o.t, o.x, o.y, o.r, o.id).ok);
-  for (const o of loose) { const { id, x, y, r, t, c, baby, on, hidden, ...extra } = o; (G.inv = G.inv || []).push({ t, c: c || 0, extra }); removeObj(o); }
+  const loose = G.objs.filter(o => OBJ[o.t].wall && !withLv(objLv(o), () => canPlace(o.t, o.x, o.y, o.r, o.id).ok));
+  for (const o of loose) { for (const s of G.sims) if (s.cur && s.cur.obj === o.id) cancelCur(s); const { id, x, y, r, t, c, baby, on, hidden, lv, ...extra } = o; (G.inv = G.inv || []).push({ t, c: c || 0, extra }); removeObj(o); }
   if (loose.length) { rebuildWorld(); toast(`${loose.length === 1 ? OBJ[loose[0].t].n + ' satt' : loose.length + ' saker satt'} på en riven vägg och ligger nu i förrådet.`, '📦'); }
   if (P.n) toast(`Bygget är klart${P.net > 0 ? ' för ' + kr(P.net) : ''}!`, '🏗️');
   if (UI.mode === 'build') buildTools();

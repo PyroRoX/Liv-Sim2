@@ -276,7 +276,7 @@ function bstate() {
   const objs = G.objs.map(o => { const { hidden, ...r } = o; return o === mv && UI.buy.orig ? { ...r, ...UI.buy.orig } : r; });
   return JSON.stringify({ objs, lot: G.lot, money: G.money, inv: G.inv || [], orig: UI.build.orig || null });
 }
-function undoBegin() { if (!G || UNDO.busy || (UI.mode !== 'buy' && UI.mode !== 'build')) return; UNDO.s0 = bstate(); }
+function undoBegin() { if (!G || UNDO.busy || UNDO.s0 || (UI.mode !== 'buy' && UI.mode !== 'build')) return; UNDO.s0 = bstate(); }
 function undoCommit() {
   if (!UNDO.s0 || UNDO.busy) return; const s0 = UNDO.s0; UNDO.s0 = null;
   if (bstate() === s0) return;
@@ -309,6 +309,7 @@ function undoBar() {
 // varje användaråtgärd (tryck på kartan eller knappar) jämförs före/efter
 addEventListener('pointerdown', e => { if (!e.target.closest || e.target.closest('#undobar')) return; undoBegin(); }, true);
 addEventListener('pointerup', () => setTimeout(undoCommit, 0), true);
+addEventListener('pointercancel', () => setTimeout(undoCommit, 0), true);
 addEventListener('keydown', e => {
   if (!G || e.target.matches('input,textarea')) return;
   if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y')) {

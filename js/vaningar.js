@@ -348,7 +348,7 @@ for (const k of ['tapAt', 'updateGhost', 'placeBuy', 'rotateBuy', 'pickUp', 'sel
 planCost = function () {
   const O = UI.build.orig; let cost = 0, refund = 0, n = 0;
   if (!O) return { cost, refund, net: 0, n };
-  const extra = k => k === 2 ? 120 : k === 3 ? 100 : 0, blank = { hw: grid(0), vw: grid(0), floor: grid(-1) };
+  const extra = k => k === 2 ? 120 : k === 3 ? 100 : 0, blank = planCost.blank || (planCost.blank = { hw: grid(0), vw: grid(0), floor: grid(-1) });   // tom våning, skapas en gång
   const N = Math.max(1 + ((O.up || []).length), levelsN());
   for (let l = 0; l < N; l++) {
     const A = l === 0 ? O : ((O.up || [])[l - 1] || blank), B = l === 0 ? lvLot(0) : ((G.lot.up || [])[l - 1] || blank);

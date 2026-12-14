@@ -225,7 +225,7 @@ function b3Pan(g, dx, dy) {
 }
 
 // ---- kopplingar till byggläget ------------------------------------------------------------------------------
-{ const _a = blAfter; blAfter = function () { const r = _a.apply(this, arguments); if (BL.view === '3d' && B3.root) { B3.orb.ty = LV * B3_WH; b3Build(); } return r; }; }
+{ const _a = blAfter; blAfter = function () { const r = _a.apply(this, arguments); if (BL.view === '3d' && B3.root) { B3.orb.ty = viewLv() * B3_WH; b3Build(); } return r; }; }
 { const _c = blClose; blClose = function () { const r = _c.apply(this, arguments); if (!BL.on) { b3Free(); } return r; }; }
 { const _o = blOpen; blOpen = function () { const r = _o.apply(this, arguments); if (BL.on && BL.view === '3d') b3Show(true); return r; }; }
 for (const n of ['b3Build', 'b3Fit']) { const f = window[n]; window[n] = function () { const a = arguments, t = this; return G && G.lot ? withLv(viewLv(), () => f.apply(t, a)) : f.apply(t, a); }; }

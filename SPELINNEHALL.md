@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Byggläget genomgånget: tavlor på andra våningar hamnar inte längre i förrådet vid Spara & bygg, föremål i förrådet behåller inte sin gamla våning, ↶ efter Spara kan inte längre återställa ett betalt bygge, 3D-kameran följer vald våning, och ritningen ritas högst en gång per bildruta medan man drar och ångra-läget sparas bara en gång per tryck (v207).
 - **2026-12-14** – Byggläget: trappor och hissar försvann när ett hus sparades som ritning och byggdes upp igen (egen tomt, flytt till sparat hus). Nu ställs de ut sist, när alla våningar finns. Ny knapp 🗑️ Riv våning i våningsmenyn som river översta våningen, lägger möblerna och trapporna dit upp i förrådet och räknas in i bygget (v206).
 - **2026-12-14** – Startbilden tonas bort av sig själv (inget "tryck för att starta"), texten är borttagen ur bilden, och appikonen är nu Liv Sim 2-loggan (v205).
 - **2026-12-14** – Ny introbild som visas när spelet startar (tryck för att börja) (v204).

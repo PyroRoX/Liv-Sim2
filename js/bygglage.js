@@ -126,7 +126,7 @@ function blRevert() {
   const O = BL.o0; if (O && blObjCost().n || O && O.money !== G.money) { UNDO.busy = true; try { bRestore(JSON.stringify({ objs: JSON.parse(O.objs), lot: G.lot, money: O.money, inv: JSON.parse(O.inv), orig: null })); } finally { UNDO.busy = false; } }
   BL.sel = null;
 }
-function blSave() { if (UI.build.orig && !planAccept()) return false; if (trimLevels() && viewLv() >= levelsN()) setViewLv(levelsN() - 1); blSnap(); return true; }
+function blSave() { if (UI.build.orig && !planAccept()) return false; if (trimLevels() && viewLv() >= levelsN()) setViewLv(levelsN() - 1); blSnap(); UNDO.st = []; UNDO.re = []; return true; }
 // spara = betala och bygg, annars läggs allt tillbaka
 function blClose(keep, next = 'live') {
   if (!BL.on) return;
@@ -511,26 +511,29 @@ function blWire(cv) {
     if (BL.ptr.size > 2 || BL.pinch) return;
     const w = blToW(...p), lock = blLocked() && BL.tab === 'bygg';
     BL.down = { p, w, moved: false, pan: e.button === 1 || e.button === 2, cam: { ...BL.cam } };
-    if (!lock && BL.tool === 'val' && BL.sel && BL.sel.k === 'wall' && blRunAt(...w) && blRunAt(...w).k === BL.sel.run.k && blRunAt(...w).c === BL.sel.run.c) BL.down.drag = BL.sel.run;
+    const ra = !lock && BL.tool === 'val' && BL.sel && BL.sel.k === 'wall' ? blRunAt(...w) : null;
+    if (ra && ra.k === BL.sel.run.k && ra.c === BL.sel.run.c) BL.down.drag = BL.sel.run;
     else if (lock || BL.tool === 'val' || BL.tool === 'mobel') BL.down.pan = true;
     const hk = typeof blHookDown === 'function' && withLv(viewLv(), () => blHookDown(w, lock));
     if (hk) { BL.down.hook = hk; BL.down.pan = e.button === 1 || e.button === 2; BL.down.drag = null; }
   };
+  // flyttar ritas högst en gång per bildruta (pekaren kan skicka flera händelser per bildruta)
+  const blDrawSoon = pop => { BL.rafPop = BL.rafPop || pop; if (BL.raf) return; BL.raf = requestAnimationFrame(() => { const p = BL.rafPop; BL.raf = 0; BL.rafPop = false; if (!$("#bygg")) return; blDraw(); if (p) blPop(); }); };
   cv.onpointermove = e => {
     const p = pos(e); if (BL.ptr.has(e.pointerId)) BL.ptr.set(e.pointerId, p);
     if (BL.pinch && BL.ptr.size === 2) {
       const [a, b] = [...BL.ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], P = BL.pinch;
-      BL.cam = { ...P.cam, x: P.cam.x + m[0] - P.m[0], y: P.cam.y + m[1] - P.m[1] }; blZoom(d / P.d, m[0], m[1]); blDraw(); blPop(); return;
+      BL.cam = { ...P.cam, x: P.cam.x + m[0] - P.m[0], y: P.cam.y + m[1] - P.m[1] }; blZoom(d / P.d, m[0], m[1]); blDrawSoon(true); return;
     }
     const D = BL.down; const w = blToW(...p);
-    if (!D) { if (BL.tool === 'vagg' && BL.chain && e.pointerType === 'mouse') { const L = blLine(BL.chain, w); BL.pv = { segs: L.segs, lab: [blM(L.segs.length), L.end] }; blDraw(); } return; }
+    if (!D) { if (BL.tool === 'vagg' && BL.chain && e.pointerType === 'mouse') { const L = blLine(BL.chain, w); BL.pv = { segs: L.segs, lab: [blM(L.segs.length), L.end] }; blDrawSoon(); } return; }
     if (!D.moved && Math.hypot(p[0] - D.p[0], p[1] - D.p[1]) < 8) return;
     if (!D.moved && !D.pan && (D.hook || D.drag)) blBusy(true);
     D.moved = true;
-    if (D.hook && !D.pan) { D.hook.move && withLv(viewLv(), () => D.hook.move(w)); blDraw(); return; }
-    if (D.pan) { BL.cam.x = D.cam.x + p[0] - D.p[0]; BL.cam.y = D.cam.y + p[1] - D.p[1]; blDraw(); blPop(); return; }
-    if (D.drag) { const r = D.drag, to = Math.round(r.k === 'h' ? w[1] : w[0]); BL.pv = { segs: Array.from({ length: r.a1 - r.a0 }, (_, i) => r.k === 'h' ? ['h', r.a0 + i, to] : ['v', to, r.a0 + i]), lab: [`${to > r.c ? '+' : ''}${blM(to - r.c)}`, r.k === 'h' ? [(r.a0 + r.a1) / 2, to] : [to, (r.a0 + r.a1) / 2]] }; blDraw(); return; }
-    BL.pv = blPreview(D.w, w); blDraw();
+    if (D.hook && !D.pan) { D.hook.move && withLv(viewLv(), () => D.hook.move(w)); blDrawSoon(); return; }
+    if (D.pan) { BL.cam.x = D.cam.x + p[0] - D.p[0]; BL.cam.y = D.cam.y + p[1] - D.p[1]; blDrawSoon(true); return; }
+    if (D.drag) { const r = D.drag, to = Math.round(r.k === 'h' ? w[1] : w[0]); BL.pv = { segs: Array.from({ length: r.a1 - r.a0 }, (_, i) => r.k === 'h' ? ['h', r.a0 + i, to] : ['v', to, r.a0 + i]), lab: [`${to > r.c ? '+' : ''}${blM(to - r.c)}`, r.k === 'h' ? [(r.a0 + r.a1) / 2, to] : [to, (r.a0 + r.a1) / 2]] }; blDrawSoon(); return; }
+    BL.pv = blPreview(D.w, w); blDrawSoon();
   };
   const end = e => {
     BL.ptr.delete(e.pointerId);
