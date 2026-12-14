@@ -160,6 +160,27 @@ function byRoof3() {
   mesh([x0 + o, y0, z0 + o, x0 + o, y0, z1 - o, x0 + o, yt - .02, zm, x1 - o, y0, z0 + o, x1 - o, yt - .02, zm, x1 - o, y0, z1 - o], ext);
   byRoofFade(grp, rt + rc);
 }
+// ny väggfärg (Väggfärg, Hela våningen): de målade väggsidorna glider över från den gamla färgen på 0,4 s.
+// Materialen delas mellan väggar med samma färg, så de som ändrats får en egen kopia under övergången.
+const byWallKey = w => `${w.lv}|${w.k}|${w.x}|${w.y}`;
+function byWallSnap() {
+  if (!B3.root || !B3.walls || BL.tab !== 'ytor' || B3.extKey !== EXTERIOR[G.lot.ext % EXTERIOR.length]) return null;
+  const m = new Map(); for (const w of B3.walls) m.set(byWallKey(w), w.g.children.map(n => Array.isArray(n.material) ? n.material.slice() : null)); return m;
+}
+function byWallFade(snap) {
+  if (!snap) return; const list = [];
+  for (const w of B3.walls) {
+    const old = snap.get(byWallKey(w)), ch = w.g.children; if (!old || old.length !== ch.length) continue;
+    ch.forEach((n, i) => { const o = old[i]; if (!o || !Array.isArray(n.material) || o.length !== n.material.length) return;
+      n.material.forEach((m, j) => { if (m === o[j] || !m.color || !o[j].color) return; const c = m.clone(); c.userData.own = 1; c.color.copy(o[j].color); n.material[j] = c; list.push([n, j, m, c, o[j].color.clone()]); }); });
+  }
+  if (!list.length) return; const t0 = performance.now(), step = () => {
+    const k = Math.min(1, (performance.now() - t0) / 400), e = 1 - (1 - k) ** 3;
+    for (const [n, j, m, c, c0] of list) { if (k < 1) c.color.copy(c0).lerp(m.color, e); else if (n.material[j] === c) { n.material[j] = m; c.dispose(); } }
+    B3.dirty = true; if (k < 1) requestAnimationFrame(step);
+  };
+  step();
+}
 // ny fasadfärg: väggarnas utsida (och gavlarna) glider över från den gamla färgen på 0,4 s
 function byExtFade() {
   const hex = EXTERIOR[G.lot.ext % EXTERIOR.length], old = B3.extKey; B3.extKey = hex; if (old == null || old === hex || !B3.root) return;
@@ -183,7 +204,7 @@ function byRoofFade(grp, key) {
   };
   for (const m of mats) m.opacity = 0; step();
 }
-{ const _b = b3Build; b3Build = function () { const r = _b.apply(this, arguments); B3.roofOn = byRoofShow(); try { byRoof3(); byExtFade(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
+{ const _b = b3Build; b3Build = function () { const snap = byWallSnap(); const r = _b.apply(this, arguments); try { byWallFade(snap); } catch (e) { console.warn('färg 3D', e); } B3.roofOn = byRoofShow(); try { byRoof3(); byExtFade(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
 // byte av verktyg: bygg om 3D-scenen när taket ska synas eller försvinna
 { const _u = blUi; blUi = function () {
   const r = _u.apply(this, arguments);
