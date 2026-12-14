@@ -82,7 +82,7 @@ function etEntry() {
   if (def.w) {
     if (def.w > lw - 2 || def.d > ld - 3) return { big: `Huset är ${def.w}×${def.d} men får vara högst ${lw - 2}×${ld - 3} på den här tomten.` };
     if (G.lot.ext === S.ext && E.def && E.def.ext) def.ext = E.def.ext;
-    if (E.def && E.def.roof) def.roof = E.def.roof;
+    if (!def.roof && E.def && E.def.roof) def.roof = E.def.roof;
     return { ...E, kind: 'hus', n: E.kind === 'hus' ? E.n : 'Eget hus', e: '🏡', def, pr: lotPr + husPrice(def), lotPr };
   }
   const rows = def.yard || [];

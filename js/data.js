@@ -126,7 +126,11 @@ const PAINTS = [
   { n: 'Beige randig', c: '#e6d6b4', s: 4 }, { n: 'Blommig 70-tal', c: '#ead29a', s: 2 }, { n: 'Ljusgrå', c: '#d8d8d4' }, { n: 'Gulnad vit', c: '#efe6c6' },
   { n: 'Ljusblå tapet', c: '#c8dcea' }, { n: 'Grönrandig', c: '#cfe1bd', s: 4 }, { n: 'Strukturtapet', c: '#ece5d6', s: 3 }
 ];
-const EXTERIOR = ['#f4e1c1', '#e9a37a', '#a7c7e7', '#c7e2b2', '#f7f3ea', '#d9b9e8'];
+const EXTERIOR = ['#f4e1c1', '#e9a37a', '#a7c7e7', '#c7e2b2', '#f7f3ea', '#d9b9e8', '#e8c26a', '#a8432e', '#8a929c', '#8fa67a', '#4f6b8a', '#4a4d55'];   // nya läggs sist (sparas som index)
+// familjens tak: [typ, färg]. Saknas G.lot.roof blir det rött sadeltak.
+const ROOF_TYPES = [['gable', 'Sadeltak'], ['steep', 'Brant sadeltak'], ['flat', 'Platt tak']];
+const ROOF_COLS = [['#a0462f', 'Tegelröd'], ['#3b3b48', 'Svart'], ['#6f7480', 'Grå'], ['#6b4a3a', 'Brun'], ['#4f7a5a', 'Grön']];
+const ROOF_DEF = ['gable', '#a0462f'];
 
 // ---- föremål ---------------------------------------------------------------
 // w×d = storlek, front = +v. use: platser {a:[u,v] gå-till-ruta (lokala mittkoordinater), p:[u,v] position, f:[du,dv] riktning, pose}

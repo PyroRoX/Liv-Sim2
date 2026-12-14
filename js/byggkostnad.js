@@ -3,7 +3,7 @@
    Samma priser som planCost (vaningar.js) och föremålens priser, så summan stämmer med kostnadsraden. */
 'use strict';
 
-const BK_ROWS = [['vagg', '🧱 Väggar'], ['open', '🚪 Dörrar och fönster'], ['farg', '🖌️ Väggfärg'], ['golv', '🟫 Golv'], ['fasad', '🏠 Fasad'], ['trappa', '🪜 Trappor och hissar'], ['mobel', '🛋️ Möbler']];
+const BK_ROWS = [['vagg', '🧱 Väggar'], ['open', '🚪 Dörrar och fönster'], ['farg', '🖌️ Väggfärg'], ['golv', '🟫 Golv'], ['fasad', '🏠 Fasad'], ['tak', '🛖 Tak'], ['trappa', '🪜 Trappor och hissar'], ['mobel', '🛋️ Möbler']];
 // räknar som planCost men per sort: { sort: [antal, kronor] }, minus = pengar tillbaka
 function bkSum() {
   const S = {}; for (const [k] of BK_ROWS) S[k] = [0, 0];
@@ -25,6 +25,7 @@ function bkSum() {
       for (let y = 0; y < A.floor.length; y++) for (let x = 0; x < A.floor[y].length; x++) { const a = A.floor[y][x], b = B.floor[y][x]; if (a !== b) add('golv', 1, b >= 0 ? FLOORS[b].pr : 0); }
     }
     if (O.ext !== G.lot.ext) add('fasad', 1, 200);
+    if ((O.roof || ROOF_DEF).join() !== (G.lot.roof || ROOF_DEF).join()) add('tak', 1, 300);
   }
   // föremålen: det som köpts, sålts eller lagts i förrådet sedan bygget började (pengarna är facit)
   const B0 = BL.o0;

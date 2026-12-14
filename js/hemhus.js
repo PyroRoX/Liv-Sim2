@@ -65,6 +65,7 @@ function lotLevel(def, at, later) {
       }
     }
     if (B.ext && !at) L.ext = nearIdx(EXTERIOR.map(c => ({ c })), B.ext, x => x.c);
+    if (!at) { if (Array.isArray(def.roof) && ROOF_TYPES.some(([k]) => k === def.roof[0])) L.roof = def.roof.slice(0, 2); else delete L.roof; }
   }
   rebuildWorld();
   // möblerna och utomhussakerna (bara där de får plats)
@@ -156,7 +157,7 @@ function bldFromLot0() {
   while (q.length) { const [x, y] = q.pop(); if (!hwA(x, y)) add(x, y - 1); if (!hwA(x, y + 1)) add(x, y + 1); if (!vwA(x, y)) add(x - 1, y); if (!vwA(x + 1, y)) add(x + 1, y); }
   if (out.size >= w * d) out.clear();      // väggarna sluter inte tätt: räkna hela rektangeln som hus
   const { def: ld, inH } = bldLevelDef(x0, y0, x1, y1, out);
-  const def = { w, d, ext: EXTERIOR[L.ext % EXTERIOR.length], lotX: x0, lotY: y0, rooms: ld.rooms, parts: ld.parts, doors: ld.doors, wins: ld.wins, objs: [], yard: [] };
+  const def = { w, d, ext: EXTERIOR[L.ext % EXTERIOR.length], ...(L.roof ? { roof: L.roof.slice() } : {}), lotX: x0, lotY: y0, rooms: ld.rooms, parts: ld.parts, doors: ld.doors, wins: ld.wins, objs: [], yard: [] };
   if (ld.cuts) def.cuts = ld.cuts;
   if (!def.rooms.length) delete def.rooms;
   for (const o of free) { const inside = objTiles(o).every(([x, y]) => inH(x, y)); (inside ? def.objs : def.yard).push(bldObjRow(o, x0, y0)); }

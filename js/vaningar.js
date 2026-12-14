@@ -290,12 +290,12 @@ function upperPass(c, V, keep) {
 }
 // takläget (🏘️): familjens hus ritas stängt med tak, som grannarnas hus, och inget inne syns
 function homeRoofB() {
-  const key = (R.roomVer || 0) + '/' + levelsN() + '/' + G.lot.ext;
+  const key = (R.roomVer || 0) + '/' + levelsN() + '/' + G.lot.ext + '/' + (G.lot.roof || ROOF_DEF).join();
   if (R.roofB && R.roofB.key === key) return R.roofB.B;
   let B = null;
   try {
     const def = bldFromLot();
-    if (def.w) B = bldMake({ ...def, x: def.lotX, y: def.lotY, id: 'hem', ref: { k: 'deco' }, seed: 7, roof: ['gable', '#a0462f'], objs: [], objs2: [], yard: [] });
+    if (def.w) B = bldMake({ ...def, x: def.lotX, y: def.lotY, id: 'hem', ref: { k: 'deco' }, seed: 7, roof: G.lot.roof || ROOF_DEF, objs: [], objs2: [], yard: [] });
   } catch (e) { console.warn('tak', e); }
   R.roofB = { key, B }; return B;
 }
@@ -364,6 +364,7 @@ planCost = function () {
     for (let y = 0; y < A.floor.length; y++) for (let x = 0; x < A.floor[y].length; x++) { const a = A.floor[y][x], b = B.floor[y][x]; if (a !== b) { n++; if (b >= 0) cost += FLOORS[b].pr; } }
   }
   if (O.ext !== G.lot.ext) { n++; cost += 200; }
+  if ((O.roof || ROOF_DEF).join() !== (G.lot.roof || ROOF_DEF).join()) { n++; cost += 300; }
   return { cost, refund, net: cost - refund, n };
 };
 // golv uppe kräver golv på våningen under; väggar uppe kräver golv på minst ena sidan
