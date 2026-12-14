@@ -135,6 +135,8 @@ const byLv = fn => G && G.lot ? withLv(viewLv(), fn) : fn();
   return r;
 }; }
 
+// skorstenens plats och höjd (rutor) på familjens sadeltak: samma som grannhusen i stan
+const byRoofChim = def => [def.lotX + def.w * .72, def.lotY + def.d * .2, 62 / TZ];
 // ---- taket i 3D: syns när Tak eller Fasad är valt, med hela väggar, så att huset ser ut som i stan ---------------------------------
 const byRoofShow = () => BL.on && BL.view === '3d' && !B3.walk && BL.tab === 'ytor' && (BL.tool === 'tak' || BL.tool === 'fasad');
 function byRoof3() {
@@ -148,8 +150,12 @@ function byRoof3() {
   }
   // nock längs x som husen i stan, höjden som i bldClosed (z-enheter / TZ)
   const h = (rt === 'steep' ? Math.min(70, def.d * 11) : Math.min(48, def.d * 7.5)) / TZ, zm = (z0 + z1) / 2, yt = y0 + h;
-  mesh([x0, y0, z0, x1, y0, z0, x1, yt, zm, x0, y0, z0, x1, yt, zm, x0, yt, zm,
-        x0, y0, z1, x0, yt, zm, x1, yt, zm, x0, y0, z1, x1, yt, zm, x1, y0, z1], rc);
+  // baksidan (mot norr) mörkare och framsidan ljusare, så att nocken syns
+  mesh([x0, y0, z0, x1, y0, z0, x1, yt, zm, x0, y0, z0, x1, yt, zm, x0, yt, zm], shade(rc, -.16));
+  mesh([x0, y0, z1, x0, yt, zm, x1, yt, zm, x0, y0, z1, x1, yt, zm, x1, y0, z1], shade(rc, .06));
+  // skorsten som i stan (byRoofChim): tegel med mörk hatt
+  const [cx, cz, ch] = byRoofChim(def), box = (w, hh, d, x, y, z, col) => { const g = new THREE.BoxGeometry(w, hh, d); g.userData.own = 1; const m = new THREE.Mesh(g, f3Mat(col)); m.position.set(x, y, z); B3.root.add(m); };
+  box(.6, ch, .6, cx + .3, y0 + ch / 2, cz + .3, '#9a5a45'); box(.7, .08, .7, cx + .3, y0 + ch + .04, cz + .3, '#3b3b48');
   mesh([x0 + o, y0, z0 + o, x0 + o, y0, z1 - o, x0 + o, yt - .02, zm, x1 - o, y0, z0 + o, x1 - o, yt - .02, zm, x1 - o, y0, z1 - o], ext);
 }
 { const _b = b3Build; b3Build = function () { const r = _b.apply(this, arguments); B3.roofOn = byRoofShow(); try { byRoof3(); } catch (e) { console.warn('tak 3D', e); } return r; }; }

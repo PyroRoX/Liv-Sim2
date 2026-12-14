@@ -304,6 +304,9 @@ function roofFilter(list) {
   const inside = p => { const x = Math.floor((p.x0 + p.x1) / 2), y = Math.floor((p.y0 + p.y1) / 2); return inLot(x, y) && ROOM[y][x] > 0; };
   const out = list.filter(p => !(p.ref && p.ref.k === 'wall') && !((p.sim || p.pet || (p.ref && (p.ref.k === 'obj' || p.ref.k === 'food'))) && inside(p)));
   const add = []; bldClosed(B, add);
+  // skorsten på sadeltaken, ritad efter huset (samma plats och höjd som i 3D: byRoofChim i byggytor.js)
+  const rf = G.lot.roof || ROOF_DEF, hp = add.find(p => p.bld);
+  if (rf[0] !== 'flat' && hp) { const d0 = hp.draw, Ht = (B.H || WALL_H) * (B.floors || 1), x = B.x + B.w * .72, y = B.y + B.d * .2; hp.z1 = Math.max(hp.z1, Ht + 62); hp.draw = c => { d0(c); drawBox(c, x, y, Ht, x + .6, y + .6, Ht + 62, '#9a5a45', { top: '#3b3b48' }); }; }
   for (const p of add) { const b = screenBox(p); const z = R.cam.z, vx0 = R.cam.x - R.cw / 2 / z - 80, vx1 = R.cam.x + R.cw / 2 / z + 80; if (!(b[2] < vx0 || b[0] > vx1)) out.push(p); }
   return out;
 }
