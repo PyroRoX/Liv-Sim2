@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Inställningar: ny knapp Byggeffekter i 3D (På/Av). Av stänger av övergångarna i 3D-byggläget, och de är också av när telefonen ber om mindre rörelse (v228).
 - **2026-12-14** – Kod: övergångarna i 3D-byggläget (väggar, möbler, färger, golv, tak) ligger nu i en egen fil, `js/byggeffekter.js`. Inget ändrat för spelaren (v227).
 - **2026-12-14** – Byggläget: nya möbler landar med en liten studs när man ställer ut dem i 3D (v226).
 - **2026-12-14** – Byggläget: rivna väggar, dörrar och fönster sjunker ner i golvet i 3D i stället för att bara försvinna (v225).

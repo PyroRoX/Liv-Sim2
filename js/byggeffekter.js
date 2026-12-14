@@ -4,6 +4,8 @@
    det gamla golvet tonas bort och ett nytt tak sänks ner (byRoofFade anropas från byRoof3 i byggytor.js).
    Övergångarna börjar räkna tid från första bildrutan efter ombyggnaden, så att de syns även på långsamma telefoner. */
 'use strict';
+// av i Inställningar (Byggeffekter) eller när telefonen ber om mindre rörelse: ögonblicksbilderna blir null, så inget animeras
+const byFxOn = () => GFX.anim !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ny väggfärg (Väggfärg, Hela våningen): de målade väggsidorna glider över från den gamla färgen på 0,4 s.
 // Materialen delas mellan väggar med samma färg, så de som ändrats får en egen kopia under övergången.
 const byWallKey = w => `${w.lv}|${w.k}|${w.x}|${w.y}`;
@@ -81,7 +83,7 @@ function byFloorFade(sn) {
 }
 // ny fasadfärg: väggarnas utsida (och gavlarna) glider över från den gamla färgen på 0,4 s
 function byExtFade() {
-  const hex = EXTERIOR[G.lot.ext % EXTERIOR.length], old = B3.extKey; B3.extKey = hex; if (old == null || old === hex || !B3.root) return;
+  const hex = EXTERIOR[G.lot.ext % EXTERIOR.length], old = B3.extKey; B3.extKey = hex; if (!byFxOn() || old == null || old === hex || !B3.root) return;
   // väggarna har fasadfärgen och en ton mörkare kant (shade -.05 i b3Build), gavlarna samma färg
   const lin = h => new THREE.Color().setStyle(f3Col(h).c).convertSRGBToLinear(), pairs = [[lin(old), lin(hex)], [lin(shade(old, -.05)), lin(shade(hex, -.05))]], mats = new Map();
   B3.root.traverse(n => { for (const m of [].concat(n.material || [])) if (m.color && !mats.has(m)) { const pr = pairs.find(q => m.color.equals(q[1])); if (pr) mats.set(m, pr); } }); if (!mats.size) return;
@@ -93,7 +95,7 @@ function byExtFade() {
 }
 // nytt tak (annan typ eller färg): sänks ner och tonas in på 0,4 s i stället för att bara bytas
 function byRoofFade(grp, key) {
-  const old = B3.roofKey; B3.roofKey = key; if (old == null || old === key) return;
+  const old = B3.roofKey; B3.roofKey = key; if (!byFxOn() || old == null || old === key) return;
   const mats = []; grp.traverse(m => { if (m.material) { m.material.transparent = true; m.material.depthWrite = false; mats.push(m.material); } });
   let t0 = 0, n = 0; const step = () => { if (n++ === 1) t0 = performance.now();   // tiden räknas från första bildrutan efter ombyggnaden
     if (!grp.parent) return; const k = (t0 ? Math.min(1, (performance.now() - t0) / 400) : 0), e = 1 - (1 - k) ** 3;
@@ -104,7 +106,7 @@ function byRoofFade(grp, key) {
 }
 // lindar runt b3Build (efter byggytor.js, så att taket och gavlarna redan finns när fasaden tonas)
 { const _b = b3Build; b3Build = function () {
-  const snap = byWallSnap(), fsnap = byFloorSnap(), gsnap = byGrowSnap(), osnap = byObjSnap(); const r = _b.apply(this, arguments);
+  const on = byFxOn(), snap = on && byWallSnap(), fsnap = on && byFloorSnap(), gsnap = on && byGrowSnap(), osnap = on && byObjSnap(); const r = _b.apply(this, arguments);
   try { byDrop(osnap); byWallFade(snap); byFloorFade(fsnap); byGrow(gsnap); byExtFade(); } catch (e) { console.warn('effekter 3D', e); }
   return r;
 }; }
