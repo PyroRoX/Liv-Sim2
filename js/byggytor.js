@@ -181,6 +181,18 @@ function byWallFade(snap) {
   };
   step();
 }
+// nya väggar (Bygg, Rum, dörr eller fönster på ny plats): växer upp ur golvet på 0,3 s via w.grow, som b3Cut läser.
+// Bara när några få väggar tillkommit på samma våning, inte när hela scenen byggs första gången eller våningen byts.
+const byGrowSnap = () => B3.root && B3.walls && B3.growAt === B3.root && B3.growLv === LV ? { lv: LV, keys: new Set(B3.walls.map(byWallKey)) } : null;
+function byGrow(sn) {
+  B3.growAt = B3.root; B3.growLv = LV;   // samma scen och våning som förra ombyggnaden
+  if (!sn || sn.lv !== LV) return; const nw = B3.walls.filter(w => w.cur && !sn.keys.has(byWallKey(w))); if (!nw.length || nw.length > 60) return;
+  let t0 = 0, n = 0; const step = () => { if (n++ === 1) t0 = performance.now();
+    const k = (t0 ? Math.min(1, (performance.now() - t0) / 300) : 0), e = 1 - (1 - k) ** 3;
+    for (const w of nw) w.grow = k < 1 ? .02 + .98 * e : 1; B3.dirty = true; if (k < 1) requestAnimationFrame(step);
+  };
+  step();
+}
 // nytt golv: det gamla golvet ligger kvar som ett tunt lager ovanpå och tonas bort på 0,4 s
 // (våningens golv är första barnet i våningens grupp, se b3Level i bygg3d.js)
 const byFloorMesh = () => { const g = B3.root && B3.root.children[LV], m = g && g.children[0]; return m && m.material && m.material.map ? m : null; };
@@ -221,7 +233,7 @@ function byRoofFade(grp, key) {
   };
   for (const m of mats) m.opacity = 0; step();
 }
-{ const _b = b3Build; b3Build = function () { const snap = byWallSnap(), fsnap = byFloorSnap(); const r = _b.apply(this, arguments); try { byWallFade(snap); byFloorFade(fsnap); } catch (e) { console.warn('färg 3D', e); } B3.roofOn = byRoofShow(); try { byRoof3(); byExtFade(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
+{ const _b = b3Build; b3Build = function () { const snap = byWallSnap(), fsnap = byFloorSnap(), gsnap = byGrowSnap(); const r = _b.apply(this, arguments); try { byWallFade(snap); byFloorFade(fsnap); byGrow(gsnap); } catch (e) { console.warn('färg 3D', e); } B3.roofOn = byRoofShow(); try { byRoof3(); byExtFade(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
 // byte av verktyg: bygg om 3D-scenen när taket ska synas eller försvinna
 { const _u = blUi; blUi = function () {
   const r = _u.apply(this, arguments);

@@ -135,7 +135,7 @@ function b3Cut() {
         low = dx * cx + dz * cz > -.3 && face > .3;
       }
     } else low = true;
-    w.g.scale.y = low ? .2 : 1;
+    w.g.scale.y = (low ? .2 : 1) * (w.grow ?? 1);   // grow: nya väggar växer upp (byggytor.js)
   }
 }
 

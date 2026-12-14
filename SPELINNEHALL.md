@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Byggläget: nya väggar, dörrar och fönster växer upp ur golvet i 3D när man bygger (v224).
 - **2026-12-14** – Byggläget: när man byter golv i 3D tonas det gamla golvet bort mjukt. Alla övergångar (tak, fasad, väggfärg, golv) börjar nu räkna tid först när scenen är ombyggd, så att de inte hoppas över på långsamma telefoner (v223).
 - **2026-12-14** – Byggläget: när man målar med Väggfärg eller Hela våningen i 3D glider de målade väggsidorna mjukt över till den nya färgen (v222).
 - **2026-12-14** – Byggläget: när man byter fasadfärg i 3D glider väggarnas utsida och gavlarna mjukt över till den nya färgen (v221).
