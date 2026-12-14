@@ -1,5 +1,7 @@
 # Liv_Sim 2 – som app på mobilen
 
+[![Tester](https://github.com/PyroRoX/Liv-Sim2/actions/workflows/test.yml/badge.svg)](https://github.com/PyroRoX/Liv-Sim2/actions/workflows/test.yml)
+
 Den här mappen är spelet paketerat som en installerbar webbapp (PWA). När den ligger på en egen webbadress kan du lägga den på hemskärmen, spela offline och få notiser.
 
 ## Lägg upp den gratis på GitHub Pages
