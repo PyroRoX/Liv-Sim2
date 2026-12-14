@@ -6,15 +6,17 @@
    Fungerar i 2D och i 3D (byggverktyg3d.js). Går också i en hyresrätt, där väggarna annars är låsta. */
 'use strict';
 
-BL_TOOLS.ytor = [['golv', 'Golv', '🟫'], ['farg', 'Väggfärg', '🖌️'], ['pipett', 'Hämta', '💧']];
+BL_TOOLS.ytor = [['golv', 'Golv', '🟫'], ['farg', 'Väggfärg', '🖌️'], ['pipett', 'Hämta', '💧'], ['fasad', 'Fasad', '🏠']];
 Object.assign(BL_HINT, {
   golv: 'Välj golv ovanför. Tryck i ett rum för hela rummet, eller dra över rutorna som ska få golvet.',
+  fasad: 'Välj husets fasadfärg ovanför. Bytet kostar 200 kr och syns utifrån och i 3D.',
   pipett: 'Tryck på ett golv eller nära en vägg för att hämta golvet eller färgen och använda det i fler rum.',
   farg: 'Välj färg ovanför. Tryck i ett rum för att måla väggarna på rummets sida, eller nära en vägg för bara den sidan.'
 });
-if (typeof B3B_TOOLS !== 'undefined') B3B_TOOLS.push('golv', 'farg', 'pipett');
+if (typeof B3B_TOOLS !== 'undefined') B3B_TOOLS.push('golv', 'farg', 'pipett', 'fasad');
 const BY = { floor: 0, paint: 0 };
-const byTool = () => BL.tab === 'ytor' && (BL.tool === 'golv' || BL.tool === 'farg' || BL.tool === 'pipett');
+const BY_FASAD = ['Sandbeige', 'Terrakotta', 'Duvblå', 'Ljusgrön', 'Kritvit', 'Syren'];   // namn på EXTERIOR i data.js
+const byTool = () => BL.tab === 'ytor' && ['golv', 'farg', 'pipett', 'fasad'].includes(BL.tool);
 
 // ---- provbitar i väljaren (samma mönster som katalogen) -----------------------------------------------------------
 const byFloorCss = F => F.p === 'check' ? `repeating-conic-gradient(${F.c[0]} 0 25%, ${F.c[1]} 0 50%) 0 0/14px 14px` : F.p === 'plank' ? `repeating-linear-gradient(90deg, ${F.c[0]} 0 9px, ${F.c[1]} 9px 11px)` : `linear-gradient(135deg, ${F.c[0]}, ${F.c[1]})`;
@@ -54,6 +56,7 @@ function byPick(w) {
 }
 function byTap(w) {
   if (BL.tool === 'pipett') { byPick(w); return; }
+  if (BL.tool === 'fasad') { toast('Välj fasadfärg i raden ovanför.', '🏠'); return; }
   if (worldDirty) rebuildWorld();
   if (BL.tool === 'farg') {
     const sg = bdSeg(w); if (sg) { const [k, x, y] = sg; byPaint([[k, x, y, k === 'h' ? (w[1] < y ? 1 : 0) : (w[0] < x ? 1 : 0)]]); return; }
@@ -70,6 +73,7 @@ function byRect(a, b) {
 }
 function byCommit(a, b) {
   if (BL.tool === 'pipett') { byPick(b); return; }
+  if (BL.tool === 'fasad') return;
   const { tiles } = byRect(a, b);
   if (BL.tool === 'golv') { if (!byFloor(tiles)) toast('Golv läggs där det redan finns golv.', '🟫'); return; }
   if (worldDirty) rebuildWorld();
@@ -90,10 +94,16 @@ function byAll(fl) {
 const byLv = fn => G && G.lot ? withLv(viewLv(), fn) : fn();
 { const _t = blTap; blTap = function (w) { return byTool() ? byLv(() => byTap(w)) : _t.apply(this, arguments); }; }
 { const _c = blCommit; blCommit = function (a, b) { return byTool() ? byLv(() => byCommit(a, b)) : _c.apply(this, arguments); }; }
-{ const _p = blPreview; blPreview = function (a, b) { if (BL.tab === 'ytor' && BL.tool === 'pipett') return null; if (!byTool()) return _p.apply(this, arguments); const { rect } = byRect(a, b); return { rect, lab: [`${rect[2] - rect[0] + 1} × ${rect[3] - rect[1] + 1} rutor`, [(rect[0] + rect[2] + 1) / 2, rect[1]]] }; }; }
+{ const _p = blPreview; blPreview = function (a, b) { if (BL.tab === 'ytor' && (BL.tool === 'pipett' || BL.tool === 'fasad')) return null; if (!byTool()) return _p.apply(this, arguments); const { rect } = byRect(a, b); return { rect, lab: [`${rect[2] - rect[0] + 1} × ${rect[3] - rect[1] + 1} rutor`, [(rect[0] + rect[2] + 1) / 2, rect[1]]] }; }; }
 // väljaren med golv eller färger när inget är markerat
 { const _p = blPop; blPop = function () {
   const r = _p.apply(this, arguments);
+  if (!BL.sel && BL.tab === 'ytor' && BL.tool === 'fasad') {
+    if (blLocked()) { blPopHtml('<b>🔒 Fasaden går inte att ändra i en hyresrätt.</b>'); return r; }
+    blPopHtml(EXTERIOR.map((c, i) => `<button class="by-sw ${G.lot.ext % EXTERIOR.length === i ? 'on' : ''}" data-byx="${i}"><i style="background:${c}"></i>${BY_FASAD[i] || 'Fasad ' + (i + 1)}<small>200 kr</small></button>`).join(''), true);
+    $$('#bygg [data-byx]').forEach(b => b.onclick = () => { const i = +b.dataset.byx; if (G.lot.ext % EXTERIOR.length === i) return; planStart(); G.lot.ext = i; worldDirty = true; sfx('click'); blAfter(); });
+    return r;
+  }
   if (!BL.sel && byTool() && BL.tool !== 'pipett' && BL.view !== 'fp') {
     const fl = BL.tool === 'golv';
     blPopHtml((fl ? FLOORS : PAINTS).map((X, i) => `<button class="by-sw ${(fl ? BY.floor : BY.paint) === i ? 'on' : ''}" data-by="${i}"><i style="background:${fl ? byFloorCss(X) : byPaintCss(X)}"></i>${esc(X.n)}<small>${fl ? X.pr + ' kr/ruta' : '5 kr/vägg'}</small></button>`).join(''), true);
