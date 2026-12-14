@@ -174,10 +174,27 @@ function byWallFade(snap) {
     ch.forEach((n, i) => { const o = old[i]; if (!o || !Array.isArray(n.material) || o.length !== n.material.length) return;
       n.material.forEach((m, j) => { if (m === o[j] || !m.color || !o[j].color) return; const c = m.clone(); c.userData.own = 1; c.color.copy(o[j].color); n.material[j] = c; list.push([n, j, m, c, o[j].color.clone()]); }); });
   }
-  if (!list.length) return; const t0 = performance.now(), step = () => {
-    const k = Math.min(1, (performance.now() - t0) / 400), e = 1 - (1 - k) ** 3;
+  if (!list.length) return; let t0 = 0, n = 0; const step = () => { if (n++ === 1) t0 = performance.now();   // tiden räknas från första bildrutan efter ombyggnaden
+    const k = (t0 ? Math.min(1, (performance.now() - t0) / 400) : 0), e = 1 - (1 - k) ** 3;
     for (const [n, j, m, c, c0] of list) { if (k < 1) c.color.copy(c0).lerp(m.color, e); else if (n.material[j] === c) { n.material[j] = m; c.dispose(); } }
     B3.dirty = true; if (k < 1) requestAnimationFrame(step);
+  };
+  step();
+}
+// nytt golv: det gamla golvet ligger kvar som ett tunt lager ovanpå och tonas bort på 0,4 s
+// (våningens golv är första barnet i våningens grupp, se b3Level i bygg3d.js)
+const byFloorMesh = () => { const g = B3.root && B3.root.children[LV], m = g && g.children[0]; return m && m.material && m.material.map ? m : null; };
+function byFloorSnap() {
+  const m = BL.tab === 'ytor' && byFloorMesh(); return m ? { key: B3.floorKey, cv: m.material.map.image } : null;
+}
+function byFloorFade(sn) {
+  const fl = byFloorMesh(), key = LV + JSON.stringify(G.lot.floor), old = B3.floorKey; B3.floorKey = key; if (!sn || !fl || old == null || old === key) return;
+  const mt = new THREE.MeshLambertMaterial({ map: f3Tex(sn.cv), transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide }); mt.userData.own = 1;
+  const g = fl.geometry.clone(); g.userData.own = 1; const ov = new THREE.Mesh(g, mt); ov.position.copy(fl.position); ov.position.y += .004; fl.parent.add(ov);
+  let t0 = 0, n = 0; const step = () => { if (n++ === 1) t0 = performance.now();   // tiden räknas från första bildrutan efter ombyggnaden
+    if (!ov.parent) return; const k = (t0 ? Math.min(1, (performance.now() - t0) / 400) : 0);
+    mt.opacity = 1 - k * k; B3.dirty = true; if (k < 1) return requestAnimationFrame(step);
+    ov.parent.remove(ov); f3Dispose(ov);
   };
   step();
 }
@@ -187,8 +204,8 @@ function byExtFade() {
   // väggarna har fasadfärgen och en ton mörkare kant (shade -.05 i b3Build), gavlarna samma färg
   const lin = h => new THREE.Color().setStyle(f3Col(h).c).convertSRGBToLinear(), pairs = [[lin(old), lin(hex)], [lin(shade(old, -.05)), lin(shade(hex, -.05))]], mats = new Map();
   B3.root.traverse(n => { for (const m of [].concat(n.material || [])) if (m.color && !mats.has(m)) { const pr = pairs.find(q => m.color.equals(q[1])); if (pr) mats.set(m, pr); } }); if (!mats.size) return;
-  const t0 = performance.now(), step = () => {
-    const k = Math.min(1, (performance.now() - t0) / 400), e = 1 - (1 - k) ** 3;
+  let t0 = 0, n = 0; const step = () => { if (n++ === 1) t0 = performance.now();   // tiden räknas från första bildrutan efter ombyggnaden
+    const k = (t0 ? Math.min(1, (performance.now() - t0) / 400) : 0), e = 1 - (1 - k) ** 3;
     for (const [m, [c0, c1]] of mats) k < 1 ? m.color.copy(c0).lerp(c1, e) : m.color.copy(c1); B3.dirty = true; if (k < 1) requestAnimationFrame(step);
   };
   step();
@@ -197,14 +214,14 @@ function byExtFade() {
 function byRoofFade(grp, key) {
   const old = B3.roofKey; B3.roofKey = key; if (old == null || old === key) return;
   const mats = []; grp.traverse(m => { if (m.material) { m.material.transparent = true; m.material.depthWrite = false; mats.push(m.material); } });
-  const t0 = performance.now(), step = () => {
-    if (!grp.parent) return; const k = Math.min(1, (performance.now() - t0) / 400), e = 1 - (1 - k) ** 3;
+  let t0 = 0, n = 0; const step = () => { if (n++ === 1) t0 = performance.now();   // tiden räknas från första bildrutan efter ombyggnaden
+    if (!grp.parent) return; const k = (t0 ? Math.min(1, (performance.now() - t0) / 400) : 0), e = 1 - (1 - k) ** 3;
     grp.position.y = (1 - e) * .6; for (const m of mats) { m.opacity = e; if (k >= 1) { m.transparent = false; m.depthWrite = true; m.needsUpdate = true; } }
     B3.dirty = true; if (k < 1) requestAnimationFrame(step);
   };
   for (const m of mats) m.opacity = 0; step();
 }
-{ const _b = b3Build; b3Build = function () { const snap = byWallSnap(); const r = _b.apply(this, arguments); try { byWallFade(snap); } catch (e) { console.warn('färg 3D', e); } B3.roofOn = byRoofShow(); try { byRoof3(); byExtFade(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
+{ const _b = b3Build; b3Build = function () { const snap = byWallSnap(), fsnap = byFloorSnap(); const r = _b.apply(this, arguments); try { byWallFade(snap); byFloorFade(fsnap); } catch (e) { console.warn('färg 3D', e); } B3.roofOn = byRoofShow(); try { byRoof3(); byExtFade(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
 // byte av verktyg: bygg om 3D-scenen när taket ska synas eller försvinna
 { const _u = blUi; blUi = function () {
   const r = _u.apply(this, arguments);
