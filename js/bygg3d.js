@@ -193,7 +193,7 @@ function b3Wire(cv) {
   });
   const up = e => { const H = B3.hook; if (H) { blBusy(false); B3.hook = null; P.delete(e.pointerId); if (e.type !== 'pointercancel') H.end(e, H.moved); else b3Ghost(null); B3.dirty = true; return; }
     const tp = B3.tap; B3.tap = null;
-    if (tp && e.type === 'pointerup' && P.size === 1 && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 7 && BL.tab === 'mobler' && typeof bmTap3 === 'function') { P.delete(e.pointerId); B3.g0 = null; bmTap3(e); return; }
+    if (tp && e.type === 'pointerup' && P.size === 1 && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 7 && (BL.tab === 'mobler' || BL.tab === 'bygg') && typeof bmTap3 === 'function') { P.delete(e.pointerId); B3.g0 = null; bmTap3(e); return; }
     P.delete(e.pointerId); const pts = [...P.values()]; B3.g0 = pts.length ? { orb: { ...B3.orb }, pts: pts.map(p => p.slice()), btn: 0 } : null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 }

@@ -184,7 +184,7 @@ function blHookPop(S) {
 // trappväljaren när verktyget Trappa är valt och inget är markerat
 { const _p = blPop; blPop = function () {
   const r = _p.apply(this, arguments);
-  if (!BL.sel && BL.tool === 'trappa' && BL.tab === 'bygg' && BL.view === '2d' && !blLocked()) {
+  if (!BL.sel && BL.tool === 'trappa' && BL.tab === 'bygg' && BL.view !== 'fp' && !blLocked()) {
     blPopHtml(BD_STAIRS().map(t => `<button data-bs="${t}" class="${BD.stair === t ? 'on' : ''}">${OBJ[t].lift ? '🛗' : '🪜'} ${esc(OBJ[t].n)}<br><small>${kr(OBJ[t].pr)}</small></button>`).join('') + `<button data-brot>↻ Vrid (${BD.rot * 90}°)</button>`, true);
     $$('#bygg [data-bs]').forEach(b => b.onclick = () => { BD.stair = b.dataset.bs; blPop(); });
     $('#bygg [data-brot]').onclick = () => { BD.rot = (BD.rot + 1) & 3; blPop(); };
