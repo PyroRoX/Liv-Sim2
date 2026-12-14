@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-14
-Version: livet2-v230 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v231 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 

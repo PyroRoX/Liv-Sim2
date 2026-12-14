@@ -184,7 +184,7 @@ function b3Wire(cv) {
     if (pts.length === 1 && g.pts.length === 1) {
       const dx = pts[0][0] - g.pts[0][0], dy = pts[0][1] - g.pts[0][1];
       if (g.btn === 2 || g.btn === 1) b3Pan(g, dx, dy);
-      else { O.th = g.orb.th - dx * .008; O.ph = B3.walk ? clamp(g.orb.ph - dy * .004, -.7, .9) : clamp(g.orb.ph + dy * .006, .2, 1.45); }
+      else { O.th = g.orb.th - dx * .008; O.ph = B3.walk ? clamp(g.orb.ph + dy * .004, -.7, .9) : clamp(g.orb.ph + dy * .006, .2, 1.45); }
     } else if (pts.length >= 2 && g.pts.length >= 2) {
       const d0 = Math.hypot(g.pts[0][0] - g.pts[1][0], g.pts[0][1] - g.pts[1][1]) || 1, d1 = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) || 1;
       O.d = clamp(g.orb.d * d0 / d1, 3, 70);

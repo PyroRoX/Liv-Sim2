@@ -50,7 +50,7 @@ function bgrBlocked(x0, z0, x1, z1) {
 function b3WalkStep() {
   const K = B3.walk, O = B3.orb, now = performance.now(), dt = Math.min(.05, (now - K.t) / 1000); K.t = now;
   const [f, s, t] = K.mv;
-  if (t) { O.th -= t * BGR.turn * dt; B3.dirty = true; }
+  if (t) { O.th += t * BGR.turn * dt; B3.dirty = true; }   // t = 1 (↶) vrider åt vänster
   if (f || s) {
     // kameran tittar mot -(sin th, cos th) i markplanet
     const fx = -Math.sin(O.th), fz = -Math.cos(O.th), rx = -fz, rz = fx;
