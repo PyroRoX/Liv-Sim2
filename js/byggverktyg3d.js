@@ -6,7 +6,7 @@
 'use strict';
 
 const B3B_TOOLS = ['rum', 'vagg', 'riv', 'dorr', 'fonster', 'trappa'];
-const b3bOn = () => BL.view === '3d' && BL.tab === 'bygg' && B3B_TOOLS.includes(BL.tool) && !blLocked();
+const b3bOn = () => BL.view === '3d' && B3B_TOOLS.includes(BL.tool) && (BL.tab === 'ytor' || (BL.tab === 'bygg' && !blLocked()));
 // 2D-verktygens krokar frågar efter vyn: låtsas 2D medan de körs
 function b3As2d(fn) { const v = BL.view; BL.view = '2d'; try { return fn(); } finally { BL.view = v; } }
 

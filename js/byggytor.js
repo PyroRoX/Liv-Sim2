@@ -1,0 +1,81 @@
+/* Liv_Sim 2 – Bygglägets ytor: golv och väggfärg (fliken Ytor, hör till bygglage.js).
+   Golv: tryck i ett rum = hela rummet får golvet, dra = golv på rutorna i rektangeln (bara där det redan finns golv).
+   Väggfärg: tryck i ett rum = alla väggar runt rummet målas, tryck nära en vägg = bara den väggbiten.
+   Allt räknas in i bygget (planStart) och betalas med Spara & bygg, så Avbryt och ångra fungerar som vanligt.
+   Fungerar i 2D och i 3D (byggverktyg3d.js). Går också i en hyresrätt, där väggarna annars är låsta. */
+'use strict';
+
+BL_TOOLS.ytor = [['golv', 'Golv', '🟫'], ['farg', 'Väggfärg', '🖌️']];
+Object.assign(BL_HINT, {
+  golv: 'Välj golv ovanför. Tryck i ett rum för hela rummet, eller dra över rutorna som ska få golvet.',
+  farg: 'Välj färg ovanför. Tryck i ett rum för att måla alla väggar runt det, eller nära en vägg för bara den.'
+});
+if (typeof B3B_TOOLS !== 'undefined') B3B_TOOLS.push('golv', 'farg');
+const BY = { floor: 0, paint: 0 };
+const byTool = () => BL.tab === 'ytor' && (BL.tool === 'golv' || BL.tool === 'farg');
+
+// ---- provbitar i väljaren (samma mönster som katalogen) -----------------------------------------------------------
+const byFloorCss = F => F.p === 'check' ? `repeating-conic-gradient(${F.c[0]} 0 25%, ${F.c[1]} 0 50%) 0 0/14px 14px` : F.p === 'plank' ? `repeating-linear-gradient(90deg, ${F.c[0]} 0 9px, ${F.c[1]} 9px 11px)` : `linear-gradient(135deg, ${F.c[0]}, ${F.c[1]})`;
+const byPaintCss = P => P.s === 2 ? `radial-gradient(circle, #e07a3a 0 3px, transparent 4px) 0 0/12px 12px, ${P.c}` : P.s === 3 ? `repeating-linear-gradient(0deg, ${P.c} 0 3px, ${shade(P.c, -.08)} 3px 4px)` : P.s === 4 ? `repeating-linear-gradient(90deg, ${P.c} 0 8px, ${shade(P.c, -.25)} 8px 10px)` : P.s ? `repeating-linear-gradient(90deg, ${P.c} 0 8px, #fff 8px 11px)` : P.c;
+{ const st = document.createElement('style'); st.textContent = `#bygg .bl-pop .by-sw{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;font-size:11px}
+#bygg .bl-pop .by-sw i{display:block;width:34px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+#bygg .bl-pop .by-sw small{opacity:.7}`; document.head.appendChild(st); }
+
+// ---- ändringarna ----------------------------------------------------------------------------------------------------
+// alla väggbitar runt rummets rutor: [k, x, y]
+function byRoomWalls(tiles) {
+  const out = [], seen = new Set(), add = (k, x, y) => { const key = k + x + ',' + y; if (seen.has(key) || !wallAt(k, x, y)) return; seen.add(key); out.push([k, x, y]); };
+  for (const [x, y] of tiles) { add('h', x, y); add('h', x, y + 1); add('v', x, y); add('v', x + 1, y); }
+  return out;
+}
+function byPaint(segs) {
+  const ch = segs.filter(sg => { const w = wallAt(...sg); return w && (w[1] || 0) !== BY.paint; });
+  if (!ch.length) return 0;
+  planStart(); for (const sg of ch) { const w = wallAt(...sg); setWall(...sg, [w[0], BY.paint]); }
+  worldDirty = true; sfx('click'); return ch.length;
+}
+function byFloor(tiles) {
+  const ch = tiles.filter(([x, y]) => inLot(x, y) && G.lot.floor[y][x] >= 0 && G.lot.floor[y][x] !== BY.floor);
+  if (!ch.length) return 0;
+  planStart(); for (const [x, y] of ch) G.lot.floor[y][x] = BY.floor;
+  worldDirty = true; sfx('click'); return ch.length;
+}
+function byTap(w) {
+  if (worldDirty) rebuildWorld();
+  if (BL.tool === 'farg') {
+    const sg = bdSeg(w); if (sg) { byPaint([sg]); return; }
+    const r = roomAt(...w); if (r > 0 && ROOMINFO[r]) { byPaint(byRoomWalls(ROOMINFO[r].tiles)); return; }
+    toast('Tryck i ett rum eller nära en vägg.', '🖌️'); return;
+  }
+  const r = roomAt(...w); if (r > 0 && ROOMINFO[r]) { byFloor(ROOMINFO[r].tiles); return; }
+  const x = Math.floor(w[0]), y = Math.floor(w[1]); if (!byFloor([[x, y]])) toast('Golv läggs där det redan finns golv. Rita ett rum först.', '🟫');
+}
+function byRect(a, b) {
+  const x0 = Math.floor(Math.min(a[0], b[0])), x1 = Math.floor(Math.max(a[0], b[0])), y0 = Math.floor(Math.min(a[1], b[1])), y1 = Math.floor(Math.max(a[1], b[1]));
+  const tiles = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles.push([x, y]);
+  return { tiles, rect: [x0, y0, x1, y1] };
+}
+function byCommit(a, b) {
+  const { tiles } = byRect(a, b);
+  if (BL.tool === 'golv') { if (!byFloor(tiles)) toast('Golv läggs där det redan finns golv.', '🟫'); return; }
+  if (worldDirty) rebuildWorld();
+  const rooms = new Set(tiles.map(([x, y]) => inLot(x, y) ? ROOM[y][x] : 0).filter(r => r > 0 && ROOMINFO[r]));
+  if (!byPaint(byRoomWalls([...rooms].flatMap(r => ROOMINFO[r].tiles)))) toast('Dra över de rum vars väggar ska målas.', '🖌️');
+}
+
+// ---- krokar i bygglage.js ---------------------------------------------------------------------------------------------
+const byLv = fn => G && G.lot ? withLv(viewLv(), fn) : fn();
+{ const _t = blTap; blTap = function (w) { return byTool() ? byLv(() => byTap(w)) : _t.apply(this, arguments); }; }
+{ const _c = blCommit; blCommit = function (a, b) { return byTool() ? byLv(() => byCommit(a, b)) : _c.apply(this, arguments); }; }
+{ const _p = blPreview; blPreview = function (a, b) { if (!byTool()) return _p.apply(this, arguments); const { rect } = byRect(a, b); return { rect, lab: [`${rect[2] - rect[0] + 1} × ${rect[3] - rect[1] + 1} rutor`, [(rect[0] + rect[2] + 1) / 2, rect[1]]] }; }; }
+// väljaren med golv eller färger när inget är markerat
+{ const _p = blPop; blPop = function () {
+  const r = _p.apply(this, arguments);
+  if (!BL.sel && byTool() && BL.view !== 'fp') {
+    const fl = BL.tool === 'golv';
+    blPopHtml((fl ? FLOORS : PAINTS).map((X, i) => `<button class="by-sw ${(fl ? BY.floor : BY.paint) === i ? 'on' : ''}" data-by="${i}"><i style="background:${fl ? byFloorCss(X) : byPaintCss(X)}"></i>${esc(X.n)}<small>${fl ? X.pr + ' kr/ruta' : '5 kr/vägg'}</small></button>`).join(''), true);
+    $$('#bygg [data-by]').forEach(b => b.onclick = () => { if (fl) BY.floor = +b.dataset.by; else BY.paint = +b.dataset.by; blPop(); });
+    const on = $('#bygg .bl-pop .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  return r;
+}; }
