@@ -7,6 +7,7 @@ Senast uppdaterad: 2026-12-14
 ---
 
 ## 1. Grund och teknik
+- **Introbild (`intro.js`, `img/intro.webp`):** visas i helskärm när spelet startar och försvinner när man trycker. I liggande läge visas hela bilden med en suddig kopia bakom.
 - Tecknad isometrisk grafik på canvas, med zoom och panorering (`render.js`, `main.js`)
 - Installerbar mobilapp (PWA) som fungerar offline (`manifest.json`, `sw.js`)
 - Sparning med sparplatser, sparfiler, flyttkod mellan enheter och molnsparning via Firebase (`core.js`)
@@ -597,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Ny introbild som visas när spelet startar (tryck för att börja) (v204).
 - **2026-12-14** – Byggläget: trapphålet syns i 3D på våningen ovanför, huset centreras om när mobilen vrids, och i liggande läge ligger rutan för valt föremål som en sidopanel till höger och flikarna på samma rad som kostnaden (v203).
 - **2026-12-14** – Byggläget: rättat att möbler, dörrar och fönster hamnade på våning 1 när man byggde på våning 2. Trapphålet från våningen under syns streckat på ritningen, och byte av flik avmarkerar (v202).
 - **2026-12-14** – Byggläget: menyerna kan döljas (▾), möbelkatalogen göms när en möbel är vald, menyerna göms medan man drar, och liggande läge har en kompaktare panel (v201).

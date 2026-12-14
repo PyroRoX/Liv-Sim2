@@ -9,6 +9,7 @@ async function starta(o = {}) {
   p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
   p.on('console', m => { if (m.type() === 'error' && !m.text().includes('sw.js')) errs.push(m.text()); if (o.log && o.log.test(m.text())) (o.logs = o.logs || []).push(m.text()); });
   await p.goto('file://' + path.join(ROOT, 'index.html')); await p.waitForTimeout(600);
+  await p.evaluate(() => { const i = document.getElementById('intro'); if (i) i.remove(); });
   await p.evaluate(() => { localStorage.setItem('livsim2-help', '1'); closeModal(); newGame({ sur: 'K', members: [newSimDraft('m', 'vuxen')] }); closeModal(); G.ev.q = []; QUIET = true; G.weather = 'sol'; setSpeed(1); });
   await p.waitForTimeout(800);
   const klar = async () => { console.log(errs.length ? 'FEL: ' + errs.slice(0, 5).join('\n') : 'Inga fel'); await b.close(); return errs.length; };
