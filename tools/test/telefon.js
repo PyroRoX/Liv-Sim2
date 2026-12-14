@@ -14,7 +14,16 @@ const { starta } = require('./spel');
     for (const a of TEL_APPS) {
       if (a.open) { // Kalender och Inställningar visar sitt fönster inne i telefonen
         const vy = () => { telOpen(a.id); const ok = !document.getElementById('modal').hidden && !document.getElementById('tel-view').hidden; closeModal(); telClose(); return ok; };
-        const f = vy(), s = vy(); ut.knappar++; if (!f || !s) ut.fel.push(a.id + (f ? '' : ' (första gången)')); continue;
+        const f = vy(), s = vy(); ut.knappar++;
+        if (a.id === 'kalender') for (let i = 0; i < 2; i++) { // bläddra, välj en dag och byt flik, inne i telefonen
+          telOpen('kalender'); const mb = document.getElementById('mbox'), man = () => (mb.querySelector('.calnav b') || {}).textContent;
+          const m0 = man(); mb.querySelector('[data-cm="1"]').click(); const m1 = man(); mb.querySelector('[data-cm="-1"]').click();
+          const dag = mb.querySelector('[data-d]'); if (dag) dag.click();
+          mb.querySelector('[data-t="stat"]').click(); mb.querySelector('[data-t="kal"]').click();
+          const kvar = !document.getElementById('tel-view').hidden && TEL.open;
+          ut.knappar++; if (!m0 || m0 === m1 || man() !== m0 || !kvar) ut.fel.push(`kalender/bläddra (${i + 1}: ${m0} → ${m1} → ${man()}${kvar ? '' : ', utkastad'})`);
+          closeModal(); telClose();
+        } if (!f || !s) ut.fel.push(a.id + (f ? '' : ' (första gången)')); continue;
       }
       const egna = [...(a.top || []), ...(a.extra || [])].filter(x => !x.when || x.when()).map(x => x.id);
       for (const id of [...(a.rows || []).filter(r => finns.has(r)), ...egna]) {
