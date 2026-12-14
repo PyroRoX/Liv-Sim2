@@ -52,6 +52,7 @@
 - **Stadsbussen:** `tools/buss3d-modell.js` (design, linje och mål i `LINJE`/`MAL`) → `node tools/buss.js` → `tools/models/buss.glb`, sedan de två kommandona ovan.
 - **Trafiken:** `TR_KIND` i `js/trafik.js` (`hl` = halva längden i rutor, ca fit × 0,72 / 2).
 - **Tester (Playwright, headless, bilder i `tools/test/ut/`):** en ändring är klar först när spelet startar utan konsolfel.
+  - `node tools/test/alla.js [--lang]`: kör de snabba testerna i ett svep (ca 20 s), `--lang` tar med stad, företag och bygghus (ca 1,5 min)
   - `node tools/test/krockar.js`: världens krockkontroll, ska ge 0 krockar
   - `node tools/test/trafik.js [sek]`: trafik och bussar rullar utan fel
   - `node tools/test/telefon.js`: varje knapp i telefonens appar fungerar även andra gången
