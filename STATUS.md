@@ -1,11 +1,11 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-14
-Version: livet2-v198 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v199 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
-**Pågår:** Byggläget, steg 4 (möbler i editorn, 2D och 3D) är nästa.
+**Pågår:** Byggläget, steg 5 (ytor/material per rum och vägg, kostnadssammanställning) är nästa.
 
 **Arbetsflöde:** agenten `hjalpreda` (`.claude/agents/hjalpreda.md`) kör på Sonnet och tar enklare jobb: söka i filer, generera data, köra testerna, granska diffar, mekaniska ändringar och uppdatera `SPELINNEHALL.md`/`STATUS.md`. Den laddas när en session startar och committar inte själv, utan Opus kontrollerar och committar. Den är provad och fungerar.
 
@@ -49,6 +49,6 @@ Egna hus kan hyras ut (`uthyrning.js`, v181). Ett hus värt ca 36 000 kr ger 2 2
 
 Byggytan för egna tomter förblir 18×10 (bestämt: inte värt en ombyggnad av motorn).
 
-Byggläge (`bygglage.js`, v196): fristående editor i helskärm (planritnings-app). Bestämt: editorn ritar på spelets rutnät (G.lot, väggar på rutkanter, 0/90°), och 1 ruta = 1,5 m (`RUTA_M` i `data.js`, `BO_M2` = 2,25). Öppnas via `homeButton` och `setMode('build')`, och ligger ovanpå byggläget (UI.mode = 'build'), så att `planStart`/`planCost`/`planAccept` och UNDO återanvänds. Steg: 1) datamodell + 2D + mått – klart. 2) 3D-dockskåp (`bygg3d.js`, egen WebGLRenderer, väggar/golv byggs från G.lot, möbler med Builder3) – klart. 3) dörrar/fönster/trappor (`byggdorr.js`, krokar `blHookDown/Draw/Pop` i bygglage.js) – klart. Föremål räknas in i bygget via `blSnap`/`blTotal`/`blRevert`. 4) möbler i editorn (ersätter gamla Köpa). 5) ytor/material + kostnad. Tills steg 4–5 är klara går Möbler och Ytor via det gamla läget.
+Byggläge (`bygglage.js`, v196): fristående editor i helskärm (planritnings-app). Bestämt: editorn ritar på spelets rutnät (G.lot, väggar på rutkanter, 0/90°), och 1 ruta = 1,5 m (`RUTA_M` i `data.js`, `BO_M2` = 2,25). Öppnas via `homeButton` och `setMode('build')`, och ligger ovanpå byggläget (UI.mode = 'build'), så att `planStart`/`planCost`/`planAccept` och UNDO återanvänds. Steg: 1) datamodell + 2D + mått – klart. 2) 3D-dockskåp (`bygg3d.js`, egen WebGLRenderer, väggar/golv byggs från G.lot, möbler med Builder3) – klart. 3) dörrar/fönster/trappor (`byggdorr.js`, krokar `blHookDown/Draw/Pop` i bygglage.js) – klart. Föremål räknas in i bygget via `blSnap`/`blTotal`/`blRevert`. 4) möbler i editorn (`byggmobler.js`, 2D och 3D med `b3Ray`/`b3Ghost`) – klart. Gamla Köpa-läget finns kvar för egna tomter (`etStart`). 5) ytor/material + kostnad. Tills steg 4–5 är klara går Möbler och Ytor via det gamla läget.
 
 **Nästa:** provspela i riktiga spelet hur det känns, eller gå vidare till något nytt område.

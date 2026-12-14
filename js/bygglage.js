@@ -46,7 +46,7 @@ const blLocked = () => typeof gvLocked === 'function' && gvLocked();
 #bygg .bl-seg{display:flex;background:rgba(255,255,255,.72);border-radius:14px;padding:2px;box-shadow:0 2px 8px rgba(30,30,60,.08)}
 #bygg .bl-seg button{box-shadow:none;border:0;background:none;min-width:44px;padding:8px 10px}
 #bygg .bl-seg button.on{background:#3f8f7a}
-#bygg canvas{position:absolute;inset:0;height:100%;flex:1;min-height:0;width:100%;touch-action:none;display:block}
+#bygg canvas.b2,#bygg canvas.b3{position:absolute;inset:0;height:100%;flex:1;min-height:0;width:100%;touch-action:none;display:block}
 #bygg .bl-pop{position:absolute;justify-content:center;z-index:3;background:rgba(255,255,255,.95);border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(30,30,60,.2);display:flex;gap:6px;flex-wrap:wrap;align-items:center;max-width:calc(100vw - 20px)}
 #bygg .bl-pop b{padding:0 6px}
 #bygg .bl-pop input{width:80px;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid #ccc}
@@ -81,7 +81,7 @@ function blOpen() {
   BL.on = true; BL.paused = UI.paused; UI.paused = true;
   blSnap();
   BL.chain = null; BL.sel = null; BL.ruler = null; BL.pv = null; BL.ptr.clear(); BL.pinch = null; BL.down = null; BL.cam = null;
-  if (blLocked()) { BL.tab = 'mobler'; }
+  if (blLocked()) { BL.tab = 'mobler'; BL.tool = 'mobel'; }
   document.body.insertAdjacentHTML('beforeend', `<div id="bygg"><canvas class="b2"></canvas><div class="bl-top"></div><div class="bl-bot"></div></div>`);
   const cv = $('#bygg canvas.b2'); blWire(cv);
   BL.ro = new ResizeObserver(() => blDraw()); BL.ro.observe(cv);
@@ -136,8 +136,8 @@ function blUi() {
   if (BL.view === '3d' && (BL.tab === 'bygg' || BL.tab === 'matt')) mid = `<div class="bl-tools">${typeof B3_CUT !== 'undefined' ? B3_CUT.map(([k, n]) => `<button data-cut="${k}" class="${B3.cut === k ? 'on' : ''}">${k === 'auto' ? '✂️' : k === 'low' ? '⬇️' : '⬆️'}<small>${n.replace('Väggar: ', '')}</small></button>`).join('') : ''}<button data-v2="2d">✏️<small>Rita i 2D</small></button></div>`;
   else if (BL.tab === 'bygg' || BL.tab === 'matt') mid = `<div class="bl-tools">${tools.map(([k, n, e]) => `<button data-t="${k}" class="${BL.tool === k ? 'on' : ''} ${lock && BL.tab === 'bygg' ? 'lock' : ''}">${e}<small>${n}</small></button>`).join('')}${BL.tab === 'matt' ? `<button id="bl-mat" class="${BL.mat ? 'on' : ''}">📐<small>Mått ${BL.mat ? 'på' : 'av'}</small></button>` : ''}${BL.tool === 'vagg' && BL.chain ? '<button id="bl-chain" class="primary">✔<small>Klar</small></button>' : ''}</div>`;
   else if (BL.tab === 'ytor') mid = `<div class="bl-tools"><span class="bl-hint">Golv och väggfärg i editorn kommer i ett senare steg. Tills vidare: Golv och Måla i det gamla byggläget.</span></div>`;
-  else mid = `<div class="bl-tools"><button id="bl-buy" class="primary">🛋️<small>Möbler (gamla läget)</small></button></div>`;
-  const hint = BL.view === '3d' ? 'Dra för att snurra runt huset, nyp för att zooma och dra med två fingrar för att flytta.' : lock && BL.tab === 'bygg' ? '🔒 Hyresrätt: väggar och planlösning är låsta. Möbler går bra.' : (BL.tab === 'bygg' || BL.tab === 'matt') ? BL_HINT[BL.tool] || '' : '';
+  else mid = typeof bmMid === 'function' ? bmMid() : '';
+  const hint = BL.sel || (typeof bmArmed === 'function' && BL.tab === 'mobler' && bmArmed()) ? '' : BL.view === '3d' ? 'Dra för att snurra runt huset, nyp för att zooma och dra med två fingrar för att flytta.' : lock && BL.tab === 'bygg' ? '🔒 Hyresrätt: väggar och planlösning är låsta. Möbler går bra.' : BL_HINT[BL.tool] || '';
   const P = blTotal();
   const cost = P.n ? `<span>🏗️ ${P.plan.n || 1} ändring${(P.plan.n || 1) === 1 ? '' : 'ar'} · ${P.net > 0 ? `kostar <b>${kr(P.net)}</b>` : P.net < 0 ? `ger tillbaka <b>${kr(-P.net)}</b>` : 'gratis'}</span><button id="bl-undoall">Avbryt</button><button id="bl-ok" class="primary">✔ Spara & bygg</button>` : `<span>💰 ${kr(G.money)} · huset är värt ${kr(lotValue())}</span>`;
   box.querySelector('.bl-bot').innerHTML = `${hint ? `<div class="bl-hint">${hint}</div>` : ''}${mid}<div class="bl-cost">${cost}</div><div class="bl-tabs">${BL_TABS.map(([k, n, e]) => `<button data-tab="${k}" class="${BL.tab === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div>`;
@@ -149,6 +149,7 @@ function blUi() {
   $('#bl-chain') && ($('#bl-chain').onclick = () => { BL.chain = null; blUi(); });
   $('#bl-buy') && ($('#bl-buy').onclick = () => { if (UI.build.orig) { toast('Spara eller avbryt bygget först.', '🏗️'); return; } blClose(true, 'buy'); });
   if (P.n) { $('#bl-ok').onclick = () => { blSave(); blAfter(); }; $('#bl-undoall').onclick = () => { blRevert(); blAfter(); }; }
+  if (BL.tab === 'mobler' && typeof bmWire === 'function') bmWire();
   blPop(); blDraw();
 }
 // vyerna: 2D ritning, 3D dockskåp (bygg3d.js) och gå runt (kommer)
@@ -231,11 +232,15 @@ function blDraw() {
   for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { const k = L.floor[y][x]; if (k >= 0 && FLOORS[k]) { c.fillStyle = FLOORS[k].c[0]; c.fillRect(x - .01, y - .01, 1.02, 1.02); } }
   c.lineWidth = 1 / s; c.strokeStyle = 'rgba(0,0,0,.12)'; c.beginPath();
   for (let x = 0; x <= W; x++) { c.moveTo(x, 0); c.lineTo(x, LOT_H); } for (let y = 0; y <= LOT_H; y++) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
-  // möblerna som ljusa rutor
-  c.fillStyle = 'rgba(255,255,255,.6)'; c.strokeStyle = 'rgba(0,0,0,.18)';
-  for (const o of G.objs) { if (!onLv(o, LV) || o.hidden || !OBJ[o.t] || OBJ[o.t].wall) continue; const t = objTiles(o); if (!t.length) continue;
+  // möblerna ovanifrån: egen färg, framsidan som ett streck, väggföremål som en list mot väggen
+  c.lineWidth = .04;
+  for (const o of G.objs) { const D = OBJ[o.t]; if (!onLv(o, LV) || o.hidden || !D || D.stair || D.lift) continue; const t = objTiles(o); if (!t.length) continue;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [a, b] of t) { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, a + 1); y1 = Math.max(y1, b + 1); }
-    c.fillRect(x0 + .1, y0 + .1, x1 - x0 - .2, y1 - y0 - .2); c.strokeRect(x0 + .1, y0 + .1, x1 - x0 - .2, y1 - y0 - .2); }
+    const col = D.cols[(o.c || 0) % D.cols.length] || '#ccc', ix = BL.tab === 'mobler' ? .08 : .12;
+    c.globalAlpha = BL.tab === 'mobler' ? .9 : D.walk ? .35 : .6; c.fillStyle = col; c.strokeStyle = 'rgba(43,43,54,.45)';
+    if (D.wall) { const r = o.r & 3, th = .22, R = [[x0 + .1, y0, x1 - x0 - .2, th], [x1 - th, y0 + .1, th, y1 - y0 - .2], [x0 + .1, y1 - th, x1 - x0 - .2, th], [x0, y0 + .1, th, y1 - y0 - .2]][r]; c.fillRect(...R); c.strokeRect(...R); }
+    else { c.beginPath(); c.roundRect ? c.roundRect(x0 + ix, y0 + ix, x1 - x0 - 2 * ix, y1 - y0 - 2 * ix, .12) : c.rect(x0 + ix, y0 + ix, x1 - x0 - 2 * ix, y1 - y0 - 2 * ix); c.fill(); c.stroke(); if (!D.walk && typeof bmFront === 'function') bmFront(c, x0 + ix - .08, y0 + ix - .08, x1 - x0 - 2 * ix + .16, y1 - y0 - 2 * ix + .16, o.r); }
+    c.globalAlpha = 1; }
   // markerat rum
   if (BL.sel && BL.sel.k === 'room' && ROOMINFO[BL.sel.id]) { c.fillStyle = 'rgba(63,143,122,.25)'; for (const [x, y] of ROOMINFO[BL.sel.id].tiles) c.fillRect(x, y, 1, 1); }
   // väggar, dörrar, fönster
@@ -435,7 +440,7 @@ function blWire(cv) {
     const w = blToW(...p), lock = blLocked() && BL.tab === 'bygg';
     BL.down = { p, w, moved: false, pan: e.button === 1 || e.button === 2, cam: { ...BL.cam } };
     if (!lock && BL.tool === 'val' && BL.sel && BL.sel.k === 'wall' && blRunAt(...w) && blRunAt(...w).k === BL.sel.run.k && blRunAt(...w).c === BL.sel.run.c) BL.down.drag = BL.sel.run;
-    else if (lock || BL.tool === 'val') BL.down.pan = true;
+    else if (lock || BL.tool === 'val' || BL.tool === 'mobel') BL.down.pan = true;
     const hk = typeof blHookDown === 'function' && blHookDown(w, lock);
     if (hk) { BL.down.hook = hk; BL.down.pan = e.button === 1 || e.button === 2; BL.down.drag = null; }
   };

@@ -84,9 +84,10 @@ function bdObjHook(o, w0) {
   return {
     move(w) { const x = o.x + Math.round(w[0] - w0[0]), y = o.y + Math.round(w[1] - w0[1]), [ow, od] = objDims(o); BL.pv = { foot: [x, y, ow, od], bad: !canPlace(o.t, x, y, o.r, o.id).ok }; },
     end(w, moved) {
-      const P = BL.pv; BL.pv = null; BL.sel = { k: 'obj', id: o.id }; if (!moved || !P) return;
-      if (P.bad) { toast('Den får inte plats där.', '🚫'); return; }
-      o.x = P.foot[0]; o.y = P.foot[1]; worldDirty = true; sfx('place');
+      BL.pv = null; BL.sel = { k: 'obj', id: o.id }; if (!moved) return;
+      const x = o.x + Math.round(w[0] - w0[0]), y = o.y + Math.round(w[1] - w0[1]);
+      if (!canPlace(o.t, x, y, o.r, o.id).ok) { toast('Den får inte plats där.', '🚫'); return; }
+      o.x = x; o.y = y; worldDirty = true; sfx('place');
     }
   };
 }

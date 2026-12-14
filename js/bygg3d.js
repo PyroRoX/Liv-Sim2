@@ -5,7 +5,7 @@
 'use strict';
 
 const B3 = {
-  R: null, scene: null, cam: null, root: null, cv: null, dirty: true, raf: 0, walls: [],
+  R: null, scene: null, cam: null, root: null, cv: null, dirty: true, raf: 0, walls: [], objs: [], ghost: null, hook: null,
   orb: { th: -.7, ph: .85, d: 16, tx: W / 2, ty: 0, tz: LOT_H / 2 },
   cut: 'auto',          // auto = sänk väggar mot kameran, low = alla låga, up = alla hela
   ptr: new Map(), g0: null
@@ -42,7 +42,7 @@ function b3Init(box) {
 }
 // stäng: släpp WebGL-sammanhanget
 function b3Free() { cancelAnimationFrame(B3.raf); B3.raf = 0; if (B3.root) { b3Clear(); } if (B3.R) { try { B3.R.dispose(); B3.R.forceContextLoss(); } catch (e) { } } B3.R = null; B3.cv = null; B3.scene = null; }
-function b3Clear() { const R0 = B3.root; while (R0.children.length) { const n = R0.children.pop(); f3Dispose(n); } B3.walls = []; }
+function b3Clear() { const R0 = B3.root; while (R0.children.length) { const n = R0.children.pop(); f3Dispose(n); } B3.walls = []; B3.objs = []; B3.ghost = null; }
 
 // ---- bygg scenen från G.lot -------------------------------------------------------------------------------
 function b3Build() {
@@ -58,7 +58,7 @@ function b3Build() {
     const D = OBJ[o.t]; if (!D || o.hidden || (o.lv | 0) > top) continue;
     const B = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(B, o, D, D.cols[(o.c || 0) % D.cols.length]); } catch (e) { }
     if (o.lv) B.group.matrix.elements[13] = o.lv * B3_WH;
-    B3.root.add(B.group);
+    B.group.userData.oid = o.id; B3.root.add(B.group); B3.objs.push(B.group);
   }
   B3.dirty = true;
 }
@@ -147,9 +147,12 @@ function b3Wire(cv) {
   cv.addEventListener('pointerdown', e => {
     cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
     const pts = [...P.values()];
+    if (pts.length === 1 && e.button === 0 && typeof bmDown3 === 'function') { const h = bmDown3(e); if (h) { B3.hook = { ...h, x: e.clientX, y: e.clientY, moved: false }; B3.g0 = null; return; } }
+    if (B3.hook) { b3Ghost(null); B3.hook = null; }
     B3.g0 = { orb: { ...B3.orb }, pts: pts.map(p => p.slice()), btn: e.button };
   });
   cv.addEventListener('pointermove', e => {
+    const H = B3.hook; if (H && P.has(e.pointerId)) { if (!H.moved && Math.hypot(e.clientX - H.x, e.clientY - H.y) < 7) return; H.moved = true; H.move(e); B3.dirty = true; return; }
     if (!P.has(e.pointerId) || !B3.g0) return; P.set(e.pointerId, [e.clientX, e.clientY]);
     const g = B3.g0, O = B3.orb, pts = [...P.values()];
     if (pts.length === 1 && g.pts.length === 1) {
@@ -164,8 +167,29 @@ function b3Wire(cv) {
     }
     B3.dirty = true;
   });
-  const up = e => { P.delete(e.pointerId); const pts = [...P.values()]; B3.g0 = pts.length ? { orb: { ...B3.orb }, pts: pts.map(p => p.slice()), btn: 0 } : null; };
+  const up = e => { const H = B3.hook; if (H) { B3.hook = null; P.delete(e.pointerId); if (e.type !== 'pointercancel') H.end(e, H.moved); else b3Ghost(null); B3.dirty = true; return; }
+    P.delete(e.pointerId); const pts = [...P.values()]; B3.g0 = pts.length ? { orb: { ...B3.orb }, pts: pts.map(p => p.slice()), btn: 0 } : null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+// stråle från fingret: punkten på våningens golv (rutor) och möbeln som träffas
+function b3Ray(e) {
+  if (!B3.cam || !B3.cv) return null;
+  const r = B3.cv.getBoundingClientRect(), nd = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  const rc = new THREE.Raycaster(); B3.cam.updateMatrixWorld(); rc.setFromCamera(nd, B3.cam);
+  B3.root.updateMatrixWorld(true);
+  let oid = null; const hit = rc.intersectObjects(B3.objs, true)[0];
+  if (hit) { let n = hit.object; while (n && n.userData.oid == null) n = n.parent; if (n) oid = n.userData.oid; }
+  const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -viewLv() * B3_WH), p = new THREE.Vector3();
+  if (!rc.ray.intersectPlane(pl, p)) return oid != null ? { w: [0, 0], oid } : null;
+  return { w: [p.x, p.z], oid };
+}
+// grön/röd ruta under en möbel som flyttas eller ställs ut
+function b3Ghost(g) {
+  if (B3.ghost) { B3.root.remove(B3.ghost); B3.ghost.geometry.dispose(); B3.ghost.material.dispose(); B3.ghost = null; }
+  if (!g) { B3.dirty = true; return; }
+  const D = OBJ[g.t], [w, d] = g.r & 1 ? [D.d, D.w] : [D.w, D.d];
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, .06, d), new THREE.MeshBasicMaterial({ color: !g.ok ? 0xe2553f : g.use === false ? 0xf2b43f : 0x5fbf6f, transparent: true, opacity: .55, depthWrite: false }));
+  m.position.set(g.x + w / 2, viewLv() * B3_WH + .05, g.y + d / 2); m.renderOrder = 5; B3.root.add(m); B3.ghost = m; B3.dirty = true;
 }
 // panorera: flytta målet i markplanet, lika mycket som fingrarna rört sig
 function b3Pan(g, dx, dy) {
