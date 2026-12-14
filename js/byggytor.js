@@ -183,13 +183,25 @@ function byWallFade(snap) {
 }
 // nya väggar (Bygg, Rum, dörr eller fönster på ny plats): växer upp ur golvet på 0,3 s via w.grow, som b3Cut läser.
 // Bara när några få väggar tillkommit på samma våning, inte när hela scenen byggs första gången eller våningen byts.
-const byGrowSnap = () => B3.root && B3.walls && B3.growAt === B3.root && B3.growLv === LV ? { lv: LV, keys: new Set(B3.walls.map(byWallKey)) } : null;
+const byGrowSnap = () => B3.root && B3.walls && B3.growAt === B3.root && B3.growLv === LV ? { lv: LV, keys: new Map(B3.walls.filter(w => w.cur).map(w => [byWallKey(w), w.g])) } : null;
 function byGrow(sn) {
   B3.growAt = B3.root; B3.growLv = LV;   // samma scen och våning som förra ombyggnaden
-  if (!sn || sn.lv !== LV) return; const nw = B3.walls.filter(w => w.cur && !sn.keys.has(byWallKey(w))); if (!nw.length || nw.length > 60) return;
+  if (!sn || sn.lv !== LV) return; byShrink(sn); const nw = B3.walls.filter(w => w.cur && !sn.keys.has(byWallKey(w))); if (!nw.length || nw.length > 60) return;
   let t0 = 0, n = 0; const step = () => { if (n++ === 1) t0 = performance.now();
     const k = (t0 ? Math.min(1, (performance.now() - t0) / 300) : 0), e = 1 - (1 - k) ** 3;
     for (const w of nw) w.grow = k < 1 ? .02 + .98 * e : 1; B3.dirty = true; if (k < 1) requestAnimationFrame(step);
+  };
+  step();
+}
+// rivna väggar sjunker ner i golvet på 0,3 s. Väggbitarnas former och material är delade (f3Box, f3Mat) och
+// städas inte bort av b3Clear, så den gamla gruppen kan läggas tillbaka en stund och sedan tas bort.
+function byShrink(sn) {
+  const now = new Set(B3.walls.map(byWallKey)), gone = [...sn.keys].filter(([k]) => !now.has(k)).map(([, g]) => g), lvG = B3.root.children[LV];
+  if (!gone.length || gone.length > 60 || !lvG) return; const s0 = gone.map(g => g.scale.y); for (const g of gone) lvG.add(g);
+  let t0 = 0, n = 0; const step = () => { if (n++ === 1) t0 = performance.now();
+    const k = (t0 ? Math.min(1, (performance.now() - t0) / 300) : 0), e = k * k;
+    gone.forEach((g, i) => { g.scale.y = Math.max(.001, s0[i] * (1 - e)); if (k >= 1 && g.parent) g.parent.remove(g); });
+    B3.dirty = true; if (k < 1) requestAnimationFrame(step);
   };
   step();
 }
