@@ -126,7 +126,8 @@ function b3Cut() {
   for (const w of B3.walls) {
     let low = !w.cur;
     if (w.cur) {
-      if (B3.cut === 'low') low = true;
+      if (B3.walk) low = false;   // Gå runt: hela väggar
+      else if (B3.cut === 'low') low = true;
       else if (B3.cut === 'auto') {
         const mx = w.k === 'h' ? w.x + .5 : w.x, mz = w.k === 'h' ? w.y : w.y + .5;
         // väggen står på kamerans sida om mitten och vänder sig ungefär mot kameran
@@ -151,6 +152,7 @@ function b3Loop() {
     if (!BL.on || BL.view !== '3d' || !B3.R) { B3.raf = 0; return; }
     B3.raf = requestAnimationFrame(tick);
     if (B3.sel) { B3.sel.mat.opacity = .32 + .18 * Math.sin(performance.now() / 220); B3.dirty = true; }
+    if (B3.walk && typeof b3WalkStep === 'function') b3WalkStep();   // Gå runt (bygggarunt.js)
     if (!B3.dirty) return; B3.dirty = false;
     const cv = B3.cv, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     B3.R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); B3.R.setSize(w, h, false);
@@ -182,7 +184,7 @@ function b3Wire(cv) {
     if (pts.length === 1 && g.pts.length === 1) {
       const dx = pts[0][0] - g.pts[0][0], dy = pts[0][1] - g.pts[0][1];
       if (g.btn === 2 || g.btn === 1) b3Pan(g, dx, dy);
-      else { O.th = g.orb.th - dx * .008; O.ph = clamp(g.orb.ph + dy * .006, .2, 1.45); }
+      else { O.th = g.orb.th - dx * .008; O.ph = B3.walk ? clamp(g.orb.ph - dy * .004, -.7, .9) : clamp(g.orb.ph + dy * .006, .2, 1.45); }
     } else if (pts.length >= 2 && g.pts.length >= 2) {
       const d0 = Math.hypot(g.pts[0][0] - g.pts[1][0], g.pts[0][1] - g.pts[1][1]) || 1, d1 = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) || 1;
       O.d = clamp(g.orb.d * d0 / d1, 3, 70);
