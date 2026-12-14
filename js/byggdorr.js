@@ -30,7 +30,7 @@ function bdOpening(sg) {
   let a0 = a, a1 = a + 1; while (same(a0 - 1)) a0--; while (same(a1)) a1++;
   return { k, c, a0, a1, t: w[0] };
 }
-function bdSet(sg, t) { const w = wallAt(...sg); if (!w || w[0] === t) return; planStart(); setWall(...sg, [t, w[1] || 0]); }
+function bdSet(sg, t) { const w = wallAt(...sg); if (!w || w[0] === t) return; planStart(); setWall(...sg, w.length > 2 ? [t, w[1] || 0, w[2]] : [t, w[1] || 0]); }
 function bdPlace(sg, t) {
   const w = wallAt(...sg); if (!w) return;
   if (w[0] !== t) { bdSet(sg, t); sfx('click'); }

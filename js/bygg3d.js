@@ -102,10 +102,10 @@ function b3Level(grp, lv, cur) {
   }
   // väggar: varje bit är en grupp från golvet och upp, så att den kan sänkas med scale.y
   const ext = EXTERIOR[G.lot.ext % EXTERIOR.length], cream = '#f7f1e6';
-  const side = (x, y, w) => roomAt(x + .5, y + .5) > 0 ? PAINTS[w[1] % PAINTS.length].c : ext;
+  const side = (x, y, w, m) => roomAt(x + .5, y + .5) > 0 ? PAINTS[wallSide(w, m) % PAINTS.length].c : ext;
   for (let y = 0; y <= LOT_H; y++) for (let x = 0; x <= W; x++) for (const k of ['h', 'v']) {
     const w = wallAt(k, x, y); if (!w) continue;
-    const cP = side(x, y, w), cM = k === 'h' ? side(x, y - 1, w) : side(x - 1, y, w);
+    const cP = side(x, y, w), cM = k === 'h' ? side(x, y - 1, w, 1) : side(x - 1, y, w, 1);
     const g = new THREE.Group(); g.position.set(k === 'h' ? x : x, 0, k === 'h' ? y : y); grp.add(g);
     const piece = (a0, a1, z0, z1, cp = cP, cm = cM, t = B3_T) => {
       const len = a1 - a0, h = z1 - z0, mats = k === 'h' ? [f3Mat(shade(cp, -.05)), f3Mat(shade(cp, -.05)), f3Mat(cream), f3Mat(cream), f3Mat(cp), f3Mat(cm)] : [f3Mat(cp), f3Mat(cm), f3Mat(cream), f3Mat(cream), f3Mat(shade(cp, -.05)), f3Mat(shade(cp, -.05))];

@@ -58,8 +58,10 @@ function lotLevel(def, at, later) {
       const c = Math.round(p.c), a0 = Math.round(p.a0), a1 = Math.round(p.a1);
       for (let t = a0; t < a1; t++) {
         const door = (p.doors || []).some(([b0, b1]) => t + .5 > b0 && t + .5 < b1) || (p.doors || []).some(([b0, b1]) => b1 - b0 < 1 && Math.floor((b0 + b1) / 2) === t);
-        if (p.ax === 'x') { if (L.hw[oy + c]) L.hw[oy + c][ox + t] = [door ? 2 : 1, paintIdx(roomAt(t + .5, c + .5).paint)]; }
-        else if (L.vw[oy + t]) L.vw[oy + t][ox + c] = [door ? 2 : 1, paintIdx(roomAt(c + .5, t + .5).paint)];
+        // plussidan (söder/öster) och minussidan (norr/väster) får färgen från rummet på var sida
+        const two = (pp, pm) => { const a = paintIdx(roomAt(...pp).paint), b = paintIdx(roomAt(...pm).paint); return a === b ? [door ? 2 : 1, a] : [door ? 2 : 1, a, b]; };
+        if (p.ax === 'x') { if (L.hw[oy + c]) L.hw[oy + c][ox + t] = two([t + .5, c + .5], [t + .5, c - .5]); }
+        else if (L.vw[oy + t]) L.vw[oy + t][ox + c] = two([c + .5, t + .5], [c - .5, t + .5]);
       }
     }
     if (B.ext && !at) L.ext = nearIdx(EXTERIOR.map(c => ({ c })), B.ext, x => x.c);

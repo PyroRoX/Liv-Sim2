@@ -303,6 +303,8 @@ function aroundTiles(o) {
 }
 
 // ---- väggbygge ----------------------------------------------------------------
+// väggens färg på ena sidan: w[1] = plussidan (rutan söder/öster om väggen), w[2] = minussidan (saknas = samma)
+const wallSide = (w, minus) => ((minus && w[2] != null ? w[2] : w[1]) | 0);
 function setWall(kind, x, y, val) {
   const A = kind === 'h' ? G.lot.hw : G.lot.vw;
   if (kind === 'h' && (y < 1 || y > LOT_H - 1 || x < 0 || x >= W)) return false;

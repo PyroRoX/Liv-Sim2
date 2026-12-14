@@ -1,11 +1,11 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-14
-Version: livet2-v212 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v213 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
-**Pågår:** Byggläget är klart i alla 5 steg (rum, väggar, dörrar, fönster, trappor, möbler, golv och väggfärg i både 2D och 3D). Gå runt (🚶) och kostnadssammanställningen är klara (v212). Känd begränsning: en vägg har en färg, så en mellanvägg får samma färg på båda sidor.
+**Pågår:** Byggläget är klart i alla 5 steg (rum, väggar, dörrar, fönster, trappor, möbler, golv och väggfärg i både 2D och 3D). Gå runt (🚶) och kostnadssammanställningen är klara (v212). Väggens två sidor har egen färg (`wallSide` i world.js, w[2] = minussidan, v213).
 
 **Arbetsflöde:** agenten `hjalpreda` (`.claude/agents/hjalpreda.md`) kör på Sonnet och tar enklare jobb: söka i filer, generera data, köra testerna, granska diffar, mekaniska ändringar och uppdatera `SPELINNEHALL.md`/`STATUS.md`. Den laddas när en session startar och committar inte själv, utan Opus kontrollerar och committar. Den är provad och fungerar.
 

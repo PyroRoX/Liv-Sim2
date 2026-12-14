@@ -171,7 +171,7 @@ function fpRender(rdt) {
       const w = wallAtFP(k, ex, ey); if (!w) continue;
       const hx = px + dx * t, hy = py + dy * t, fr = k === 'v' ? hy - Math.floor(hy) : hx - Math.floor(hx);
       const inside = roomAt(near[0] + .5, near[1] + .5) > 0;
-      const base = inside ? PAINTS[w[1] % PAINTS.length].c : ext, wc = shade(base, k === 'v' ? -.1 : 0);
+      const base = inside ? PAINTS[wallSide(w, k === 'v' ? near[0] < ex : near[1] < ey) % PAINTS.length].c : ext, wc = shade(base, k === 'v' ? -.1 : 0);
       if (w[0] === 2 && fr > .18 && fr < .82) {
         if (doorOpen(k, ex, ey)) { segs.push({ t, z0: 62 / TILE_Z, z1: wallH, col: wc }); continue; }
         segs.push({ t, z0: 0, z1: wallH, col: wc, door: true, fr }); hitT = t; break;

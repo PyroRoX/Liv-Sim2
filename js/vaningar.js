@@ -355,11 +355,11 @@ planCost = function () {
     for (const k of ['hw', 'vw']) for (let y = 0; y < A[k].length; y++) for (let x = 0; x < A[k][y].length; x++) {
       const a = A[k][y][x], b = B[k][y] && B[k][y][x];
       if (!a && !b) continue;
-      if (a && b && a[0] === b[0] && a[1] === b[1]) continue;
+      if (a && b && a[0] === b[0] && wallSide(a) === wallSide(b) && wallSide(a, 1) === wallSide(b, 1)) continue;
       n++;
       if (!a) cost += 40 + extra(b[0]) + (b[1] ? 5 : 0);
       else if (!b) refund += 20;
-      else { if (a[0] !== b[0]) cost += extra(b[0]); if (a[1] !== b[1]) cost += 5; }
+      else { if (a[0] !== b[0]) cost += extra(b[0]); cost += 5 * ((wallSide(a) !== wallSide(b)) + (wallSide(a, 1) !== wallSide(b, 1))); }
     }
     for (let y = 0; y < A.floor.length; y++) for (let x = 0; x < A.floor[y].length; x++) { const a = A.floor[y][x], b = B.floor[y][x]; if (a !== b) { n++; if (b >= 0) cost += FLOORS[b].pr; } }
   }

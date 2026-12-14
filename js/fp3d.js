@@ -181,10 +181,10 @@ function f3BuildLevel(L, lv) {
   }
   // väggar
   const T = .06, ext = EXTERIOR[G.lot.ext % EXTERIOR.length], cream = '#f7f1e6';
-  const sideCol = (x, y, w) => roomAt(x + .5, y + .5) > 0 ? PAINTS[w[1] % PAINTS.length].c : ext;
+  const sideCol = (x, y, w, m) => roomAt(x + .5, y + .5) > 0 ? PAINTS[wallSide(w, m) % PAINTS.length].c : ext;
   for (let y = 0; y < LOT_H + 1; y++) for (let x = 0; x < W + 1; x++) for (const k of ['h', 'v']) {
     const w = wallAtFP(k, x, y); if (!w) continue;
-    const cPlus = k === 'h' ? sideCol(x, y, w) : sideCol(x, y, w), cMinus = k === 'h' ? sideCol(x, y - 1, w) : sideCol(x - 1, y, w);
+    const cPlus = k === 'h' ? sideCol(x, y, w) : sideCol(x, y, w), cMinus = k === 'h' ? sideCol(x, y - 1, w, 1) : sideCol(x - 1, y, w, 1);
     // en bit vägg mellan a0..a1 längs väggen och höjd z0..z1 (i z-enheter)
     const seg = (a0, a1, z0, z1, thick = T, cp = cPlus, cm = cMinus, top = cream) => {
       const len = a1 - a0, hz = (z1 - z0) / TZ, mP = f3Mat(cp), mM = f3Mat(cm), mT = f3Mat(top), mE = f3Mat(shade(cp, -.05));

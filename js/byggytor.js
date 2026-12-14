@@ -1,6 +1,7 @@
 /* Liv_Sim 2 – Bygglägets ytor: golv och väggfärg (fliken Ytor, hör till bygglage.js).
    Golv: tryck i ett rum = hela rummet får golvet, dra = golv på rutorna i rektangeln (bara där det redan finns golv).
-   Väggfärg: tryck i ett rum = alla väggar runt rummet målas, tryck nära en vägg = bara den väggbiten.
+   Väggfärg: tryck i ett rum = väggarna runt rummet målas på rummets sida, tryck nära en vägg = bara den väggbiten
+   på den sida man tryckte. Väggens två sidor har egen färg (w[1] och w[2], se wallSide i world.js).
    Allt räknas in i bygget (planStart) och betalas med Spara & bygg, så Avbryt och ångra fungerar som vanligt.
    Fungerar i 2D och i 3D (byggverktyg3d.js). Går också i en hyresrätt, där väggarna annars är låsta. */
 'use strict';
@@ -8,7 +9,7 @@
 BL_TOOLS.ytor = [['golv', 'Golv', '🟫'], ['farg', 'Väggfärg', '🖌️']];
 Object.assign(BL_HINT, {
   golv: 'Välj golv ovanför. Tryck i ett rum för hela rummet, eller dra över rutorna som ska få golvet.',
-  farg: 'Välj färg ovanför. Tryck i ett rum för att måla alla väggar runt det, eller nära en vägg för bara den.'
+  farg: 'Välj färg ovanför. Tryck i ett rum för att måla väggarna på rummets sida, eller nära en vägg för bara den sidan.'
 });
 if (typeof B3B_TOOLS !== 'undefined') B3B_TOOLS.push('golv', 'farg');
 const BY = { floor: 0, paint: 0 };
@@ -22,16 +23,18 @@ const byPaintCss = P => P.s === 2 ? `radial-gradient(circle, #e07a3a 0 3px, tran
 #bygg .bl-pop .by-sw small{opacity:.7}`; document.head.appendChild(st); }
 
 // ---- ändringarna ----------------------------------------------------------------------------------------------------
-// alla väggbitar runt rummets rutor: [k, x, y]
+// alla väggbitar runt rummets rutor: [k, x, y, minus] där minus säger att rummet ligger på väggens minussida (norr/väster)
 function byRoomWalls(tiles) {
-  const out = [], seen = new Set(), add = (k, x, y) => { const key = k + x + ',' + y; if (seen.has(key) || !wallAt(k, x, y)) return; seen.add(key); out.push([k, x, y]); };
-  for (const [x, y] of tiles) { add('h', x, y); add('h', x, y + 1); add('v', x, y); add('v', x + 1, y); }
+  const out = [], seen = new Set(), add = (k, x, y, m) => { const key = k + x + ',' + y + m; if (seen.has(key) || !wallAt(k, x, y)) return; seen.add(key); out.push([k, x, y, m]); };
+  for (const [x, y] of tiles) { add('h', x, y, 0); add('h', x, y + 1, 1); add('v', x, y, 0); add('v', x + 1, y, 1); }
   return out;
 }
+// målar en sida per bit; den andra sidan behåller sin färg (w[2] sätts första gången sidorna skiljer sig)
 function byPaint(segs) {
-  const ch = segs.filter(sg => { const w = wallAt(...sg); return w && (w[1] || 0) !== BY.paint; });
+  const ch = segs.filter(([k, x, y, m]) => { const w = wallAt(k, x, y); return w && wallSide(w, m) !== BY.paint; });
   if (!ch.length) return 0;
-  planStart(); for (const sg of ch) { const w = wallAt(...sg); setWall(...sg, [w[0], BY.paint]); }
+  planStart();
+  for (const [k, x, y, m] of ch) { const w = wallAt(k, x, y), a = wallSide(w), b = wallSide(w, 1); setWall(k, x, y, m ? [w[0], a, BY.paint] : [w[0], BY.paint, b]); }
   worldDirty = true; sfx('click'); return ch.length;
 }
 function byFloor(tiles) {
@@ -43,7 +46,7 @@ function byFloor(tiles) {
 function byTap(w) {
   if (worldDirty) rebuildWorld();
   if (BL.tool === 'farg') {
-    const sg = bdSeg(w); if (sg) { byPaint([sg]); return; }
+    const sg = bdSeg(w); if (sg) { const [k, x, y] = sg; byPaint([[k, x, y, k === 'h' ? (w[1] < y ? 1 : 0) : (w[0] < x ? 1 : 0)]]); return; }
     const r = roomAt(...w); if (r > 0 && ROOMINFO[r]) { byPaint(byRoomWalls(ROOMINFO[r].tiles)); return; }
     toast('Tryck i ett rum eller nära en vägg.', '🖌️'); return;
   }
