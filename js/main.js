@@ -8,7 +8,13 @@ function setSpeed(n) { if (!G) return; G.speed = n; if (UI.paused && n > 0 && $(
 
 let last = performance.now();
 function frame(now) {
+  // nästa bildruta beställs först: ett fel i en enstaka bildruta får aldrig frysa spelet
+  requestAnimationFrame(frame);
+  try { frameBody(now); } catch (e) { if (!frame.errT || now - frame.errT > 5000) { frame.errT = now; console.error('Fel i bildrutan:', e); } }
+}
+function frameBody(now) {
   const rdt = Math.min(.1, (now - last) / 1000); last = now;
+  if (G && !document.hidden) bgClock = Date.now();
   if (G) {
     const rate = gameRate(); let gm = rdt * rate;
     while (gm > 0) { const st = Math.min(.25, gm); simStep(st); gm -= st; }
@@ -16,28 +22,86 @@ function frame(now) {
     // kamera glider mot mål
     if (R.camT) { R.cam.x += (R.camT.x - R.cam.x) * Math.min(1, rdt * 6); R.cam.y += (R.camT.y - R.cam.y) * Math.min(1, rdt * 6); if (Math.hypot(R.camT.x - R.cam.x, R.camT.y - R.cam.y) < 1) R.camT = null; }
     keyPan(rdt);
-    render(rdt);
+    // telefoner som inte hinner med: lägre upplösning, och i värsta fall ritas varannan bildruta
+    const P = frame.perf || (frame.perf = { ema: 12, acc: 0, n: 0, t: 0 });
+    if (P.skip && (P.n++ & 1)) P.acc += rdt;
+    else {
+      const t0 = performance.now(); render(rdt + P.acc); P.acc = 0;
+      P.ema = P.ema * .94 + (performance.now() - t0) * .06;
+    }
+    if ((P.t += rdt) > 2) {
+      P.t = 0; const m = R.dprMul || 1, base = Math.min(2, window.devicePixelRatio || 1);
+      if (P.ema > 22 && base * m > 1.01) { R.dprMul = Math.max(.5, m - .15); resize(); }
+      else if (P.ema < 9 && m < 1) { R.dprMul = Math.min(1, m + .15); resize(); }
+      P.skip = P.ema > 30 && base * (R.dprMul || 1) <= 1.01;
+    }
     hud(); simsBar(); if (UI.mode === 'live') panel();
+    if ((frame.ev = (frame.ev || 0) + rdt) > 1) { frame.ev = 0; evPump(); }
   }
-  requestAnimationFrame(frame);
 }
-// bakgrund: fortsätt i lugn takt när fliken är dold om spelaren vill det
-setInterval(() => { if (G && document.hidden && G.set.bg === 'fortsatt' && !UI.paused) { for (let i = 0; i < 4; i++) simStep(.25); } }, 1000);
+// ---- livet fortsätter när du inte tittar ----------------------------------------------
+// lever: realtid (1 minut = 1 spelminut), snabb: 1 timme = 1 spelddygn, aktiv: tiden går bara när du spelar
+const BG_MODES = { lever: { n: 'Lever sitt liv – realtid', rate: 1 }, snabb: { n: 'Lever sitt liv – 1 h = 1 dygn', rate: 24 }, aktiv: { n: 'Bara när jag spelar', rate: 0 } };
+const BG_MAX = 14 * 1440; // som mest två veckor ikapp
+let QUIET = false, bgClock = Date.now(), bgFrom = null;
+function bgRate() { return G && G.speed > 0 ? (BG_MODES[G.set.bg] || BG_MODES.lever).rate : 0; }
+function runGameMinutes(min) { // kör spelet snabbt framåt utan ljud och rutor
+  if (!G || min <= 0) return 0;
+  min = Math.min(min, BG_MAX);
+  const q = QUIET, fw = G.set.fw; QUIET = true; G.set.fw = true; // utan fri vilja klarar de sig inte själva
+  let left = min;
+  try { while (left > 0 && !G.over) { const st = Math.min(1, left); simStep(st); left -= st; } }
+  finally { QUIET = q; G.set.fw = fw; }
+  return min - left;
+}
+function awayStart() { if (!bgFrom && G) bgFrom = { t: G.t, money: G.money, real: Date.now() }; }
+function catchUpReal() { // kör ikapp den verkliga tiden sedan förra gången
+  const now = Date.now(), gap = now - bgClock; bgClock = now;
+  if (!G || gap <= 0) return;
+  const r = bgRate(); if (r) runGameMinutes(gap / 60000 * r);
+}
+function awaySummary() {
+  if (!bgFrom || !G) return; const f = bgFrom; bgFrom = null;
+  const mins = G.t - f.t; if (mins < 30) return;
+  const all = G.log.filter(e => e.t > f.t), dm = G.money - f.money, skills = {};
+  for (const e of all) { const m = /^(.+) blev bättre på (.+) \(nivå (\d+)\)\.$/.exec(e.m); if (m) { const k = m[1]; skills[k] = skills[k] || {}; if (!skills[k][m[2]]) skills[k][m[2]] = m[3]; } }
+  const items = all.filter(e => !/ blev bättre på | kom hem från jobbet/.test(e.m)).slice(0, 12);
+  const pend = evCount();
+  const skl = Object.entries(skills).map(([n, o]) => `<li>📈 <b>${esc(n)}</b>: ${Object.entries(o).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</li>`).join('');
+  const d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = Math.round(mins % 60);
+  const dur = [d ? d + (d === 1 ? ' dygn' : ' dygn') : '', h ? h + ' h' : '', !d && m ? m + ' min' : ''].filter(Boolean).join(' ');
+  const hhm = t => { const tt = Math.floor(t % 1440); return String(Math.floor(tt / 60)).padStart(2, '0') + ':' + String(tt % 60).padStart(2, '0'); };
+  const warn = hh().filter(s => present(s) && s.stage !== 'bebis' && NEEDS.some(([k]) => s.needs[k] < 15)).map(s => s.name);
+  modal(`<h2>⏰ Medan du var borta</h2><p>Familjen ${esc(G.name)} levde vidare i <b>${dur}</b>. Kassan: <b>${dm >= 0 ? '+' : '−'}${kr(Math.abs(dm))}</b>.</p>
+    ${items.length || skl ? `<ul class="away">${items.map(e => `<li><b>Dag ${Math.floor(e.t / 1440) + 1} ${hhm(e.t)}</b> ${esc(e.m)}</li>`).join('')}${skl}</ul>` : '<p class="sub">Inget särskilt hände.</p>'}
+    ${warn.length ? `<p>⚠️ ${esc(warn.join(', '))} behöver hjälp med något.</p>` : ''}
+    ${pend ? `<p>📨 <b>${pend} ${pend === 1 ? 'händelse väntar' : 'händelser väntar'}</b> på ditt val.</p>` : ''}
+    <div class="row end"><button class="primary" id="aw-ok">Okej</button></div>`);
+  $('#aw-ok').onclick = closeModal;
+  hud(); simsBar(); worldDirty = true;
+}
+// medan fliken är dold: kör ikapp varje sekund (webbläsaren kan glesa ut det, då tas allt igen ändå)
+setInterval(() => { if (G && document.hidden) { awayStart(); catchUpReal(); } }, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (!G) return;
+  if (document.hidden) { awayStart(); bgClock = Date.now(); }
+  else { catchUpReal(); awaySummary(); }
+});
 
 // ---- kamera och inmatning ----------------------------------------------------------------------
 function clampCam() { const c = R.cam; c.z = clamp(c.z, .55, 2.6); c.x = clamp(c.x, -W * HW * .8, W * HW * .9); c.y = clamp(c.y, -60, (W + H) * HHt + 40); }
 function zoomAt(f, sx, sy) { const [wx0, wy0] = [(sx - R.cw / 2) / R.cam.z + R.cam.x, (sy - R.ch / 2) / R.cam.z + R.cam.y]; R.cam.z = clamp(R.cam.z * f, .55, 2.6); R.cam.x = wx0 - (sx - R.cw / 2) / R.cam.z; R.cam.y = wy0 - (sy - R.ch / 2) / R.cam.z; clampCam(); }
 const keys = new Set();
-function keyPan(rdt) { const sp = 520 * rdt / R.cam.z; if (keys.has('ArrowLeft') || keys.has('a')) R.cam.x -= sp; if (keys.has('ArrowRight') || keys.has('d')) R.cam.x += sp; if (keys.has('ArrowUp') || keys.has('w')) R.cam.y -= sp; if (keys.has('ArrowDown') || keys.has('s')) R.cam.y += sp; if (keys.size) clampCam(); }
+function keyPan(rdt) { const sp = 520 * rdt / R.cam.z; if (keys.has('ArrowLeft') || keys.has('a')) R.cam.x -= sp; if (keys.has('ArrowRight') || keys.has('d')) R.cam.x += sp; if (keys.has('ArrowUp') || keys.has('w')) R.cam.y -= sp; if (keys.has('ArrowDown') || keys.has('s')) R.cam.y += sp; if (keys.size) { clampCam(); R.follow = null; R.camT = null; } }
 
 function hitTest(sx, sy) {
   const px = (sx - R.cw / 2) / R.cam.z + R.cam.x, py = (sy - R.ch / 2) / R.cam.z + R.cam.y;
   // figurer först (frikostigt)
   let best = null, bd = 1e9;
-  for (const p of R.drawn) if (p.sim) { const b = p.sb; if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]) { const d = Math.abs(px - (b[0] + b[2]) / 2) + Math.abs(py - (b[1] + b[3]) / 2) * .5; if (d < bd) { bd = d; best = { k: 'sim', id: p.sim.id }; } } }
+  for (const p of R.drawn) if (p.sim || p.pet) { const b = p.sb; if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]) { const d = Math.abs(px - (b[0] + b[2]) / 2) + Math.abs(py - (b[1] + b[3]) / 2) * .5 + (p.pet ? 4 : 0); if (d < bd) { bd = d; best = p.sim ? { k: 'sim', id: p.sim.id } : { k: 'pet', id: p.pet.id }; } } }
   if (best) return best;
   for (let i = R.drawn.length - 1; i >= 0; i--) {
-    const p = R.drawn[i]; if (!p.ref || p.ref.k === 'deco' || p.sim) continue;
+    const p = R.drawn[i]; if (!p.ref || p.ref.k === 'deco' || p.sim || p.pet) continue;
     if (p.ref.k === 'wall' && UI.mode === 'live') continue;
     const pts = []; for (const x of [p.x0, p.x1]) for (const y of [p.y0, p.y1]) for (const z of [p.z0, p.z1]) pts.push(iso(x, y, z));
     if (inHull(pts, px, py)) return p.ref;
@@ -61,10 +125,8 @@ function tapAt(sx, sy, pointerType) {
   const [wx, wy] = screenToWorld(sx, sy);
   if (UI.mode === 'buy') {
     if (UI.buy.item || UI.buy.move) {
-      if (pointerType === 'mouse') { updateGhost(wx, wy); placeBuy(); buyToolbar(); return; }
-      const g = ghostAt(wx, wy), prev = UI.buy.at && ghostAt(...UI.buy.at);
-      if (prev && g && prev.x === g.x && prev.y === g.y && R.ghost) { placeBuy(); buyToolbar(); return; }
-      updateGhost(wx, wy); buyToolbar(); return;
+      if (pointerType === 'mouse') { updateGhost(wx, wy); placeBuy(); return; }
+      const had = !!UI.buy.at; updateGhost(wx, wy, true); if (!had) buyToolbar(); return;
     }
     const h = hitTest(sx, sy); if (h && h.k === 'obj') { const o = objById(h.id); if (o) pickUp(o); }
     return;
@@ -74,6 +136,7 @@ function tapAt(sx, sy, pointerType) {
   const s = selSim(); if (!s) return;
   const h = hitTest(sx, sy);
   if (h && h.k === 'sim') { const t = simById(h.id); if (t) { if (t.role === 'hh' && t !== s && (s.state === 'away' || s.stage === 'bebis')) { selectSim(t.id); return; } simMenu(t, sx, sy); } return; }
+  if (h && h.k === 'pet') { const p = petById(h.id); if (p) petMenu(p, sx, sy); return; }
   if (h && h.k === 'obj') { const o = objById(h.id); if (o) objMenu(o, sx, sy); return; }
   if (h && h.k === 'food') {
     const f = G.food.find(x => x.id === h.id); if (!f) return;
@@ -84,7 +147,19 @@ function tapAt(sx, sy, pointerType) {
   const pud = G.puddles.find(p => p.x === tx && p.y === ty);
   if (pud && stageIdx(s) >= 2) { showMenu(sx, sy, 'Pöl', [{ n: 'Torka upp', e: '🧽', fn: () => queue(s, A.mop(pud)) }]); return; }
   if (s.state === 'away' || s.stage === 'bebis') { toast(`${s.name} kan inte gå någonstans just nu.`, '🙈'); return; }
-  if (inWalk(tx, ty) && !OCC[ty][tx]) { hideMenu(); queue(s, A.go(tx, ty), !s.q.length && (!s.cur || s.cur.k === 'go')); fx('conf', tx + .5, ty + .5, 2, { life: .5, vz: 20, c: '#fff' }); sfx('click'); }
+  hideMenu();
+  if (inWalk(tx, ty) && !OCC[ty][tx]) {
+    // dubbeltryck krävs för att gå dit, så att man inte råkar skicka iväg figuren
+    const now = performance.now(), L = UI.groundTap;
+    if (!(L && Math.abs(L.tx - tx) <= 1 && Math.abs(L.ty - ty) <= 1 && now - L.t < 500)) {
+      UI.groundTap = { tx, ty, t: now };
+      if (roomAt(tx, ty) === 0 && typeof gardenMenu === 'function' && gardenMenu(s, sx, sy, tx, ty)) return;
+      if (!UI.dblHint) { UI.dblHint = 1; toast('Dubbeltryck för att gå dit.', '👆'); }
+      return;
+    }
+    UI.groundTap = null;
+  }
+  if (inWalk(tx, ty) && !OCC[ty][tx]) { s.q = s.q.filter(a => a.k !== 'go'); queue(s, A.go(tx, ty), !s.q.length && (!s.cur || s.cur.k === 'go')); fx('conf', tx + .5, ty + .5, 2, { life: .5, vz: 20, c: '#fff' }); sfx('click'); }
 }
 function bindInput() {
   const cv = R.cv, pts = new Map();
@@ -95,6 +170,12 @@ function bindInput() {
     const r = cv.getBoundingClientRect();
     down = { x: e.clientX, y: e.clientY, sx: e.clientX - r.left, sy: e.clientY - r.top, cam: { ...R.cam }, moved: false, btn: e.button, type: e.pointerType };
     dragTool = UI.mode === 'build' && ['vagg', 'riv', 'golv', 'rivgolv'].includes(UI.build.tool) && e.button === 0;
+    down.ghost = false;
+    if (UI.mode === 'buy' && R.ghost && R.ghostInfo && e.pointerType !== 'mouse') {
+      const [wx, wy] = screenToWorld(down.sx, down.sy), g = R.ghostInfo;
+      down.ghost = objTiles(g).some(([a, b]) => wx >= a - .6 && wx < a + 1.6 && wy >= b - .6 && wy < b + 1.6);
+      if (down.ghost) down.goff = [UI.buy.at[0] - wx, UI.buy.at[1] - wy];
+    }
     if (dragTool) down.w0 = screenToWorld(down.sx, down.sy);
   });
   cv.addEventListener('pointermove', e => {
@@ -108,7 +189,7 @@ function bindInput() {
     const w = screenToWorld(sx, sy);
     if (!down) {
       if (e.pointerType === 'mouse') {
-        const h = hitTest(sx, sy); R.hover = h && h.k === 'sim' ? h.id : null; cv.style.cursor = h ? 'pointer' : 'default';
+        const h = hitTest(sx, sy); R.hover = h && h.k === 'sim' ? h.id : h && h.k === 'pet' ? 'p' + h.id : null; cv.style.cursor = h ? 'pointer' : 'default';
         if (UI.mode === 'buy' && (UI.buy.item || UI.buy.move)) updateGhost(...w);
         R.hoverW = w;
       }
@@ -118,8 +199,8 @@ function bindInput() {
     if (!down.moved && Math.hypot(dx, dy) > 7) { down.moved = true; hideMenu(); }
     if (!down.moved) return;
     if (dragTool) { buildDrag(down.w0, w, false); return; }
-    if (UI.mode === 'buy' && UI.buy.move && down.type !== 'mouse') { updateGhost(...w); return; }
-    R.camT = null; R.cam.x = down.cam.x - dx / R.cam.z; R.cam.y = down.cam.y - dy / R.cam.z; clampCam();
+    if (down.ghost) { updateGhost(w[0] + down.goff[0], w[1] + down.goff[1]); return; }
+    R.camT = null; R.follow = null; R.cam.x = down.cam.x - dx / R.cam.z; R.cam.y = down.cam.y - dy / R.cam.z; clampCam();
   });
   const up = e => {
     pts.delete(e.pointerId);
@@ -128,7 +209,7 @@ function bindInput() {
     const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
     if (dragTool && down.moved) { buildDrag(down.w0, screenToWorld(sx, sy), true); }
     else if (!down.moved && down.btn === 0) tapAt(sx, sy, down.type);
-    else if (UI.mode === 'buy' && UI.buy.move && down.type !== 'mouse' && down.moved) buyToolbar();
+    else if (down.ghost && down.moved) { const g = R.ghostInfo; if (g && !g.ok) updateGhost(...UI.buy.at, true); buyToolbar(); }
     down = null;
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { pts.delete(e.pointerId); down = null; pinch = null; UI.build.preview = null; });
@@ -148,19 +229,19 @@ function bindInput() {
     else keys.add(k.length === 1 ? k.toLowerCase() : k);
   });
   addEventListener('keyup', e => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
-  addEventListener('resize', () => { resize(); });
+  addEventListener('resize', () => { resize(); placeTbar(); });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#pie') && e.target !== R.cv) hideMenu(); }, true);
 }
 function bindHud() {
   $$('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.sp));
-  $$('#modes button').forEach(b => b.onclick = () => { if (b.dataset.m === 'phone') { phoneMenu(); return; } setMode(b.dataset.m); });
+  $$('#modes button, #hud [data-m]').forEach(b => b.onclick = () => { if (b.dataset.m === 'phone') { phoneMenu(); return; } if (b.dataset.m === 'home') { homeButton(); return; } setMode(b.dataset.m); });
   $('#menub').onclick = mainMenu;
   $('#ptoggle').onclick = () => { UI.panel = !UI.panel; $('#panel').classList.toggle('open', UI.panel); panel(true); };
   $('#ptabs').innerHTML = TABS.map(([k, n, e]) => `<button data-tab="${k}" title="${n}">${e}<small>${n}</small></button>`).join('');
   $$('#ptabs button').forEach(b => b.onclick = () => { UI.tab = b.dataset.tab; if (!UI.panel) { UI.panel = true; $('#panel').classList.add('open'); } panel(true); sfx('click'); });
   $('#pport').onclick = () => { const s = selSim(); if (s) selectSim(s.id, true); };
   $('#zin').onclick = () => zoomAt(1.25, R.cw / 2, R.ch / 2); $('#zout').onclick = () => zoomAt(.8, R.cw / 2, R.ch / 2);
-  $('#walls').onclick = () => { const L = ['kap', 'upp', 'ned']; R.wallMode = G.set.walls = L[(L.indexOf(R.wallMode) + 1) % 3]; $('#walls').textContent = { kap: '🏠', upp: '🧱', ned: '⬜' }[R.wallMode]; toast({ kap: 'Väggar: genomskurna', upp: 'Väggar: uppe', ned: 'Väggar: nere' }[R.wallMode], '🧱'); };
+  $('#walls').onclick = () => { const L = ['kap', 'upp', 'ned', 'tak']; R.wallMode = G.set.walls = L[(L.indexOf(R.wallMode) + 1) % 4]; $('#walls').textContent = { kap: '🏠', upp: '🧱', ned: '⬜', tak: '🏘️' }[R.wallMode]; toast({ kap: 'Väggar: genomskurna', upp: 'Väggar: uppe', ned: 'Väggar: nere', tak: 'Tak på: huset syns utifrån' }[R.wallMode], '🧱'); };
   $('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal' && G && G.sims.length && !$('#mbox').querySelector('.cas') && !$('#mbox').querySelector('#bname') && !G.over) closeModal(); });
   addEventListener('pointerdown', function f() { ac(); if (AU.music) music(true); removeEventListener('pointerdown', f); }, { once: true });
 }
@@ -168,7 +249,7 @@ function bindHud() {
 // ---- nytt spel -----------------------------------------------------------------------------------
 function newGame(fam, keepHouse) {
   const old = keepHouse && G ? G : null;
-  G = { v: SAVE_V, app: 'livsim2', name: fam.sur, money: START_MONEY, t: 8 * 60, nid: 0, lot: newLot(), objs: [], sims: [], npcs: [], rels: {}, food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], stats: { earned: 0 }, power: true, weather: 'sol', speed: 1, set: { fw: true, aging: 'normal', notify: false, bg: 'paus', walls: 'kap' } };
+  G = { v: SAVE_V, app: 'livsim2', name: fam.sur, money: START_MONEY, t: 8 * 60, nid: 0, lot: newLot(), objs: [], sims: [], npcs: [], rels: {}, food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], stats: { earned: 0 }, ev: { q: [], last: {} }, pets: [], power: true, weather: 'sol', speed: 1, set: { fw: true, aging: 'normal', notify: false, bg: 'lever', evAuto: 'borta', walls: 'kap' } };
   if (old) { G.lot = old.lot; G.objs = old.objs; G.nid = old.nid + 1; G.t = Math.ceil(old.t / 1440) * 1440 + 8 * 60; G.money = START_MONEY; G.set = old.set; }
   else buildStarterHouse();
   worldDirty = true; rebuildWorld();
@@ -200,11 +281,12 @@ function newGame(fam, keepHouse) {
   }
   makeNpcs();
   for (const s of sims) refillWishes(s, true);
+  if (typeof treeSync === 'function') { treeSync(true); chron('🏡', `Familjen ${G.name} flyttade in${old ? ' i ett hus fullt av minnen' : ''}.`, 0); }
   G.sel = first.id; G.weather = 'sol'; G.lastDay = dayOf();
   R.wallMode = G.set.walls || 'kap';
   centerCam();
   logEv(`Familjen ${G.name} flyttade in${old ? ' i ett hus fullt av minnen' : ''}.`);
-  save(); setMode('live'); UI.simsKey = '';
+  UI.build.orig = null; save(); setMode('live'); UI.simsKey = '';
   toast(`Välkommen hem, familjen ${G.name}! Tryck på möbler för att se vad ni kan göra.`, '🏡');
   if (!localStorage.getItem('livsim2-help')) setTimeout(helpModal, 600);
 }
@@ -219,12 +301,15 @@ function bootGame() {
   R.wallMode = G.set.walls || 'kap';
   for (const sim of G.sims) { if (sim.stage !== 'bebis') sim.pose = 'stand'; calcMood(sim); }
   if (!simById(G.sel) || simById(G.sel).role !== 'hh') G.sel = (hh()[0] || {}).id;
-  UI.simsKey = ''; setMode('live'); centerCam();
+  if (typeof treeSync === 'function' && hh().length) treeSync(true);
+  UI.build.orig = null; UI.simsKey = ''; setMode('live'); centerCam();
   const sel = selSim(); if (sel && present(sel)) { const [px, py] = iso(sel.x, sel.y); R.cam.x = px; R.cam.y = py; clampCam(); }
   // ikappspelning om spelaren valt det
-  if (G.set.bg === 'fortsatt' && G.savedAt) {
-    const away = Math.min(240, (Date.now() - G.savedAt) / 1000);
-    if (away > 5) { const m0 = G.money; for (let t = 0; t < away; t += .25) simStep(.25); toast(`Medan du var borta gick ${Math.round(away)} spelminuter. Kassan: ${G.money - m0 >= 0 ? '+' : ''}${kr(G.money - m0)}.`, '⏰'); }
+  bgClock = Date.now(); bgFrom = null;
+  if (G.bgPaused) { G.speed = 0; delete G.bgPaused; }
+  else if (G.savedAt && !G.over) {
+    const r = (BG_MODES[G.set.bg] || BG_MODES.lever).rate, gap = Date.now() - G.savedAt;
+    if (r && gap > 5000) { awayStart(); bgFrom.real = G.savedAt; runGameMinutes(gap / 60000 * r); setTimeout(awaySummary, 300); }
   }
   if (G.over) showGameOver();
   hud();

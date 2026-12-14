@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/glas.css">
+<link rel="stylesheet" href="css/telefon.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#5b6cff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,28 +17,20 @@
 <script>window.PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </head>
 <body data-mode="live">
+<div id="intro" aria-label="Liv Sim 2"><img src="img/intro.webp" alt="" class="bg"><img src="img/intro.webp" alt="Liv Sim 2" class="fg"></div>
 <canvas id="cv" aria-label="Familjens hus"></canvas>
 
 <header id="hud">
-  <div class="hl"><b id="hname">Liv_Sim 2</b><span id="money" class="pill">💰 <b>0 kr</b></span><span id="warn"></span></div>
-  <div class="hc">
-    <div id="clock"></div>
-    <div id="speed" role="group" aria-label="Hastighet">
-      <button data-sp="0" title="Paus (mellanslag)">⏸</button><button data-sp="1" title="Normal (1)">▶</button><button data-sp="2" title="Snabb (2)">⏩</button><button data-sp="3" title="Supersnabb (3)">⏭</button>
-    </div>
-    <span id="ff" hidden>⚡ Snabbspolar</span>
-  </div>
-  <div class="hr"><button id="walls" title="Väggar">🏠</button><button id="zout" title="Zooma ut">−</button><button id="zin" title="Zooma in">+</button><button id="menub" title="Meny">☰</button></div>
-</header>
+    <div class="hl"><span id="hport" aria-hidden="true"></span><b id="hname">Liv_Sim 2</b><span id="money" class="pill">💰 <b>0 kr</b></span><span id="warn"></span></div>
+    <div class="hc"><div id="clock"></div><div id="speed" role="group" aria-label="Hastighet"><button data-sp="0" title="Paus (mellanslag)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button><button data-sp="1" title="Normal fart"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l10 6-10 6z"/></svg></button><button data-sp="2" title="Snabbt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l8 6-8 6zM12 6l8 6-8 6z"/></svg></button><button data-sp="3" title="Snabbast"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6 6-6 6zM10 6l6 6-6 6z"/><path d="M20 6v12"/></svg></button></div><span id="ff" hidden title="Snabbspolar">⚡<span class="fft"> Snabbspolar</span></span></div>
+    <div class="hr"><span class="hseg" role="group" aria-label="Läge"><button data-m="live" class="on" title="Hem – leva"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h4v-5h4v5h4v-9"/></svg></button><button data-m="home" title="Inreda – köpa och bygga"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3z"/><path d="M5 17v2M19 17v2"/></svg></button></span><button id="walls" title="Väggar"></button><span class="hseg" id="zseg" role="group" aria-label="Zoom"><button id="zout" title="Zooma ut">−</button><button id="zin" title="Zooma in">+</button></span><button id="eyeb" title="Fokusläge – dölj allt utom ögat och telefonen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="menub" title="Meny"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  </header>
 
 <div id="toasts" aria-live="polite"></div>
 <div id="simbar"></div>
 
 <nav id="modes">
-  <button data-m="live" class="on">🏠<small>Leva</small></button>
-  <button data-m="buy">🛋️<small>Köpa</small></button>
-  <button data-m="build">🔨<small>Bygga</small></button>
-  <button data-m="phone">📱<small>Telefon</small></button>
+  <button data-m="phone" title="Telefon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.2h3"/></svg><small>Telefon</small></button>
 </nav>
 
 <section id="panel">
@@ -54,9 +48,125 @@
 <script src="js/data.js"></script>
 <script src="js/core.js"></script>
 <script src="js/world.js"></script>
+<script src="js/kalender.js"></script>
+<script src="js/alder.js"></script>
 <script src="js/sim.js"></script>
+<script src="js/graviditet.js"></script>
+<script src="js/har.js"></script>
+<script src="js/stil.js"></script>
 <script src="js/render.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/events.js"></script>
+  <script src="js/pets.js"></script>
+  <script src="js/legacy.js"></script>
+  <script src="js/health.js"></script>
+  <script src="js/travel.js"></script>
+  <script src="js/economy.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/memories.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/hobbies.js"></script>
+  <script src="js/hobbygear.js"></script>
+  <script src="js/door.js"></script>
 <script src="js/main.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/carsprites.js"></script>
+<script src="js/city.js"></script>
+<script src="js/services.js"></script>
+<script src="js/akut.js"></script>
+  <script src="js/brott.js"></script>
+  <script src="js/folkliv.js"></script>
+  <script src="js/tid.js"></script>
+  <script src="js/stad.js"></script>
+  <script src="js/hemmet.js"></script>
+  <script src="js/grannliv.js"></script>
+  <script src="js/arstider.js"></script>
+  <script src="js/vardag.js"></script>
+  <script src="js/natur.js"></script>
+  <script src="js/fordon.js"></script>
+  <script src="js/spar.js"></script>
+  <script src="js/trafik.js"></script>
+  <script src="js/livsmal.js"></script>
+  <script src="js/firande.js"></script>
+  <script src="js/grannar.js"></script>
+<script src="js/garderob.js"></script>
+<script src="js/lokaler.js"></script>
+<script src="js/mobler.js"></script>
+<script src="js/byggnader.js"></script>
+<script src="js/utomhus.js"></script>
+<script src="js/modern.js"></script>
+<script src="js/mallar.js"></script>
+<script src="js/hemhus.js"></script>
+<script src="js/inne.js"></script>
+<script src="js/nyaforetag.js"></script>
+<script src="js/granvagen.js"></script>
+<script src="js/stadsbygge.js"></script>
+<script src="js/fp.js"></script>
+<script src="js/fp3d.js"></script>
+<script src="js/fp3hair.js"></script>
+<script src="js/fp3sim.js"></script>
+<script src="js/fp3pet.js"></script>
+<script src="js/fp3world.js"></script>
+<script src="js/fp3folk.js"></script>
+<script src="js/inne3d.js"></script>
+<script src="js/vaningar.js"></script>
+<script src="js/bygglage.js"></script>
+<script src="js/bygg3d.js"></script>
+<script src="js/byggdorr.js"></script>
+<script src="js/byggmobler.js"></script>
+<script src="js/byggverktyg3d.js"></script>
+<script src="js/byggytor.js"></script>
+<script src="js/byggeffekter.js"></script>
+<script src="js/bygggarunt.js"></script>
+<script src="js/byggkostnad.js"></script>
+<script src="js/grannhjalp.js"></script>
+<script src="js/kvallsliv.js"></script>
+<script src="js/gatuprat.js"></script>
+<script src="js/gatuvader.js"></script>
+<script src="js/kvarter.js"></script>
+<script src="js/samtal.js"></script>
+<script src="js/samtal2.js"></script>
+<script src="js/samtal3.js"></script>
+<script src="js/samtal4.js"></script>
+<script src="js/npcliv.js"></script>
+<script src="js/npcminne.js"></script>
+<script src="js/npcrykte.js"></script>
+<script src="js/npckedja.js"></script>
+<script src="js/npcrepu.js"></script>
+<script src="js/npcvarld.js"></script>
+<script src="js/npcnyheter.js"></script>
+<script src="js/glasui.js"></script>
+<script src="js/telefon.js"></script>
+<script src="js/bostad.js"></script>
+<script src="js/lan.js"></script>
+<script src="js/rakdata.js"></script>
+<script src="js/rakningar.js"></script>
+<script src="js/inkasso.js"></script>
+<script src="js/kronofogden.js"></script>
+<script src="js/foljder.js"></script>
+<script src="js/fallor.js"></script>
+<script src="js/vagarut.js"></script>
+<script src="js/rakui.js"></script>
+<script src="js/gvhyra.js"></script>
+<script src="js/gvgrannar.js"></script>
+<script src="js/porttelefon.js"></script>
+<script src="js/hyresratt.js"></script>
+<script src="js/fastighet.js"></script>
+<script src="js/hjartsvepdata.js"></script>
+<script src="js/hjartsvep.js"></script>
+<script src="js/hjartsvep2.js"></script>
+<script src="js/varld.js"></script>
+<script src="js/kyrka.js"></script>
+<script src="js/stadspuls.js"></script>
+<script src="js/npcmal.js"></script>
+<script src="js/stadsmotor.js"></script>
+<script src="js/kronika.js"></script>
+<script src="js/stadsskick.js"></script>
+<script src="js/foretag.js"></script>
+<script src="js/anstalld.js"></script>
+<script src="js/egnatomt.js"></script>
+<script src="js/uthyrning.js"></script>
+<script src="js/belana.js"></script>
+<script src="js/hyresgaster.js"></script>
 </body>
 </html>

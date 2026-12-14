@@ -14,6 +14,7 @@ let K = SLOTK(SLOT);
 
 function packState() {
   const s = JSON.parse(JSON.stringify(G, (k, v) => (typeof v === 'function' ? undefined : v)));
+  if (typeof UI !== 'undefined' && UI.build.orig) s.lot = JSON.parse(JSON.stringify(UI.build.orig)); // obetalt bygge sparas inte
   for (const sim of s.sims) {
     const live = G.sims.find(x => x.id === sim.id);
     if (live && live.cur && live.cur.exitPos) { sim.x = live.cur.exitPos[0]; sim.y = live.cur.exitPos[1]; }
@@ -23,7 +24,9 @@ function packState() {
     if (sim.role === 'walker' || sim.role === 'service') sim._drop = 1;
   }
   s.sims = s.sims.filter(x => !x._drop);
+  for (const p of s.pets || []) { p.path = null; p.act = null; p.lockUntil = 0; p.bub = null; p.anim = null; p.z = 0; }
   s.v = SAVE_V; s.app = 'livsim2'; s.savedAt = Date.now();
+  if (G.speed === 0) s.bgPaused = 1; else delete s.bgPaused; // pausat spel står still när du är borta
   return s;
 }
 function save() {
@@ -38,15 +41,21 @@ function validSave(o) { return o && o.v === SAVE_V && o.app === 'livsim2' && Arr
 function fixState(s) {
   const d = { food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], rels: {}, npcs: [], stats: { earned: 0 }, power: true, weather: 'sol', speed: 1 };
   for (const k in d) if (s[k] == null) s[k] = d[k];
-  s.set = Object.assign({ fw: true, aging: 'normal', notify: false, bg: 'paus', walls: 'kap' }, s.set || {});
+  s.set = Object.assign({ fw: true, aging: 'normal', notify: false, bg: 'lever', walls: 'kap', evAuto: 'borta' }, s.set || {});
+  if (!s.ev) s.ev = { q: [], last: {} };
+  if (!Array.isArray(s.pets)) s.pets = [];
+  for (const o of s.objs || []) delete o.hidden; // en möbel som var lyft när spelet sparades
+  if (s.set.bg === 'paus' || s.set.bg === 'fortsatt') s.set.bg = 'lever'; // gamla inställningar
   s.speed = 1;
-  for (const sim of s.sims) { sim.q = sim.q || []; sim.moodlets = sim.moodlets || []; sim.wishes = sim.wishes || []; sim.rewards = sim.rewards || {}; sim.dir = sim.dir || [0, 1]; sim.state = sim.state || 'here'; }
+  if (typeof ageMigrate === 'function') ageMigrate(s);   // ålder i levnadsår (alder.js)
+  if (typeof kyrkaMigrate === 'function') kyrkaMigrate(s);   // gravarna på kyrkogården (kyrka.js)
+  for (const sim of s.sims) { sim.q = sim.q || []; sim.moodlets = sim.moodlets || []; sim.wishes = sim.wishes || []; sim.rewards = sim.rewards || {}; sim.dir = sim.dir || [0, 1]; sim.state = sim.state || 'here'; if (sim.g !== 'k' && sim.g !== 'm') sim.g = Math.random() < .5 ? 'k' : 'm'; }
   return s;
 }
 function loadSlot() {
   try { const s = JSON.parse(localStorage.getItem(K)); if (!validSave(s)) return null; return fixState(s); } catch (e) { return null; }
 }
-function slotInfo(n) {
+function saveSlotInfo(n) {
   try {
     const o = JSON.parse(localStorage.getItem(SLOTK(n)) || 'null'); if (!validSave(o)) return null;
     const m = o.sims.filter(s => s.role === 'hh');
@@ -57,7 +66,7 @@ function useSlot(n) { if (G) save(); SLOT = n; K = SLOTK(n); try { localStorage.
 function slotModal() {
   if (G) save();
   const rows = [1, 2, 3].map(n => {
-    const i = slotInfo(n), cur = n === SLOT;
+    const i = saveSlotInfo(n), cur = n === SLOT;
     return `<div class="slot ${cur ? 'cur' : ''}"><div><b>Plats ${n}${cur ? ' · spelas nu' : ''}</b><br><span class="sub">${i ? `Familjen ${esc(i.name)} · ${esc(i.names)} · dag ${i.day} · ${i.money.toLocaleString('sv-SE')} kr${i.at ? '<br>Sparad ' + new Date(i.at).toLocaleString('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}` : 'Tom'}</span></div>
     <span class="row nowrap">${cur ? '' : `<button data-slot="${n}">${i ? 'Spela' : 'Ny familj'}</button>`}${i && !cur ? `<button data-sdel="${n}" class="ghost">Radera</button>` : ''}</span></div>`;
   }).join('');
@@ -164,6 +173,7 @@ function tone(f, d = .12, type = 'sine', v = .12, when = 0, slide = 0) {
 }
 let lastSfx = {};
 function sfx(k) {
+  if (typeof QUIET !== 'undefined' && (QUIET || document.hidden)) return;
   if (!AU.sfx || !ac()) return; const now = performance.now(); if (now - (lastSfx[k] || 0) < 120) return; lastSfx[k] = now;
   const S = {
     click: () => tone(660, .06, 'triangle', .08),

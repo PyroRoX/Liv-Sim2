@@ -1,0 +1,7 @@
+#!/bin/sh
+# Kör de snabba testerna före varje commit som rör spelets kod (js, html, css, sw.js).
+# Hoppa över en gång: git commit --no-verify
+git diff --cached --name-only | grep -qE '^(js/|css/|index\.html|sw\.js)' || exit 0
+node -e "require('playwright')" 2>/dev/null || { echo "pre-commit: Playwright saknas, testerna hoppas över"; exit 0; }
+echo "pre-commit: kör tools/test/alla.js …"
+node tools/test/alla.js || { echo "pre-commit: testerna misslyckades, ingen commit (git commit --no-verify för att strunta i det)"; exit 1; }

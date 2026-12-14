@@ -1,5 +1,7 @@
 # Liv_Sim 2 – som app på mobilen
 
+[![Tester](https://github.com/PyroRoX/Liv-Sim2/actions/workflows/test.yml/badge.svg)](https://github.com/PyroRoX/Liv-Sim2/actions/workflows/test.yml)
+
 Den här mappen är spelet paketerat som en installerbar webbapp (PWA). När den ligger på en egen webbadress kan du lägga den på hemskärmen, spela offline och få notiser.
 
 ## Lägg upp den gratis på GitHub Pages
@@ -37,3 +39,7 @@ Appen sparar till molnet ungefär en gång i minuten och när du lämnar den. Sy
 - **Notiser** skickas när din människa blir hungrig, trött eller ensam, när ett barn gråter och när ett val väntar. De fungerar medan appen är igång i bakgrunden. När telefonen stänger ner appen helt kommer inga notiser, men allt som hänt räknas ut och visas när du öppnar den igen. Notiser som kommer även när appen är helt stängd kräver en push-server.
 - **Sparning** sker på enheten. Vill du flytta din människa mellan dator och mobil: tryck **Flytta sparning** längst ner, kopiera koden och klistra in den på den andra enheten.
 - **Uppdatera spelet:** ladda upp en ny `index.html` på samma sätt. Ändra gärna `livet2-v1` till `livet2-v2` i `sw.js` samtidigt, så hämtar alla den nya versionen direkt.
+
+## Tack
+
+Bilarna i trafiken bygger på lågpolymodeller av Quaternius (CC0). Taxin och polisbilen (arunangshubanerjee) och ambulansen (Waqas Hader) kommer från Pixabay och används enligt Pixabays innehållslicens. Pixabay-modellerna får inte delas som filer och finns därför inte i projektet; deras färdiga bilder ligger i `img/cars.png` och återanvänds när bilderna byggs om. Modellerna ligger i `tools/models` och renderas till `img/cars.png` med `node tools/carsprites.js`.

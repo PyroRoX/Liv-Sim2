@@ -1,0 +1,54 @@
+# STATUS – Liv Sim 2
+
+Senast uppdaterad: 2026-12-14
+Version: livet2-v230 (cache-versionen i `sw.js`, syns i Inställningar)
+
+**Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
+
+**Pågår:** Byggläget är klart i alla 5 steg (rum, väggar, dörrar, fönster, trappor, möbler, golv och väggfärg i både 2D och 3D). Gå runt (🚶) och kostnadssammanställningen är klara (v212). Väggens två sidor har egen färg (`wallSide` i world.js, w[2] = minussidan, v213).
+
+**Arbetsflöde:** agenten `hjalpreda` (`.claude/agents/hjalpreda.md`) kör på Sonnet och tar enklare jobb: söka i filer, generera data, köra testerna, granska diffar, mekaniska ändringar och uppdatera `SPELINNEHALL.md`/`STATUS.md`. Den laddas när en session startar och committar inte själv, utan Opus kontrollerar och committar. Den är provad och fungerar.
+
+**Kända brister:**
+- Bussens dörrar öppnas inte vid hållplatserna.
+- Bussens destinationsskylt lyser inte på natten.
+- Inkassots dröjsmålsränta, delbetalning och snabblån räknas fortfarande per 28 dagar eller per kalendervecka, inte per levnadsår.
+- Bebisfasen är nu 21 dagar (förut 2). Det behöver provspelas så att den inte blir långtråkig.
+
+**Den levande staden (plan):**
+1. Stadens puls (`stadspuls.js`): klar. Mäter besök, kassa, trend, trivsel och befolkning per dag. Testa med `node tools/test/stad.js 120`.
+2. Mål för NPC:er (`npcmal.js`): klar. 9 mål som styr vardagen, där företagsmålet tar lediga butikslokaler. Under 120 testdagar blir ca 30 mål klara och 10 misslyckas.
+3. Stadsmotorn (`stadsmotor.js`): klar. Butiker stänger efter kassan, lediga lokaler fylls efter årstiden, nybyggen kräver trivsel och ekonomi, och stadsdelarnas skick ger skräp eller blomlådor. Reglerna ligger i `SM`. Händelserna sparas i `G.stad.kr`. Alla tomter är oftast tagna, så nybyggen är ovanliga.
+4. Stadskrönikan (`kronika.js`): klar. Ett kapitel per månad i Stadsarkivet, byggt av `G.stad.kr` och stadens puls.
+
+Alla fyra stegen är klara. Balansen är justerad (v170): alla platser går plus utom torget, som går ungefär jämnt. Utflyttningen följer trivseln och befolkningen ligger på 21–30 under 300 testdagar.
+
+Observation från testet: NPC:erna stannar ofta hemma. Parken lockar nu mer vid fint väder och på helger och torget på lördagar, men på hösten och vintern är parken nästan tom.
+
+Spelaren kan påverka stadsdelarnas skick (`stadsskick.js`, v171).
+
+Spelaren kan driva ett eget företag i en ledig butikslokal (`foretag.js`, v172). Det kan bara öppnas när en lokal är ledig, och det händer bara ibland.
+
+Familjen kan anställa en granne i butiken (`anstalld.js`, v173). Grannar som blivit arbetslösa får inte längre automatiskt ett nytt jobb (`nbInit` delar ut jobbet en gång, `n.wkInit`).
+
+En butikslokal blir ledig 4–5 gånger per år och står tom 7–14 dagar, med en notis till familjen (v174).
+
+Butiksgatan har tre butikslokaler (v175). Butikerna är listade i `SHOP_UNITS` och `SHOP_IDS` i `stad.js` och koden fungerar för valfritt antal, utom posterna `butik3` och `butiksjobb3` som behöver en ny rad per lokal i `stadspuls.js` och `anstalld.js`.
+
+Den anställda kan bli sjuk och be om löneförhöjning (v176).
+
+Butiksgatan med tre butiker är kontrollerad i 3D-vyn (fasader, skyltar och inredning ser rätt ut). Grannar handlar oftare där de känner ägaren eller den anställda (`spKand` i `stadspuls.js`, v177).
+
+Företagskedjan är genomspelad med `node tools/test/foretag.js [dagar] [--utan-anst] [--nej]` (v178). En butik ger ca 80–200 kr om dagen och betalar tillbaka sig på 4–6 månader, och en anställd ger lite mer men med risk.
+
+Nio husmallar att bygga på en tom tomt (`HEM_LAYOUTS` i `hemhus.js`), varav fem nya i v179: Torpet, Stadsradhuset, Funkisvillan, Bungalowen och Herrgården. Alla möbler får plats (kontrollerat med `canPlace`). Herrgården (16×10) passar bara på de större tomterna.
+
+Egna tomter i stan går att bygga och inreda med vanliga byggläget (`egnatomt.js`, v180). Tomten lånar hemmets byggplan (18×12) en stund, så ett hus där får vara högst ca 18×10 även om tomten är större. Byggrutan visar planritningar (`husPlan`).
+
+Egna hus kan hyras ut (`uthyrning.js`, v181). Ett hus värt ca 36 000 kr ger 2 200 kr i månaden med normal hyra. Det slits ca 0,3 skick per dag, så det behöver renoveras ungefär var femte månad. En dålig hyresvärd (skick under 35) blir av med hyresgästen på 1–2 månader. Hyresgästerna syns i stan (v182): fönsterljus enligt `uhHemma` och figurer vid dörren enligt `uhUte`. På tomter med gatan i norr står de bakom huset sett från kameran. Man kan knacka på hos hyresgästerna (`uhKnacka`, v183): fika, obetald hyra (`H.skuld`) och önskemål (`H.ons`, sådant som ställs ut på gården via `uhPlats`). Vräkning efter två obetalda hyror (`uhVrak`, v184). Skulden går till Kronofogden (`city().uhKrav`) och drivs in på fredagar. I ett test kom ca 88 % av skulden in. Fliken Uthyrning i Mäklaren (`uhTab`, v185) har samma upplägg som fliken Fastigheter (`fastighet.js`). Hyror från tidigare hyresgäster summeras i `city().uhSum`. Förvaltare per hus (`E.forv`, `uhForvDag`, v186). Med hög hyra i ett år gav en förvaltare +23 600 kr netto och huset i fint skick. Utan förvaltare blev det +19 250 kr, och huset förföll till 5/100 och stod tomt. Belåning av egna hus (`belana.js`, v187): ett bolån med `obj: { slot }`. Hyran räknas in via en wrap på `lanWeekPay`, men bara medan `lanApply` och `lanScore` körs (`BEL.on`). Hyran betalas varje fredag (v189, `UH.andel` = 2 % av värdet per vecka, `uhMig` räknar om gamla hyresgäster). Ett hus utan lån betalar tillbaka sig på ca 50 veckor. Med förvaltare går belåning jämnt ut när lånet är ungefär en tredjedel av husets värde. Sökande hyresgäster av olika sort (`UH_TYP`, `H.sok`, `uhValModal`, v190). Hyresgäster från före v190 räknas som par. Hyresgäster är NPC:er med `n.hyr = tomt` (`hyresgaster.js`, v191). `households()` döljer dem, så de får inget eget hus, och `H.ids` pekar på dem. Grannliv (v192): vid vänskap ≥ 25 bjuder hyresgästerna på middag på lördagar (`H.bjud` = dag, `hgBjuden`, kl 17–22). Då släpper `canGo` in familjen, `peopleFor` ger hyresgästerna och `actOK` tillåter bara `hyr_middag`. Vid vänskap ≥ 35 kommer de på besök på söndagar via `G.arrivals`. **`weekday()`: 0 = söndag, 5 = fredag** (CLAUDE.md är rättad).
+
+Byggytan för egna tomter förblir 18×10 (bestämt: inte värt en ombyggnad av motorn).
+
+Byggläge (`bygglage.js`, v196): fristående editor i helskärm (planritnings-app). Bestämt: editorn ritar på spelets rutnät (G.lot, väggar på rutkanter, 0/90°), och 1 ruta = 1,5 m (`RUTA_M` i `data.js`, `BO_M2` = 2,25). Öppnas via `homeButton` och `setMode('build')`, och ligger ovanpå byggläget (UI.mode = 'build'), så att `planStart`/`planCost`/`planAccept` och UNDO återanvänds. Steg: 1) datamodell + 2D + mått – klart. 2) 3D-dockskåp (`bygg3d.js`, egen WebGLRenderer, väggar/golv byggs från G.lot, möbler med Builder3) – klart. 3) dörrar/fönster/trappor (`byggdorr.js`, krokar `blHookDown/Draw/Pop` i bygglage.js) – klart. Föremål räknas in i bygget via `blSnap`/`blTotal`/`blRevert`. 4) möbler i editorn (`byggmobler.js`, 2D och 3D med `b3Ray`/`b3Ghost`) – klart. Gamla Köpa-läget finns kvar för egna tomter (`etStart`). Regel (v200): först välja med ett tryck, sedan dra – drag på något som inte är valt panorerar/snurrar (`bmTap3`, `blTap`-wrappers, `bdSelOp`). Menyer (v201): `BL.hide` (▾/▴, klassen `hide` på #bygg), katalogen göms vid `BL.sel`, `blBusy()` sätter klassen `drag` under dragning i 2D och 3D, och en `@media` för liggande läge med låg höjd. Krokarnas move/end körs i `withLv(viewLv())` i pekarhanteringen (v202, annars hamnade saker på våning 1). Liggande (v203): `blLand()` lägger popupen som sidopanel (`.bl-pop.side`) och `blFit` lämnar 236 px till höger; ResizeObserver zoomar om vid vridning. 3D-golvet har hål enligt `stairHoles(lv)`. Helhetstest: `node tools/test/bygghus.js` (två våningar, dörrar, fönster, trappa, möbler, figuren går upp och sover). 5) ytor/material + kostnad. Tills steg 4–5 är klara går Möbler och Ytor via det gamla läget.
+
+**Nästa:** provspela i riktiga spelet hur det känns, eller gå vidare till något nytt område.

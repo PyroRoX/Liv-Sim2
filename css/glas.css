@@ -1,0 +1,328 @@
+/* Liv_Sim 2 – glasgränssnitt (glassmorphism).
+   Laddas efter style.css och skriver över utseendet, inte spellogiken. All stil utgår från variablerna nedan
+   och klassen .glass, så att toppbar, paneler, knappar, notiser och menyer delar samma glas. */
+:root{
+  --glass-bg:rgba(255,255,255,.22);          /* paneler och knappar ute i världen */
+  --glass-bg-hi:rgba(255,255,255,.36);       /* aktiv knapp och hovring */
+  --glass-bg-strong:rgba(255,255,255,.66);   /* textrika ytor: menyer, kataloger, öppen panel */
+  --glass-fallback:rgba(255,255,255,.85);    /* när webbläsaren saknar backdrop-filter */
+  --glass-border:1px solid rgba(255,255,255,.4);
+  --glass-edge:rgba(43,43,58,.10);           /* tunn kant på ljusa ytor inne i menyer */
+  --glass-blur:blur(14px) saturate(140%);
+  --glass-shadow:0 4px 16px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.5);
+  --glass-glow:0 0 0 1px rgba(91,108,255,.55),0 0 12px rgba(91,108,255,.35),inset 0 1px 0 rgba(255,255,255,.6);
+  --glass-ink:#2b2b3a;
+  --glass-ink-shadow:0 1px 1px rgba(255,255,255,.55);
+  --radius:13px;--radius-lg:16px;--pill:999px;
+  --gap:6px;--edge:8px;--btn:38px;--icon:19px;
+  /* de gamla tjocka mörka kanterna och "3D-skuggan" blir mjuka överallt */
+  --line:rgba(43,43,58,.16);--sh:var(--glass-shadow);--ink:var(--glass-ink);--paper:rgba(255,255,255,.66);--card:rgba(255,255,255,.5)
+}
+.glass{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--radius);color:var(--glass-ink);text-shadow:var(--glass-ink-shadow)}
+.glass.strong{background:var(--glass-bg-strong)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--glass-bg:var(--glass-fallback);--glass-bg-hi:rgba(255,255,255,.92);--glass-bg-strong:rgba(255,255,255,.94)}
+}
+
+/* ---- knappar -------------------------------------------------------------------------------------- */
+button{color:var(--glass-ink);background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);border-radius:var(--radius);box-shadow:var(--glass-shadow);text-shadow:var(--glass-ink-shadow);min-height:var(--btn);transition:background-color .18s,box-shadow .18s,transform .12s,opacity .18s}
+@media (hover:hover){button:hover:not(:disabled){transform:none;background:var(--glass-bg-hi);box-shadow:var(--glass-shadow);filter:none}}
+button:active:not(:disabled){transform:scale(.96);box-shadow:0 2px 8px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.5)}
+button.on,button.sel{background:var(--glass-bg-hi);box-shadow:var(--glass-glow)}
+button.primary{background:rgba(91,108,255,.82);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.2);border-color:rgba(255,255,255,.35)}
+@media (hover:hover){button.primary:hover:not(:disabled){background:rgba(91,108,255,.92)}}
+button.ghost{background:rgba(255,255,255,.12);box-shadow:none}
+input,textarea,select{background:rgba(255,255,255,.55);border:1px solid var(--glass-edge);border-radius:var(--radius);color:var(--glass-ink)}
+.pill{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);color:var(--glass-ink);text-shadow:var(--glass-ink-shadow)}
+.chips button,.tchips button,#ptabs button,#pie button{box-shadow:0 2px 8px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.5);border-radius:var(--pill)}
+#ptabs button{border-radius:var(--radius)}#pie button{border-radius:var(--radius)}
+
+/* ---- ute i världen: toppen, porträtten, lägesknapparna ---------------------------------------------- */
+#hud{padding:calc(var(--edge) + var(--safe-t)) calc(var(--edge) + env(safe-area-inset-right,0px)) var(--edge) calc(var(--edge) + env(safe-area-inset-left,0px));gap:var(--gap)}
+.hl,.hr,#speed{gap:var(--gap)}
+#hname{color:var(--glass-ink);-webkit-text-stroke:0;text-shadow:var(--glass-ink-shadow);font-size:16px;background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--pill);padding:6px 14px}
+#money,#clock,#warn span{border:var(--glass-border);box-shadow:var(--glass-shadow)}
+#clock{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-radius:var(--pill);color:var(--glass-ink);text-shadow:var(--glass-ink-shadow)}
+#clock b{font-size:17px}
+#speed{background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--pill);padding:3px;gap:2px}
+#speed button{background:transparent;border:1px solid transparent;box-shadow:none;border-radius:var(--pill);min-height:32px;-webkit-backdrop-filter:none;backdrop-filter:none}
+#speed button.on{background:var(--glass-bg-hi);box-shadow:var(--glass-glow)}
+.hr button{width:var(--btn);height:var(--btn);border-radius:var(--pill)}
+#ff{background:var(--glass-bg-hi);border:var(--glass-border)}
+.pbtn{background:rgba(255,255,255,.3);box-shadow:0 0 0 3px var(--mc),var(--glass-shadow);border:var(--glass-border)}
+.pbtn.sel{background:rgba(255,255,255,.6)}
+.pbtn i{background:rgba(43,43,58,.72);text-shadow:none}
+.pbtn.alert::after{border:1px solid #fff}
+#modes button{border-radius:var(--radius-lg)}
+#undobar button{background:var(--glass-bg)}
+
+/* ---- paneler och menyer ----------------------------------------------------------------------------- */
+#panel,#catalog,#tbar,#pie,.toast{background:var(--glass-bg-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);color:var(--glass-ink)}
+#panel,#catalog{border-radius:var(--radius-lg)}#tbar,#pie{border-radius:var(--radius)}
+.toast{border-radius:var(--radius);text-shadow:var(--glass-ink-shadow)}
+#modal{background:rgba(30,25,45,.28)}
+.mbox{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:var(--glass-border);box-shadow:0 10px 40px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.6);border-radius:18px;color:var(--glass-ink)}
+.mbox button{background:rgba(255,255,255,.5);border:1px solid var(--glass-edge);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 4px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.6)}
+.mbox button.on{background:rgba(255,255,255,.85);box-shadow:var(--glass-glow)}
+.mbox button.primary{background:rgba(91,108,255,.85);border-color:transparent}
+.mbox>.row.end:last-child{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--glass-edge)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .mbox{background:rgba(255,255,255,.95)}#panel,#catalog,#tbar,#pie,.toast{background:rgba(255,255,255,.94)}
+}
+@media (prefers-reduced-motion:reduce){
+  button,.glass{transition:none}
+}
+
+/* ---- toppbaren (steg 2): en glasrad med karaktär, pengar, tid, fart, lägen, zoom och meny ------------- */
+#hud{top:calc(var(--edge) + var(--safe-t));left:calc(var(--edge) + env(safe-area-inset-left,0px));right:calc(var(--edge) + env(safe-area-inset-right,0px));
+  height:44px;padding:3px 4px;align-items:center;flex-wrap:nowrap;gap:var(--gap);pointer-events:auto;
+  background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--radius-lg)}
+#hud .hl,#hud .hc,#hud .hr{order:0;width:auto;flex:0 1 auto;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:var(--gap);min-width:0}
+#hud .hl{flex:0 1 auto;overflow:hidden}
+/* chipsen inuti baren: ljusare glas utan egen oskärpa (baren suddar redan) */
+#hud .pill,#hname,#clock,#speed,.hseg,#hud .hr>button,#warn span{height:36px;min-height:36px;box-sizing:border-box;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:var(--pill)}
+#hport{flex:0 0 32px;width:32px;height:32px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.6);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+#hport canvas{display:block;width:32px!important;height:32px!important}
+#hname{display:flex;align-items:baseline;gap:5px;padding:0 12px 0 10px;font-size:15px;line-height:34px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;cursor:default}
+#hname small{font:600 11px Nunito,sans-serif;opacity:.6}
+#hud .hl{background:none}#hud .hl>#hport+#hname{margin-left:-2px}
+#money{display:inline-flex;align-items:center;gap:4px;padding:0 12px;font-size:14px;white-space:nowrap}
+#money b{font-weight:800}
+#warn{display:flex;gap:4px}#warn:empty{display:none}#warn span{display:inline-flex;align-items:center;padding:0 9px;margin:0;font-size:13px}
+#clock{flex-wrap:nowrap;gap:6px;padding:0 12px;font-size:13px;white-space:nowrap;line-height:1}
+#clock b{font-size:16px}
+#clock .cf{display:none}#clock.full .cs{display:none}#clock.full .cf{display:inline}
+#speed{padding:2px;gap:2px}
+#speed button{min-height:30px;height:30px;width:32px;padding:0;font-size:13px}
+.hseg{display:inline-flex;align-items:center;padding:2px;gap:2px}
+.hseg button{width:32px;height:30px;min-height:30px;padding:0;background:transparent;border:1px solid transparent;box-shadow:none;border-radius:var(--pill);-webkit-backdrop-filter:none;backdrop-filter:none;font-size:17px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.hseg button.on{background:var(--glass-bg-hi);box-shadow:var(--glass-glow)}
+#hud .hr>button{width:36px;padding:0;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+.ic{width:var(--icon);height:var(--icon);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+/* 44px träffyta utan att knapparna blir större */
+#hud button{position:relative}#hud button::after{content:'';position:absolute;inset:-4px -3px}
+#ff{height:30px;display:inline-flex;align-items:center;padding:0 10px;border-radius:var(--pill);font-size:12px;white-space:nowrap}
+#ff[hidden]{display:none}
+
+/* telefonen: en rund glasknapp nere till höger, den mest framträdande */
+#modes{top:auto;left:auto;transform:none;right:calc(var(--edge) + env(safe-area-inset-right,0px));bottom:calc(var(--edge) + var(--safe-b));gap:0}
+#modes button{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;font-size:24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.26));border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 6px 20px rgba(0,0,0,.18),0 0 0 3px rgba(91,108,255,.18),inset 0 1px 0 rgba(255,255,255,.7)}
+#modes small{display:none}
+#modes button::after{content:'';position:absolute;inset:-4px;border-radius:50%}
+
+/* det som låg under den gamla toppen flyttas upp under baren */
+#toasts{top:calc(60px + var(--safe-t))}
+#simbar{top:calc(62px + var(--safe-t))}
+#undobar{top:calc(60px + var(--safe-t))}
+#lvbar{top:calc(110px + var(--safe-t));right:calc(var(--edge) + env(safe-area-inset-right,0px));background:var(--glass-bg-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--radius)}
+#lvbar b{color:var(--glass-ink)}
+
+/* stående: två rader – karaktär, pengar, tid / fart, lägen, zoom, meny */
+@media (max-width:760px) and (orientation:portrait){
+  #hud{height:auto;flex-wrap:wrap;row-gap:4px;padding:3px 4px}
+  #hud .hc{display:contents}
+  #hud .hl{order:1;flex:1 1 auto}
+  #clock{order:2;flex:0 0 auto;padding:0 10px}
+  #hud::after{content:'';order:3;flex:0 0 100%;height:0}
+  #speed{order:4}#ff{order:5}
+  #hud .hr{order:6;margin-left:auto}
+  #hname{max-width:96px;font-size:14px;padding:0 9px}#hname small{display:none}
+  #money{padding:0 9px;font-size:13px}
+  #clock b{font-size:15px}#clock{font-size:12px}
+  #speed button{width:29px}
+  .hseg button{width:31px}
+  #hud .hr>button{width:34px}
+  #toasts{top:calc(102px + var(--safe-t))}
+  #simbar{top:calc(102px + var(--safe-t));left:var(--edge)}
+  #undobar{top:calc(102px + var(--safe-t))}
+  #fpchip{top:calc(102px + var(--safe-t))}
+  #lvbar{top:calc(152px + var(--safe-t))}
+  #modes{bottom:calc(150px + var(--safe-b))}
+  /* inreda: katalogen tar hela botten och porträttraden är dold – telefonen flyttar upp till vänster */
+  body[data-mode=buy] #modes,body[data-mode=build] #modes{bottom:auto;right:auto;top:calc(102px + var(--safe-t));left:calc(var(--edge) + env(safe-area-inset-left,0px))}
+}
+/* låg liggande skärm: baren är redan bara en rad, krymp bara lite */
+@media (max-height:520px) and (orientation:landscape){
+  #hud{height:40px;padding:2px 4px}
+  #hud .pill,#hname,#clock,#speed,.hseg,#hud .hr>button,#warn span{height:34px;min-height:34px}
+  #hname small{display:none}
+  #toasts{top:calc(54px + var(--safe-t))}#simbar{top:calc(56px + var(--safe-t))}#undobar{top:calc(54px + var(--safe-t))}
+  #modes{top:auto;bottom:calc(var(--edge) + var(--safe-b))}
+  body[data-mode=buy] #modes,body[data-mode=build] #modes{bottom:calc(var(--edge) + var(--safe-b))}
+}
+
+/* ---- karaktärspanelen (steg 3): liten glasflik nere till vänster, fälls ut till hela panelen ------------- */
+#panel{left:calc(var(--edge) + env(safe-area-inset-left,0px));bottom:calc(var(--edge) + var(--safe-b))}
+#panel:not(.open){flex-direction:row;align-items:center;gap:8px;width:auto;right:auto;max-width:min(400px,calc(100vw - 2*var(--edge) - 52px - var(--gap)));
+  max-height:60px;padding:6px 6px 6px 6px;border-radius:30px;background:var(--glass-bg);cursor:pointer}
+#panel:not(.open) #phead{display:contents}
+#panel:not(.open) #pport{width:40px;height:40px;border-width:1px;border-color:rgba(255,255,255,.6)}
+#panel:not(.open) #pport canvas{width:40px!important;height:40px!important}
+#panel:not(.open) .pinfo{max-width:150px}
+#panel:not(.open) #pname{font-size:14px;line-height:1.15}
+#panel:not(.open) #pemo{font-size:12px;gap:5px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+#panel:not(.open) #pemo small{display:none}
+#panel:not(.open) .mood{width:56px;height:5px;border:0;background:rgba(43,43,58,.14)}
+#panel:not(.open) #ptoggle{width:30px;height:30px;min-height:30px;font-size:13px;flex:none}
+/* aktuell handling som liten chip; resten av kön syns som "+2" */
+#panel:not(.open) #queue{flex:0 1 auto;min-height:0;gap:4px;overflow:visible}
+#panel:not(.open) #queue.none,#panel:not(.open) #queue .sub{display:none}
+#panel:not(.open) #queue .qi:not(:first-child){display:none}
+#panel:not(.open) #queue .qi{flex-direction:row;width:auto;max-width:140px;min-height:30px;height:30px;padding:0 10px 0 8px;gap:5px;font-size:15px;border-radius:var(--pill)}
+#panel:not(.open) #queue .qi small{font-size:11px;margin:0;max-width:96px}
+#panel:not(.open) #queue[data-more]:not([data-more=""])::after{content:attr(data-more);font-size:11px;font-weight:800;opacity:.65;align-self:center}
+#panel:not(.open) #pport{order:1}#panel:not(.open) .pinfo{order:2;flex:0 1 auto;min-width:0}#panel:not(.open) #queue{order:3}#panel:not(.open) #ptoggle{order:4;margin-left:2px}
+#phead{cursor:pointer}
+#panel.open #phead,#panel.open #queue,#panel.open #ptabs{flex:none}#panel.open #pbody{flex:1 1 auto;min-height:0;overflow:auto}
+.qi{box-shadow:0 2px 8px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.5);border-radius:var(--radius)}
+.qi.now{background:var(--glass-bg-hi);box-shadow:var(--glass-glow)}
+.qi.auto{border-style:dashed;border-color:rgba(43,43,58,.25)}
+.mood{border:0;height:7px;background:rgba(43,43,58,.12)}
+/* utfälld: glider upp */
+#panel.open{animation:glasup .18s ease-out}
+@keyframes glasup{from{opacity:.4;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:760px) and (orientation:portrait){
+  #panel.open{left:var(--edge);right:var(--edge);width:auto}
+  #modes{bottom:calc(var(--edge) + var(--safe-b))}
+  body.pnl-open #modes{bottom:calc(var(--ph,0px) + 2*var(--edge) + var(--safe-b))}
+  body[data-mode=buy] #modes,body[data-mode=build] #modes{bottom:auto}
+}
+@media (prefers-reduced-motion:reduce){#panel.open{animation:none}}
+
+/* ---- dölja och visa (steg 4) ---------------------------------------------------------------------------- */
+#clock,#money,#speed,#ff,#zseg,#simbar,#panel,#queue,#hud .hl,#hud .hc,#hud .hseg,#walls,#menub,#catalog,#tbar,#warn{transition:opacity .18s ease}
+.g-fade{opacity:0!important;pointer-events:none!important}
+.g-off{display:none!important}
+body.ui-focus #undobar,body.ui-focus #lvbar{display:none!important}
+/* fokusläge: baren blir osynlig, bara ögat (och telefonen) är kvar */
+#hud{transition:background-color .18s,box-shadow .18s,border-color .18s}
+body.ui-focus #hud{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+body.ui-focus #hud::after{display:none}
+body.ui-focus #hud .hr{margin-left:auto}
+body.ui-focus #eyeb{pointer-events:auto;background:var(--glass-bg);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-glow)}
+/* glasströmbrytare i menyn */
+.uivis>div{align-items:center}
+button.gsw{position:relative;width:48px;height:28px;min-height:28px;padding:0;flex:none;border-radius:var(--pill);background:rgba(43,43,58,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+button.gsw::before{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .18s ease}
+button.gsw.on{background:rgba(91,108,255,.75);box-shadow:var(--glass-glow)}
+button.gsw.on::before{transform:translateX(20px)}
+button.gsw::after{content:'';position:absolute;inset:-8px -4px}
+@media (prefers-reduced-motion:reduce){button.gsw::before,#hud,.g-fade{transition:none}}
+
+/* ---- finputs (steg 5) ------------------------------------------------------------------------------------ */
+#modes .ic{width:26px;height:26px;stroke-width:1.8}
+#walls .ic{width:20px;height:20px}
+/* toppbaren får aldrig tvinga fram en extra rad: karaktärsdelen krymper i stället (namnet kortas) */
+#hud .hl{flex:1 1 0;min-width:0}
+#hname{flex:0 1 auto;min-width:0}
+#money,#hport,#warn{flex:none}
+#hud .hc,#hud .hr{flex:none}
+/* pekskärm i mobilstorlek: zooma med två fingrar, så zoomknapparna får ge plats */
+@media (pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:520px){#zseg{display:none}}
+@media (max-width:380px) and (orientation:portrait){#hname{display:none}}
+/* smal liggande telefon: en rad, lite tätare */
+@media (max-height:520px) and (orientation:landscape) and (max-width:760px){
+  #hname{display:none}
+  #hud{gap:4px}#hud .hl,#hud .hc,#hud .hr{gap:4px}
+  #speed button{width:28px}.hseg button{width:30px}#hud .hr>button{width:32px}
+  #clock{padding:0 8px}#money{padding:0 8px}
+}
+/* utfälld panel och porträttraden får inte krocka */
+@media (max-width:760px) and (orientation:portrait){
+  body.pnl-open #simbar{max-height:calc(100vh - var(--ph,0px) - 102px - 3*var(--edge) - var(--safe-t) - var(--safe-b))}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #panel.open{left:calc(var(--edge) + 60px + env(safe-area-inset-left,0px));max-width:calc(100vw - 2*var(--edge) - 60px - 52px - 2*var(--gap))}
+}
+/* smal telefon: fliken behöver ingen pil (hela fliken fäller ut) och chippet kortas */
+@media (max-width:420px){
+  #panel:not(.open) #ptoggle{display:none}
+  #panel:not(.open) .pinfo{min-width:64px}
+  #panel:not(.open) #queue .qi{max-width:120px}#panel:not(.open) #queue .qi small{max-width:78px}
+}
+@media (max-height:520px) and (orientation:landscape){#tbar>.sub{display:none}#tbar{flex-direction:row;flex-wrap:nowrap;align-items:center}#tbar>*{flex:none;width:auto}}
+
+/* ---- toppbaren utan stor glasplatta: bara knapparna och chipsen har glas -------------------------------- */
+#hud,body.ui-focus #hud{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;height:auto;pointer-events:none;border-radius:0}
+#hud .hl>*,#hud #clock,#hud #speed,#hud #ff,#hud .hr>*{pointer-events:auto}
+#hud .pill,#hname,#clock,#speed,.hseg,#hud .hr>button,#warn span,#ff{background:rgba(255,255,255,.34);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-border);box-shadow:var(--glass-shadow)}
+#hport{box-shadow:var(--glass-shadow);border:1.5px solid rgba(255,255,255,.75)}
+#ff{height:36px;font-weight:800}
+@media (max-width:760px) and (orientation:portrait){#hud{row-gap:6px}}
+/* stegvis krympning (sätts av fitHud i glasui.js) */
+#hud.f1 .fft{display:none}#hud.f1 #ff{padding:0 9px}
+#hud.f2,#hud.f2 .hl,#hud.f2 .hc,#hud.f2 .hr{gap:4px}#hud.f2 #hname small{display:none}#hud.f2 #money,#hud.f2 #clock{padding:0 8px}
+#hud.f3 #hname{display:none}
+#hud.f4 #zseg{display:none}
+#hud.f5 #speed button{width:26px}#hud.f5 .hseg button{width:28px}#hud.f5 .hr>button{width:32px}
+#hud.f5 .pill,#hud.f5 #clock,#hud.f5 #speed,#hud.f5 .hseg,#hud.f5 .hr>button,#hud.f5 #ff,#hud.f5 #warn span{height:32px;min-height:32px}
+#hud.f5 #speed button,#hud.f5 .hseg button{height:26px;min-height:26px}
+#hud.f6 #clock .cs,#hud.f6 #clock .cf{display:none}#hud.f6 #clock.full .cf{display:inline}
+#hud.f7 #walls{display:none}
+/* allt som ligger under baren följer dess verkliga höjd */
+#toasts{top:calc(var(--hudb,52px) + var(--edge))}
+#simbar{top:calc(var(--hudb,52px) + var(--edge) + 2px)}
+#undobar,#fpchip{top:calc(var(--hudb,52px) + var(--edge))}
+#lvbar{top:calc(var(--hudb,52px) + 58px)}
+@media (max-width:760px) and (orientation:portrait){
+  body[data-mode=buy] #modes,body[data-mode=build] #modes{top:calc(var(--hudb,96px) + var(--edge))}
+  body.pnl-open #simbar{max-height:calc(100vh - var(--ph,0px) - var(--hudb,96px) - 3*var(--edge) - var(--safe-b))}
+}
+
+/* ---- porttelefonen på Granvägen 4: en riktig panel med namnskyltar, i glas ---------------------------------- */
+.mbox.pt-modal{max-width:430px}
+.pt-plate{padding:14px 14px 10px;border-radius:18px;background:linear-gradient(160deg,rgba(240,243,248,.78),rgba(186,193,205,.62));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 8px rgba(0,0,0,.10),0 8px 22px rgba(0,0,0,.16)}
+.pt-top{display:flex;align-items:stretch;gap:10px;margin-bottom:10px}
+.pt-grill{flex:none;width:52px;border-radius:9px;background:radial-gradient(circle,#3e4350 1.3px,transparent 1.7px) 0 0/6px 6px,rgba(255,255,255,.3);box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.pt-lcd{flex:1;min-height:42px;border-radius:9px;padding:6px 10px;background:linear-gradient(#21402f,#163022);color:#a4f3bd;font:600 12.5px/1.35 ui-monospace,Menlo,Consolas,monospace;text-shadow:0 0 6px rgba(120,255,170,.45);box-shadow:inset 0 2px 6px rgba(0,0,0,.55)}
+.pt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pt-head b{font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.pt-tabs{display:flex;gap:6px}.pt-tabs button{min-height:32px;padding:0 14px;border-radius:var(--pill)}
+.pt-list,.pt-mine{display:flex;flex-direction:column;gap:6px}
+.pt-mine{margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed rgba(43,43,58,.25)}
+.pt-list{max-height:min(48vh,420px);overflow-y:auto;overflow-x:hidden;padding:2px}
+.pt-row{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 8px;border-radius:11px;text-align:left}
+.pt-label{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;padding:5px 9px;border-radius:4px;background:#fbfbf6;border:1px solid rgba(0,0,0,.2);box-shadow:inset 0 1px 2px rgba(0,0,0,.14);color:#1e1e26;text-shadow:none;font-family:ui-monospace,Menlo,Consolas,monospace}
+.pt-label i{font-style:normal;font-weight:700;color:#55596a;grid-row:span 2}
+.pt-label b{font-size:13.5px;letter-spacing:.05em;text-transform:uppercase}
+.pt-label small{font-family:system-ui,sans-serif;font-size:11px;opacity:.65}
+.pt-btn{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cdd2db 60%,#959ca9);box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 -1px 2px rgba(0,0,0,.2)}
+.pt-row.on .pt-btn{background:radial-gradient(circle at 35% 30%,#fff7d0,#ffd34d 60%,#d19a00)}
+.pt-row.me .pt-label{background:#fff3c4}.pt-row.friend .pt-label{background:#effbef}.pt-row.foe .pt-label{background:#fdeeee}
+.pt-row.vac .pt-label b{color:#8a8a94;font-style:italic;text-transform:none}
+.pt-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 4px}.pt-acts.one{grid-template-columns:1fr}
+.pt-acts button,.pt-notes button{min-height:40px;font-size:13px;padding:4px 6px;line-height:1.15}
+.pt-acts small{display:block;font-size:10.5px;opacity:.7}
+.pt-notes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.pt-notes[hidden]{display:none}
+.pt-who{margin:8px 2px 0;font-size:12px;opacity:.75}
+.pt-host{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:8px 10px;border-radius:var(--radius);background:rgba(255,243,196,.6);border:1px solid rgba(255,255,255,.5)}
+.pt-host small{opacity:.75}
+.pt-lock{margin:4px 6px;font-size:12.5px;line-height:1.3;background:rgba(255,243,196,.6);border-radius:var(--radius);padding:5px 9px}
+/* ---- hyra: ansökan och uppsägning ------------------------------------------------------------------------ */
+.gv-st{display:block;margin-top:3px;font-weight:600}.gv-st.ok{color:#1d7a3e}
+.gv-notice{margin:8px 0 10px;padding:9px 11px;border-radius:var(--radius);background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.5);font-size:13px;line-height:1.35}
+.gv-notice.warn{background:rgba(255,226,196,.65)}.gv-notice .bo-acts{margin-top:6px}
+.gv-plus{color:#1d7a3e}.gv-minus{color:#c2410c}
+/* ---- Mina fastigheter: hela huset Granvägen 4 ------------------------------------------------------------- */
+.gf-pic{font-style:normal;width:118px;height:70px;flex:none;border-radius:10px;background:#d6dde6;display:grid;place-items:center;font-size:38px}
+.gf-list{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.gf-unit{border-radius:var(--radius);background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.5);overflow:hidden;min-width:0}
+.gf-unit.open{background:rgba(255,255,255,.7)}
+.gf-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;box-shadow:none;padding:7px 9px;min-height:44px}
+.gf-head>b{flex:none;font-size:13px;opacity:.8;width:38px}
+.gf-head>span{min-width:0;flex:1;display:flex;flex-direction:column;font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+.gf-head small{font-size:11px;opacity:.7}
+.gf-head .gf-r{flex:none;align-items:flex-end;font-weight:600}
+.gf-st{font-style:normal;font-size:11px;font-weight:600;padding:1px 6px;border-radius:8px;margin-top:2px;white-space:nowrap}
+.gf-st.ok{background:#d6f2df;color:#1d7a3e}.gf-st.sen{background:#ffe0cc;color:#b23c06}.gf-st.vac{background:#e6e9ef;color:#555}
+.gf-st.me{background:#dbe9ff;color:#1e4fa3}.gf-st.ny{background:#fff3c4;color:#7a5a00}
+.gf-more{display:flex;flex-direction:column;gap:6px;padding:2px 9px 9px;font-size:13px}
+.gf-more small{opacity:.8;line-height:1.3}
+.gf-rent{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.gf-rent b{min-width:64px;text-align:center}
+.gf-rent button,.gf-sok button,.gf-fel button{flex:none;white-space:nowrap;min-height:38px;padding:4px 10px;font-size:13px}
+.gf-sok,.gf-fel{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.gf-sok>span,.gf-fel>span{display:flex;flex-direction:column;min-width:0;font-size:13px}
+.gf-fel{padding:7px 9px;margin-bottom:5px;border-radius:var(--radius);background:rgba(255,226,196,.55)}
+.gf-fel small{opacity:.75;font-size:11.5px}
