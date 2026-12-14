@@ -6,14 +6,15 @@
    Fungerar i 2D och i 3D (byggverktyg3d.js). Går också i en hyresrätt, där väggarna annars är låsta. */
 'use strict';
 
-BL_TOOLS.ytor = [['golv', 'Golv', '🟫'], ['farg', 'Väggfärg', '🖌️']];
+BL_TOOLS.ytor = [['golv', 'Golv', '🟫'], ['farg', 'Väggfärg', '🖌️'], ['pipett', 'Hämta', '💧']];
 Object.assign(BL_HINT, {
   golv: 'Välj golv ovanför. Tryck i ett rum för hela rummet, eller dra över rutorna som ska få golvet.',
+  pipett: 'Tryck på ett golv eller nära en vägg för att hämta golvet eller färgen och använda det i fler rum.',
   farg: 'Välj färg ovanför. Tryck i ett rum för att måla väggarna på rummets sida, eller nära en vägg för bara den sidan.'
 });
-if (typeof B3B_TOOLS !== 'undefined') B3B_TOOLS.push('golv', 'farg');
+if (typeof B3B_TOOLS !== 'undefined') B3B_TOOLS.push('golv', 'farg', 'pipett');
 const BY = { floor: 0, paint: 0 };
-const byTool = () => BL.tab === 'ytor' && (BL.tool === 'golv' || BL.tool === 'farg');
+const byTool = () => BL.tab === 'ytor' && (BL.tool === 'golv' || BL.tool === 'farg' || BL.tool === 'pipett');
 
 // ---- provbitar i väljaren (samma mönster som katalogen) -----------------------------------------------------------
 const byFloorCss = F => F.p === 'check' ? `repeating-conic-gradient(${F.c[0]} 0 25%, ${F.c[1]} 0 50%) 0 0/14px 14px` : F.p === 'plank' ? `repeating-linear-gradient(90deg, ${F.c[0]} 0 9px, ${F.c[1]} 9px 11px)` : `linear-gradient(135deg, ${F.c[0]}, ${F.c[1]})`;
@@ -43,7 +44,16 @@ function byFloor(tiles) {
   planStart(); for (const [x, y] of ch) G.lot.floor[y][x] = BY.floor;
   worldDirty = true; sfx('click'); return ch.length;
 }
+// pipetten: väggens färg (den sida man tryckte på) eller golvet under fingret
+function byPick(w) {
+  const sg = bdSeg(w);
+  if (sg) { const [k, x, y] = sg, wl = wallAt(k, x, y); BY.paint = wallSide(wl, k === 'h' ? w[1] < y : w[0] < x); BL.tool = 'farg'; toast(`Färgen ${PAINTS[BY.paint % PAINTS.length].n} är vald.`, '🖌️'); sfx('click'); return; }
+  const x = Math.floor(w[0]), y = Math.floor(w[1]), f = inLot(x, y) ? G.lot.floor[y][x] : -1;
+  if (f >= 0) { BY.floor = f; BL.tool = 'golv'; toast(`Golvet ${FLOORS[f].n} är valt.`, '🟫'); sfx('click'); return; }
+  toast('Tryck på ett golv eller nära en vägg.', '💧');
+}
 function byTap(w) {
+  if (BL.tool === 'pipett') { byPick(w); return; }
   if (worldDirty) rebuildWorld();
   if (BL.tool === 'farg') {
     const sg = bdSeg(w); if (sg) { const [k, x, y] = sg; byPaint([[k, x, y, k === 'h' ? (w[1] < y ? 1 : 0) : (w[0] < x ? 1 : 0)]]); return; }
@@ -59,6 +69,7 @@ function byRect(a, b) {
   return { tiles, rect: [x0, y0, x1, y1] };
 }
 function byCommit(a, b) {
+  if (BL.tool === 'pipett') { byPick(b); return; }
   const { tiles } = byRect(a, b);
   if (BL.tool === 'golv') { if (!byFloor(tiles)) toast('Golv läggs där det redan finns golv.', '🟫'); return; }
   if (worldDirty) rebuildWorld();
@@ -70,11 +81,11 @@ function byCommit(a, b) {
 const byLv = fn => G && G.lot ? withLv(viewLv(), fn) : fn();
 { const _t = blTap; blTap = function (w) { return byTool() ? byLv(() => byTap(w)) : _t.apply(this, arguments); }; }
 { const _c = blCommit; blCommit = function (a, b) { return byTool() ? byLv(() => byCommit(a, b)) : _c.apply(this, arguments); }; }
-{ const _p = blPreview; blPreview = function (a, b) { if (!byTool()) return _p.apply(this, arguments); const { rect } = byRect(a, b); return { rect, lab: [`${rect[2] - rect[0] + 1} × ${rect[3] - rect[1] + 1} rutor`, [(rect[0] + rect[2] + 1) / 2, rect[1]]] }; }; }
+{ const _p = blPreview; blPreview = function (a, b) { if (BL.tab === 'ytor' && BL.tool === 'pipett') return null; if (!byTool()) return _p.apply(this, arguments); const { rect } = byRect(a, b); return { rect, lab: [`${rect[2] - rect[0] + 1} × ${rect[3] - rect[1] + 1} rutor`, [(rect[0] + rect[2] + 1) / 2, rect[1]]] }; }; }
 // väljaren med golv eller färger när inget är markerat
 { const _p = blPop; blPop = function () {
   const r = _p.apply(this, arguments);
-  if (!BL.sel && byTool() && BL.view !== 'fp') {
+  if (!BL.sel && byTool() && BL.tool !== 'pipett' && BL.view !== 'fp') {
     const fl = BL.tool === 'golv';
     blPopHtml((fl ? FLOORS : PAINTS).map((X, i) => `<button class="by-sw ${(fl ? BY.floor : BY.paint) === i ? 'on' : ''}" data-by="${i}"><i style="background:${fl ? byFloorCss(X) : byPaintCss(X)}"></i>${esc(X.n)}<small>${fl ? X.pr + ' kr/ruta' : '5 kr/vägg'}</small></button>`).join(''), true);
     $$('#bygg [data-by]').forEach(b => b.onclick = () => { if (fl) BY.floor = +b.dataset.by; else BY.paint = +b.dataset.by; blPop(); });
