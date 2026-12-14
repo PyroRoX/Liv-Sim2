@@ -55,7 +55,7 @@ function fixState(s) {
 function loadSlot() {
   try { const s = JSON.parse(localStorage.getItem(K)); if (!validSave(s)) return null; return fixState(s); } catch (e) { return null; }
 }
-function slotInfo(n) {
+function saveSlotInfo(n) {
   try {
     const o = JSON.parse(localStorage.getItem(SLOTK(n)) || 'null'); if (!validSave(o)) return null;
     const m = o.sims.filter(s => s.role === 'hh');
@@ -66,7 +66,7 @@ function useSlot(n) { if (G) save(); SLOT = n; K = SLOTK(n); try { localStorage.
 function slotModal() {
   if (G) save();
   const rows = [1, 2, 3].map(n => {
-    const i = slotInfo(n), cur = n === SLOT;
+    const i = saveSlotInfo(n), cur = n === SLOT;
     return `<div class="slot ${cur ? 'cur' : ''}"><div><b>Plats ${n}${cur ? ' · spelas nu' : ''}</b><br><span class="sub">${i ? `Familjen ${esc(i.name)} · ${esc(i.names)} · dag ${i.day} · ${i.money.toLocaleString('sv-SE')} kr${i.at ? '<br>Sparad ' + new Date(i.at).toLocaleString('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}` : 'Tom'}</span></div>
     <span class="row nowrap">${cur ? '' : `<button data-slot="${n}">${i ? 'Spela' : 'Ny familj'}</button>`}${i && !cur ? `<button data-sdel="${n}" class="ghost">Radera</button>` : ''}</span></div>`;
   }).join('');

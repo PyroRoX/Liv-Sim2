@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Fix: Sparplatser (Inställningar) kraschade och visades inte, eftersom två funktioner hade samma namn. Nu öppnas fönstret med alla tre platserna (v230).
 - **2026-12-14** – Fix: appar i telefonen (Meddelanden, Karta, Butik m.fl.) kastade ut en efter första gången, så man fick starta om spelet. Nu fungerar de varje gång (v229).
 - **2026-12-14** – Inställningar: ny knapp Byggeffekter i 3D (På/Av). Av stänger av övergångarna i 3D-byggläget, och de är också av när telefonen ber om mindre rörelse (v228).
 - **2026-12-14** – Kod: övergångarna i 3D-byggläget (väggar, möbler, färger, golv, tak) ligger nu i en egen fil, `js/byggeffekter.js`. Inget ändrat för spelaren (v227).

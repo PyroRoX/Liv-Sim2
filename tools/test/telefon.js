@@ -23,6 +23,20 @@ const { starta } = require('./spel');
           const kvar = !document.getElementById('tel-view').hidden && TEL.open;
           ut.knappar++; if (!m0 || m0 === m1 || man() !== m0 || !kvar) ut.fel.push(`kalender/bläddra (${i + 1}: ${m0} → ${m1} → ${man()}${kvar ? '' : ', utkastad'})`);
           closeModal(); telClose();
+        }
+        if (a.id === 'installningar') for (let i = 0; i < 2; i++) { // ofarliga knappar, inget som rör sparfilerna
+          const iTel = () => !document.getElementById('modal').hidden && !document.getElementById('tel-view').hidden && TEL.open;
+          for (const id of ['m-log', 'm-tree', 'm-hood', 'm-mem', 'm-cal', 'm-tro', 'm-help', 'm-slots']) {
+            telOpen('installningar'); const b = document.getElementById(id); ut.knappar++;
+            if (!b) ut.fel.push(`installningar/${id} saknas`); else { b.click(); if (!iTel()) ut.fel.push(`installningar/${id} (${i + 1})`); }
+            closeModal(); telClose();
+          }
+          for (const id of ['s-fw', 's-ev', 's-sfx', 's-mus']) { // av och på igen, så inställningen blir som förut
+            telOpen('installningar'); const txt = () => (document.getElementById(id) || {}).textContent;
+            const t0 = txt(); document.getElementById(id).click(); const t1 = txt(); document.getElementById(id).click();
+            ut.knappar++; if (t0 === t1 || txt() !== t0 || !iTel()) ut.fel.push(`installningar/${id} (${i + 1}: ${t0} → ${t1} → ${txt()})`);
+            closeModal(); telClose();
+          }
         } if (!f || !s) ut.fel.push(a.id + (f ? '' : ' (första gången)')); continue;
       }
       const egna = [...(a.top || []), ...(a.extra || [])].filter(x => !x.when || x.when()).map(x => x.id);
