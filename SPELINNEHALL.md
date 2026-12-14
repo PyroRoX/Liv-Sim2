@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Byggläget: när man byter fasadfärg i 3D glider väggarnas utsida och gavlarna mjukt över till den nya färgen (v221).
 - **2026-12-14** – Byggläget: när man byter taktyp eller takfärg i 3D sänks det nya taket ner och tonas in mjukt (v220).
 - **2026-12-14** – Taket: taksidorna har olika ton i 3D, och sadeltaken har en skorsten både i 3D-dockskåpet och på familjens hus i stan (v219).
 - **2026-12-14** – Byggläget: när Tak eller Fasad är valt i Ytor visar 3D-dockskåpet huset med tak (sadeltak, brant sadeltak eller platt tak i vald färg, gavlar i fasadfärgen) och hela väggar, så att man ser hur huset blir utifrån innan man sparar (v218).

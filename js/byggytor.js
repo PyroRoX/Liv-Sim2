@@ -160,6 +160,18 @@ function byRoof3() {
   mesh([x0 + o, y0, z0 + o, x0 + o, y0, z1 - o, x0 + o, yt - .02, zm, x1 - o, y0, z0 + o, x1 - o, yt - .02, zm, x1 - o, y0, z1 - o], ext);
   byRoofFade(grp, rt + rc);
 }
+// ny fasadfärg: väggarnas utsida (och gavlarna) glider över från den gamla färgen på 0,4 s
+function byExtFade() {
+  const hex = EXTERIOR[G.lot.ext % EXTERIOR.length], old = B3.extKey; B3.extKey = hex; if (old == null || old === hex || !B3.root) return;
+  // väggarna har fasadfärgen och en ton mörkare kant (shade -.05 i b3Build), gavlarna samma färg
+  const lin = h => new THREE.Color().setStyle(f3Col(h).c).convertSRGBToLinear(), pairs = [[lin(old), lin(hex)], [lin(shade(old, -.05)), lin(shade(hex, -.05))]], mats = new Map();
+  B3.root.traverse(n => { for (const m of [].concat(n.material || [])) if (m.color && !mats.has(m)) { const pr = pairs.find(q => m.color.equals(q[1])); if (pr) mats.set(m, pr); } }); if (!mats.size) return;
+  const t0 = performance.now(), step = () => {
+    const k = Math.min(1, (performance.now() - t0) / 400), e = 1 - (1 - k) ** 3;
+    for (const [m, [c0, c1]] of mats) k < 1 ? m.color.copy(c0).lerp(c1, e) : m.color.copy(c1); B3.dirty = true; if (k < 1) requestAnimationFrame(step);
+  };
+  step();
+}
 // nytt tak (annan typ eller färg): sänks ner och tonas in på 0,4 s i stället för att bara bytas
 function byRoofFade(grp, key) {
   const old = B3.roofKey; B3.roofKey = key; if (old == null || old === key) return;
@@ -171,7 +183,7 @@ function byRoofFade(grp, key) {
   };
   for (const m of mats) m.opacity = 0; step();
 }
-{ const _b = b3Build; b3Build = function () { const r = _b.apply(this, arguments); B3.roofOn = byRoofShow(); try { byRoof3(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
+{ const _b = b3Build; b3Build = function () { const r = _b.apply(this, arguments); B3.roofOn = byRoofShow(); try { byRoof3(); byExtFade(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
 // byte av verktyg: bygg om 3D-scenen när taket ska synas eller försvinna
 { const _u = blUi; blUi = function () {
   const r = _u.apply(this, arguments);
