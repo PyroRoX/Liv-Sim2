@@ -77,6 +77,15 @@ function byCommit(a, b) {
   if (!byPaint(byRoomWalls([...rooms].flatMap(r => ROOMINFO[r].tiles)))) toast('Dra över de rum vars väggar ska målas.', '🖌️');
 }
 
+// hela våningen: golv på alla rutor med golv, eller färg på alla väggsidor som vetter mot ett rum (inte fasaden)
+function byAll(fl) {
+  if (worldDirty) rebuildWorld();
+  let n;
+  if (fl) { const t = []; for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) t.push([x, y]); n = byFloor(t); }
+  else { const t = []; for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (roomAt(x + .5, y + .5) > 0) t.push([x, y]); n = byPaint(byRoomWalls(t)); }
+  toast(n ? `${n} ${fl ? 'rutor fick golvet' : 'väggsidor målades'} på våning ${viewLv() + 1}.` : 'Allt har redan den här ytan.', fl ? '🟫' : '🖌️');
+}
+
 // ---- krokar i bygglage.js ---------------------------------------------------------------------------------------------
 const byLv = fn => G && G.lot ? withLv(viewLv(), fn) : fn();
 { const _t = blTap; blTap = function (w) { return byTool() ? byLv(() => byTap(w)) : _t.apply(this, arguments); }; }
@@ -90,6 +99,17 @@ const byLv = fn => G && G.lot ? withLv(viewLv(), fn) : fn();
     blPopHtml((fl ? FLOORS : PAINTS).map((X, i) => `<button class="by-sw ${(fl ? BY.floor : BY.paint) === i ? 'on' : ''}" data-by="${i}"><i style="background:${fl ? byFloorCss(X) : byPaintCss(X)}"></i>${esc(X.n)}<small>${fl ? X.pr + ' kr/ruta' : '5 kr/vägg'}</small></button>`).join(''), true);
     $$('#bygg [data-by]').forEach(b => b.onclick = () => { if (fl) BY.floor = +b.dataset.by; else BY.paint = +b.dataset.by; blPop(); });
     const on = $('#bygg .bl-pop .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  return r;
+}; }
+// ▦ Hela våningen i verktygsraden när Golv eller Väggfärg är valt
+{ const _u = blUi; blUi = function () {
+  const r = _u.apply(this, arguments);
+  const row = $('#bygg .bl-tools');
+  if (row && BL.tab === 'ytor' && (BL.tool === 'golv' || BL.tool === 'farg')) {
+    const fl = BL.tool === 'golv';
+    row.insertAdjacentHTML('beforeend', `<button data-byall title="${fl ? 'Golvet på alla rutor med golv' : 'Färgen på alla väggar inne'}">▦<small>Hela våningen</small></button>`);
+    $('#bygg [data-byall]').onclick = () => { byLv(() => byAll(fl)); blAfter(); };
   }
   return r;
 }; }
