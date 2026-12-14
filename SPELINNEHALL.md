@@ -7,7 +7,7 @@ Senast uppdaterad: 2026-12-14
 ---
 
 ## 1. Grund och teknik
-- **Introbild (`intro.js`, `img/intro.webp`):** visas i helskärm när spelet startar och försvinner när man trycker. I liggande läge visas hela bilden med en suddig kopia bakom.
+- **Startbild (`intro.js`, `img/intro.webp`):** visas i helskärm direkt när appen öppnas och tonas bort av sig själv när spelet har laddat (ett tryck hoppar över). I liggande läge visas hela bilden med en suddig kopia bakom. Appikonen (och därmed Androids startskärm) är Liv Sim 2-loggan.
 - Tecknad isometrisk grafik på canvas, med zoom och panorering (`render.js`, `main.js`)
 - Installerbar mobilapp (PWA) som fungerar offline (`manifest.json`, `sw.js`)
 - Sparning med sparplatser, sparfiler, flyttkod mellan enheter och molnsparning via Firebase (`core.js`)
@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Startbilden tonas bort av sig själv (inget "tryck för att starta"), texten är borttagen ur bilden, och appikonen är nu Liv Sim 2-loggan (v205).
 - **2026-12-14** – Ny introbild som visas när spelet startar (tryck för att börja) (v204).
 - **2026-12-14** – Byggläget: trapphålet syns i 3D på våningen ovanför, huset centreras om när mobilen vrids, och i liggande läge ligger rutan för valt föremål som en sidopanel till höger och flikarna på samma rad som kostnaden (v203).
 - **2026-12-14** – Byggläget: rättat att möbler, dörrar och fönster hamnade på våning 1 när man byggde på våning 2. Trapphålet från våningen under syns streckat på ritningen, och byte av flik avmarkerar (v202).

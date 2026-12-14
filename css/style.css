@@ -792,7 +792,7 @@ body.ui-focus #bldfl{display:none!important}
 @media (max-width:620px){#bldfl{left:auto;right:calc(var(--edge,8px) + env(safe-area-inset-right,0px));transform:none}#bldfl button{padding:0 11px}}
 
 /* introbild vid start (intro.js) */
-#intro{position:fixed;inset:0;z-index:9999;background:#bfe6a8;overflow:hidden;cursor:pointer;transition:opacity .45s}
+#intro{position:fixed;inset:0;z-index:9999;background:#bfe6a8;overflow:hidden;transition:opacity .45s}
 #intro img{position:absolute;inset:0;width:100%;height:100%}
 #intro .bg{object-fit:cover;filter:blur(18px) brightness(.9);transform:scale(1.1)}
 #intro .fg{object-fit:contain}
