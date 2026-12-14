@@ -85,10 +85,11 @@ function b3Shift(id, dx, dz) {
 }
 function b3Level(grp, lv, cur) {
   // golvet: en textur med rutornas färger (gräs runt huset på bottenvåningen)
+  const hole = lv && typeof stairHoles === 'function' ? stairHoles(lv) : new Set(); // trapphål från våningen under
   const PX = 32, cv = document.createElement('canvas'); cv.width = W * PX; cv.height = (LOT_H + 1) * PX; const c = cv.getContext('2d');
   for (let y = 0; y <= LOT_H; y++) for (let x = 0; x < W; x++) {
     const f = y < LOT_H ? G.lot.floor[y][x] : -2;
-    if (lv && f < 0) continue;
+    if (lv && (f < 0 || hole.has(y * W + x))) continue;
     c.fillStyle = floorCol(x, y) || '#8fcf6a'; c.fillRect(x * PX, y * PX, PX, PX);
     if (f >= 0) { c.strokeStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 1; c.strokeRect(x * PX + .5, y * PX + .5, PX - 1, PX - 1); }
   }
@@ -97,7 +98,7 @@ function b3Level(grp, lv, cur) {
   const fl = new THREE.Mesh(fg, fm); fl.position.set(W / 2, lv ? .02 : 0, (LOT_H + 1) / 2); grp.add(fl);
   if (lv) { // golvets kant syns som en tjock skiva
     const ed = f3Mat('#e8e2d6');
-    for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (G.lot.floor[y][x] >= 0) { const m = new THREE.Mesh(f3Box(1, .08, 1), ed); m.position.set(x + .5, -.03, y + .5); grp.add(m); }
+    for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (G.lot.floor[y][x] >= 0 && !hole.has(y * W + x)) { const m = new THREE.Mesh(f3Box(1, .08, 1), ed); m.position.set(x + .5, -.03, y + .5); grp.add(m); }
   }
   // väggar: varje bit är en grupp från golvet och upp, så att den kan sänkas med scale.y
   const ext = EXTERIOR[G.lot.ext % EXTERIOR.length], cream = '#f7f1e6';

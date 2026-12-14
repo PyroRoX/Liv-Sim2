@@ -69,6 +69,12 @@ const blLocked = () => typeof gvLocked === 'function' && gvLocked();
 #bygg.drag .bl-bot>*{pointer-events:none}
 #bygg .bl-bot,#bygg .bl-pop{transition:opacity .15s}
 @media (orientation:landscape) and (max-height:520px){
+#bygg .bl-bot{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center}
+#bygg .bl-bot>.bl-tools,#bygg .bl-bot>.bm-cats,#bygg .bl-bot>.bm-items{flex-basis:100%;width:100%;box-sizing:border-box}
+#bygg .bl-tabs{flex-wrap:nowrap}
+#bygg .bl-tabs button{flex:none;max-width:none;padding:2px 10px}
+#bygg .bl-pop.side{width:216px;max-width:216px;overflow-y:auto;box-sizing:border-box}
+#bygg .bl-pop.side b{flex-basis:100%;text-align:center}
 #bygg .bl-top{padding:4px 8px}
 #bygg .bl-top button{min-height:34px;padding:4px 8px}
 #bygg .bl-seg button{min-width:38px;padding:4px 8px}
@@ -107,7 +113,8 @@ function blOpen() {
   if (blLocked()) { BL.tab = 'mobler'; BL.tool = 'mobel'; }
   document.body.insertAdjacentHTML('beforeend', `<div id="bygg"><canvas class="b2"></canvas><div class="bl-top"></div><div class="bl-bot"></div></div>`);
   const cv = $('#bygg canvas.b2'); blWire(cv);
-  BL.ro = new ResizeObserver(() => blDraw()); BL.ro.observe(cv);
+  // vrids mobilen: zooma om så att huset hamnar mitt i den nya ytan
+  BL.ro = new ResizeObserver(() => { const k = cv.clientWidth > cv.clientHeight; if (BL.land != null && BL.land !== k) { blFit(cv); if (BL.view === '3d' && typeof b3Fit === 'function') b3Fit(); blPop(); } BL.land = k; blDraw(); }); BL.land = null; BL.ro.observe(cv);
   blUi(); sfx('click');
 }
 // föremål (trappor, möbler) köps direkt men räknas in i bygget: Avbryt lägger tillbaka dem och pengarna
@@ -197,8 +204,10 @@ function blLevelMenu() {
 function blAfter() { rebuildWorld(); blUi(); }
 
 // ---- kamera -------------------------------------------------------------------------------------------------
+// liggande mobil (låg skärm): rutan för valt föremål ligger som en sidopanel till höger
+const blLand = () => matchMedia('(orientation:landscape) and (max-height:520px)').matches;
 function blFit(cv) {
-  const w = cv.clientWidth, h = cv.clientHeight, top = 64, b = $('#bygg .bl-bot'), bot = (b ? b.offsetHeight : 210) + 50;
+  const rw = blLand() ? 236 : 0, w = cv.clientWidth - rw, h = cv.clientHeight, top = 64, b = $('#bygg .bl-bot'), bot = (b ? b.offsetHeight : 210) + 50;
   // zooma in på huset (golv och väggar på våningen), annars hela tomten
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const F = G.lot.floor;
   for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (F[y][x] >= 0 || wallAt('h', x, y) || wallAt('v', x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); }
@@ -338,6 +347,8 @@ function blRoomName(id, tl) {
 function blPopHtml(html, row) {
   const box = $('#bygg'); let p = box.querySelector('.bl-pop'); if (!p) { box.insertAdjacentHTML('beforeend', '<div class="bl-pop"></div>'); p = box.querySelector('.bl-pop'); }
   p.classList.toggle('row', !!row); p.innerHTML = html; const bot = box.querySelector('.bl-bot');
+  const side = !row && blLand(); p.classList.toggle('side', side);
+  if (side) { p.style.left = 'auto'; p.style.right = '8px'; p.style.top = '52px'; p.style.bottom = 'auto'; p.style.maxHeight = Math.max(120, box.clientHeight - 60 - (bot ? bot.offsetHeight : 0)) + 'px'; return; }
   p.style.left = Math.max(10, (box.clientWidth - p.offsetWidth) / 2) + 'px'; p.style.bottom = ((bot ? bot.offsetHeight : 0) + 6) + 'px';
 }
 function blPop() {
