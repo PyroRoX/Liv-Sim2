@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Byggläget: när Tak eller Fasad är valt i Ytor visar 3D-dockskåpet huset med tak (sadeltak, brant sadeltak eller platt tak i vald färg, gavlar i fasadfärgen) och hela väggar, så att man ser hur huset blir utifrån innan man sparar (v218).
 - **2026-12-14** – Ytor: sex nya fasadfärger (Ockra, Falu rödfärg, Skiffergrå, Mossgrön, Nattblå, Antracit, nu 12 totalt) och nytt verktyg 🛖 Tak med tre taktyper (sadeltak, brant sadeltak, platt tak) och fem takfärger. Takbytet kostar 300 kr, syns i stan med 🏘️ Tak på och följer med när huset sparas som ritning. Låst i hyresrätt (v217).
 - **2026-12-14** – Ytor: nytt verktyg 🏠 Fasad med husets sex fasadfärger (Sandbeige, Terrakotta, Duvblå, Ljusgrön, Kritvit, Syren). Bytet kostar 200 kr och räknas in i bygget. Låst i hyresrätt (v216).
 - **2026-12-14** – Ytor: knappen ▦ Hela våningen ger alla golv på våningen det valda golvet, eller målar alla väggsidor som vetter mot ett rum i den valda färgen. Fasaden ändras inte (v215).

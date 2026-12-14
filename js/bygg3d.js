@@ -126,7 +126,7 @@ function b3Cut() {
   for (const w of B3.walls) {
     let low = !w.cur;
     if (w.cur) {
-      if (B3.walk) low = false;   // Gå runt: hela väggar
+      if (B3.walk || B3.roofOn) low = false;   // Gå runt och takvisning: hela väggar
       else if (B3.cut === 'low') low = true;
       else if (B3.cut === 'auto') {
         const mx = w.k === 'h' ? w.x + .5 : w.x, mz = w.k === 'h' ? w.y : w.y + .5;

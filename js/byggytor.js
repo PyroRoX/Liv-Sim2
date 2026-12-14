@@ -134,3 +134,28 @@ const byLv = fn => G && G.lot ? withLv(viewLv(), fn) : fn();
   }
   return r;
 }; }
+
+// ---- taket i 3D: syns när Tak eller Fasad är valt, med hela väggar, så att huset ser ut som i stan ---------------------------------
+const byRoofShow = () => BL.on && BL.view === '3d' && !B3.walk && BL.tab === 'ytor' && (BL.tool === 'tak' || BL.tool === 'fasad');
+function byRoof3() {
+  if (!B3.root || !byRoofShow()) return;
+  const def = withLv(0, () => bldFromLot()); if (!def.w) return;
+  const [rt, rc] = G.lot.roof || ROOF_DEF, ext = EXTERIOR[G.lot.ext % EXTERIOR.length], o = .25;
+  const x0 = def.lotX - o, x1 = def.lotX + def.w + o, z0 = def.lotY - o, z1 = def.lotY + def.d + o, y0 = (viewLv() + 1) * B3_WH;
+  const mesh = (pos, col) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); g.userData.own = 1; const m = new THREE.Mesh(g, f3Mat(col)); m.material.side = THREE.DoubleSide; B3.root.add(m); };
+  if (rt === 'flat') {
+    const g = new THREE.BoxGeometry(x1 - x0, .12, z1 - z0); g.userData.own = 1; const m = new THREE.Mesh(g, f3Mat(rc)); m.position.set((x0 + x1) / 2, y0 + .06, (z0 + z1) / 2); B3.root.add(m); return;
+  }
+  // nock längs x som husen i stan, höjden som i bldClosed (z-enheter / TZ)
+  const h = (rt === 'steep' ? Math.min(70, def.d * 11) : Math.min(48, def.d * 7.5)) / TZ, zm = (z0 + z1) / 2, yt = y0 + h;
+  mesh([x0, y0, z0, x1, y0, z0, x1, yt, zm, x0, y0, z0, x1, yt, zm, x0, yt, zm,
+        x0, y0, z1, x0, yt, zm, x1, yt, zm, x0, y0, z1, x1, yt, zm, x1, y0, z1], rc);
+  mesh([x0 + o, y0, z0 + o, x0 + o, y0, z1 - o, x0 + o, yt - .02, zm, x1 - o, y0, z0 + o, x1 - o, yt - .02, zm, x1 - o, y0, z1 - o], ext);
+}
+{ const _b = b3Build; b3Build = function () { const r = _b.apply(this, arguments); B3.roofOn = byRoofShow(); try { byRoof3(); } catch (e) { console.warn('tak 3D', e); } return r; }; }
+// byte av verktyg: bygg om 3D-scenen när taket ska synas eller försvinna
+{ const _u = blUi; blUi = function () {
+  const r = _u.apply(this, arguments);
+  if (B3.root && BL.view === '3d' && !!B3.roofOn !== byRoofShow() && typeof F3 !== 'undefined' && F3.ready) { b3Build(); B3.dirty = true; }
+  return r;
+}; }
