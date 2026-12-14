@@ -1,11 +1,11 @@
 # STATUS – Liv Sim 2
 
-Senast uppdaterad: 2026-12-13
-Version: livet2-v195 (cache-versionen i `sw.js`, syns i Inställningar)
+Senast uppdaterad: 2026-12-14
+Version: livet2-v196 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
-**Pågår:** inget.
+**Pågår:** Byggläget, steg 2 (3D-dockskåp) är nästa.
 
 **Arbetsflöde:** agenten `hjalpreda` (`.claude/agents/hjalpreda.md`) kör på Sonnet och tar enklare jobb: söka i filer, generera data, köra testerna, granska diffar, mekaniska ändringar och uppdatera `SPELINNEHALL.md`/`STATUS.md`. Den laddas när en session startar och committar inte själv, utan Opus kontrollerar och committar. Den är provad och fungerar.
 
@@ -49,6 +49,6 @@ Egna hus kan hyras ut (`uthyrning.js`, v181). Ett hus värt ca 36 000 kr ger 2 2
 
 Byggytan för egna tomter förblir 18×10 (bestämt: inte värt en ombyggnad av motorn).
 
-Ritläge (`ritlage.js`, v194): bygg huset ovanifrån som planritning från knappen 📐 i Bygga. Använder buildDrag/buildTap och väntande bygget, så kostnad, Godkänn och ångra är samma som i vanliga byggläget. Nypzoom i ritläget (v195).
+Byggläge (`bygglage.js`, v196): fristående editor i helskärm (planritnings-app). Bestämt: editorn ritar på spelets rutnät (G.lot, väggar på rutkanter, 0/90°), och 1 ruta = 1,5 m (`RUTA_M` i `data.js`, `BO_M2` = 2,25). Öppnas via `homeButton` och `setMode('build')`, och ligger ovanpå byggläget (UI.mode = 'build'), så att `planStart`/`planCost`/`planAccept` och UNDO återanvänds. Steg: 1) datamodell + 2D + mått – klart. 2) 3D-dockskåp (three.js, `BL.view = '3d'`). 3) dörrar/fönster/trappor. 4) möbler i editorn (ersätter gamla Köpa). 5) ytor/material + kostnad. Tills steg 4–5 är klara går Möbler och Ytor via det gamla läget.
 
 **Nästa:** provspela i riktiga spelet hur det känns, eller gå vidare till något nytt område.

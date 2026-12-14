@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-13
+Senast uppdaterad: 2026-12-14
 
 ---
 
@@ -108,7 +108,7 @@ Senast uppdaterad: 2026-12-13
   - Ångra/gör om är två små runda glasknappar under toppraden till höger, och våningsväljaren är en smal lodrät pill (▲, våningens namn, ▼) under dem. Telefonknappen döljs medan man inreder.
   - På en liggande mobil står katalogen som en smal kolumn till höger (bredare i utfällt läge), korten rullas uppåt och nedåt i ett rutnät, och verktygsraden hamnar nere till vänster. Allt följer telefonens säkra kanter och animationerna stängs av om enheten vill ha mindre rörelse.
   - Raden Köpa/Bygga har en liten **⋯-meny** med "Spara ett område som mall", "Spara hela huset" och Hjälp. Ingen hjälpruta ovanför katalogen längre: första gången man inreder visas en liten tipsbubbla som försvinner efter några sekunder eller vid tryck.
-- **Ritläge (`ritlage.js`):** knappen 📐 Ritläge i Bygga öppnar huset ovanifrån som en planritning (samma stil som ritningarna i Mäklaren). Verktyg: Rum (dra en rektangel = golv + väggar runt om), Vägg, Dörr, Fönster, Riv vägg, Golv, Riv golv och Måla. Rummen får namn efter möblerna (Kök, Bad, Sovrum …) och visar antal rutor. Nyp med två fingrar (eller mushjulet) för att zooma, ⤢ visar hela ritningen igen. Våningsval, ångra/gör om, kostnad och ✔ Godkänn finns i ritläget. Inte i hyresrätten.
+- **Byggläge (`bygglage.js`, steg 1 av 5):** en fristående editor i helskärm som öppnas med Inredning i toppfältet (och Bygga). Spelvärlden döljs och spelet pausas. 2D-ritning ovanifrån på tomtens rutnät, 1 ruta = 1,5 m. Bygg: Rita rum (dra en rektangel = golv + väggar), Rita vägg (tryck–tryck, kedjar tills ✔ Klar), Markera (vägg: skriv exakt längd, radera, dra för att flytta – anslutande väggar och golv följer med; rum: riv rummet eller ta bort golvet) och Radera. Mått: vägglängder i meter på alla väggar (kan stängas av), rumsnamn och m² mitt i rummen, måttband. Ångra/gör om, våningsval, kostnad med ✔ Spara & bygg och Avbryt. Hyresrätt: väggarna låsta. Vyknappar 2D/3D/🚶 (3D och gå-runt kommer). Ytor och Möbler går tills vidare via det gamla läget.
 - Vägsökning, och dubbeltryck för att gå både inomhus och utomhus
 - **Golv och tapeter (Bygga):** 19 golv och 19 tapeter. Billiga golv: slitet laminat, mörkt laminat, brun och grön linoleum, enkel parkett, mönstrad plastmatta, vitt, ljusblått och rosa 70-talskakel. Budgettapeter: beige randig, blommig 70-tal, ljusgrå, gulnad vit, ljusblå, grönrandig och strukturtapet (mönstren syns på väggarna hemma och i husen i stan)
 - **Våningar, hissar och trappor (`vaningar.js`, `world.js`):** huset kan ha upp till tre våningar (bottenvåning och två till).
@@ -597,6 +597,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Nytt Byggläge (steg 1): fristående editor i helskärm med 2D-ritning, rum, väggar, mått och exakt vägglängd. Ersätter Ritläget. En ruta är nu 1,5 m, så boytan i Mäklaren räknas med 2,25 m² per ruta (förut 2,5) (v196).
 - **2026-12-13** – Ritläget går att zooma: nyp med två fingrar eller använd mushjulet, ⤢ visar hela ritningen (v195).
 - **2026-12-13** – Ritläge i Bygga: rita huset ovanifrån som en planritning, med ett nytt Rum-verktyg som lägger golv och väggar i ett drag (v194).
 - **2026-12-13** – "Bygg och inred" för egna hus och tomter ligger nu högt upp i platsmenyn och finns också som knapp på varje hus i Mäklaren.

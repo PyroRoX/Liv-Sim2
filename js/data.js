@@ -3,6 +3,7 @@
 
 const OUT = '#3b2f4a';           // tecknad konturfärg
 const W = 18, H = 15;            // tomtens storlek i rutor (rad 12 = trottoar, 13–14 = gata)
+const RUTA_M = 1.5;              // meter per ruta (byggläget och boytan)
 const LOT_H = 12;                // byggbara rader 0..11
 const SIDEWALK = 12;
 const START_MONEY = 20000;

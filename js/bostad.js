@@ -13,7 +13,7 @@ const BO_LOC = {
   kvarter: { n: 'Mitt i kvarteret', e: '🏘️', m: 1, d: 'Grannar runt om och nära till det mesta.' },
   utkant: { n: 'I utkanten', e: '🌾', m: .85, d: 'Gott om plats och natur, lite längre till stan.' }
 };
-const BO_M2 = 2.5;                                   // kvadratmeter per ruta
+const BO_M2 = RUTA_M * RUTA_M;                                // kvadratmeter per ruta
 const r500 = v => Math.max(500, Math.round(v / 500) * 500);
 const bo = () => { const C = city(); if (!C.bo) C.bo = { cond: {}, lot: {}, vac: {}, ads: [], nid: 1, home: 80 }; return C.bo; };
 function lotLoc(i) {
