@@ -166,7 +166,7 @@ function blUi() {
   const P = blTotal();
   const cost = P.n ? `<span>🏗️ ${P.plan.n || 1} ändring${(P.plan.n || 1) === 1 ? '' : 'ar'} · ${P.net > 0 ? `kostar <b>${kr(P.net)}</b>` : P.net < 0 ? `ger tillbaka <b>${kr(-P.net)}</b>` : 'gratis'}</span><button id="bl-undoall">Avbryt</button><button id="bl-ok" class="primary">✔ Spara & bygg</button>` : `<span>💰 ${kr(G.money)} · huset är värt ${kr(lotValue())}</span>`;
   box.querySelector('.bl-bot').innerHTML = `${hint ? `<div class="bl-hint">${hint}</div>` : ''}${mid}<div class="bl-cost${P.n ? ' has' : ''}">${cost}</div><button id="bl-show" class="bl-show">▴ Visa menyn</button><div class="bl-tabs">${BL_TABS.map(([k, n, e]) => `<button data-tab="${k}" class="${BL.tab === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div>`;
-  $$('#bygg [data-tab]').forEach(b => b.onclick = () => { BL.tab = b.dataset.tab; const T = BL_TOOLS[BL.tab]; if (T) BL.tool = T[0][0]; BL.chain = null; blUi(); });
+  $$('#bygg [data-tab]').forEach(b => b.onclick = () => { BL.tab = b.dataset.tab; const T = BL_TOOLS[BL.tab]; if (T) BL.tool = T[0][0]; BL.chain = null; BL.sel = null; blUi(); });
   $$('#bygg [data-t]').forEach(b => b.onclick = () => { if (lock && BL.tab === 'bygg') { toast('Väggarna är låsta i en hyresrätt.', '🔒'); return; } BL.tool = b.dataset.t; BL.chain = null; BL.sel = null; blUi(); });
   $$('#bygg [data-cut]').forEach(b => b.onclick = () => { B3.cut = b.dataset.cut; B3.dirty = true; blUi(); });
   $$('#bygg [data-v2]').forEach(b => b.onclick = () => blView('2d'));
@@ -481,7 +481,7 @@ function blWire(cv) {
     BL.down = { p, w, moved: false, pan: e.button === 1 || e.button === 2, cam: { ...BL.cam } };
     if (!lock && BL.tool === 'val' && BL.sel && BL.sel.k === 'wall' && blRunAt(...w) && blRunAt(...w).k === BL.sel.run.k && blRunAt(...w).c === BL.sel.run.c) BL.down.drag = BL.sel.run;
     else if (lock || BL.tool === 'val' || BL.tool === 'mobel') BL.down.pan = true;
-    const hk = typeof blHookDown === 'function' && blHookDown(w, lock);
+    const hk = typeof blHookDown === 'function' && withLv(viewLv(), () => blHookDown(w, lock));
     if (hk) { BL.down.hook = hk; BL.down.pan = e.button === 1 || e.button === 2; BL.down.drag = null; }
   };
   cv.onpointermove = e => {
@@ -495,7 +495,7 @@ function blWire(cv) {
     if (!D.moved && Math.hypot(p[0] - D.p[0], p[1] - D.p[1]) < 8) return;
     if (!D.moved && !D.pan && (D.hook || D.drag)) blBusy(true);
     D.moved = true;
-    if (D.hook && !D.pan) { D.hook.move && D.hook.move(w); blDraw(); return; }
+    if (D.hook && !D.pan) { D.hook.move && withLv(viewLv(), () => D.hook.move(w)); blDraw(); return; }
     if (D.pan) { BL.cam.x = D.cam.x + p[0] - D.p[0]; BL.cam.y = D.cam.y + p[1] - D.p[1]; blDraw(); blPop(); return; }
     if (D.drag) { const r = D.drag, to = Math.round(r.k === 'h' ? w[1] : w[0]); BL.pv = { segs: Array.from({ length: r.a1 - r.a0 }, (_, i) => r.k === 'h' ? ['h', r.a0 + i, to] : ['v', to, r.a0 + i]), lab: [`${to > r.c ? '+' : ''}${blM(to - r.c)}`, r.k === 'h' ? [(r.a0 + r.a1) / 2, to] : [to, (r.a0 + r.a1) / 2]] }; blDraw(); return; }
     BL.pv = blPreview(D.w, w); blDraw();
@@ -507,7 +507,7 @@ function blWire(cv) {
     blBusy(false);
     const w = blToW(...pos(e)); BL.pv = null;
     if (e.type === 'pointercancel' || D.pan) { blDraw(); if (!D.moved && D.pan && e.type !== 'pointercancel') { blTap(w); blAfter(); } return; }
-    if (D.hook && !D.pan) { D.hook.end && D.hook.end(w, D.moved); blAfter(); return; }
+    if (D.hook && !D.pan) { D.hook.end && withLv(viewLv(), () => D.hook.end(w, D.moved)); blAfter(); return; }
     if (D.drag) { if (D.moved) { BL.sel = { k: 'wall', run: blMoveRun(D.drag, Math.round(D.drag.k === 'h' ? w[1] : w[0])) }; } blAfter(); return; }
     if (D.moved) blCommit(D.w, w); else blTap(w);
     blAfter();

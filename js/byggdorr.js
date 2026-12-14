@@ -153,6 +153,11 @@ function blHookDraw(c) {
     else if (x1 - x0 < y1 - y0) for (let q = y0 + .33; q < y1 - .1; q += .33) { c.moveTo(x0 + .08, q); c.lineTo(x1 - .08, q); }
     else for (let q = x0 + .33; q < x1 - .1; q += .33) { c.moveTo(q, y0 + .08); c.lineTo(q, y1 - .08); }
     c.stroke(); }
+  // trapphål från våningen under: streckad ruta med pil ner
+  if (LV) for (const o of G.objs) { if (objLv(o) !== LV - 1 || !OBJ[o.t] || !OBJ[o.t].stair) continue; const t = objTiles(o); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [a, b] of t) { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, a + 1); y1 = Math.max(y1, b + 1); }
+    c.fillStyle = 'rgba(80,80,100,.22)'; c.fillRect(x0 + .08, y0 + .08, x1 - x0 - .16, y1 - y0 - .16);
+    c.setLineDash([.15, .1]); c.strokeRect(x0 + .08, y0 + .08, x1 - x0 - .16, y1 - y0 - .16); c.setLineDash([]);
+    c.fillStyle = 'rgba(43,43,54,.7)'; c.font = '.6px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('↓', (x0 + x1) / 2, (y0 + y1) / 2); }
 }
 function blHookPop(S) {
   if (S.k === 'open' && S.op) {
