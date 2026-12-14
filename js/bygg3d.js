@@ -42,7 +42,7 @@ function b3Init(box) {
 }
 // stäng: släpp WebGL-sammanhanget
 function b3Free() { cancelAnimationFrame(B3.raf); B3.raf = 0; if (B3.root) { b3Clear(); } if (B3.R) { try { B3.R.dispose(); B3.R.forceContextLoss(); } catch (e) { } } B3.R = null; B3.cv = null; B3.scene = null; }
-function b3Clear() { const R0 = B3.root; while (R0.children.length) { const n = R0.children.pop(); f3Dispose(n); } B3.walls = []; B3.objs = []; B3.ghost = null; }
+function b3Clear() { const R0 = B3.root; while (R0.children.length) { const n = R0.children.pop(); f3Dispose(n); } B3.walls = []; B3.objs = []; B3.ghost = null; B3.sel = null; }
 
 // ---- bygg scenen från G.lot -------------------------------------------------------------------------------
 function b3Build() {
@@ -60,6 +60,27 @@ function b3Build() {
     if (o.lv) B.group.matrix.elements[13] = o.lv * B3_WH;
     B.group.userData.oid = o.id; B3.root.add(B.group); B3.objs.push(B.group);
   }
+  b3SelBox();
+  B3.dirty = true;
+}
+// grön ram runt det valda föremålet (pulserar i b3Loop)
+function b3SelBox() {
+  B3.sel = null; const S = BL.sel; if (!S || (S.k !== 'mob' && S.k !== 'obj')) return;
+  const g = B3.objs.find(q => q.userData.oid === S.id); if (!g) return;
+  B3.root.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(g); if (bx.isEmpty()) return;
+  const sz = bx.getSize(new THREE.Vector3()).addScalar(.12), ct = bx.getCenter(new THREE.Vector3());
+  const geo = new THREE.BoxGeometry(sz.x, sz.y, sz.z); geo.userData.own = 1;
+  const mat = new THREE.MeshBasicMaterial({ color: 0x2ee6a8, transparent: true, opacity: .35, depthWrite: false, depthTest: false }); mat.userData.own = 1;
+  const box = new THREE.Mesh(geo, mat); box.position.copy(ct); box.renderOrder = 6;
+  const eg = new THREE.EdgesGeometry(geo); eg.userData.own = 1; const lm = new THREE.LineBasicMaterial({ color: 0x00c98a, depthTest: false }); lm.userData.own = 1;
+  box.add(new THREE.LineSegments(eg, lm)); B3.root.add(box); B3.sel = { box, base: ct.clone(), mat };
+}
+// flytta möbelns 3D-modell (och ramen) medan fingret drar, utan att bygga om scenen
+function b3Shift(id, dx, dz) {
+  const g = B3.objs.find(q => q.userData.oid === id); if (!g) return;
+  if (g.userData.b12 == null) { g.userData.b12 = g.matrix.elements[12]; g.userData.b14 = g.matrix.elements[14]; }
+  g.matrix.elements[12] = g.userData.b12 + dx; g.matrix.elements[14] = g.userData.b14 + dz; g.matrixWorldNeedsUpdate = true;
+  if (B3.sel) B3.sel.box.position.set(B3.sel.base.x + dx, B3.sel.base.y, B3.sel.base.z + dz);
   B3.dirty = true;
 }
 function b3Level(grp, lv, cur) {
@@ -128,6 +149,7 @@ function b3Loop() {
   const tick = () => {
     if (!BL.on || BL.view !== '3d' || !B3.R) { B3.raf = 0; return; }
     B3.raf = requestAnimationFrame(tick);
+    if (B3.sel) { B3.sel.mat.opacity = .32 + .18 * Math.sin(performance.now() / 220); B3.dirty = true; }
     if (!B3.dirty) return; B3.dirty = false;
     const cv = B3.cv, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     B3.R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); B3.R.setSize(w, h, false);
@@ -147,6 +169,7 @@ function b3Wire(cv) {
   cv.addEventListener('pointerdown', e => {
     cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
     const pts = [...P.values()];
+    B3.tap = pts.length === 1 ? { x: e.clientX, y: e.clientY } : null;
     if (pts.length === 1 && e.button === 0 && typeof bmDown3 === 'function') { const h = bmDown3(e); if (h) { B3.hook = { ...h, x: e.clientX, y: e.clientY, moved: false }; B3.g0 = null; return; } }
     if (B3.hook) { b3Ghost(null); B3.hook = null; }
     B3.g0 = { orb: { ...B3.orb }, pts: pts.map(p => p.slice()), btn: e.button };
@@ -168,6 +191,8 @@ function b3Wire(cv) {
     B3.dirty = true;
   });
   const up = e => { const H = B3.hook; if (H) { B3.hook = null; P.delete(e.pointerId); if (e.type !== 'pointercancel') H.end(e, H.moved); else b3Ghost(null); B3.dirty = true; return; }
+    const tp = B3.tap; B3.tap = null;
+    if (tp && e.type === 'pointerup' && P.size === 1 && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 7 && BL.tab === 'mobler' && typeof bmTap3 === 'function') { P.delete(e.pointerId); B3.g0 = null; bmTap3(e); return; }
     P.delete(e.pointerId); const pts = [...P.values()]; B3.g0 = pts.length ? { orb: { ...B3.orb }, pts: pts.map(p => p.slice()), btn: 0 } : null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 }

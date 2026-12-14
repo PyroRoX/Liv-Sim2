@@ -234,12 +234,17 @@ function blDraw() {
   for (let x = 0; x <= W; x++) { c.moveTo(x, 0); c.lineTo(x, LOT_H); } for (let y = 0; y <= LOT_H; y++) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
   // möblerna ovanifrån: egen färg, framsidan som ett streck, väggföremål som en list mot väggen
   c.lineWidth = .04;
-  for (const o of G.objs) { const D = OBJ[o.t]; if (!onLv(o, LV) || o.hidden || !D || D.stair || D.lift) continue; const t = objTiles(o); if (!t.length) continue;
+  const selId = BL.sel && (BL.sel.k === 'mob' || BL.sel.k === 'obj') ? BL.sel.id : null, rk = o => o.id === selId ? 3 : OBJ[o.t] && OBJ[o.t].walk ? 0 : OBJ[o.t] && OBJ[o.t].wall ? 2 : 1;
+  for (const o of G.objs.slice().sort((a, b) => rk(a) - rk(b))) { const D = OBJ[o.t]; if (!onLv(o, LV) || o.hidden || !D || D.stair || D.lift) continue; const t = objTiles(o); if (!t.length) continue;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [a, b] of t) { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, a + 1); y1 = Math.max(y1, b + 1); }
-    const col = D.cols[(o.c || 0) % D.cols.length] || '#ccc', ix = BL.tab === 'mobler' ? .08 : .12;
-    c.globalAlpha = BL.tab === 'mobler' ? .9 : D.walk ? .35 : .6; c.fillStyle = col; c.strokeStyle = 'rgba(43,43,54,.45)';
+    const col = D.cols[(o.c || 0) % D.cols.length] || '#ccc', ix = BL.tab === 'mobler' ? .06 : .12;
+    const sel = BL.sel && (BL.sel.k === 'mob' || BL.sel.k === 'obj') && BL.sel.id === o.id, moving = sel && BL.pv && (BL.pv.mob || BL.pv.foot);
+    c.globalAlpha = moving ? .25 : BL.tab === 'mobler' ? 1 : D.walk ? .35 : .7; c.fillStyle = D.walk ? col : shade(col, .45); c.strokeStyle = 'rgba(43,43,54,.55)';
+    if (sel && !moving) { c.save(); c.shadowColor = 'rgba(40,220,160,.95)'; c.shadowBlur = 18; c.fillStyle = '#8ff0cf'; c.fillRect(x0 + .02, y0 + .02, x1 - x0 - .04, y1 - y0 - .04); c.restore(); }
     if (D.wall) { const r = o.r & 3, th = .22, R = [[x0 + .1, y0, x1 - x0 - .2, th], [x1 - th, y0 + .1, th, y1 - y0 - .2], [x0 + .1, y1 - th, x1 - x0 - .2, th], [x0, y0 + .1, th, y1 - y0 - .2]][r]; c.fillRect(...R); c.strokeRect(...R); }
     else { c.beginPath(); c.roundRect ? c.roundRect(x0 + ix, y0 + ix, x1 - x0 - 2 * ix, y1 - y0 - 2 * ix, .12) : c.rect(x0 + ix, y0 + ix, x1 - x0 - 2 * ix, y1 - y0 - 2 * ix); c.fill(); c.stroke(); if (!D.walk && typeof bmFront === 'function') bmFront(c, x0 + ix - .08, y0 + ix - .08, x1 - x0 - 2 * ix + .16, y1 - y0 - 2 * ix + .16, o.r); }
+    if (!D.walk || BL.tab === 'mobler') blIcon(c, o.t, o.c || 0, x0, y0, x1 - x0, y1 - y0);
+    if (sel && !moving) { c.save(); c.globalAlpha = 1; c.fillStyle = 'rgba(60,220,170,.35)'; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.shadowColor = 'rgba(40,220,160,1)'; c.shadowBlur = 14; c.strokeStyle = '#18b885'; c.lineWidth = .14; c.strokeRect(x0 + .02, y0 + .02, x1 - x0 - .04, y1 - y0 - .04); c.restore(); c.lineWidth = .04; }
     c.globalAlpha = 1; }
   // markerat rum
   if (BL.sel && BL.sel.k === 'room' && ROOMINFO[BL.sel.id]) { c.fillStyle = 'rgba(63,143,122,.25)'; for (const [x, y] of ROOMINFO[BL.sel.id].tiles) c.fillRect(x, y, 1, 1); }
@@ -286,6 +291,13 @@ function blDraw() {
   }
   if (P && P.lab) { const [sx, sy] = blToS(...P.lab[1]); pill(P.lab[0], sx, sy - 20, '#3f8f7a', '#fff', 13, true); }
   if (RU) { const d = Math.hypot(RU[1][0] - RU[0][0], RU[1][1] - RU[0][1]); const [sx, sy] = blToS((RU[0][0] + RU[1][0]) / 2, (RU[0][1] + RU[1][1]) / 2); pill(blM(d), sx, sy - 16, '#e07a3a', '#fff', 13, true); }
+}
+// möbelns bild (samma som i katalogen) inpassad i rutan
+function blIcon(c, t, col, x, y, w, h) {
+  if (typeof thumb !== 'function' || BL.cam.s * Math.min(w, h) < 14) return;
+  const k = t + ':' + col; if (!thumbCache.has(k)) { try { thumb(t, col); } catch (e) { return; } }
+  const im = thumbCache.get(k); if (!im) return;
+  const z = Math.min(w, h) * .95; c.drawImage(im, x + (w - z) / 2, y + (h - z) / 2, z, z);
 }
 function blRoomName(id, tl) {
   const set = new Set(tl.map(([x, y]) => y * W + x)), cats = {};

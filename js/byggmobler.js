@@ -8,7 +8,7 @@
 
 const BM = { cat: 'vardagsrum', item: null, inv: null, rot: 0, col: 0, auto: true };
 BL_TOOLS.mobler = [['mobel', 'Möbler', '🛋️']];
-BL_HINT.mobel = 'Välj en möbel och tryck eller dra på golvet. Dra en möbel för att flytta den, tryck på den för fler val.';
+BL_HINT.mobel = 'Välj en möbel i katalogen och tryck på golvet. Tryck på en möbel för att välja den (den lyser grönt), och dra sedan i den för att flytta den.';
 
 { const st = document.createElement('style'); st.textContent = `
 #bygg .bm-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
@@ -114,7 +114,8 @@ function bmObjAt(w) {
   if (BL.view !== '2d' || BL.tab !== 'mobler') return _d.apply(this, arguments);
   return withLv(viewLv(), () => {
     const o = bmObjAt(w);
-    if (o && !bmArmed()) return {
+    // bara den valda möbeln går att dra; andra möbler väljs med ett tryck (ett drag flyttar vyn)
+    if (o && !bmArmed() && BL.sel && BL.sel.k === 'mob' && BL.sel.id === o.id) return {
       move(w2) { BL.pv = { mob: bmMoveTo(o, w, w2), id: o.id }; },
       end(w2, moved) { BL.pv = null; BL.sel = { k: 'mob', id: o.id }; if (moved) bmApplyMove(o, bmMoveTo(o, w, w2)); }
     };
@@ -144,9 +145,9 @@ function bmFront(c, x, y, w, d, r) {
   if (S.k !== 'mob') return _p.apply(this, arguments);
   const o = G.objs.find(q => q.id === S.id); if (!o || !OBJ[o.t]) { BL.sel = null; return true; }
   const D = OBJ[o.t], cols = D.cols.length > 1 ? `<span class="bm-sw">${D.cols.map((cc, i) => `<i data-bmcol="${i}" class="${(o.c || 0) % D.cols.length === i ? 'on' : ''}" style="background:${cc}"></i>`).join('')}</span>` : '';
-  blPopHtml(`<b>${esc(D.n)}</b><small>${bmDim(o.t)}</small>${cols}<button data-bmo="r">↻ Vrid</button><button data-bmo="f">📦 Förråd</button><button data-bmo="s">🗑️ Sälj +${kr(bmBack(o))}</button>`);
+  blPopHtml(`<b>${esc(D.n)}</b><small>${bmDim(o.t)}</small>${cols}<button data-bmo="r">↻ Vrid</button>${D.nobuy ? '' : `<button data-bmo="f">📦 Förråd</button><button data-bmo="s">🗑️ Sälj +${kr(bmBack(o))}</button>`}<button data-bmo="x">✕</button>`);
   $$('#bygg [data-bmcol]').forEach(b => b.onclick = () => { o.c = +b.dataset.bmcol; worldDirty = true; blAfter(); });
-  $$('#bygg [data-bmo]').forEach(b => b.onclick = () => { const k = b.dataset.bmo; if (k === 'r') bmRot(o); else if (k === 'f') bmStore(o); else bmSell(o); blAfter(); });
+  $$('#bygg [data-bmo]').forEach(b => b.onclick = () => { const k = b.dataset.bmo; if (k === 'r') bmRot(o); else if (k === 'f') bmStore(o); else if (k === 's') bmSell(o); else BL.sel = null; blAfter(); });
   return true;
 }; }
 // när en möbel är vald i katalogen: vrid och auto-vrid ovanför katalogen
@@ -170,11 +171,11 @@ function bmDown3(e) {
   const h = b3Ray(e); if (!h) return null;
   return withLv(viewLv(), () => {
     const o = h.oid != null ? G.objs.find(q => q.id === h.oid) : null;
-    if (o && !bmArmed() && objLv(o) === LV) {
+    if (o && !bmArmed() && objLv(o) === LV && BL.sel && BL.sel.k === 'mob' && BL.sel.id === o.id) {
       const w0 = h.w;
       return {
-        move(e2) { const h2 = b3Ray(e2); if (!h2) return; const g = withLv(viewLv(), () => bmMoveTo(o, w0, h2.w)); b3Ghost(g); },
-        end(e2, moved) { b3Ghost(null); BL.sel = { k: 'mob', id: o.id }; if (moved) { const h2 = b3Ray(e2); if (h2) withLv(viewLv(), () => bmApplyMove(o, bmMoveTo(o, w0, h2.w))); } blAfter(); }
+        move(e2) { const h2 = b3Ray(e2); if (!h2) return; const g = withLv(viewLv(), () => bmMoveTo(o, w0, h2.w)); b3Ghost(g); b3Shift(o.id, g.x - o.x, g.y - o.y); },
+        end(e2, moved) { b3Ghost(null); b3Shift(o.id, 0, 0); BL.sel = { k: 'mob', id: o.id }; if (moved) { const h2 = b3Ray(e2); if (h2) withLv(viewLv(), () => bmApplyMove(o, bmMoveTo(o, w0, h2.w))); } blAfter(); }
       };
     }
     const A = bmArmed();
@@ -182,7 +183,19 @@ function bmDown3(e) {
       move(e2) { const h2 = b3Ray(e2); if (h2) b3Ghost(withLv(viewLv(), () => bmFit(A.t, h2.w, BM.rot, null, BM.auto))); },
       end(e2) { b3Ghost(null); const h2 = b3Ray(e2) || h; withLv(viewLv(), () => bmPlaceNew(h2.w)); blAfter(); }
     };
-    if (h.oid == null) { BL.sel = null; blPop(); }
     return null;
   });
 }
+// tryck utan att dra: välj möbeln (eller släpp valet)
+function bmTap3(e) {
+  if (!B3.cam) return; const h = b3Ray(e);
+  withLv(viewLv(), () => { const o = h && h.oid != null ? G.objs.find(q => q.id === h.oid && objLv(q) === LV) : null; BL.sel = o ? { k: OBJ[o.t].stair || OBJ[o.t].lift ? (BL.tab === 'mobler' ? 'mob' : 'obj') : 'mob', id: o.id } : null; });
+  if (BL.sel) sfx('click'); blAfter();
+}
+// tryck i 2D med fliken Möbler: välj möbeln under fingret
+{ const _t = blTap; blTap = function (w) {
+  if (BL.tool !== 'mobel') return _t.apply(this, arguments);
+  const o = bmObjAt(w); BL.sel = o ? { k: 'mob', id: o.id } : null; if (o) sfx('click');
+}; }
+// tryck-valen ovan läser våningen man tittar på
+{ const f = blTap; blTap = function () { const a = arguments, t = this; return G && G.lot ? withLv(viewLv(), () => f.apply(t, a)) : f.apply(t, a); }; }

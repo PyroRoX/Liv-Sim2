@@ -110,22 +110,32 @@ function blHookDown(w, lock) {
   if (lock && BL.tab === 'bygg') return null;
   if (T === 'dorr' || T === 'fonster') {
     const kind = T === 'dorr' ? 2 : 3, s0 = bdSeg(w), op = s0 && bdOpening(s0);
-    if (op && op.t === kind) return bdMoveHook(op, w);
+    if (op && op.t === kind) return bdSelOp(op) ? bdMoveHook(op, w) : { end(w2, moved) { if (!moved) BL.sel = { k: 'open', op }; } };
     return {
       move(w2) { const sg = bdSeg(w2); BL.pv = sg ? { seg: sg, t: kind } : { miss: w2 }; },
       end(w2) { BL.pv = null; const sg = bdSeg(w2); if (!sg) { toast(`Släpp ${kind === 2 ? 'dörren' : 'fönstret'} på en vägg.`, kind === 2 ? '🚪' : '🪟'); return; } bdPlace(sg, kind); }
     };
   }
   if (T === 'trappa') {
-    const o = bdObjAt(w); if (o) return bdObjHook(o, w);
+    const o = bdObjAt(w); if (o) return BL.sel && BL.sel.k === 'obj' && BL.sel.id === o.id ? bdObjHook(o, w) : { end(w2, moved) { if (!moved) BL.sel = { k: 'obj', id: o.id }; } };
     return { move(w2) { const [x, y, ow, od] = bdFoot(BD.stair, BD.rot, w2); BL.pv = { foot: [x, y, ow, od], bad: !canPlace(BD.stair, x, y, BD.rot).ok }; }, end(w2) { BL.pv = null; bdStair(w2); } };
   }
   if (T === 'val' && BL.tab === 'bygg') {
-    const sg = bdSeg(w), op = sg && bdOpening(sg); if (op) return bdMoveHook(op, w, true);
-    const o = bdObjAt(w); if (o) return bdObjHook(o, w);
+    const sg = bdSeg(w), op = sg && bdOpening(sg); if (op && bdSelOp(op)) return bdMoveHook(op, w, true);
+    const o = bdObjAt(w); if (o && BL.sel && BL.sel.k === 'obj' && BL.sel.id === o.id) return bdObjHook(o, w);
   }
   return null;
 }
+// är öppningen redan vald? (först välja, sedan dra)
+const bdSelOp = op => { const S = BL.sel; return !!(S && S.k === 'open' && S.op && S.op.k === op.k && S.op.c === op.c && S.op.a0 === op.a0 && S.op.a1 === op.a1); };
+// Markera: ett tryck väljer dörrar, fönster och trappor före väggen
+{ const _t = blTap; blTap = function (w) {
+  if (BL.tool === 'val' && BL.tab === 'bygg' && !blLocked()) {
+    const sg = bdSeg(w), op = sg && bdOpening(sg); if (op) { BL.sel = { k: 'open', op }; return; }
+    const o = bdObjAt(w); if (o) { BL.sel = { k: 'obj', id: o.id }; return; }
+  }
+  return _t.apply(this, arguments);
+}; }
 function blHookDraw(c) {
   const S = BL.sel, P = BL.pv;
   const line = (op, col, wd) => { c.strokeStyle = col; c.lineWidth = wd; c.lineCap = 'round'; c.beginPath(); if (op.k === 'h') { c.moveTo(op.a0 + .05, op.c); c.lineTo(op.a1 - .05, op.c); } else { c.moveTo(op.c, op.a0 + .05); c.lineTo(op.c, op.a1 - .05); } c.stroke(); };
