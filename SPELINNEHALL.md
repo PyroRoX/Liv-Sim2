@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-14** – Byggläget i 3D: med Markera kan en vald vägg, dörr, fönster eller trappa dras direkt i 3D-vyn (väggen flyttas med anslutande väggar och golv, dörrar och fönster längs väggen). Ett drag utanför det valda snurrar som förut (v209).
 - **2026-12-14** – Byggläget: man kan bygga i 3D-vyn igen. Rita rum, Rita vägg, Radera, Dörr, Fönster och Trappa fungerar med fingret direkt i 3D, med förhandsvisning som genomskinliga block. Med ett byggverktyg valt bygger ett finger och två fingrar zoomar och flyttar, och Markera snurrar och väljer väggar, rum, dörrar och trappor (`byggverktyg3d.js`, v208).
 - **2026-12-14** – Byggläget genomgånget: tavlor på andra våningar hamnar inte längre i förrådet vid Spara & bygg, föremål i förrådet behåller inte sin gamla våning, ↶ efter Spara kan inte längre återställa ett betalt bygge, 3D-kameran följer vald våning, och ritningen ritas högst en gång per bildruta medan man drar och ångra-läget sparas bara en gång per tryck (v207).
 - **2026-12-14** – Byggläget: trappor och hissar försvann när ett hus sparades som ritning och byggdes upp igen (egen tomt, flytt till sparat hus). Nu ställs de ut sist, när alla våningar finns. Ny knapp 🗑️ Riv våning i våningsmenyn som river översta våningen, lägger möblerna och trapporna dit upp i förrådet och räknas in i bygget (v206).

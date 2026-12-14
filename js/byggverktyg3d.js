@@ -31,7 +31,9 @@ function b3Pv() {
 
 // ---- fingret ----------------------------------------------------------------------------------------------------------
 function b3bDown(e) {
-  if (!b3bOn() || e.button !== 0 || !B3.cam) return null;
+  if (e.button !== 0 || !B3.cam) return null;
+  if (BL.view === '3d' && BL.tab === 'bygg' && BL.tool === 'val' && BL.sel && !blLocked()) return b3bDrag(e);
+  if (!b3bOn()) return null;
   const h = b3Ray(e); if (!h) return null;
   const w0 = h.w, lock = blLocked() && BL.tab === 'bygg';
   const hk = b3As2d(() => blHookDown(w0, lock));          // dörr, fönster och trappa
@@ -60,3 +62,25 @@ function b3bDown(e) {
 }; }
 // två fingrar avbryter ett pågående bygge: ta bort förhandsvisningen också
 { const _g = b3Ghost; b3Ghost = function (g) { const r = _g.apply(this, arguments); if (!g && B3.pvg) { BL.pv = null; b3Pv(); } return r; }; }
+
+// ---- Markera: dra det som är valt (vägg, dörr, fönster, trappa) -----------------------------------------------------------
+// I 3D träffar fingret golvet bakom väggen, så en vald vägg tar emot drag inom nästan en ruta från linjen.
+function b3bDrag(e) {
+  const h = b3Ray(e); if (!h) return null;
+  const w0 = h.w, S = BL.sel, at = e2 => { const h2 = b3Ray(e2); return h2 ? h2.w : null; };
+  if (S.k === 'wall' && S.run) {
+    const r = S.run, [p, q] = r.k === 'h' ? w0 : [w0[1], w0[0]];
+    if (p < r.a0 - .3 || p > r.a1 + .3 || Math.abs(q - r.c) > .9) return null;
+    const to = w => Math.round(r.k === 'h' ? w[1] : w[0]);
+    return {
+      move(e2) { const w = at(e2); if (!w) return; const t = to(w); BL.pv = { segs: Array.from({ length: r.a1 - r.a0 }, (_, i) => r.k === 'h' ? ['h', r.a0 + i, t] : ['v', t, r.a0 + i]) }; b3Pv(); },
+      end(e2, moved) { const w = at(e2) || w0; BL.pv = null; b3Pv(); if (moved && to(w) !== r.c) BL.sel = { k: 'wall', run: blMoveRun(r, to(w)) }; blAfter(); }
+    };
+  }
+  const hk = b3As2d(() => blHookDown(w0, false));          // vald dörr, fönster eller trappa
+  if (!hk || !hk.move) return null;
+  return {
+    move(e2) { const w = at(e2); if (!w) return; b3As2d(() => withLv(viewLv(), () => hk.move(w))); b3Pv(); },
+    end(e2, moved) { const w = at(e2) || w0; BL.pv = null; b3As2d(() => withLv(viewLv(), () => hk.end(w, moved))); b3Pv(); blAfter(); }
+  };
+}
