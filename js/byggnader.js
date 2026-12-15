@@ -757,6 +757,16 @@ function bldShop(i) {
 }
 // grannarnas hus: planlösning efter husets storlek och familjens stil
 const BLD_TIER = { sofa: ['soffa', 'soffa2', 'soffa3'], tv: ['tv', 'tv2', 'tv3'], bed2: ['sang2', 'sang2b', 'sang2c'], bed1: ['sang1', 'sang1b'], fridge: ['kyl', 'kyl2'], stove: ['spis', 'spis2', 'spis3'], counter: ['bank', 'bank2'], chair: ['stol', 'stol', 'stol2'], arm: ['fatolj', 'fatolj2'], shelf: ['bokhylla', 'bokhylla2'], ward: ['garderob', 'garderob2'], night: ['nattduksbord', 'nattduksbord2'], lamp: ['golvlampa', 'golvlampa2', 'golvlampa3'], toilet: ['toa', 'toa2'], basin: ['handfat', 'handfat2'], shower: ['dusch', 'dusch2'], table: ['matbord'], ctable: ['soffbord', 'soffbord2'], sink: ['diskho'], plant: ['vaxt'], toys: ['leksaker'], desk: ['dator', 'dator2'], crib: ['spjals', 'spjals2'] };
+// trappan i ett grannhus i två våningar: en ledig plats i vardagsrummet (0..sx), med en fri ruta framför den nedre änden
+// och fritt på övervåningen där den slutar (trapphålet och rutan bakom toppen). Trappan (1×3) går uppåt mot v = 0.
+function bldStairSpot(o1, o2, sx, d) {
+  const rect = ([t, u, v, r]) => { const D = OBJ[t]; if (!D) return null; const w = r & 1 ? D.d : D.w, dd = r & 1 ? D.w : D.d, x = Math.round(u), y = Math.round(v); return [x, y, x + w, y + dd]; };
+  const free = (arr, x0, y0, x1, y1) => arr.every(o => { const q = rect(o); return !q || q[2] <= x0 || q[0] >= x1 || q[3] <= y0 || q[1] >= y1; });
+  for (const u of [0, 1, 2, 3].filter(u => u + 1 <= sx - 1.5))       // inte tätt intill mellanväggen och dess dörrar
+    for (let v = 2; v + 4 <= d; v++)   // toppen landar en bit från ytterväggen, med fritt runt landningen
+      if (free(o1, u, v, u + 1, v + 4) && free(o2, u, v - 2, u + 1, v + 3) && ((u >= 1 && free(o2, u - 1, v - 1, u, v)) || (u + 2 <= sx && free(o2, u + 1, v - 1, u + 2, v)))) return [u, v];
+  return null;
+}
 function bldHome(h) {
   const q = homeGeo(h), { S, f, hx: x, hy: y, hw: w, hd: d } = q, seed = S.seed, T = .1;
   const inner = PAINTS.filter(p => !p.s && p.c !== '#4a4f7a'), paint = k => inner[(seed + k * 3) % inner.length].c;
@@ -772,6 +782,7 @@ function bldHome(h) {
     if (kids) { F(o2, 'bed1', .25, .17); F(o2, 'bed1', 1.55, .17); F(o2, 'toys', .25, d - 1.25); } else { F(o2, 'shelf', .2, .2); F(o2, 'shelf', 1.2, .2); F(o2, 'arm', .3, mid - .5, 1); }
     F(o2, 'desk', sx - 1.12, .2); F(o2, 'lamp', sx - 1.15, d - 1.2); F(o2, 'basin', sx + .12, .17); F(o2, 'toilet', sx + 1.12, .17); if (bw >= 3.2) F(o2, 'shower', sx + 2.12, .17);
     F(o2, baby ? 'crib' : 'bed1', w - T - 1.05, d - T - 2.05, 2); F(o2, 'plant', sx + .12, d - T - 1.1);
+    const st = bldStairSpot(o1, o2, sx, d); if (st) o1.push(['trappa', st[0], st[1], 0]);
   }
   return bldMake({ id: 'hus:' + h.sur, x, y, w, d, ext: S.wall, floors: q.floors, seed, roof: [S.roofType, roofCol(S.roof)], house: { S, f, door: q.door - x },
     rooms: [{ u0: 0, v0: 0, u1: sx, v1: d, floor: wood, paint: paint(0) }, { u0: sx, v0: 0, u1: w, v1: mid, floor: wood, paint: paint(1) }, { u0: sx, v0: mid, u1: w, v1: d, floor: tile, paint: paint(2) }],
