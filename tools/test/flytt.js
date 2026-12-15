@@ -1,5 +1,5 @@
 // Flytt mellan egna hus: ett hus i två våningar (Villa Höjden) ska ha kvar övervåningen, möblerna där uppe och
-// hissen när familjen flyttar till en tomt och tillbaka, både utan och med möblerna. Kör: node tools/test/flytt.js
+// hissen när familjen flyttar till en tomt och tillbaka, både utan och med möblerna, och när det köps på bostadsmarknaden. Kör: node tools/test/flytt.js
 const { starta } = require('./spel');
 (async () => {
   const S = await starta(), p = S.p; let fel = 0;
@@ -20,5 +20,18 @@ const { starta } = require('./spel');
     console.log(`${keep ? 'Med möblerna' : 'Utan möblerna'}: ${r.fel || `före ${a.vån} vån, ${a.uppe} möbler uppe, ${a.hiss} trappa/hiss → tillbaka ${b.vån} vån, ${b.uppe} möbler uppe, ${b.hiss} trappa/hiss`} ${ok ? 'OK' : 'FEL'}`);
     if (!ok) fel++;
   }
+  // köpa ett hus i två våningar på bostadsmarknaden och flytta in
+  const k = await p.evaluate(() => {
+    G.lot = newLot(); G.objs = []; for (let x = 0; x < W; x++) G.lot.floor[SIDEWALK][x] = -2; rebuildWorld();   // nu: tom tomt
+    const C = city(); C.own = C.own || {}; const def = JSON.parse(JSON.stringify(HEM_LAYOUTS.hojden.def));
+    const i = HOME_SLOTS.findIndex((L, k) => !C.own[k] && !(bo().lot || {})[k] && !households().some(h => h.slot === k) && ownFits({ def }, L));
+    if (i < 0) return { fel: 'ingen ledig tomt' };
+    G.money += 1e6; boBuyFam({ slot: i, kind: 'hus', loc: lotLoc(i), def, cond: 90 }, 0);
+    if (!C.own[i] || C.own[i].kind !== 'hus') return { fel: 'köpet gick inte igenom' };
+    if (!boMoveTo(i, false)) return { fel: 'flytten misslyckades' };
+    return { vån: levelsN(), uppe: G.objs.filter(o => objLv(o) > 0).length, hiss: G.objs.filter(o => OBJ[o.t].stair || OBJ[o.t].lift).length };
+  });
+  const kok = !k.fel && k.vån === 2 && k.uppe >= 16 && k.hiss >= 1;
+  console.log(`Köpt hus: ${k.fel || `${k.vån} vån, ${k.uppe} möbler uppe, ${k.hiss} trappa/hiss`} ${kok ? 'OK' : 'FEL'}`); if (!kok) fel++;
   process.exitCode = (await S.klar()) || fel ? 1 : 0;
 })();
