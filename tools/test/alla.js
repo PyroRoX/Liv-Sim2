@@ -4,7 +4,7 @@
 const { spawnSync } = require('child_process'), path = require('path');
 const lang = process.argv.includes('--lang');
 const T = [
-  ['dubbletter', []], ['krockar', []], ['telefon', []], ['trafik', ['10']],
+  ['dubbletter', []], ['krockar', []], ['telefon', []], ['flytt', []], ['trafik', ['10']],
   ...(lang ? [['stad', ['60']], ['foretag', []], ['bygghus', []]] : []),
 ];
 const res = [];

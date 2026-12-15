@@ -58,6 +58,7 @@
   - `node tools/test/trafik.js [sek]`: trafik och bussar rullar utan fel
   - `node tools/test/telefon.js`: varje knapp i telefonens appar fungerar även andra gången
   - `node tools/test/dubbletter.js`: ingen global funktion deklareras i två filer (den sista skriver tyst över den första)
+  - `node tools/test/flytt.js`: ett hus i två våningar har kvar övervåningen, möblerna och hissen efter en flytt fram och tillbaka
   - `node tools/test/fordon.js <sort> [col]`: fordon i 2D dag/natt med lamplägen (t.ex. `buss`, `post`, `car polis`)
   - `node tools/test/fordon3d.js <sort>`: fordon i 3D-vyn
   - `node tools/test/sprites.js [commit]`: vilka bilars sprites och lampor som ändrats jämfört med en commit (standard HEAD)
