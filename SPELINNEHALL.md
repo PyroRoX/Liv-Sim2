@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-14
+Senast uppdaterad: 2026-12-15
 
 ---
 
@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-15** – Fix: när familjen flyttade mellan sina hus försvann övervåningen med möbler och trappa. Nu följer alla våningar med huset, och trappor och hissar står kvar i huset även när möblerna tas med (v233).
 - **2026-12-14** – 3D: diskbänkens vask är nu en riktig vask med stålkant i stället för en platt bild som vände sig mot kameran, och möblernas luckor och handtag är skarpare på nära håll (v232).
 - **2026-12-14** – Byggläget, Gå runt i 3D: snurrknapparna ↶ ↷ vrider nu åt rätt håll, och att dra uppåt eller nedåt tittar åt samma håll som fingret (v231).
 - **2026-12-14** – Fix: Sparplatser (Inställningar) kraschade och visades inte, eftersom två funktioner hade samma namn. Nu öppnas fönstret med alla tre platserna (v230).

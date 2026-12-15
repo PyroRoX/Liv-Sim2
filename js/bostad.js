@@ -330,11 +330,13 @@ function boMoveTo(i, keep, sold) {
     old = homeDefNow();
     if (old) {
       if (!ownFits({ def: old }, L) || !ownFitsSide({ def: old }, L, E.side && E.side.def)) { toast('Ert nuvarande hus är för stort för den tomten. Sälj det i stället.', '📏'); return false; }
-      if (keep) { old.objs = []; old.yard = (old.yard || []).filter(([t]) => OBJ[t] && PLANTS_OUT.includes(OBJ[t].draw)); for (const u of old.up || []) u.objs = []; }
+      // möblerna följer med, men trappor och hissar hör till huset och står kvar
+      const fast = ([t]) => OBJ[t] && (OBJ[t].stair || OBJ[t].lift);
+      if (keep) { old.objs = (old.objs || []).filter(fast); old.yard = (old.yard || []).filter(([t]) => OBJ[t] && PLANTS_OUT.includes(OBJ[t].draw)); for (const u of old.up || []) u.objs = (u.objs || []).filter(fast); for (const o of G.objs.filter(o => OBJ[o.t] && (OBJ[o.t].stair || OBJ[o.t].lift))) removeObj(o); }
     }
   }
   const def = E.kind === 'hus' && E.def ? JSON.parse(JSON.stringify(E.def)) : null;
-  if (def) { delete def.up; delete def.lotX; delete def.lotY; }
+  if (def) { delete def.lotX; delete def.lotY; }   // övervåningarna (def.up) följer med
   HOMES.bostad = { n: E.n, e: '🏡', pr: 0, d: '' };
   HOME_BUILD.bostad = () => {
     if (!def) { if (HOME_BUILD.tomt) HOME_BUILD.tomt(); return; }
