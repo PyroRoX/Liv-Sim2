@@ -33,5 +33,22 @@ const { starta } = require('./spel');
   });
   const kok = !k.fel && k.vån === 2 && k.uppe >= 16 && k.hiss >= 1;
   console.log(`Köpt hus: ${k.fel || `${k.vån} vån, ${k.uppe} möbler uppe, ${k.hiss} trappa/hiss`} ${kok ? 'OK' : 'FEL'}`); if (!kok) fel++;
+  // köpa en grannfamiljs hus i två våningar: ritningen saknar trappa, så en ska ställas in och övervåningen gå att nå
+  const n = await p.evaluate(() => {
+    G.lot = newLot(); G.objs = []; for (let x = 0; x < W; x++) G.lot.floor[SIDEWALK][x] = -2; rebuildWorld();
+    const C = city(); C.own = C.own || {};
+    const H = households().find(h => homeGeo(h).floors === 2); if (!H) return { fel: 'ingen grannfamilj i två våningar' };
+    const def = homeDefOf(H); if (!def.up) return { fel: 'ritningen saknar övervåning' };
+    const i = HOME_SLOTS.findIndex((L, k) => !C.own[k] && !(bo().lot || {})[k] && !households().some(h => h.slot === k) && ownFits({ def }, L));
+    if (i < 0) return { fel: 'ingen ledig tomt' };
+    boBuyFam({ slot: i, kind: 'hus', loc: lotLoc(i), def, cond: 90 }, 0);
+    if (!boMoveTo(i, false)) return { fel: 'flytten misslyckades' };
+    rebuildWorld(); const up = G.objs.find(o => objLv(o) === 1), d = frontDoor();
+    const goal = up && aroundTiles(up);
+    const vag = goal && goal.length ? !!routeLv(d[0] + .5, d[1] - .5, 0, 1, goal, {}, 2, []) : false;
+    return { vån: levelsN(), uppe: G.objs.filter(o => objLv(o) > 0).length, hiss: G.objs.filter(o => OBJ[o.t].stair || OBJ[o.t].lift).length, vag };
+  });
+  const nok = !n.fel && n.vån === 2 && n.uppe > 0 && n.hiss >= 1 && n.vag;
+  console.log(`Grannfamiljens hus: ${n.fel || `${n.vån} vån, ${n.uppe} möbler uppe, ${n.hiss} trappa/hiss, går att gå upp: ${n.vag ? 'ja' : 'nej'}`} ${nok ? 'OK' : 'FEL'}`); if (!nok) fel++;
   process.exitCode = (await S.klar()) || fel ? 1 : 0;
 })();

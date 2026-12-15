@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-15** – Bostadsmarknaden: köper man en grannfamiljs hus i två våningar får man nu en trappa (eller hiss) upp till övervåningen. Förut kom övervåningen med men gick inte att nå (v234).
 - **2026-12-15** – Fix: när familjen flyttade mellan sina hus försvann övervåningen med möbler och trappa. Nu följer alla våningar med huset, och trappor och hissar står kvar i huset även när möblerna tas med (v233).
 - **2026-12-14** – 3D: diskbänkens vask är nu en riktig vask med stålkant i stället för en platt bild som vände sig mot kameran, och möblernas luckor och handtag är skarpare på nära håll (v232).
 - **2026-12-14** – Byggläget, Gå runt i 3D: snurrknapparna ↶ ↷ vrider nu åt rätt håll, och att dra uppåt eller nedåt tittar åt samma håll som fingret (v231).

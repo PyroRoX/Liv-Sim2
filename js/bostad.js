@@ -340,7 +340,10 @@ function boMoveTo(i, keep, sold) {
   HOMES.bostad = { n: E.n, e: '🏡', pr: 0, d: '' };
   HOME_BUILD.bostad = () => {
     if (!def) { if (HOME_BUILD.tomt) HOME_BUILD.tomt(); return; }
-    const r = lotFromBld(def), dr = (def.doors || []).find(q => q.side === 's'), dx = clamp(Math.round(r.ox + (dr ? dr.at : def.w / 2)) + 1, 0, W - 1);
+    const r = lotFromBld(def);
+    // grannarnas hus i två våningar har ingen trappa i ritningen: ställ in en trappa (eller en hiss) så att man når övervåningen
+    if (levelsN() > 1 && !G.objs.some(o => OBJ[o.t] && (OBJ[o.t].stair || OBJ[o.t].lift))) { rebuildWorld(); const c0 = [r.ox + def.w / 2, r.oy + def.d / 2]; if (!autoPlace('trappa', c0)) autoPlace('hiss', c0); rebuildWorld(); }
+    const dr = (def.doors || []).find(q => q.side === 's'), dx = clamp(Math.round(r.ox + (dr ? dr.at : def.w / 2)) + 1, 0, W - 1);
     if (!G.objs.some(o => o.t === 'brevlada')) for (const x of [dx, dx + 1, dx - 2, 9, 2, 15]) if (x >= 0 && x < W && canPlace('brevlada', x, 11, 0).ok) { addObj('brevlada', x, 11, 0); break; }
   };
   const m0 = G.money, oldCond = bo().home;
