@@ -61,5 +61,14 @@ const { starta } = require('./spel');
     return ej.length ? `${H.sur}: ${ej.map(o => o.t + (objLv(o) ? ' (uppe)' : '')).join(', ')}` : '';
   }).filter(Boolean));
   console.log(g.length ? `Grannhus med möbler som inte går att nå: ${g.join('; ')} FEL` : 'Grannhusen: alla möbler går att nå OK'); if (g.length) fel++;
+  // de färdiga husen (Inredning och stadsbygget): varje möbel ska gå att nå och alla ska få plats
+  const f = await p.evaluate(() => Object.entries(HEM_LAYOUTS).map(([k, L]) => {
+    G.lot = newLot(); G.objs = []; lotFromBld(JSON.parse(JSON.stringify(L.def))); for (let x = 0; x < W; x++) G.lot.floor[SIDEWALK][x] = -2; rebuildWorld();
+    const d = frontDoor(), alla = (L.def.objs || []).length + (L.def.yard || []).length + (L.def.up || []).reduce((t, u) => t + (u.objs || []).length, 0);
+    const ej = G.objs.filter(o => { const D = OBJ[o.t]; return D.use && !D.stair && !D.lift && D.draw !== 'tv' && !D.use.some(u => routeLv(d[0] + .5, d[1] - .5, 0, objLv(o), slotAccess(o, u), {}, 2, [])); });
+    const bort = alla - G.objs.filter(o => o.t !== 'brevlada').length;
+    return ej.length || bort > 0 ? `${L.n}: ${[...ej.map(o => o.t + (objLv(o) ? ' (uppe)' : '')), ...(bort > 0 ? [bort + ' fick inte plats'] : [])].join(', ')}` : '';
+  }).filter(Boolean));
+  console.log(f.length ? `Färdiga hus med fel: ${f.join('; ')} FEL` : `Färdiga husen: alla möbler går att nå OK`); if (f.length) fel++;
   process.exitCode = (await S.klar()) || fel ? 1 : 0;
 })();

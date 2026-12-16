@@ -185,7 +185,7 @@ const HEM_LAYOUTS = {
     w: 10, d: 7, ext: '#e9a37a', lotY: 3, rooms: [{ u0: 0, v0: 0, u1: 10, v1: 7, floor: '#e9c08a', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 3, v1: 3, floor: '#c9efe1', paint: '#bfead6' }, { u0: 6, v0: 0, u1: 10, v1: 4, floor: '#a9c6f2', paint: '#bcd9f7' }],
     parts: [{ ax: 'x', c: 3, a0: 0, a1: 3, doors: [[1.05, 1.95]] }, { ax: 'y', c: 3, a0: 0, a1: 3 }, { ax: 'x', c: 4, a0: 6, a1: 10, doors: [[7.05, 7.95]] }, { ax: 'y', c: 6, a0: 0, a1: 4 }],
     doors: [{ side: 's', at: 4.5, hw: .45 }], wins: [{ side: 's', at: 1.5 }, { side: 's', at: 7.5 }, { side: 'n', at: 4.5 }, { side: 'n', at: 8 }, { side: 'w', at: 5 }, { side: 'e', at: 2 }, { side: 'e', at: 5.5 }],
-    objs: [['toa', 0, 0, 0], ['handfat', 1, 0, 0], ['dusch', 2, 0, 0], ['sang2', 7, 0, 0], ['nattduksbord', 9, 0, 0], ['garderob', 6, 0, 0], ['kyl', 3, 0, 0], ['spis', 4, 0, 0], ['bank', 5, 0, 0], ['matbord', 4, 3, 0], ['stol', 3, 3, 1], ['soffa', 8, 5, 2], ['tv', 8, 4, 0], ['vaxt', 0, 6, 0]],
+    objs: [['toa', 0, 0, 0], ['handfat', 1, 0, 0], ['dusch', 2, 0, 0], ['sang2', 7, 0, 0], ['nattduksbord', 9, 0, 0], ['garderob', 6, 0, 0], ['kyl', 3, 0, 0], ['spis', 4, 0, 0], ['bank', 5, 0, 0], ['matbord', 4, 3, 0], ['stol', 3, 3, 1], ['soffa', 8, 4, 0], ['tv', 8, 6, 2], ['vaxt', 0, 6, 0]],
     yard: [['blommor', 2, 7], ['blommor', 6, 7]] } },
   solglantan: { n: 'Villa Solgläntan', e: '🏡', d: 'Stor villa med tre sovrum, öppen planlösning mellan kök och vardagsrum, badrum och hall. Kommer med möbler.', def: {
     w: 16, d: 9, ext: '#f2d78a', rooms: [{ u0: 0, v0: 0, u1: 16, v1: 9, floor: '#a8703f', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 4, v1: 3, floor: '#e9c08a', paint: '#bcd9f7' }, { u0: 4, v0: 0, u1: 7, v1: 3, floor: '#c9efe1', paint: '#bfead6' },
@@ -197,7 +197,7 @@ const HEM_LAYOUTS = {
       ['matbord2', 8, 5, 0], ['stol', 8, 4, 0], ['stol', 9, 4, 0], ['stol', 8, 6, 2], ['stol', 9, 6, 2], ['kyl', 7, 8, 2], ['spis', 8, 8, 2], ['bank', 9, 8, 2], ['diskho', 10, 8, 2], ['bank', 11, 8, 2],
       ['vaxt', 7, 0, 0], ['bokhylla', 11, 0, 0],
       ['sang1', 14, 0, 0], ['garderob', 15, 0, 0], ['leksaker', 13, 4, 0], ['dator', 15, 3, 3],
-      ['sang2', 14, 6, 0], ['nattduksbord', 13, 6, 0], ['garderob', 15, 8, 0]],
+      ['sang2', 14, 6, 0], ['nattduksbord', 13, 6, 0], ['garderob', 15, 8, 3]],
     yard: [['blommor', 1, 9], ['blommor', 3, 9], ['blommor', 9, 9], ['blommor', 13, 9], ['buske', 15, 9]] } },
   hojden: { n: 'Villa Höjden', e: '🛗', d: 'Villa i två våningar med hiss. Nere: kök, vardagsrum och toalett. Uppe: tre sovrum och badrum runt en hall. Kommer med möbler.', def: {
     w: 14, d: 8, ext: '#cfe3f0', rooms: [{ u0: 0, v0: 0, u1: 14, v1: 8, floor: '#a8703f', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 5, v1: 5, floor: '#f6eddc', paint: '#fde8a0' }, { u0: 5, v0: 0, u1: 7, v1: 3, floor: '#c9efe1', paint: '#bfead6' }],
@@ -222,16 +222,16 @@ const HEM_LAYOUTS = {
     wins: [{ side: 's', at: 1.5 }, { side: 's', at: 7 }, { side: 's', at: 11.5 }, { side: 'n', at: 2.5 }, { side: 'n', at: 6.5 }, { side: 'n', at: 9.5, c: 5 }, { side: 'w', at: 2 }, { side: 'w', at: 7 }, { side: 'e', at: 7.5 }, { side: 'e', at: 2, c: 8 }],
     objs: [['sang2', 0, 0, 0], ['nattduksbord', 2, 0, 0], ['garderob', 4, 0, 0], ['toa', 5, 0, 0], ['handfat', 6, 0, 0], ['dusch', 7, 0, 0],
       ['golvlampa', 0, 4, 0], ['tv', 2, 5, 0], ['soffbord', 2, 6, 0], ['soffa', 2, 7, 2], ['fatolj', 0, 6, 1], ['bokhylla', 7, 4, 0], ['vaxt', 0, 9, 0],
-      ['kyl', 8, 5, 0], ['spis', 9, 5, 0], ['bank', 10, 5, 0], ['diskho', 12, 5, 0], ['bank', 13, 5, 0], ['matbord2', 9, 7, 0], ['stol', 9, 6, 0], ['stol', 10, 6, 0], ['stol', 9, 8, 2], ['stol', 10, 8, 2], ['vaxt', 13, 9, 0]],
+      ['kyl', 8, 5, 0], ['spis', 9, 5, 0], ['bank', 10, 5, 0], ['diskho', 12, 5, 0], ['bank', 13, 5, 0], ['matbord2', 9, 8, 0], ['stol', 9, 7, 0], ['stol', 10, 7, 0], ['stol', 9, 9, 2], ['stol', 10, 9, 2], ['vaxt', 13, 9, 0]],
     yard: [['blommor', 1, 10], ['blommor', 6, 10], ['bank_ute', 9, 2, 0], ['buske', 13, 1], ['blommor', 12, 3], ['blommor', 13, 3]] } },
   torpet: { n: 'Torpet', e: '🛖', d: 'Litet rött torp med kakelugn: kök och stuga i ett, ett sovrum och ett litet badrum. Billigast att bygga. Kommer med möbler.', def: {
     w: 8, d: 6, ext: '#b8433a', roof: ['gable', '#4a4f5a'],
-    rooms: [{ u0: 0, v0: 0, u1: 8, v1: 6, floor: '#c9a56f', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 2, v1: 2, floor: '#c9efe1', paint: '#bfead6' }, { u0: 5, v0: 0, u1: 8, v1: 3, floor: '#c9a56f', paint: '#d9f0c8' }],
-    parts: [{ ax: 'x', c: 2, a0: 0, a1: 2, doors: [[1.05, 1.95]] }, { ax: 'y', c: 2, a0: 0, a1: 2 }, { ax: 'x', c: 3, a0: 5, a1: 8, doors: [[5.05, 5.95]] }, { ax: 'y', c: 5, a0: 0, a1: 3 }],
+    rooms: [{ u0: 0, v0: 0, u1: 8, v1: 6, floor: '#c9a56f', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 2, v1: 3, floor: '#c9efe1', paint: '#bfead6' }, { u0: 5, v0: 0, u1: 8, v1: 3, floor: '#c9a56f', paint: '#d9f0c8' }],
+    parts: [{ ax: 'x', c: 3, a0: 0, a1: 2, doors: [[1.05, 1.95]] }, { ax: 'y', c: 2, a0: 0, a1: 3 }, { ax: 'x', c: 3, a0: 5, a1: 8, doors: [[5.05, 5.95]] }, { ax: 'y', c: 5, a0: 0, a1: 3 }],
     doors: [{ side: 's', at: 3.5, hw: .45 }], wins: [{ side: 's', at: 1.5 }, { side: 's', at: 6.5 }, { side: 'n', at: 3.5 }, { side: 'w', at: 4 }, { side: 'e', at: 1.5 }, { side: 'e', at: 4.5 }],
-    objs: [['toa', 0, 0, 0], ['dusch', 1, 0, 0], ['handfat', 0, 1, 1], ['kyl', 2, 0, 0], ['spis', 3, 0, 0], ['diskho', 4, 0, 0],
+    objs: [['toa', 0, 0, 0], ['dusch', 1, 0, 0], ['handfat', 0, 2, 1], ['kyl', 2, 0, 0], ['spis', 3, 0, 0], ['diskho', 4, 0, 0],
       ['nattduksbord', 5, 0, 0], ['sang2', 6, 0, 0], ['garderob', 7, 2, 3],
-      ['kakelugn', 0, 3, 1], ['matbord', 3, 3, 0], ['stol', 2, 3, 1], ['stol', 4, 3, 3], ['gungstol', 7, 4, 3], ['soffa', 5, 5, 2], ['vaxt', 0, 5, 0]],
+      ['kakelugn', 0, 3, 1], ['matbord', 3, 4, 0], ['stol', 2, 4, 1], ['stol', 4, 4, 3], ['gungstol', 7, 4, 3], ['soffa', 5, 5, 2], ['vaxt', 0, 5, 0]],
     yard: [['blommor', 1, 6], ['blommor', 6, 6], ['buske', 7, 6]] } },
   stadsradhus: { n: 'Stadsradhuset', e: '🏘️', d: 'Smalt radhus i två våningar med hiss. Nere: kök, vardagsrum och toalett. Uppe: två sovrum och badrum. Kommer med möbler.', def: {
     w: 8, d: 8, ext: '#c9b8e8', roof: ['steep', '#4a4f7a'],
@@ -240,7 +240,7 @@ const HEM_LAYOUTS = {
     doors: [{ side: 's', at: 5.5, hw: .45 }], wins: [{ side: 's', at: 2 }, { side: 's', at: 7 }, { side: 'n', at: 4.5 }, { side: 'w', at: 3 }, { side: 'w', at: 6 }, { side: 'e', at: 3 }, { side: 'e', at: 6 }],
     objs: [['hiss', 7, 0, 0], ['toa', 0, 0, 0], ['handfat', 1, 0, 0], ['kyl', 2, 0, 0], ['spis', 3, 0, 0], ['bank', 4, 0, 0], ['diskho', 5, 0, 0],
       ['matbord2', 3, 3, 0], ['stol', 3, 2, 0], ['stol', 4, 2, 0], ['stol', 3, 4, 2], ['stol', 4, 4, 2],
-      ['tv', 0, 5, 1], ['soffbord', 1, 5, 0], ['soffa', 2, 5, 3], ['bokhylla', 7, 4, 3], ['golvlampa', 0, 7, 0], ['vaxt', 7, 7, 0]],
+      ['tv', 0, 5, 1], ['soffbord', 1, 5, 0], ['soffa', 2, 5, 3], ['bokhylla', 7, 4, 3], ['golvlampa', 0, 7, 0], ['vaxt', 7, 7, 2]],
     yard: [['blommor', 1, 8], ['buske', 7, 8]],
     up: [{ rooms: [{ u0: 0, v0: 0, u1: 8, v1: 8, floor: '#e9c08a', paint: '#fbf3e4' }, { u0: 0, v0: 0, u1: 4, v1: 4, floor: '#e9c08a', paint: '#bcd9f7' }, { u0: 0, v0: 4, u1: 4, v1: 8, floor: '#e9c08a', paint: '#d9f0c8' }, { u0: 5, v0: 4, u1: 8, v1: 8, floor: '#c9efe1', paint: '#bfead6' }],
       parts: [{ ax: 'y', c: 4, a0: 0, a1: 8, doors: [[2.05, 2.95], [5.05, 5.95]] }, { ax: 'x', c: 4, a0: 0, a1: 4 }, { ax: 'y', c: 5, a0: 4, a1: 8, doors: [[5.05, 5.95]] }, { ax: 'x', c: 4, a0: 5, a1: 8 }],
@@ -255,7 +255,7 @@ const HEM_LAYOUTS = {
     objs: [['toa', 0, 0, 0], ['handfat', 1, 0, 0], ['dusch', 2, 0, 0], ['tvattmaskin', 0, 2, 1],
       ['kyl', 3, 0, 0], ['spis', 4, 0, 0], ['bank', 5, 0, 0], ['diskho', 6, 0, 0], ['bank', 7, 0, 0], ['koksoe', 4, 2, 0], ['barstol', 4, 3, 2], ['barstol', 5, 3, 2],
       ['matbord2', 5, 5, 0], ['stol', 5, 4, 0], ['stol', 6, 4, 0], ['stol', 5, 6, 2], ['stol', 6, 6, 2],
-      ['golvlampa', 0, 3, 0], ['tv', 1, 3, 0], ['soffbord', 1, 5, 0], ['soffa', 0, 6, 2], ['fatolj', 2, 5, 3], ['vaxt', 0, 8, 0], ['bokhylla', 7, 8, 3],
+      ['golvlampa', 0, 3, 0], ['tv', 1, 3, 0], ['soffbord', 1, 5, 0], ['soffa', 0, 6, 2], ['fatolj', 2, 5, 2], ['vaxt', 0, 8, 0], ['bokhylla', 7, 8, 3],
       ['nattduksbord', 9, 0, 0], ['sang2', 10, 0, 0], ['garderob', 11, 3, 3],
       ['leksaker', 11, 5, 0], ['sang1', 11, 7, 0], ['dator', 10, 8, 2]],
     yard: [['blommor', 2, 9], ['blommor', 8, 9], ['buske', 11, 9]] } },
@@ -268,7 +268,7 @@ const HEM_LAYOUTS = {
       ['badkar', 4, 0, 0], ['handfat', 5, 0, 0], ['toa', 6, 0, 0], ['tvattmaskin', 6, 2, 3],
       ['kyl', 7, 0, 0], ['spis', 8, 0, 0], ['bank', 9, 0, 0], ['diskho', 10, 0, 0], ['bank', 11, 0, 0], ['koksoe', 8, 2, 0], ['barstol', 8, 3, 2], ['barstol', 9, 3, 2],
       ['matbord3', 7, 5, 0], ['stol', 7, 4, 0], ['stol', 8, 4, 0], ['stol', 7, 6, 2], ['stol', 8, 6, 2], ['oppenspis', 11, 5, 3],
-      ['golvlampa', 0, 4, 0], ['tv', 1, 4, 0], ['soffbord', 1, 5, 0], ['soffa', 0, 6, 2], ['fatolj', 2, 6, 3], ['bokhylla', 6, 3, 0], ['vaxt', 4, 7, 0]],
+      ['golvlampa', 0, 4, 0], ['tv', 1, 4, 0], ['soffbord', 0, 5, 0], ['soffa', 0, 6, 2], ['fatolj', 2, 6, 2], ['bokhylla', 6, 3, 0], ['vaxt', 4, 7, 0]],
     yard: [['blommor', 1, 8], ['blommor', 3, 8], ['blommor', 8, 8], ['buske', 10, 8]] } },
   herrgard: { n: 'Herrgården', e: '🏰', d: 'Stor gul herrgård med salong i mitten: piano och kakelugn. Kök, matsal, två sovrum och badrum med badkar. Kommer med möbler.', def: {
     w: 16, d: 10, ext: '#f2d06b', roof: ['hip', '#3f4a5a'],
@@ -281,8 +281,8 @@ const HEM_LAYOUTS = {
       ['matbord3', 2, 7, 0], ['stol', 2, 6, 0], ['stol', 3, 6, 0], ['stol', 2, 8, 2], ['stol', 3, 8, 2], ['stol', 1, 7, 1], ['stol', 4, 7, 3], ['oppenspis', 0, 8, 1], ['vaxt', 5, 9, 0],
       ['piano', 6, 0, 0], ['kakelugn', 9, 0, 0], ['fatolj', 6, 3, 1], ['fatolj', 9, 3, 3], ['golvlampa', 9, 6, 0], ['vaxt', 6, 9, 0], ['vaxt', 9, 9, 0],
       ['garderob', 10, 0, 0], ['nattduksbord', 12, 0, 0], ['sang2', 13, 0, 0], ['nattduksbord', 15, 0, 0], ['byra', 15, 3, 3],
-      ['handfat', 11, 4, 0], ['toa', 12, 4, 0], ['tvattmaskin', 13, 4, 0], ['badkar', 14, 4, 1],
-      ['garderob', 11, 7, 0], ['sang1', 13, 8, 0], ['sang1', 15, 8, 0], ['dator', 14, 7, 0], ['leksaker', 11, 9, 0]],
+      ['handfat', 11, 4, 0], ['toa', 12, 4, 0], ['tvattmaskin', 13, 4, 0], ['badkar', 14, 4, 3],
+      ['garderob', 11, 7, 0], ['sang1', 13, 8, 0], ['sang1', 15, 8, 0], ['dator', 15, 7, 3], ['leksaker', 11, 9, 0]],
     yard: [['blommor', 6, 10], ['blommor', 10, 10], ['buske', 0, 10], ['buske', 15, 10]] } }
 };
 function husRegister() {

@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-16** – Färdiga hus: möbler som inte gick att använda är flyttade eller vridna (soffan i Radhuset och Bungalowen, garderoben i Villa Solgläntan, spisen i Vinkelhuset, fåtöljen i Funkisvillan och Bungalowen, växten i Stadsradhuset, badkaret, sängen och datorn i Herrgården). Torpets badrum är en ruta djupare så att toaletten går att nå (v237).
 - **2026-12-16** – Grannarnas hus: garderoben stod framför sovrumsdörren så att sovrummet och dubbelsängen inte gick att nå, leksaker och växter stod i vägen för bokhyllan eller var vända mot ytterväggen, och trappan kunde hamna framför soffan. Nu går allt att använda, både när man hälsar på och om man köper huset (v236).
 - **2026-12-15** – Grannarnas hus i två våningar har nu en trappa i vardagsrummet, som syns när man hälsar på och följer med om man köper huset. Hus där trappan inte får plats får en vid inflytten som förut (v235).
 - **2026-12-15** – Bostadsmarknaden: köper man en grannfamiljs hus i två våningar får man nu en trappa (eller hiss) upp till övervåningen. Förut kom övervåningen med men gick inte att nå (v234).
