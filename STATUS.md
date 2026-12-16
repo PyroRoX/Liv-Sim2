@@ -7,7 +7,7 @@ Version: livet2-v230 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Pågår:** Byggläget är klart i alla 5 steg (rum, väggar, dörrar, fönster, trappor, möbler, golv och väggfärg i både 2D och 3D). Gå runt (🚶) och kostnadssammanställningen är klara (v212). Väggens två sidor har egen färg (`wallSide` i world.js, w[2] = minussidan, v213).
 
-**Arbetsflöde:** agenten `hjalpreda` (`.claude/agents/hjalpreda.md`) kör på Sonnet och tar enklare jobb: söka i filer, generera data, köra testerna och `balans.js`, jaga konsolfel, granska diffar, språkgranska texter, rutinkontroller, mekaniska ändringar och uppdatera `SPELINNEHALL.md`/`STATUS.md`. Den har en karta över projektet, en testtabell och ett fast svarsformat (2026-12-16). Den laddas när en session startar och committar inte själv, utan Opus kontrollerar och committar. Den är provad och fungerar.
+**Arbetsflöde:** agenten Assistenten (`.claude/agents/assistenten.md`) kör på Sonnet och tar enklare jobb: söka i filer, generera data, köra testerna och `balans.js`, jaga konsolfel, granska diffar, språkgranska texter, rutinkontroller, mekaniska ändringar och uppdatera `SPELINNEHALL.md`/`STATUS.md`. Den har en karta över projektet, en testtabell och ett fast svarsformat (2026-12-16). Den laddas när en session startar och committar inte själv, utan Opus kontrollerar och committar. Den är provad och fungerar.
 
 **Kända brister:**
 - Bussens dörrar öppnas inte vid hållplatserna.
