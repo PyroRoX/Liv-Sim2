@@ -303,6 +303,7 @@ function blDraw() {
     if (!D.walk || BL.tab === 'mobler') blIcon(c, o.t, o.c || 0, x0, y0, x1 - x0, y1 - y0);
     if (sel && !moving) { c.save(); c.globalAlpha = 1; c.fillStyle = 'rgba(60,220,170,.35)'; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.shadowColor = 'rgba(40,220,160,1)'; c.shadowBlur = 14; c.strokeStyle = '#18b885'; c.lineWidth = .14; c.strokeRect(x0 + .02, y0 + .02, x1 - x0 - .04, y1 - y0 - .04); c.restore(); c.lineWidth = .04; }
     c.globalAlpha = 1; }
+  if (typeof nbDraw2d === 'function') nbDraw2d(c);   // röd ram runt möbler som inte går att nå (natbarhet.js)
   // markerat rum
   if (BL.sel && BL.sel.k === 'room' && ROOMINFO[BL.sel.id]) { c.fillStyle = 'rgba(63,143,122,.25)'; for (const [x, y] of ROOMINFO[BL.sel.id].tiles) c.fillRect(x, y, 1, 1); }
   // väggar, dörrar, fönster
