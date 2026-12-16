@@ -1,5 +1,5 @@
 // Flytt mellan egna hus: ett hus i två våningar (Villa Höjden) ska ha kvar övervåningen, möblerna där uppe och
-// hissen när familjen flyttar till en tomt och tillbaka, både utan och med möblerna, och när det köps på bostadsmarknaden. Kör: node tools/test/flytt.js
+// hissen när familjen flyttar till en tomt och tillbaka, både utan och med möblerna, när det köps på bostadsmarknaden, och i alla grannhus ska varje möbel gå att nå. Kör: node tools/test/flytt.js
 const { starta } = require('./spel');
 (async () => {
   const S = await starta(), p = S.p; let fel = 0;
@@ -50,5 +50,16 @@ const { starta } = require('./spel');
   });
   const nok = !n.fel && n.vån === 2 && n.uppe > 0 && n.hiss >= 1 && n.vag;
   console.log(`Grannfamiljens hus: ${n.fel || `${n.vån} vån, ${n.uppe} möbler uppe, ${n.hiss} trappa/hiss, går att gå upp: ${n.vag ? 'ja' : 'nej'}`} ${nok ? 'OK' : 'FEL'}`); if (!nok) fel++;
+  // alla grannhus: varje möbel ska gå att använda från ytterdörren efter inflytt (tv:n ses från soffan och räknas inte)
+  const g = await p.evaluate(() => households().map(H => {
+    const def = homeDefOf(H); G.lot = newLot(); G.objs = []; for (let x = 0; x < W; x++) G.lot.floor[SIDEWALK][x] = -2; rebuildWorld();
+    const C = city(); C.own = {}; const i = HOME_SLOTS.findIndex((L, k) => !(bo().lot || {})[k] && !households().some(h => h.slot === k) && ownFits({ def }, L));
+    if (i < 0) return `${H.sur}: ingen ledig tomt`;
+    boBuyFam({ slot: i, kind: 'hus', loc: lotLoc(i), def, cond: 90 }, 0); if (!boMoveTo(i, false)) return `${H.sur}: flytten misslyckades`;
+    rebuildWorld(); const d = frontDoor();
+    const ej = G.objs.filter(o => { const D = OBJ[o.t]; return D.use && !D.stair && !D.lift && D.draw !== 'tv' && !D.use.some(u => routeLv(d[0] + .5, d[1] - .5, 0, objLv(o), slotAccess(o, u), {}, 2, [])); });
+    return ej.length ? `${H.sur}: ${ej.map(o => o.t + (objLv(o) ? ' (uppe)' : '')).join(', ')}` : '';
+  }).filter(Boolean));
+  console.log(g.length ? `Grannhus med möbler som inte går att nå: ${g.join('; ')} FEL` : 'Grannhusen: alla möbler går att nå OK'); if (g.length) fel++;
   process.exitCode = (await S.klar()) || fel ? 1 : 0;
 })();
