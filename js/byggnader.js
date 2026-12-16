@@ -761,7 +761,9 @@ const BLD_TIER = { sofa: ['soffa', 'soffa2', 'soffa3'], tv: ['tv', 'tv2', 'tv3']
 // och fritt på övervåningen där den slutar (trapphålet och rutan bakom toppen). Trappan (1×3) går uppåt mot v = 0.
 function bldStairSpot(o1, o2, sx, d) {
   const rect = ([t, u, v, r]) => { const D = OBJ[t]; if (!D) return null; const w = r & 1 ? D.d : D.w, dd = r & 1 ? D.w : D.d, x = Math.round(u), y = Math.round(v); return [x, y, x + w, y + dd]; };
-  const free = (arr, x0, y0, x1, y1) => arr.every(o => { const q = rect(o); return !q || q[2] <= x0 || q[0] >= x1 || q[3] <= y0 || q[1] >= y1; });
+  const front = o => { const q = rect(o); if (!q || !OBJ[o[0]].use || OBJ[o[0]].draw === 'tv') return q; const [fx, fy] = [[0, 1], [1, 0], [0, -1], [-1, 0]][o[3] & 3];   // platsen framför möbeln (tv:n ses från soffan)
+    return [q[0] + Math.min(0, fx), q[1] + Math.min(0, fy), q[2] + Math.max(0, fx), q[3] + Math.max(0, fy)]; };
+  const free = (arr, x0, y0, x1, y1) => arr.every(o => { const q = front(o); return !q || q[2] <= x0 || q[0] >= x1 || q[3] <= y0 || q[1] >= y1; });
   for (const u of [0, 1, 2, 3].filter(u => u + 1 <= sx - 1.5))       // inte tätt intill mellanväggen och dess dörrar
     for (let v = 2; v + 4 <= d; v++)   // toppen landar en bit från ytterväggen, med fritt runt landningen
       if (free(o1, u, v, u + 1, v + 4) && free(o2, u, v - 2, u + 1, v + 3) && ((u >= 1 && free(o2, u - 1, v - 1, u, v)) || (u + 2 <= sx && free(o2, u + 1, v - 1, u + 2, v)))) return [u, v];
@@ -774,14 +776,14 @@ function bldHome(h) {
   const kids = h.members.some(n => ['barn', 'tonaring'].includes(n.stage)), baby = h.members.some(n => n.stage === 'bebis'), tier = S.pool ? 2 : S.big ? 1 : 0, bw = w - T - sx;
   const o1 = [], o2 = [];
   const F = (arr, kind, u, v, r = 0) => { const a = BLD_TIER[kind]; arr.push([a[Math.min(tier, a.length - 1)], u, v, r]); };
-  F(o1, 'lamp', .2, .2); F(o1, 'sofa', .18, mid - 1, 1); F(o1, 'ctable', 1.55, mid - .5); F(o1, 'tv', sx - 1.12, mid - .5, 3); if (f > 0) F(o1, 'arm', 1.6, .2); F(o1, 'shelf', sx - 1.12, .2, 3); F(o1, kids ? 'toys' : 'plant', sx - 2.2, .2);
-  F(o1, 'bed2', w - T - 2.02, .17); if (bw >= 3.2) F(o1, 'night', w - T - 3.04, .17); if (d >= 7) F(o1, 'ward', sx + .1, mid - 1.1, 1); if (baby && q.floors === 1 && d >= 7) F(o1, 'crib', w - T - 1.02, mid - 1.1);
+  F(o1, 'lamp', .2, .2); F(o1, 'sofa', .18, mid - 1, 1); F(o1, 'ctable', 1.55, mid - .5); F(o1, 'tv', sx - 1.12, mid - .5, 3); if (f > 0) F(o1, 'arm', 1.6, .2); F(o1, 'shelf', sx - 1.12, .2, 3); F(o1, kids ? 'toys' : 'plant', sx - 3.3, .2);   // inte där man står vid bokhyllan
+  F(o1, 'bed2', w - T - 2.02, .17); if (bw >= 3.2) F(o1, 'night', w - T - 3.04, .17); if (d >= 7) F(o1, 'ward', sx + .1, mid - .4, 1);   // inte framför dörren till sovrummet if (baby && q.floors === 1 && d >= 7) F(o1, 'crib', w - T - 1.02, mid - 1.1);
   F(o1, 'fridge', sx + .1, mid + .1); F(o1, 'stove', sx + 1.1, mid + .1); if (bw >= 3.2) F(o1, 'counter', sx + 2.1, mid + .1); F(o1, 'sink', w - T - 1.02, mid + 1.14, 3); if (d >= 7) F(o1, 'counter', w - T - 1.02, mid + 2.14, 3);
   F(o1, 'table', 1.45, d - T - 1.12); F(o1, 'chair', .45, d - T - 1.12, 1); if (sx - 1.12 > 3.4) F(o1, 'chair', 2.45, d - T - 1.12, 3);
   if (q.floors === 2) {
-    if (kids) { F(o2, 'bed1', .25, .17); F(o2, 'bed1', 1.55, .17); F(o2, 'toys', .25, d - 1.25); } else { F(o2, 'shelf', .2, .2); F(o2, 'shelf', 1.2, .2); F(o2, 'arm', .3, mid - .5, 1); }
+    if (kids) { F(o2, 'bed1', .25, .17); F(o2, 'bed1', 1.55, .17); F(o2, 'toys', .25, d - 1.25, 2); }   // vända inåt, inte mot ytterväggen else { F(o2, 'shelf', .2, .2); F(o2, 'shelf', 1.2, .2); F(o2, 'arm', .3, mid - .5, 1); }
     F(o2, 'desk', sx - 1.12, .2); F(o2, 'lamp', sx - 1.15, d - 1.2); F(o2, 'basin', sx + .12, .17); F(o2, 'toilet', sx + 1.12, .17); if (bw >= 3.2) F(o2, 'shower', sx + 2.12, .17);
-    F(o2, baby ? 'crib' : 'bed1', w - T - 1.05, d - T - 2.05, 2); F(o2, 'plant', sx + .12, d - T - 1.1);
+    F(o2, baby ? 'crib' : 'bed1', w - T - 1.05, d - T - 2.05, 2); F(o2, 'plant', sx + .12, d - T - 1.1, 2);
     const st = bldStairSpot(o1, o2, sx, d); if (st) o1.push(['trappa', st[0], st[1], 0]);
   }
   return bldMake({ id: 'hus:' + h.sur, x, y, w, d, ext: S.wall, floors: q.floors, seed, roof: [S.roofType, roofCol(S.roof)], house: { S, f, door: q.door - x },
