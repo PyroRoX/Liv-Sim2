@@ -86,7 +86,7 @@ function trpCredit() {
   return '';
 }
 function trpDel(pr) {
-  const D = TRP().del, ranta = Math.round(pr * D.rate / 100 * D.parts / 28), tot = pr + D.fee + D.avi * D.parts + ranta;
+  const D = TRP().del, ranta = Math.round(pr * D.rate / 100 * D.parts * LAN_WK / LAN_YEAR), tot = pr + D.fee + D.avi * D.parts + ranta;
   return { ...D, pris: pr, ranta, tot, per: Math.ceil(tot / D.parts) };
 }
 function trpCheckout(it, pr) {

@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-16
+Senast uppdaterad: 2026-12-18
 
 ---
 
@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-18** – Dröjsmålsräntan hos inkasso och räntan vid delbetalning i Nätbutiken räknas per levnadsår (7 dagar) som lånen, inte per 28 dagar (v240).
 - **2026-12-16** – Byggläget: möbler som inte går att nå får en röd streckad ram i 2D och en röd låda i 3D (syns även bakom andra möbler), så att man ser vilken varningen gäller (v239).
 - **2026-12-16** – Byggläget varnar 🚧 när en ändring gör att en möbel inte går att nå, till exempel en garderob framför toaletten eller en vägg som stänger in ett rum. Möbler som redan var stängda nämns inte igen (v238).
 - **2026-12-16** – Färdiga hus: möbler som inte gick att använda är flyttade eller vridna (soffan i Radhuset och Bungalowen, garderoben i Villa Solgläntan, spisen i Vinkelhuset, fåtöljen i Funkisvillan och Bungalowen, växten i Stadsradhuset, badkaret, sängen och datorn i Herrgården). Torpets badrum är en ruta djupare så att toaletten går att nå (v237).

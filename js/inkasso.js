@@ -50,7 +50,7 @@ function rakChain0() {
     if (st === 'tvist') { if (d >= b.tvDay) rakTvistReply(b); continue; }
     if (st === 'plan') continue;
     if (['bf', 'domstol', 'kfm'].includes(st)) continue;   // Kronofogden-stegen sköts i kronofogden.js
-    if (d > b.due) b.int = b.amt * RAK.intYear * f / 100 / 28 * (d - b.due);
+    if (d > b.due) b.int = b.amt * RAK.intYear * f / 100 / LAN_YEAR * (d - b.due);
     if (st === 'open' && d > b.due) {
       b.st = 'late'; b.cred = b.from; b.fees = b.fees || 0;
       rakLetter(b, 'late', { ...rakFacts(b), due: rakDue(b.due) });

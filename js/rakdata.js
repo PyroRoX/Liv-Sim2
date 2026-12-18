@@ -59,7 +59,7 @@ const RAK = {
 // ---- kedjan när en räkning inte betalas (steg 2: förfallen → påminnelse → inkassokrav) ----------------------------
 // after = dagar efter föregående steg (förfallodag eller sista betalningsdag), pay = dagar att betala, fee = avgift i kr
 Object.assign(RAK, {
-  intYear: 10.5,        // dröjsmålsränta i procent per 28 dagar (referensräntan + 8 procentenheter)
+  intYear: 10.5,        // dröjsmålsränta i procent per levnadsår (LAN_YEAR dagar) (referensräntan + 8 procentenheter)
   wrongChance: .06,     // chans att en vecka innehåller en felaktig dubbelfakturering (kan bestridas)
   chain: {
     open: { n: 'Obetald', e: '🧾', c: '#7c8597' },
