@@ -30,7 +30,11 @@
 
 ## 4. Spara tokens
 - **Ny chatt per större funktion.** Börja med att läsa STATUS.md och den här filen.
-- **Agenten `assistenten` (Assistenten)** (`.claude/agents/assistenten.md`, kör alltid på Sonnet) tar enklare jobb så att Opus slipper. Lämna över till den självmant när uppgiften är tydlig och avgränsad. Den committar inte. Övriga agenter (model: sonnet) används för avgränsade jobb: leta i många filer, generera data (svenska namn, föremål, dialograder, JSON), granska kod och spela igenom flöden. Ge en exakt uppgift och be om ett kort svar (lista, JSON eller "OK/fel + rad"). Kör oberoende agenter parallellt. Använd ingen agent för något som tar 1–2 verktygsanrop.
+- **Hjälpagenter, billigast först.** En agent startar kallt och läser in sig, så den lönar sig bara när den sparar Opus mycket läsning.
+  - `kollaren` (Haiku, `.claude/agents/kollaren.md`) läser och kör men ändrar inget: rutinkollar, testskripten med OK/fel-svar och sökningar i många filer.
+  - `assistenten` (Sonnet, `.claude/agents/assistenten.md`) skriver: generera data (svenska namn, föremål, dialograder, JSON), mekaniska ändringar efter exakt beskrivning, diffgranskning och uppdatering av `SPELINNEHALL.md`/`STATUS.md`. Den committar inte.
+  - **Lämna över bara om** jobbet tar minst 3–4 verktygsanrop eller ger lång utdata som Opus inte själv behöver se. Gör det själv om det tar 1–3 anrop, eller om Opus ändå måste läsa samma kod efteråt för att ändra i den.
+  - Ge en exakt uppgift och be om ett kort svar (lista, JSON eller "OK/fel + fil:rad"). Kör oberoende agenter parallellt.
 - **Testa med skripten i `tools/test/`** direkt (ett anrop) i stället för att skriva nya testskript eller starta en agent.
 - **Läs aldrig hela `SPELINNEHALL.md`** (över 100 kB). Sök efter rätt kategori med grep och ändra bara de raderna, och lägg ändringsloggens rad direkt under rubriken.
 - **Läs aldrig hela de genererade filerna** `js/modeller3d.js` (ca 2 MB), `js/carsprites.js` och `img/cars.png`. Sök med grep.

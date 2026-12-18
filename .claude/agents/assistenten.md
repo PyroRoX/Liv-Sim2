@@ -1,7 +1,8 @@
 ---
 name: assistenten
-description: Assistenten, billig hjälp för enklare, avgränsade jobb i Liv Sim 2. Använd den i stället för att göra jobbet själv när uppgiften är tydlig och inte kräver svåra designbeslut, till exempel att leta i många filer, generera data (svenska namn, föremål, möbelposter, dialograder, JSON), köra testskripten i tools/test/ och tolka resultatet, granska en diff efter uppenbara fel, göra mekaniska ändringar efter en exakt beskrivning eller uppdatera SPELINNEHALL.md och STATUS.md. Använd den inte för nya system, arkitektur, sparformatet eller svår felsökning.
+description: Assistenten (Sonnet), för avgränsade jobb som skriver något i Liv Sim 2, till exempel att generera data (svenska namn, föremål, möbelposter, dialograder, JSON), göra mekaniska ändringar efter en exakt beskrivning, granska en diff efter uppenbara fel eller uppdatera SPELINNEHALL.md och STATUS.md. Använd den bara när jobbet kräver minst 4 verktygsanrop eller mycket läsning som huvudagenten annars inte behöver se. Använd den inte för nya system, arkitektur, sparformatet eller svår felsökning. För att bara köra tester eller söka finns kollaren (Haiku).
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
