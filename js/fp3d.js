@@ -219,7 +219,7 @@ function f3BuildLevel(L, lv) {
 const F3_ANIM = new Set(['fireplace', 'stove2', 'firepit', 'aquarium', 'lavalamp', 'grandclock', 'wallclock', 'recordplayer', 'washer', 'microwave', 'tv', 'stereo', 'arcade', 'rocker', 'rockhorse', 'birdbath', 'fountain', 'shower']);
 // rörliga möbler som bara rör sig ibland: byggs om bara när de är igång (annars en gång, sammanslagen)
 const F3_ANIMIF = { rocker: o => using(o), rockhorse: o => using(o), tv: o => o.on && G.power, stereo: o => o.on && G.power, recordplayer: o => o.on && G.power, washer: o => o.on,
-  fireplace: o => mbFireOn(o), stove2: o => mbFireOn(o), firepit: o => mbFireOn(o) };
+  fireplace: o => mbFireOn(o), stove2: o => mbFireOn(o), firepit: o => mbFireOn(o), shower: o => o.on };
 function f3Obj(o, hideId) {
   const D = OBJ[o.t]; if (!D) return;
   let e = F3.objs.get(o.id);

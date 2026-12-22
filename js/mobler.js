@@ -107,26 +107,6 @@ function mbFlame(c, x, y, s, t) {
 const mbFireOn = o => mbEvening() || using(o);
 
 Object.assign(DRAW, {
-  washer(B, o, D, col) {
-    const spin = o.on ? R.time * 8 : 0;
-    B.box(.1, .15, 0, .8, .7, 34, col, [{ f: 'front', fn: (c, P) => {
-      poly(c, [P(.1, .85, 28), P(.9, .85, 28), P(.9, .85, 34), P(.1, .85, 34)], shade(col, -.06), null);
-      const [x, y] = P(.5, .85, 15); c.fillStyle = '#9aa4b2'; c.beginPath(); c.ellipse(x, y, 11, 10, 0, 0, 7); c.fill();
-      c.fillStyle = o.on ? '#5aa3d8' : '#2f3a4a'; c.beginPath(); c.ellipse(x, y, 8, 7.4, 0, 0, 7); c.fill();
-      if (o.on) { for (let i = 0; i < 4; i++) { const a = spin + i * 1.57; c.fillStyle = ['#e2553f', '#f6d04d', '#ff7eb6', '#f4f1ea'][i]; c.beginPath(); c.arc(x + Math.cos(a) * 4.5, y + Math.sin(a) * 4, 2.2, 0, 7); c.fill(); } }
-      c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(x - 3, y - 3, 2, 3, .5, 0, 7); c.fill();
-      const [kx, ky] = P(.75, .85, 31); c.fillStyle = '#9aa0aa'; c.beginPath(); c.arc(kx, ky, 2, 0, 7); c.fill();
-      const [lx, ly] = P(.25, .85, 31); c.fillStyle = o.on ? '#5fdf7f' : '#888'; c.beginPath(); c.arc(lx, ly, 1.2, 0, 7); c.fill();
-    } }]);
-  },
-  towelrack(B, o, D, col) {
-    const M = LX(D).metal;
-    B.box(.2, .4, 0, .05, .05, 50, M); B.box(.75, .4, 0, .05, .05, 50, M);
-    for (const z of [18, 30, 42]) B.box(.2, .41, z, .6, .03, 1.5, M);
-    B.box(.24, .43, 30, .52, .04, 14, col, [B.rect('front', .24, .47, .76, .47, 34, 36, shade(col, -.2), { s: 0 })]);
-    B.box(.27, .43, 20, .46, .04, 10, shade(col, .25));
-    B.box(.2, .38, 0, .6, .12, 2, shade(M, -.2));
-  },
   sewing(B, o, D, col) {
     const L = LX(D), busy = using(o);
     legs4(B, 1, 1, 24, DARK, .12, .05);
@@ -191,25 +171,6 @@ Object.assign(DRAW, {
     } }]);
     B.custom(.22, .3, .56, .45, 74, 84, (c, P) => { poly(c, [P(.22, .75, 74), P(.78, .75, 74), P(.5, .75, 84)], shade(wood, .1), OUT, 1); });
     B.ball(.5, .55, 83, .04, GOLD);
-  },
-  wallmirror(B, o, D, col) {
-    B.box(.24, 0, 38, .52, .05, 26, col, [{ f: 'front', fn: (c, P) => {
-      poly(c, [P(.28, .05, 41), P(.72, .05, 41), P(.72, .05, 61), P(.28, .05, 61)], '#cfe6f3', null);
-      c.fillStyle = 'rgba(255,255,255,.55)'; poly(c, [P(.34, .05, 46), P(.4, .05, 46), P(.52, .05, 58), P(.46, .05, 58)], c.fillStyle, null);
-    } }]);
-    B.box(.26, .05, 35, .48, .12, 2.5, col);
-    B.box(.32, .08, 37.5, .06, .06, 5, '#7fd3c9'); B.box(.62, .08, 37.5, .05, .05, 7, '#ff7eb6');
-  },
-  curtainshower(B, o, D, col) {
-    B.box(.06, .06, 0, .88, .88, 3, '#f4f1ea', [B.rect('top', .4, .4, .6, .6, 3, 3, '#a9c4cf', { s: 0 })]);
-    B.box(.45, .04, 58, .1, .1, 4, '#b9c0cc'); B.box(.48, .04, 30, .04, .04, 28, '#b9c0cc');
-    B.box(.06, .9, 68, .88, .03, 1.5, '#b9c0cc');
-    B.box(.08, .87, 8, .55, .04, 60, col, [{ f: 'front', fn: (c, P) => {
-      c.strokeStyle = shade(col, -.22); c.lineWidth = 1.2; c.beginPath();
-      for (const u of [.18, .3, .42, .54]) { c.moveTo(...P(u, .91, 10)); c.lineTo(...P(u, .91, 66)); }
-      c.stroke();
-    } }]);
-    B.box(.06, .1, 8, .04, .5, 60, col);
   },
   curtains(B, o, D, col) {
     B.box(0, .02, 66, 1, .04, 1.5, '#8a6a4a');

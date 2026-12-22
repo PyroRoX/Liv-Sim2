@@ -195,11 +195,6 @@ function healthOptions(s, opts) {
 
 // ---- utseende ------------------------------------------------------------------------------------------
 Object.assign(DRAW, {
-  medcab(B, o, D, col) {
-    const lv = D.lv || 1;
-    B.box(.15, .2, 0, .7, .45, 52, col, [B.rect('front', .2, .65, .8, .65, 6, 48, shade(col, .08)), B.rect('front', .42, .65, .58, .65, 32, 44, '#e2553f', { s: 0 }), B.rect('front', .47, .65, .53, .65, 29, 47, '#e2553f', { s: 0 }), ...(lv >= 3 ? [goldLine('front', .2, .65, .8, .65, 50, 52, GOLD)] : [])]);
-    B.custom(.15, .2, .7, .45, 52, 62, (c, P) => { const [x, y] = P(.4, .4, 52); c.fillStyle = '#ff9a3c'; c.strokeStyle = OUT; c.lineWidth = 1; c.beginPath(); c.arc(x, y - 3, 3.2, 0, 7); c.fill(); c.stroke(); const [x2, y2] = P(.62, .45, 52); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x2 - 2.5, y2 - 8, 5, 8, 1.5); c.fill(); c.stroke(); });
-  },
   yogamat(B, o, D, col) {
     const lv = D.lv || 1;
     B.box(.12, .1, 0, .76, 1.8, 2, col, [B.rect('top', .2, .2, .8, .3, 2, 2, shade(col, .25), { s: 0 })]);

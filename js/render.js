@@ -96,41 +96,6 @@ const marble = (f, u0, v0, u1, v1, z) => ({ f, fn: (c, P) => { c.save(); c.strok
 const tufts = (f, u0, u1, v, z0, z1, n, col) => ({ f, fn: (c, P) => { c.fillStyle = col; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const [x, y] = P(u0 + (u1 - u0) * (i + .5 + (r ? .5 : 0)) / (n + (r ? 1 : 0)), v, z0 + (z1 - z0) * (r ? .3 : .7)); if (r && i === n - 1) continue; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } } });
 
 const DRAW = {
-  toilet(B, o, D, col) {
-    const L = LX(D), lux = L.lv >= 3;
-    B.box(.34, .38, 0, .32, .38, 12, '#fff');
-    B.cyl(.5, .58, 12, .26, 5, lux ? col : '#fff', { cap: lux ? shade(col, .2) : '#e8f4f8', deco: (c, x, y, rx, ry) => { c.beginPath(); c.ellipse(x, y, rx * .6, ry * .6, 0, 0, 7); c.fillStyle = '#9fd3e6'; c.fill(); if (lux) { c.strokeStyle = L.trim; c.lineWidth = 1.5; c.beginPath(); c.ellipse(x, y, rx * .85, ry * .85, 0, 0, 7); c.stroke(); } } });
-    B.box(.22, .06, 0, .56, .24, 32, lux ? '#fff' : col, [B.rect('front', .44, .3, .56, .3, 26, 28, lux ? L.trim : METAL), ...(lux ? [goldLine('front', .22, .3, .78, .3, 30, 32, L.trim)] : [])]);
-  },
-  shower(B, o, D, col) {
-    const L = LX(D), lux = L.lv >= 3;
-    B.box(.04, .04, 0, .92, .92, 4, lux ? '#e8e2d6' : '#fff');
-    B.box(.04, .02, 4, .92, .06, 74, col, lux ? [marble('front', .04, .08, .96, .08, 40)] : []);
-    B.box(.02, .04, 4, .06, .92, 74, col);
-    if (lux) { B.box(.4, .1, 66, .2, .3, 3, L.metal); B.cyl(.5, .45, 60, .2, 3, L.metal); B.box(.7, .08, 30, .12, .04, 6, L.metal); }
-    else { B.box(.4, .1, 62, .2, .1, 4, METAL); B.cyl(.5, .3, 58, .1, 4, METAL); }
-    if (o.on) B.custom(.3, .25, .4, .5, 10, 58, (c, P) => { c.strokeStyle = 'rgba(160,220,255,.8)'; c.lineWidth = 1.5; const t = R.time * 6; for (let i = 0; i < (lux ? 16 : 9); i++) { const u = .3 + (i % 4) * .13, v = .3 + Math.floor(i / 4) * .12, z = 56 - ((t * 20 + i * 7) % 48); const [x, y] = P(u, v, z); c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 5); c.stroke(); } });
-    B.box(.96, .04, 4, .04, .92, 70, GLASS, [], { alpha: .35 });
-    B.box(.04, .94, 4, .92, .04, 70, GLASS, lux ? [goldLine('front', .04, .98, .96, .98, 72, 74, L.trim)] : [], { alpha: .35 });
-  },
-  tub(B, o, D, col) {
-    const L = LX(D), z = L.lv >= 4 ? 7 : 0;
-    if (z) for (const [u, v] of [[.14, .16], [.86, .16], [.14, 1.84], [.86, 1.84]]) B.ball(u, v, 0, .07, GOLD);
-    B.box(.05, .05, z, .9, 1.9, 6, col);
-    B.box(.05, .05, z + 6, .1, 1.9, 16, col); B.box(.85, .05, z + 6, .1, 1.9, 16, col);
-    B.box(.15, .05, z + 6, .7, .1, 16, col); B.box(.15, 1.85, z + 6, .7, .1, 16, col, z ? [goldLine('front', .15, 1.95, .85, 1.95, z + 19, z + 21, GOLD)] : []);
-    B.custom(.15, .15, .7, 1.7, z + 14, z + 15, (c, P) => { poly(c, [P(.15, .15, z + 15), P(.85, .15, z + 15), P(.85, 1.85, z + 15), P(.15, 1.85, z + 15)], o.on ? '#cdeefc' : '#e8f4f8', null); if (o.on) { c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { const [x, y] = P(.25 + (i % 3) * .25, .4 + Math.floor(i / 3) * .5, z + 18); c.beginPath(); c.arc(x, y, 5 + (i % 2) * 2, 0, 7); c.fill(); } } });
-    B.box(.42, .08, z + 22, .16, .1, 8, L.metal);
-    if (z) B.box(.47, .08, z + 30, .06, .1, 8, GOLD);
-  },
-  basin(B, o, D, col) {
-    const L = LX(D), lux = L.lv >= 3;
-    if (lux) B.box(.2, .15, 0, .6, .5, 20, '#2e2e36', [B.rect('front', .3, .65, .7, .65, 6, 14, shade('#2e2e36', .2)), B.rect('front', .46, .65, .54, .65, 9, 11, L.trim)]);
-    else B.cyl(.5, .4, 0, .1, 20, '#fff');
-    B.box(.2, .15, 20, .6, .5, 6, col, [B.rect('top', .3, .25, .7, .55, 26, 26, '#a9c4cf', { s: 0 }), ...(lux ? [marble('front', .2, .65, .8, .65, 23)] : [])]);
-    B.box(.45, .15, 26, .1, .1, 8, L.metal);
-    B.box(.22, .02, 34, .56, .06, 30, lux ? L.trim : WOOD, [B.rect('front', .26, .08, .74, .08, 37, 61, GLASS)]);
-  },
   bench(B, o, D, col) {
     const w = D.w; legs4(B, w, 1, 12, DARK, .1, .07);
     B.box(.05, .3, 12, w - .1, .6, 4, col, [B.rect('top', .05, .5, w - .05, .5, 16, 16, OUT, { lw: 1 }), B.rect('top', .05, .7, w - .05, .7, 16, 16, OUT, { lw: 1 })]);
