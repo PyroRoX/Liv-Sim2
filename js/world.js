@@ -386,6 +386,9 @@ function objReach(map, o) {
   if (!D.lift && objLv(o) !== LV) return true;
   return D.use.some(sl => slotAccess(o, sl).some(([x, y]) => inWalk(x, y) && map[y * W + x]));
 }
+// nåbarhetskartan sparas per rutnät (OCC byts ut vid varje ombyggnad), så att fri vilja och platsvalet kan fråga ofta
+const REACH_C = new WeakMap();
+function reachCached() { if (worldDirty) rebuildWorld(); let m = REACH_C.get(OCC); if (!m) { m = reachMap(); REACH_C.set(OCC, m); } return m; }
 // sant om föremålet o (redan utställt) gör att något annat föremål inte längre går att nå
 function blocksOthers(o) {
   rebuildWorld();

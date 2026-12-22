@@ -182,7 +182,7 @@ function healthOptions(s, opts) {
   if (s.role !== 'hh' || s.stage === 'bebis') return;
   if (s.ill) {
     const I = ILLS[s.ill.k];
-    if (s.needs.energi < 85 && stageIdx(s) >= 1) { const b = nearestObj(s, 'sova', x => !OBJ[x.t].kid || !isAdult(s)) || nearestObj(s, 'sova'); if (b) opts.push({ sc: 45 + (I.home ? 30 : 0), a: A.use(b, 'tupplur') }); }
+    if (s.needs.energi < 85 && stageIdx(s) >= 1) { const b = nearestObj(s, 'sova', x => (!OBJ[x.t].kid || !isAdult(s)) && chooseSlot(s, x) != null) || nearestObj(s, 'sova', x => chooseSlot(s, x) != null); if (b) opts.push({ sc: 45 + (I.home ? 30 : 0), a: A.use(b, 'tupplur') }); }
     if (I.home && isAdult(s) && G.money > 2000 && !s.ill.med && G.objs.every(o => !OBJ[o.t].it || !OBJ[o.t].it.includes('ta_medicin')) && chance(.05)) opts.push({ sc: 40, a: A.trip('lakare') });
     return;
   }

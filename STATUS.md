@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v257 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v258 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -11,34 +11,20 @@ Version: livet2-v257 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Grafikpolish (pågår):** genomgången och listan finns i `GRAFIKPOLISH.md`. Steg 2 görs ett område i taget: 1) fel med prioritet 1 (klart, v241), 2) gränssnittet (klart, v242), 3) ljus (klart, v243), 4) staden (klart, v244), 5) hemmet (klart, v245), 6) figurer och husdjur (klart, v246), 7) 3D och byggläget (klart, v247), 8) finputs (klart, v248). Hela genomgången är klar. Kvar för användaren: göra om händelsebilderna `ev-hol-lucia.webp` och `intro.webp` i ComfyUI. Verktyg: `tools/test/galleri.js` och `tools/test/ritning.js`.
 
-**Balans och levande värld (pågår, uppdrag i 6 delar):** 1) mätverktyget – klart. 2) balans – klart (v254). 3) fri vilja i tre lägen – klart (v255). 4) grannar och bakgrundsvärld – klart (v256). 5) händelser med orsak och en dirigent – klart (v257). 6) helhetsintrycket – nästa.
-- Mät: `node tools/balans.js 60 1 alla spar|slos` (fem familjetyper, tre åt gången, ca 80 s). En typ: `node tools/balans.js 60 1 barn slos`. Slumpen har frö, så samma frö ger samma körning. Den slösaktiga köper en möbel om dagen (som inte stänger in något) och dyraste bilen den har råd med.
-- Utgångsläge v253 (60 dagar, frö 1, spar / slos):
+**Balans och levande värld (klart, v253–v258):** sex delar: 1) mätverktyget, 2) balans, 3) fri vilja i tre lägen, 4) grannar och bakgrundsvärld, 5) dirigent för händelserna (`dirigent.js`), 6) helhetsintrycket.
+- Mät familjen: `node tools/balans.js 60 1 alla spar|slos` (ca 90 s). `DIAG=1` visar humörets delar, behov, stämningar, notiser och aviseringar. `FW=behov|av` mäter ett annat fri vilja-läge. Mät grannarna: `node tools/test/grannar.js [dagar] [frö]`.
+- Slutläge v258 (60 dagar, frö 1, spar / slos):
 
-| Typ | Kr slut | Humör | Nivå 5 dag | Sjuk/person | Val/dag | Avis/dag |
-|---|---|---|---|---|---|---|
-| ensam | 78 000 / 40 000 | 46 / 47 | 58 / – | 2,0 / 5,0 | 2,8 / 3,1 | 5,0 / 5,3 |
-| par | 64 000 / 108 000 | 42 / 40 | – / 33 | 2,5 / 4,0 | 3,9 / 3,8 | 8,8 / 8,3 |
-| barn | 119 000 / 24 000 | 34 / 29 | 34 / – | 7,8 / 7,8 | 5,2 / 5,1 | 15,0 / 14,8 |
-| pension | −300 / 0 | 48 / 14 | – | 1,0 / 5,0 | 5,2 / 5,1 | 6,4 / 14,5 |
-| fattig (1 500 kr) | 46 000 / 25 000 | 28 / 36 | – | 6,0 / 4,5 | 3,3 / 3,6 | 9,6 / 8,6 |
-| mål | sparmål | 55–65 | ≥ 60 | ≤ 2 | 1–2 | ≤ 10 |
+| Typ | Kr slut | Humör | Nivå 5 dag | Sjuk/person | Val/dag | Avis/dag | Notiser/dag |
+|---|---|---|---|---|---|---|---|
+| ensam | 58 000 / 41 000 | 58 / 56 | – / 59 | 1,0 / 0 | 1,4 / 1,6 | 3,1 / 3,1 | 7 / 8 |
+| par | 93 000 / 131 000 | 53 / 50 | – / – | 2,0 / 1,5 | 1,6 / 1,8 | 4,3 / 4,9 | 13 / 16 |
+| barn | 82 000 / 31 000 | 56 / 56 | – / – | 1,5 / 1,0 | 1,9 / 1,8 | 5,5 / 6,3 | 17 / 18 |
+| pension | 21 000 / 4 500 | 64 / 53 | – | 0 / 1,5 | 1,6 / 1,9 | 2,3 / 3,0 | 10 / 12 |
+| fattig (1 500 kr) | 42 000 / 17 000 | 56 / 48 | – / – | 2,0 / 2,0 | 1,6 / 1,6 | 5,0 / 5,4 | 12 / 13 |
+| mål | sparmål | 55–65 | ≥ 60 | ≤ 2 | 1–2 | ≤ 10 | – |
 
-- Att ta i del 2: pensionärer i ett nytt spel får ingen pension (pengarna tar slut). Sjukdom 5–8 per person i barnfamiljer (smittar runt). Humöret ligger 30–48. `gq_fraga` kommer ca var annan dag och upprepas, liksom `knack`, `sjuk` och `glassbil` (del 5). 3–5 val och upp till 15 aviseringar per dag.
-- Efter del 2 (v254, 60 dagar, frö 1, spar / slos). `DIAG=1` före kommandot visar humörets delar, behov, stämningar och aviseringar:
-
-| Typ | Kr slut | Humör | Nivå 5 dag | Sjuk/person | Val/dag | Avis/dag |
-|---|---|---|---|---|---|---|
-| ensam | 83 000 / 74 000 | 60 / 59 | 44 / 31 | 1,0 / 0 | 2,4 / 2,2 | 4,0 / 3,6 |
-| par | 71 000 / 22 000 | 58 / 48 | – / – | 0,5 / 2,0 | 3,3 / 2,6 | 5,7 / 5,6 |
-| barn | 105 000 / 57 000 | 51 / 52 | 45 / – | 2,0 / 1,0 | 3,7 / 3,5 | 9,5 / 9,0 |
-| pension | 31 000 / 1 800 | 61 / 52 | – | 0 / 3,0 | 3,3 / 3,6 | 4,1 / 5,0 |
-| fattig (1 500 kr) | 79 000 / 44 000 | 57 / 54 | 44 / 47 | 2,0 / 1,0 | 2,9 / 2,9 | 6,0 / 6,1 |
-
-- Kvar efter del 2: val/dag är 2–4 (mål 1–2), och `gq_fraga`, `glassbil`, `knack` och `dorrklocka` upprepas inom en vecka. Det tas i del 5 (dirigent som fördelar händelserna). Barnen i barnfamiljen har lägre humör (ca 49) och hälsa (ca 65) än de vuxna. Sparsamma familjer samlar mycket pengar (ca 1 000 kr/dag); ingen ändring än.
-- Del 3 (v255): fri vilja Full / Behov / Av (`G.set.fw` + nytt fält `G.set.fwl`, standard 'full', `fwLv()` i sim.js). Mät ett läge med `FW=behov` eller `FW=av` före kommandot. 60 dagar, frö 1, spar: Behov ger humör 41–48 (ensam 48, par 47, barn 41, pension 42, fattig 45), alla går plus, men jobbnivån stannar på 0–4 och sjukdomarna blir fler (2,5–4,5 per person) utan jogging. Av ger humör kring −50 och 12–45 aviseringar/dag, eftersom testspelaren inte gör något.
-- Del 4 (v256): mät med `node tools/test/grannar.js [dagar] [frö]` (300 dagar på ca 15 s). Utgångsläge: alla grannar dog vid exakt 85, samtalshumöret stod still på 50, ovänskaperna växte ikapp vänskaperna (29 mot 31 efter 120 dagar), bara 4 födslar på 300 dagar och befolkningen gled mot 42. Efter (300 dagar, frö 1–3): befolkning 17–34, 20–39 födda, döda 76–96 år, vänner 14–87 mot ovänner 1–17, humör (n.mood) 25–48 och bakgrundshumör 65–81. Kvar: omsättningen varierar mycket mellan frön (7–51 utflyttade på 300 dagar). Ryktena upprepar samma sorts text ("X och Y slogs nästan", "X ljög för Y"); det hör till del 5.
-- Del 5 (v257): `dirigent.js` sitter i `evFire` och svarar kort, sjalv eller nej (`evFire` returnerar samma, false för nej). Regler i `DIR`: 2 kort/dag, 180 min mellan, 7 dagars spärr (minst, även om `E.cd` är kortare), listorna `alltid`, `plats` och `vardag`. `x.tvinga` gör alltid ett kort (spelarens "Fråga hur det är på riktigt"). 60 dagar, frö 1, spar: val/dag 1,4–1,8 (självval 0,1–0,4, inställda 0,8–1,5), upprepade kort 0–4, avis 2,5–8,0/dag. Barnfamiljens humör 45 (förut 51) – kan vara slumpen, se över i del 6. Notiserna (toast) är fortfarande 7–23/dag.
+- Kvar att se över: humöret med slösstil i par och fattig (48–50) beror delvis på testspelaren. Den fattiga familjen med slösstil somnar på golvet ca 35 gånger på 60 dagar, för att testspelarens möbler stänger in sängen. Med sparstil händer det aldrig, och en riktig spelare får varningen 🚧. Sparsamma familjer samlar mycket pengar (ca 1 000 kr/dag), och ingen sänkning är gjord än. Ryktestexterna bland grannarna upprepar sig. Detaljerna från delarna finns i ändringsloggen i `SPELINNEHALL.md`.
 
 **Kända brister:**
 - Provspelad vecka (v249, `node tools/test/provspel.js`): inga fel. Att se över:
@@ -86,4 +72,4 @@ Byggytan för egna tomter förblir 18×10 (bestämt: inte värt en ombyggnad av 
 
 Byggläge (`bygglage.js`, v196): fristående editor i helskärm (planritnings-app). Bestämt: editorn ritar på spelets rutnät (G.lot, väggar på rutkanter, 0/90°), och 1 ruta = 1,5 m (`RUTA_M` i `data.js`, `BO_M2` = 2,25). Öppnas via `homeButton` och `setMode('build')`, och ligger ovanpå byggläget (UI.mode = 'build'), så att `planStart`/`planCost`/`planAccept` och UNDO återanvänds. Steg: 1) datamodell + 2D + mått – klart. 2) 3D-dockskåp (`bygg3d.js`, egen WebGLRenderer, väggar/golv byggs från G.lot, möbler med Builder3) – klart. 3) dörrar/fönster/trappor (`byggdorr.js`, krokar `blHookDown/Draw/Pop` i bygglage.js) – klart. Föremål räknas in i bygget via `blSnap`/`blTotal`/`blRevert`. 4) möbler i editorn (`byggmobler.js`, 2D och 3D med `b3Ray`/`b3Ghost`) – klart. Gamla Köpa-läget finns kvar för egna tomter (`etStart`). Regel (v200): först välja med ett tryck, sedan dra – drag på något som inte är valt panorerar/snurrar (`bmTap3`, `blTap`-wrappers, `bdSelOp`). Menyer (v201): `BL.hide` (▾/▴, klassen `hide` på #bygg), katalogen göms vid `BL.sel`, `blBusy()` sätter klassen `drag` under dragning i 2D och 3D, och en `@media` för liggande läge med låg höjd. Krokarnas move/end körs i `withLv(viewLv())` i pekarhanteringen (v202, annars hamnade saker på våning 1). Liggande (v203): `blLand()` lägger popupen som sidopanel (`.bl-pop.side`) och `blFit` lämnar 236 px till höger; ResizeObserver zoomar om vid vridning. 3D-golvet har hål enligt `stairHoles(lv)`. Helhetstest: `node tools/test/bygghus.js` (två våningar, dörrar, fönster, trappa, möbler, figuren går upp och sover). 5) ytor/material + kostnad. Tills steg 4–5 är klara går Möbler och Ytor via det gamla läget.
 
-**Nästa:** provspela i riktiga spelet hur det känns, eller gå vidare till något nytt område.
+**Nästa:** provspela i riktiga spelet hur balansen känns (särskilt 1–2 valkort per dag och befordringarna), eller gå vidare till något nytt område.

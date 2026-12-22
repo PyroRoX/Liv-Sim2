@@ -483,6 +483,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## 9. Jobb och ekonomi
 - **Karriärer (9):** kontor, restaurang, konst, tech, musik, sport, vård, polis och taxi (`data.js`, `akut.js`)
+- **Befordran:** prestationen ökar varje arbetsdag efter humör, insats och färdigheter, och högre tjänster tar längre tid (nivå 5 efter ca 60 dagar). Saknas färdigheter säger jobbet till en gång per nivå.
 - **Skippa jobbet:** på en arbetsdag innan figuren åkt kan man trycka "🛋️ Skippa idag" i panelens Jobb-flik eller "Skippa jobbet idag" i telefonens Jobb-app. Figuren stannar hemma, blir avslappnad och får ingen lön den dagen. När arbetsdagen tar slut avgörs om det märktes: man kan komma undan, bli ertappad (prestationen sjunker, humöret sjunker) eller, om man skippat ofta de senaste två veckorna, få sparken. Risken ökar med varje skolkdag och med låg prestation. Ambitiösa får dåligt samvete (`economy.js`)
 - **Polis:** inbrott (som skyddas av larm, hund och vakna föräldrar), ficktjuvar, brottsplatser och utredningar (`brott.js`)
 - **Ambulans** vid olyckor och svår sjukdom (`akut.js`)
@@ -609,6 +610,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Balans del 6, helhetsintrycket (v258): figurerna väljer bara platser de kan nå (en dubbelsäng med ena sidan blockerad gav förut samma misslyckade försök varje minut), och fri vilja hoppar över möbler som inte går att nå. Befordringarna tar längre tid på högre nivåer (nivå 5 efter ca 60 dagar i stället för 31–44). "Behöver bli bättre på …" visas en gång per nivå, och den klantiga bränner maten mer sällan. Balansuppdragets sex delar är klara.
 - **2026-12-22** – Balans del 5 (v257): en dirigent för händelserna (`dirigent.js`). Valkorten gick från 2–4 till 1,4–1,8 per dag, och upprepade kort inom en vecka från 40–100 till 0–4 på 60 dagar (bara sjukdom och livshändelser). Grannar kommer med samma ärende högst en gång i veckan, och grannfrågor kommer helst från familjer man känner. `tools/balans.js` visar kort, självval och inställda händelser per dag.
 - **2026-12-22** – Balans del 4 (v256): grannarna och bakgrundsvärlden. Livslängden varierar (72–96 år i stället för alltid 85), grannarnas samtalshumör följer deras liv, osams grannar kan bli sams igen och rykten skapar färre ovänskaper (efter 120 dagar ca 60 vänskaper mot 12 ovänskaper, förut 31 mot 29). Fler barn föds (ca 1 var tionde dag i stället för 4 på 300 dagar), och in- och utflyttningen möts vid 28 invånare så att stan håller sig på 20–34. Nytt mätverktyg `tools/test/grannar.js`.
 - **2026-12-22** – Balans del 3 (v255): fri vilja har tre lägen, Full, Behov och Av (knappen i Inställningar växlar mellan dem). Uppmätt på 60 dagar: Full ger humör 51–61, Behov 41–48 (spelaren står för nöjet och framstegen) och Av faller under noll utan spelare. `FW=behov node tools/balans.js ...` mäter ett läge.

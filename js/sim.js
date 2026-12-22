@@ -349,7 +349,8 @@ function chooseSlot(s, o, pred) {
   const D = OBJ[o.t]; if (!D.use) return null;
   if (!D.lift && objLv(o) !== LV) return withLv(objLv(o), () => chooseSlot(s, o, pred));
   let best = null, bd = 1e9;
-  const open = (x, y) => y >= 0 && y < H && x >= 0 && x < W && !OCC[y][x];
+  const R = typeof reachCached === 'function' ? reachCached() : null;   // nåbart från trottoaren (eller trappan uppe)
+  const open = (x, y) => y >= 0 && y < H && x >= 0 && x < W && !OCC[y][x] && (!R || y > SIDEWALK || R[y * W + x]);
   D.use.forEach((sl, i) => {
     if (!slotFree(o, i, s)) return; if (pred && !pred(sl, i)) return;
     const acc = slotAccess(o, sl), d = Math.min(...acc.map(([x, y]) => Math.hypot(x + .5 - s.x, y + .5 - s.y)));
@@ -357,7 +358,7 @@ function chooseSlot(s, o, pred) {
     const dd = d + (acc.some(([x, y]) => open(x, y)) ? 0 : 1000);
     if (dd < bd) { bd = dd; best = i; }
   });
-  return best;
+  return bd >= 1000 ? null : best;   // bara platser som går att nå (annat ger misslyckade försök om och om igen)
 }
 function walkUse(s, o, i, doPh) {
   const D = OBJ[o.t], sl = D.use[i];
@@ -468,7 +469,7 @@ function specialPhases(s, a, o, I) {
     ph.push({
       k: 'do', dur: I.group ? 45 : 30, skill: 'matlagning', sk: 1.2, anim: 'cook', e: I.grill ? '🌭' : '🍳', faceTo: objCenter(stove), eff: { noje: .1 },
       start: () => { stove.on = 1; s.carry = null; },
-      tick: (s2, a2) => { if (hasTrait(s2, 'klantig') && !a2.oops && chance(.0015 * (10 - s2.skills.matlagning))) { a2.oops = 1; bubble(s2, '💥', 3); toast(`${s2.name} brände vid maten lite…`, '🔥', s2); } },
+      tick: (s2, a2) => { if (hasTrait(s2, 'klantig') && !a2.oops && chance(.0006 * (10 - s2.skills.matlagning))) { a2.oops = 1; bubble(s2, '💥', 3); toast(`${s2.name} brände vid maten lite…`, '🔥', s2); } },
       end: (s2, a2) => {
         stove.on = 0;
         let q = clamp(25 + s2.skills.matlagning * 7 + (hasTrait(s2, 'matalskare') ? 12 : 0) + rnd(20) - (a2.oops ? 30 : 0) + (s2.emo === 'inspirerad' ? 8 : 0) + (lvOf(stove.t) - 1) * 8 + (I.grill || !f ? 0 : (lvOf(f.t) - 1) * 4), 5, 100);
@@ -761,9 +762,10 @@ function returnHome(s) {
     const C = CAREERS[s.job.c], eff = s.job.effort || 'normal';
     const pay = Math.round(C.pay[s.job.lvl] * hrs * (1 + s.job.perf / 400) * (1 + (s.job.raise || 0)));
     earn(pay);
-    let gain = (m > 25 ? 18 : m > -10 ? 11 : m > -35 ? 3 : -6) * (eff === 'hard' ? 1.5 : eff === 'lugn' ? .4 : 1);
+    let gain = (m > 25 ? 15 : m > -10 ? 10 : m > -35 ? 3 : -6) * (eff === 'hard' ? 1.5 : eff === 'lugn' ? .4 : 1);
     if (hasTrait(s, 'ambitios')) gain *= 1.3; if (hasRew(s, 'r_raket')) gain *= 1.4;
     const sk = C.sk.reduce((a, k) => a + s.skills[k], 0) / C.sk.length; gain += sk * .8;
+    if (gain > 0) gain /= 1 + s.job.lvl * .5;   // högre tjänster tar längre tid (nivå 5 efter ca 60 dagar)
     s.job.perf = clamp(s.job.perf + gain, 0, 100);
     if (eff === 'hard') { s.needs.energi = clamp(s.needs.energi - 15, 0, 100); s.needs.noje = clamp(s.needs.noje - 10, 0, 100); }
     if (eff === 'lugn') { s.needs.noje = clamp(s.needs.noje + 10, 0, 100); }
@@ -778,7 +780,7 @@ function returnHome(s) {
         const bonus = C.pay[s.job.lvl] * 5; earn(bonus);
         toast(`${s.name} blev befordrad till ${C.t[s.job.lvl]}! Bonus ${kr(bonus)}.`, '📈', s); logEv(`${s.name} befordrades till ${C.t[s.job.lvl]}.`); if (s.job.lvl >= 5 && typeof chron === 'function') chron('🏅', `${s.name} nådde toppen som ${C.t[s.job.lvl]}.`, 15);
         notify(`${s.name} blev befordrad till ${C.t[s.job.lvl]}!`);
-      } else { s.job.perf = 90; toast(`${s.name} behöver bli bättre på ${C.sk.map(k => SKILLS.find(x => x[0] === k)[1].toLowerCase()).join(' och ')} för att bli befordrad.`, '📚', s); }
+      } else { s.job.perf = 90; if (s.job.skWarn !== s.job.lvl) s.job.skWarn = s.job.lvl, toast(`${s.name} behöver bli bättre på ${C.sk.map(k => SKILLS.find(x => x[0] === k)[1].toLowerCase()).join(' och ')} för att bli befordrad.`, '📚', s); }
     }
   } else if (typeof TRIPS !== 'undefined' && TRIPS[s.awayKind]) { tripHome(s);
   } else if (s.awayKind === 'promenad') { petWalkHome(s); s.awayKind = null; s.awayUntil = null; return;
@@ -916,6 +918,7 @@ function autoChoose(s) {
       if (id === 'toa' && s.needs.blasa > 65) continue;
       if (id === 'dusch' && s.needs.hygien > 70) continue;
       if (D.use && chooseSlot(s, o) == null && !['tv', 'tvspel', 'las', 'las_kok'].includes(id)) continue;
+      if (D.use && s.role === 'hh' && !withLv(objLv(o), () => objReach(reachCached(), o))) continue;   // står något i vägen: välj något annat
       let sc = 0;
       const eff = I.eff || {}; const dur = I.dur || 60;
       for (const k in eff) if (eff[k] > 0) sc += wN(s.needs[k]) * Math.min(100 - s.needs[k], eff[k] * dur);
@@ -991,7 +994,7 @@ function autoChoose(s) {
 }
 function urgent(s) {
   if (s.needs.blasa < 12) { const o = nearestObj(s, 'toa'); if (o) return A.use(o, 'toa'); }
-  if (s.needs.energi < 8 && s.role === 'hh') { const o = nearestObj(s, 'sova', x => !OBJ[x.t].kid || !isAdult(s)) || nearestObj(s, 'sova'); if (o) return A.use(o, 'sova'); }
+  if (s.needs.energi < 8 && s.role === 'hh') { const o = nearestObj(s, 'sova', x => (!OBJ[x.t].kid || !isAdult(s)) && chooseSlot(s, x) != null) || nearestObj(s, 'sova', x => chooseSlot(s, x) != null); if (o) return A.use(o, 'sova'); }
   if (s.needs.hunger < 15) {
     const food = G.food.find(x => !x.spoiled && x.n > 0); if (food) return A.serving(food);
     const o = nearestObj(s, 'snack'); if (o) return A.use(o, 'snack');
@@ -1022,7 +1025,7 @@ function bedAct(s) {
   const bed = Math.min(wake - need, kvall ? BED_AT[s.stage] ?? 23.5 * 60 : 0);   // efter midnatt har läggdags redan passerat
   if (mod < bed || mod >= wake) return null;   // (efter läggdags lägger man sig igen även om man vaknat utvilad, t.ex. efter ett toabesök)
   if (s.needs.hygien < 35) { const d = nearestObj(s, 'dusch'); if (d) return A.use(d, 'dusch'); }   // smutsig: duscha först
-  const o = nearestObj(s, 'sova', x => !OBJ[x.t].kid || !isAdult(s)) || nearestObj(s, 'sova'); return o ? A.use(o, 'sova') : null;
+  const o = nearestObj(s, 'sova', x => (!OBJ[x.t].kid || !isAdult(s)) && chooseSlot(s, x) != null) || nearestObj(s, 'sova', x => chooseSlot(s, x) != null); return o ? A.use(o, 'sova') : null;
 }
 
 // ---- huvudsimulering -----------------------------------------------------------------------------
