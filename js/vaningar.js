@@ -19,40 +19,6 @@ Object.assign(OBJ, {
     via: [[.25, 1.75], [.75, 1.75], [1.25, 1.75], [1.75, 1.75], [1.75, 1.25], [1.75, .75], [1.75, .25], [1.25, .25], [.75, .25], [.25, .25], [.25, .75], [.25, 1.25]],
     d2: 'Smidd spiraltrappa som tar liten plats (2×2 rutor). Man går på framifrån till vänster och kommer upp åt vänster.' }
 });
-Object.assign(DRAW, {
-  lift(B, o, D, col) {
-    const h = WALL_H - 2, dark = '#2e3440', lit = G && G.sims.some(s => s.ride && s.ride.o === o.id);
-    if (D.glass) {
-      B.box(.04, .04, 0, .92, .92, 4, col);
-      B.box(.08, .08, 4, .84, .84, h - 10, GLASS, [B.rect('front', .5, .92, .5, .92, 6, h - 8, col, { lw: 1.4 }), B.rect('right', .92, .1, .92, .9, 30, 31, col)], { top: GLASS });
-      B.box(.04, .04, h - 6, .92, .92, 6, col, [{ f: 'front', pts: [[.42, .96, h - 4], [.58, .96, h - 4], [.58, .96, h - 1], [.42, .96, h - 1]], c: lit ? '#ffd166' : '#5a6488' }]);
-      return;
-    }
-    B.box(.02, .06, 0, .96, .88, h, col, [
-      B.rect('front', .14, .94, .86, .94, 2, 62, METAL), B.rect('front', .5, .94, .5, .94, 2, 62, dark, { lw: 1.2 }),
-      B.rect('front', .1, .94, .9, .94, 64, 68, shade(col, -.15)),
-      { f: 'front', pts: [[.42, .94, 70], [.58, .94, 70], [.58, .94, 75], [.42, .94, 75]], c: lit ? '#ffd166' : dark },
-      { f: 'right', pts: [[.94, .3, 34], [.94, .38, 34], [.94, .38, 44], [.94, .3, 44]], c: '#f4f1ea' }
-    ]);
-  },
-  // trappa: stegen stiger mot trappans bakre ände (v = 0) och slutar i golvhöjd på våningen ovanför
-  stairs(B, o, D, col) {
-    const n = 8, sd = 3 / n, rise = WALL_H / n;
-    for (let k = 0; k < n; k++) {
-      const v = 3 - (k + 1) * sd, z1 = (k + 1) * rise;
-      if (D.steel) { B.box(.06, v, z1 - 5, .88, sd, 5, col, [], { top: shade(col, .15) }); B.box(.44, v, 0, .12, sd, z1 - 5, '#2e2e36'); }
-      else B.box(.04, v, 0, .92, sd, z1, shade(col, -.12), [B.rect('front', .04, v + sd, .96, v + sd, z1 - rise + 1, z1 - 1, shade(col, -.25))], { top: col });
-    }
-    if (D.steel) B.box(.9, 0, WALL_H, .05, 3, 2, '#2e2e36');
-  },
-  // spiraltrappa: tolv steg runt en mittstolpe, varvet börjar framme till vänster
-  spiral(B, o, D, col) {
-    const n = D.via.length, tread = D.cols[1];
-    B.box(.9, .9, 0, .2, .2, WALL_H + 30, col);
-    D.via.forEach(([u, v], k) => { const z1 = (k + 1) * WALL_H / n; B.box(u - .25, v - .25, z1 - 4, .5, .5, 4, tread, [], { top: shade(tread, .12) }); B.box(u - .05, v - .05, 0, .1, .1, z1 - 4, col); });
-    B.box(.02, .02, WALL_H + 28, 1.96, .04, 2, col); B.box(1.94, .02, WALL_H + 28, .04, 1.96, 2, col);
-  }
-});
 
 // vilken våning figuren står på (bebisar i spjälsängen följer sängen)
 function simLv(s) {

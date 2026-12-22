@@ -246,43 +246,6 @@ Object.assign(OBJ, {
 
 // ---- garagemöbler (kategori "Garage") ---------------------------------------------------------------
 CAT.push(['garage', 'Garage', '🔧']);
-// en ring av små lådor: hjul och korgar blir riktiga i både 2D och 3D
-function bldRing(B, uc, vc, zc, r, col, n, vert) {
-  for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2, cu = uc + Math.cos(a) * r;
-    if (vert) B.box(cu - .025, vc - .025, zc + Math.sin(a) * r * 45 - 1.2, .05, .05, 2.4, col, [], { noStroke: 1 });
-    else B.box(cu - .025, vc + Math.sin(a) * r - .025, zc, .05, .05, 1.4, col, [], { noStroke: 1 });
-  }
-}
-Object.assign(DRAW, {
-  bike(B, o, D, col) {
-    const v = .47, K = '#2a2a33';
-    bldRing(B, .25, v, 9, .19, K, 26, 1); bldRing(B, .77, v, 9, .19, K, 26, 1);
-    B.box(.23, v - .02, 8, .06, .06, 2, '#9aa3b0'); B.box(.75, v - .02, 8, .06, .06, 2, '#9aa3b0');
-    B.box(.25, v - .02, 9, .2, .04, 2, col); B.box(.4, v - .02, 9, .05, .04, 17, col);
-    B.box(.4, v - .025, 24, .34, .05, 3, col); B.box(.45, v - .02, 11, .27, .04, 2.5, col, [], { top: col });
-    B.box(.72, v - .02, 9, .05, .04, 22, col); B.box(.7, v - .2, 30, .06, .4, 2, K);
-    B.box(.33, v - .05, 27, .16, .1, 2.5, K); B.box(.5, v - .02, 0, .03, .03, 9, '#9aa3b0');
-  },
-  storeshelf(B, o, D, col) {
-    for (const [u, v] of [[.05, .1], [1.9, .1], [.05, .82], [1.9, .82]]) B.box(u, v, 0, .05, .05, 62, col);
-    for (const z of [4, 24, 44]) B.box(.05, .1, z, 1.9, .77, 2, shade(col, -.1));
-    const BX = ['#c98d5a', '#b5734a', '#e0b25a', '#5fbf6f', '#3fa7d6', '#d8cfc0'];
-    [4, 24, 44].forEach((z, row) => { let u = .12; for (let i = 0; i < 4 && u < 1.8; i++) { const w = .3 + hash(o.id + row, i) * .25, h = 9 + hash(i, row + 3) * 8; B.box(u, .2, z + 2, Math.min(w, 1.88 - u), .55, h, BX[(row * 3 + i + (o.id & 3)) % BX.length]); u += w + .06; } });
-  },
-  chestfreezer(B, o, D, col) {
-    B.box(.08, .15, 0, 1.84, .72, 3, '#3b3b48');
-    B.box(.08, .15, 3, 1.84, .72, 27, col, [B.rect('front', .3, .87, .5, .87, 22, 25, '#5fbf6f', { s: 0 })], { top: shade(col, .04) });
-    B.box(.7, .84, 26, .6, .06, 2, '#9aa3b0');
-  },
-  hoop(B, o, D, col) {
-    B.box(.45, .08, 0, .1, .1, 82, '#3b3b48'); B.box(.47, .14, 70, .06, .2, 2, '#3b3b48');
-    B.box(.1, .3, 64, .8, .05, 28, '#f4f1ea', [B.rect('front', .35, .35, .65, .35, 70, 82, '#f4f1ea', { s: col, lw: 2 })]);
-    bldRing(B, .5, .53, 68, .16, col, 18, 0);
-    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; B.box(.5 + Math.cos(a) * .12 - .01, .53 + Math.sin(a) * .12 - .01, 58, .02, .02, 10, '#f4f1ea', [], { noStroke: 1 }); }
-    B.ball(.7, .85, 0, .1, '#f2a541');
-  }
-});
 Object.assign(OBJ, {
   cykel: { n: 'Cykel Trampa', cat: 'garage', pr: 900, w: 1, d: 1, b: 1, draw: 'bike', cols: ['#e2553f', '#3fa7d6', '#5fbf6f', '#f6d04d', '#3b3b48'], d2: 'En pigg cykel med pakethållare.' },
   forradshylla: { n: 'Förrådshylla Lagret', cat: 'garage', pr: 350, w: 2, d: 1, b: 0, draw: 'storeshelf', cols: ['#9aa3b0', '#3b3b48', '#f4f1ea'], d2: 'Metallhylla full med kartonger.' },

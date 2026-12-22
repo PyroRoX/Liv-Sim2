@@ -463,37 +463,6 @@ function petPortrait(p, size = 50) {
   return cv;
 }
 
-// möbler
-Object.assign(DRAW, {
-  petbowl(B, o, D, col) {
-    const auto = D.auto;
-    if (auto) { B.box(.22, .18, 0, .56, .3, 30, col, [B.rect('front', .3, .48, .7, .48, 8, 26, GLASS), B.rect('front', .3, .48, .7, .48, 8, 14, '#c98d5a', { s: 0 })]); }
-    B.cyl(.5, .66, 0, .2, 6, col, { top: .23, deco: (c, x, y, rx, ry) => { const n = o.food || 0, max = D.bowl; c.beginPath(); c.ellipse(x, y + 1, rx * .78, ry * .7, 0, 0, 7); c.fillStyle = '#e9e1d2'; c.fill(); if (n > 0) { c.fillStyle = '#9c5b2e'; const k = Math.min(1, n / Math.min(max, 4)); for (let i = 0; i < 4 + k * 8; i++) { const a = i * 2.4, r = (i % 4) / 4; c.beginPath(); c.arc(x + Math.cos(a) * rx * .55 * r, y + 1 + Math.sin(a) * ry * .45 * r - k * 2, 1.6, 0, 7); c.fill(); } } } });
-    if (!auto) B.cyl(.18, .6, 0, .1, 4, '#bfe8f7', { top: .12 });
-  },
-  petbed(B, o, D, col) {
-    const lv = D.lv || 1, L = LX(D);
-    if (lv >= 4) { for (const [u, v] of [[.12, .12], [.88, .12], [.12, .88], [.88, .88]]) B.cyl(u, v, 0, .03, 34, GOLD); B.custom(.08, .08, .84, .84, 34, 40, (c, P) => { const pts = [P(.08, .08, 36), P(.92, .08, 36), P(.92, .92, 36), P(.08, .92, 36)]; poly(c, pts, shade(col, .1)); c.save(); c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath(); c.moveTo(...pts[3]); c.lineTo(...pts[2]); c.stroke(); c.restore(); }); }
-    B.cyl(.5, .5, 0, .4, lv >= 3 ? 9 : 7, col, { cap: shade(col, -.12), deco: (c, x, y, rx, ry) => { c.beginPath(); c.ellipse(x, y + 1, rx * .7, ry * .65, 0, 0, 7); c.fillStyle = lv >= 3 ? '#fff6e6' : shade(col, .35); c.fill(); if (lv >= 3) { c.strokeStyle = GOLD; c.lineWidth = 1.6; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.stroke(); } } });
-  },
-  cattree(B, o, D, col) {
-    const lv = D.lv || 1, top = lv >= 3 ? 52 : 40, rope = '#d9c08a';
-    B.box(.08, .08, 0, .84, .84, 5, col);
-    B.cyl(.5, .5, 5, .1, top - 5, rope, { deco: (c, x, y, rx) => { c.strokeStyle = 'rgba(120,90,40,.5)'; c.lineWidth = 1; for (let i = 1; i < 8; i++) { c.beginPath(); c.moveTo(x - rx, y + i * (top - 5) / 8); c.lineTo(x + rx, y + i * (top - 5) / 8 - 2); c.stroke(); } } });
-    if (lv >= 3) { B.box(.15, .15, 22, .5, .5, 14, shade(col, -.1), [B.rect('front', .25, .65, .55, .65, 24, 33, '#3b2f4a', { s: 0 })]); B.cyl(.75, .3, 5, .04, 30, rope); }
-    B.cyl(.5, .5, top, .32, 4, col, { cap: shade(D.cols[(o.c + 1) % D.cols.length] || col, .2) });
-    B.ball(.78, .62, top - 12, .05, '#ff7eb6');
-  },
-  doghouse(B, o, D, col) {
-    B.box(.1, .12, 0, .8, .76, 26, '#e9c08a', [B.rect('front', .32, .88, .68, .88, 0, 18, OUT, { s: 0 }), B.rect('front', .3, .88, .7, .88, 26, 26.1, '#fff', { s: 0 })]);
-    B.custom(.05, .07, .9, .86, 26, 46, (c, P) => {
-      poly(c, [P(.05, .93, 24), P(.95, .93, 24), P(.95, .5, 44), P(.05, .5, 44)], shade(col, -.05));
-      poly(c, [P(.95, .07, 24), P(.95, .93, 24), P(.95, .5, 44)], shade('#e9c08a', -.15));
-      const [x, y] = P(.5, .93, 21); c.font = 'bold 6px Nunito,sans-serif'; c.fillStyle = OUT; c.textAlign = 'center'; c.fillText('VOFF', x, y);
-    });
-  },
-});
-
 // ---- gränssnitt -------------------------------------------------------------------------------------
 function petMenu(p, sx, sy) {
   const s = selSim(); const items = [];
