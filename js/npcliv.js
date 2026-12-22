@@ -128,6 +128,16 @@ function nlNeeds(n) {
   for (const k in N) N[k] = clamp(N[k], 0, 100);
 }
 
+// försoning: osams grannar blir ibland sams igen (oftare om båda mår bra och har lugnt temperament).
+// De dåliga minnena om varandra bleknar, och nlCheck loggar att de slutat vara osams.
+function nlForsona(a, b, r) {
+  if (!a.nb || !b.nb || !a.pers || !b.pers) return;
+  const lugn = (200 - a.pers.temperament - b.pers.temperament) / 100, hum = (a.nb.humor + b.nb.humor) / 2;
+  if (!chance(.025 * lugn * (hum > 60 ? 1.5 : hum < 40 ? .4 : 1) * (r.lv <= -2 ? .4 : 1))) return;
+  for (const [x, y] of [[a, b], [b, a]]) for (const m of x.nm || []) if (m.om === y.id && m.v < 0) m.s *= .35;
+  r.f = Math.max(r.f, 4);
+}
+
 // ---- möten och relationer -----------------------------------------------------------------------------------
 const NL_LV = { '-2': ['Fiender', '⚔️'], '-1': ['Ovänner', '😒'], '0': ['', ''], '1': ['Vänner', '🤝'], '2': ['Bästa vänner', '💛'] };
 // nivå med lite eftersläpning så att man inte hoppar fram och tillbaka
@@ -245,8 +255,11 @@ function nlDecay() {
     if (!hhPair && gap) r.f = to + Math.sign(gap) * Math.max(0, Math.abs(gap) - (.6 + Math.abs(gap) * .02));
     r.k = Math.max(0, (r.k || 0) - .4);
     if (!hhPair && r.r) r.r = Math.max(0, r.r * .97 - .2);
+    if (!hhPair && (r.lv || 0) <= -1) nlForsona(a, b, r);
     nlCheck(a, b, r);
   }
+  // samtalshumöret (s.mood, −100–100) följer grannens bakgrundshumör (nb.humor, 0–100) när grannen inte är hos familjen
+  for (const n of G.npcs) if (n.nb && !G.sims.includes(n)) n.mood = clamp(Math.round((n.nb.humor - 47) * 1.4), -100, 100);
 }
 {
   const _mt = minuteTick;

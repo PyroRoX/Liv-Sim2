@@ -58,6 +58,7 @@
 - **Tester (Playwright, headless, bilder i `tools/test/ut/`):** en ändring är klar först när spelet startar utan konsolfel.
   - `node tools/test/alla.js [--lang]`: kör de snabba testerna i ett svep (ca 20 s), `--lang` tar med stad, företag och bygghus (ca 1,5 min)
   - **Före varje commit** som rör `js/`, `css/`, `index.html` eller `sw.js` kör `.githooks/pre-commit` `alla.js` automatiskt (slås på av SessionStart-kroken i `.claude/settings.json` med `git config core.hooksPath .githooks`). Misslyckas ett test blir det ingen commit. Laga felet hellre än att använda `--no-verify`.
+  - `node tools/test/grannar.js [dagar] [frö]`: grannarna över tid (befolkning, födda och döda, vänner och ovänner, humör, upprepningar i loggen)
   - `node tools/test/krockar.js`: världens krockkontroll, ska ge 0 krockar
   - `node tools/test/trafik.js [sek]`: trafik och bussar rullar utan fel
   - `node tools/test/telefon.js`: varje knapp i telefonens appar fungerar även andra gången

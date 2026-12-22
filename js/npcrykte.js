@@ -117,7 +117,7 @@ function nlRyHear(R, sp, li) {
   const partner = (R.k === 'karlek' || R.k === 'flort') && partnersOf(sub).includes(li.id) && R.b !== li.id;
   if (partner) v = -2.5; // svartsjuka: det här handlar om ens egen partner
   if (v) {
-    const d = v * (saft / 11) * (1 + ver * .25);
+    const d = v * (saft / 11) * (1 + ver * .25) * .6;   // dämpat (balans del 4): rykten gav fler ovänskaper än vänskaper
     rsub.f = clamp(rsub.f + d, -100, 100);
     if (nlIsNpc(li)) { const m = nlRemember(li, sub, 'rykte', `Hörde att ${nlRyTxt(R, ver).replace(/^Man kan inte lita på ett ord (\S+) säger/, 'man inte kan lita på ett ord $1 säger').replace(/^Alla/, 'alla')}`, saft / 55 * (1 + ver * .3) * (partner ? 2 : 1)); if (m) m.v = Math.sign(v); }
     if (nlIsNpc(li) && nlIsNpc(sub)) nlCheck(li, sub, rsub, 'efter ett rykte');

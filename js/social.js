@@ -222,7 +222,8 @@ function hoodDay() {
     n.age = (n.age || 0) + 1;
     const S = STAGES[n.stage];
     if (n.stage === 'aldre') {
-      if (n.age > S.days && chance(.3)) {
+      if (!n.lifeY) n.lifeY = 72 + rnd(25);   // livslängd per granne, 72–96 år (snitt ca 84)
+      if (ageY(n) >= n.lifeY && chance(.3)) {
         G.npcs = G.npcs.filter(x => x !== n); { const nm = `${n.name} ${n.sur}`; news('🕊️', nvar('dod', [`${nm} har somnat in, omgiven av sin familj.`, `${nm} har gått bort. Kvarteret har förlorat en av sina mest omtyckta grannar.`, `Minnesstund i parken för ${nm}, som somnade in stilla i går.`, `${nm} har lämnat oss. Hen blir saknad – särskilt av fåglarna som hen matade varje morgon.`, `Kvarteret sörjer ${nm}. Blommor och ljus har lagts vid brevlådan.`])); }
         const close = hh().filter(s => (G.rels[relKey(s.id, n.id)] || {}).f >= 35);
         for (const s of close) addMood(s, 'sorg_granne');
@@ -254,15 +255,15 @@ function hoodDay() {
     const b = p[0], r = rel(a, b);
     if (r.st === 'partner' && chance(.05)) { r.st = 'gift'; b.sur = a.sur; if (typeof kyrkaNpcWedding === 'function') kyrkaNpcWedding(a, b); news('💒', nvar('gift', [`${a.name} och ${b.name} ${a.sur} har gift sig! Bröllopet hölls i kvarterets park.`, `Ris och jubel när ${a.name} och ${b.name} ${a.sur} gifte sig i stadens kyrka.`, `${a.name} och ${b.name} ${a.sur} sa ja till varandra en solig eftermiddag – festen pågick till midnatt.`, `Bröllop i kvarteret! ${a.name} och ${b.name} ${a.sur} är nu gifta och åker på smekmånad till ${pick(['Paris', 'Rom', 'Skagen', 'Lofoten'])}.`]));
       const s = hh().find(m => present(m) && (G.rels[relKey(m.id, a.id)] || {}).f >= 20); if (s) evFire('grannfest_inb', s, { nid: a.id }); }
-    else if (r.st === 'gift' && a.stage !== 'aldre' && b.stage !== 'aldre' && (typeof nlHappy !== 'function' || nlHappy(r)) && chance(kidsN < 4 ? .12 : .04) && G.npcs.length < 24) {
+    else if (r.st === 'gift' && a.stage !== 'aldre' && b.stage !== 'aldre' && (typeof nlHappy !== 'function' || nlHappy(r)) && chance(kidsN < 5 ? .12 : kidsN < 9 ? .05 : .02) && G.npcs.length < 34) {
       const kid = newSim({ stage: 'bebis', role: 'npc', sur: a.sur, parents: [a.id, b.id] }); delete kid.x; kid.age = 0; G.npcs.push(kid);
       { const k = kid.g === 'k' ? 'dotter' : 'son', g = 2800 + rnd(18) * 100; news('🍼', nvar('bebis', [`${a.name} och ${b.name} ${a.sur} har fått en liten ${k}, ${kid.name}!`, `Välkommen ${kid.name}! ${a.name} och ${b.name} ${a.sur} har fått en ${k} som vägde ${NKR(g)} gram.`, `Det har blivit en ${k} hos familjen ${a.sur}. Lilla ${kid.name} sover gott i vagnen.`, `${a.name} och ${b.name} ${a.sur} är föräldrar till ${kid.name}, kvarterets nyaste invånare.`])); }
     }
   }
   // inflytt och utflytt
   const vis = G.npcs.filter(visible);
-  const wantKids = kidsN < 4 && G.npcs.length < 26 && chance(.5);
-  if (vis.length < 9 || chance(.06) || wantKids) {
+  const wantKids = kidsN < 5 && G.npcs.length < 30 && chance(.5);
+  if (vis.length < 9 || (vis.length < 28 && chance(vis.length < 22 ? .06 : .02)) || wantKids) {   // inflyttningen avtar när stan är stor
     const sur = pick(SURNAMES.filter(x => !G.npcs.some(n => n.sur === x))) || pick(SURNAMES), st = wantKids ? pick(['ung', 'vuxen', 'vuxen']) : pick(['ung', 'vuxen', 'vuxen', 'aldre']), a = newSim({ stage: st, role: 'npc', sur }); delete a.x; a.age = rnd(STAGES[st].days); G.npcs.push(a);
     const fam = [a];
     if (wantKids || chance(.6)) { const b = newSim({ stage: st === 'aldre' ? 'aldre' : pick(['ung', 'vuxen']), role: 'npc', sur, g: a.g === 'k' ? 'm' : 'k' }); delete b.x; G.npcs.push(b); const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 70; r.met = 1; fam.push(b);

@@ -102,7 +102,7 @@ function nlWorldDay() {
   }
   nlLoveDay();
 }
-const NL_FULL = 22;   // så många (bebisar oräknade) får plats innan någon med skäl flyttar
+const NL_FULL = 28;   // så många (bebisar oräknade) får plats innan någon med skäl flyttar
 const nlSameHomeAny = n => G.npcs.some(m => m !== n && nlSameHome(m, n) && stageIdx(m) >= 2);
 {
   const _mt = minuteTick;
