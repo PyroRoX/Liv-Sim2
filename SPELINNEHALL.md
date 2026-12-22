@@ -12,6 +12,7 @@ Senast uppdaterad: 2026-12-22
 - Installerbar mobilapp (PWA) som fungerar offline (`manifest.json`, `sw.js`)
 - Sparning med sparplatser, sparfiler, flyttkod mellan enheter och molnsparning via Firebase (`core.js`)
 - Notiser när någon är hungrig, trött eller ensam, när ett barn gråter och när ett val väntar (`core.js`)
+- **Notisrutorna** (`toast` i `ui.js`): högst två åt gången i stående läge på mobil och tre annars, och samma besked syns aldrig två gånger samtidigt. Småprat och rutinbesked (nya nivåer, uppfyllda önskningar, "ska jobba om en timme" och repliker) visas bara när inget annat syns och kortare tid (`TOAST_LAG`)
 - Familjen lever vidare när spelet är stängt, och det som hänt räknas ut när man öppnar igen
 - Uppdatera spelet direkt från inställningarna
 - Prestanda: marken cachas i rutor och upplösningen anpassas automatiskt. Markcachen frigör minne direkt och krymper sig själv om mobilen får slut på bildminne.
@@ -602,6 +603,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Glesare notiser: högst två rutor åt gången i stående läge, inga dubbletter, och småprat (`TOAST_LAG`) väntar tills inget annat syns och glöms efter 20 s. I ett test i högsta hastighet syntes aldrig tre notiser samtidigt och två bara i 8 av 110 sekunder (förut tre i 15 och två i 10 av 120) (v251).
 - **2026-12-22** – Färdigheterna går långsammare (`skillXp` = 200 + 150 × nivå + 15 × nivå²). Förut nådde en figur nivå 10 på en vecka (ett levnadsår) och blev VD efter ca fyra levnadsår. Nu tar nivå 5 ungefär ett flitigt levnadsår, och efter 60 dagar med bara fri vilja är de vuxna på nivå 7–8 och avdelningschef eller köksmästare. Provspelet visar figurernas färdigheter och jobb till sist (v250).
 - **2026-12-22** – Provspelad vecka: med fri vilja går familjen nu själv på grannuppdrag den lovat, när det är högst fyra timmar kvar (`gqMinute`). Förut bröts alla löften om spelaren inte tryckte på Gå dit. Nytt test `tools/test/provspel.js [dagar] [frö]` spelar en familj i mobilvy, svarar på händelser och loggar behov, pengar, rutor, notiser och handlingar per dag (v249).
 - **2026-12-22** – Grafikpolish, finputs: hjälprutan i Inredning hamnar ovanför katalogen även när katalogen glider upp. Möbelkatalogen visar trivseln som små guldstjärnor (✦) efter priset, så raden ryms. Bankens kort (och ekonomins och räkningarnas) har linjeikoner i rubrikerna. Kortare undertexter till Nätbutiken och Stadsarkivet i telefonen (v248).
