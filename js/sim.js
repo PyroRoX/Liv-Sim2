@@ -987,6 +987,17 @@ function urgent(s) {
   return null;
 }
 
+// fri vilja inför jobbet eller skolan: toaletten och duschen först (de sista 2,5 timmarna innan man åker)
+function prepAct(s) {
+  if (!G.set.fw || s.role !== 'hh') return null;
+  const J = jobToday(s); if (!J) return null;
+  const leaveM = J.start * 60 - 30, mod = minOfDay(), went = J.k === 'work' ? s.job?.went : s.school?.went;
+  if (went === dayOf() || mod < leaveM - 150 || mod >= leaveM) return null;
+  if (s.needs.blasa < 60) { const o = nearestObj(s, 'toa'); if (o) return A.use(o, 'toa'); }
+  if (s.needs.hygien < 50) { const o = nearestObj(s, 'dusch') || nearestObj(s, 'bada'); if (o) return A.use(o, nearestObj(s, 'dusch') ? 'dusch' : 'bada'); }
+  return null;
+}
+
 // ---- huvudsimulering -----------------------------------------------------------------------------
 function simStep(dt) {
   G.t += dt;
@@ -1087,8 +1098,10 @@ function minuteTick() {
     // rumskänsla
     if (s.role === 'hh' && Math.floor(t) % 10 === 0) { const R = ROOMINFO[roomAt(s.x, s.y)]; if (R) { if (R.score >= 6) addMood(s, 'fint_rum'); else if (R.score < -1 && roomAt(s.x, s.y) > 0) addMood(s, 'stokigt'); } if (!G.power) addMood(s, 'stromlos'); }
     // fri vilja
+    // höll på att inte hinna till toaletten: avbryt det man gör (det som går att avbryta)
+    if (G.set.fw && s.role === 'hh' && s.cur && s.needs.blasa < 7 && s.cur.it !== 'toa' && !s.cur.noCancel && s.state === 'here' && !['work', 'school', 'trip'].includes(s.cur.k)) { cancelCur(s, true); }
     if (!s.cur && !s.q.length && s.stage !== 'bebis' && s.role !== 'service' && !(s.lockUntil > t)) {
-      const u = urgent(s);
+      const u = urgent(s) || prepAct(s);
       if (u && (s.role !== 'hh' || G.set.fw || s.needs.blasa < 6 || s.needs.energi < 4)) queue(s, u);
       else if ((s.role !== 'hh' || G.set.fw) && (s.idle = (s.idle || 0) + 1) > (s.role === 'hh' ? 2 : 1)) {
         s.idle = 0; const a = autoChoose(s);

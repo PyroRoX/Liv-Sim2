@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v251 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v252 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -16,7 +16,7 @@ Version: livet2-v251 (cache-versionen i `sw.js`, syns i Inställningar)
   - Färdigheterna: klart (v250). Nivå 5 tar ca ett flitigt levnadsår, toppen av karriären ca 9–12 levnadsår med bara fri vilja.
   - Notiserna: klart (v251). Högst två i stående läge, småprat bara när inget annat syns (`TOAST_LAG` i ui.js).
   - Humöret: inget fel. Provspelet mätte först bara stämningarna (`moodletSum`). Det verkliga humöret (`s.mood`) ligger i snitt kring 50: Glad 74 % av timmarna, Strålande 22 %, Okej 4 % och aldrig Missnöjd. Möjligen för lätt, men det är ett designval.
-  - Fri vilja låter ibland hygienen gå ner till 0 och blåsan till 5 (en olycka på en vecka) för de vuxna som jobbar.
+  - Toa och dusch före jobbet: klart (v252, `prepAct` i sim.js). Kvar: energin går ibland ner till 5–8 för de vuxna som jobbar (de lägger sig sent).
 - Bussens dörrar öppnas inte vid hållplatserna.
 - Bussens destinationsskylt lyser inte på natten.
 - Bebisfasen är nu 21 dagar (förut 2). Det behöver provspelas så att den inte blir långtråkig.
