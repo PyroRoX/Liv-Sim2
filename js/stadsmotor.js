@@ -127,21 +127,6 @@ function smSkickDag() {
 { const _rd = renoDay; renoDay = function () { const C = city(), S = smState(), sk = Object.values(S.skick); const m = sk.length ? sk.reduce((a, b) => a + b, 0) / sk.length : SM.skick0; if (C.reno || chance(clamp(m / 75, .2, 1.2))) _rd.apply(this, arguments); }; }
 
 // ---- det som syns: skräp, klottrade elskåp, blomlådor och papperskorgar längs gatorna ------------------------------------
-Object.assign(DRAW, {
-  smLitter(B, o, D, col) {
-    B.box(.15, .3, 0, .42, .38, 13, '#2e2e36'); B.ball(.36, .48, 13, .06, '#2e2e36');
-    B.cyl(.7, .4, 0, .06, 6, '#e2553f'); B.cyl(.72, .7, 0, .06, 6, '#b9c0cc'); B.box(.45, .72, 0, .3, .2, 1, '#f4f1ea');
-  },
-  smCabinet(B, o, D, col) {
-    const tags = o.kl ? [{ f: 'front', fn: (c, P) => { c.lineWidth = 2.2; c.lineCap = 'round'; for (const [i, k] of [[0, '#ff5fa2'], [1, '#3fd6c8'], [2, '#f6d02a']]) { const a = P(.28 + i * .14, .72, 8 + i * 6), b = P(.4 + i * .14, .72, 18 + i * 4); c.strokeStyle = k; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(a[0] + 6, a[1] - 9, b[0], b[1]); c.stroke(); } } }] : [];
-    B.box(.2, .3, 0, .6, .42, 30, col, tags); B.box(.17, .27, 30, .66, .48, 2, shade(col, -.15));
-  },
-  smPlanter(B, o, D, col) {
-    B.box(.05, .2, 0, 1.9, .6, 13, col, [B.rect('front', .05, .8, 1.95, .8, 4, 5, shade(col, -.2), { s: 0 }), B.rect('front', .05, .8, 1.95, .8, 8, 9, shade(col, -.2), { s: 0 })]);
-    B.box(.1, .25, 13, 1.8, .5, 1, '#6b4a33');
-    for (let i = 0; i < 6; i++) B.ball(.25 + i * .3, .45 + (i % 2) * .12, 14, .08, ['#ff7eb6', '#f6d04d', '#e2553f', '#a05bd6', '#fff', '#ff9f43'][(i + (o.c || 0)) % 6]);
-  }
-});
 Object.assign(OBJ, {
   skrap: { n: 'Skräp', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'smLitter', cols: ['#2e2e36'], nobuy: 1, d2: 'Sopsäckar och burkar som ingen plockat upp.' },
   klotterskap: { n: 'Klottrat elskåp', cat: 'ute', pr: 0, w: 1, d: 1, b: 1, draw: 'smCabinet', cols: ['#9aa3b0', '#7f8f84'], nobuy: 1, d2: 'Elskåp fullt med klotter.' },

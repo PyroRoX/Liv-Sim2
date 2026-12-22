@@ -96,11 +96,6 @@ const marble = (f, u0, v0, u1, v1, z) => ({ f, fn: (c, P) => { c.save(); c.strok
 const tufts = (f, u0, u1, v, z0, z1, n, col) => ({ f, fn: (c, P) => { c.fillStyle = col; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const [x, y] = P(u0 + (u1 - u0) * (i + .5 + (r ? .5 : 0)) / (n + (r ? 1 : 0)), v, z0 + (z1 - z0) * (r ? .3 : .7)); if (r && i === n - 1) continue; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } } });
 
 const DRAW = {
-  fountain(B, o, D, col) {
-    B.cyl(.5, .5, 0, .44, 10, col, { cap: '#7fc6e8', deco: (c, x, y, rx, ry) => { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1; const t = R.time * 2; for (let i = 0; i < 2; i++) { const k = ((t + i * .5) % 1); c.beginPath(); c.ellipse(x, y, rx * (.3 + k * .6), ry * (.3 + k * .6), 0, 0, 7); c.stroke(); } } });
-    B.cyl(.5, .5, 10, .08, 22, col); B.cyl(.5, .5, 32, .2, 5, col, { cap: '#7fc6e8' }); B.cyl(.5, .5, 37, .05, 10, col); B.ball(.5, .5, 47, .06, GOLD);
-    B.custom(.1, .1, .8, .8, 10, 60, (c, P) => { const [x, y] = P(.5, .5, 50); c.strokeStyle = 'rgba(150,210,255,.85)'; c.lineWidth = 1.4; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + R.time, dx = Math.cos(a) * 16, dy = Math.sin(a) * 8; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + dx * .6, y - 8, x + dx, y + 24 + dy); c.stroke(); } });
-  },
   rug(B, o, D, col) { B.custom(0, 0, D.w, D.d, 0, .5, c => paintRug(c, o, D.w, D.d, col, LX(D).lv)); }
 };
 

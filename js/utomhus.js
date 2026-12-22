@@ -12,13 +12,6 @@ const leafNow = col => { const se = seasonOf()[0]; return se === 'host' ? '#e2a4
 Object.assign(DRAW, {
   stone(B, o, D, col) { B.ball(.5, .5, 0, .24, col, { squash: .62 }); B.ball(.62, .62, 0, .12, shade(col, -.08), { squash: .7 }); },
   boulder(B, o, D, col) { B.ball(.7, .5, 0, .42, col, { squash: .7 }); B.ball(1.35, .55, 0, .3, shade(col, .06), { squash: .75 }); B.ball(.4, .7, 0, .14, '#6fb05f', { squash: .5 }); },
-  pond(B, o, D, col) {
-    const ice = seasonOf()[0] === 'vinter';
-    B.cyl(1.5, 1.5, 0, 1.42, .5, '#c9b98a', { cap: '#c9b98a' });
-    B.cyl(1.5, 1.5, .5, 1.28, .4, ice ? '#dfeff6' : col, { cap: ice ? '#e9f5fa' : col });
-    if (!ice) for (const [u, v, c2] of [[1.1, 1.3, '#4f9f4f'], [1.9, 1.8, '#4f9f4f'], [1.5, 1.1, '#fff'], [2, 1.3, '#f6d04d']]) B.ball(u, v, .9, .07, c2, { squash: .5 });
-    for (const [u, v] of [[.35, 1.9], [2.55, .9]]) for (let i = 0; i < 4; i++) B.box(u + i * .06, v, 0, .03, .03, 12 + i * 3, '#4f8f3f', [], { noStroke: 1 });
-  },
 });
 Object.assign(OBJ, {
   bjork: { n: 'Björk', cat: 'natur', pr: 260, w: 1, d: 1, b: 2, draw: 'birch', cols: ['#8fd36f', '#6fbf5f'], d2: 'Vit stam och ljusa löv.' },
@@ -37,55 +30,6 @@ OBJ.gran.fast = (c, o) => tree(c, o.x + .5, o.y + .5, o.s || 1, 1);
 // ============================================================================================
 // 2. Utomhus: parker, torg och gator
 // ============================================================================================
-Object.assign(DRAW, {
-  streetlamp(B, o, D, col) { B.cyl(.5, .5, 0, .05, 56, col); B.ball(.5, .5, 54, .11, glow() ? '#ffe9a8' : '#f4f1ea'); },
-  stall(B, o, D, col) {
-    const goods = [['#e2553f', '#5fbf6f', '#f2a541'], ['#f6d04d', '#fff'], ['#ff7eb6', '#e2553f', '#a05bd6'], ['#8a5a3b', '#d9a34a'], ['#5fbf6f', '#2f8f63'], ['#3fa7d6', '#f6d04d']][o.c % 6];
-    B.box(.2, .3, 0, 2.6, 1.3, 16, '#b5734a', [], { top: '#c98d5a' });
-    for (let k = 0; k < 8; k++) B.ball(.5 + (k % 4) * .62, .55 + Math.floor(k / 4) * .55, 16, .1, goods[k % goods.length]);
-    for (const u of [.2, 2.72]) for (const v of [.3, 1.52]) B.box(u, v, 16, .08, .08, 22, '#8a5a3b');
-    B.box(.1, .15, 38, 2.8, 1.65, 3, '#fff', [0, 1, 2, 3, 4, 5].filter(j => j % 2 === 0).map(j => B.rect('top', .1 + j * .467, .15, .1 + (j + 1) * .467, 1.8, 41, 41, col, { s: 0 })));
-  },
-  pavilion(B, o, D, col) {
-    B.box(.1, .1, 0, 2.8, 2.8, 5, '#f4f1ea');
-    for (const [u, v] of [[.25, .25], [2.63, .25], [.25, 2.63], [2.63, 2.63]]) B.box(u, v, 5, .12, .12, 44, '#fff');
-    [[0, 3.0, 4], [.35, 2.3, 4], [.7, 1.6, 4], [1.05, .9, 4], [1.3, .4, 6]].forEach(([i, s, h], k) => B.box(i, i, 49 + k * 4, s, s, h, shade(col, k * .04)));
-  },
-  slide(B, o, D, col) {
-    for (const u of [.15, .75]) B.box(u, .1, 0, .08, .08, 38, '#9aa3b0');
-    for (let z = 6; z < 38; z += 8) B.box(.15, .12, z, .68, .04, 2, '#9aa3b0');
-    B.box(.1, .1, 36, .8, .5, 3, col);
-    for (let i = 0; i < 6; i++) B.box(.2, .6 + i * .22, 32 - i * 6, .6, .24, 3, shade(col, -.05));
-  },
-  sandbox(B, o, D, col) { B.box(.05, .1, 0, 1.9, .8, 5, col, [B.rect('top', .15, .2, 1.85, .8, 5, 5, '#f2d78a', { s: 0 })]); B.box(.6, .35, 5, .3, .25, 4, '#e2553f'); B.ball(1.4, .5, 5, .08, '#3fa7d6'); },
-  rope(B, o, D, col) { for (const u of [.15, 1, 1.85]) B.cyl(u, .5, 0, .05, 22, GOLD, { cap: GOLD }); for (const u of [.15, 1]) B.box(u, .48, 17, .85, .04, 2.5, col, [], { noStroke: 1 }); },
-  clocktower(B, o, D, col) {
-    B.box(.1, .1, 0, .8, .8, 140, col, [{ f: 'front', fn: (c, P) => {
-      const [x, y] = P(.5, .9, 118); c.beginPath(); c.arc(x, y, 11, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.5; c.stroke();
-      const hr = hourOf(), mn = Math.floor(G.t) % 60; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(hr / 12 * Math.PI * 2) * 6, y - Math.cos(hr / 12 * Math.PI * 2) * 6); c.moveTo(x, y); c.lineTo(x + Math.sin(mn / 60 * Math.PI * 2) * 9, y - Math.cos(mn / 60 * Math.PI * 2) * 9); c.stroke();
-      for (const z of [40, 80]) poly(c, [P(.38, .9, z), P(.62, .9, z), P(.62, .9, z + 18), P(.38, .9, z + 18)], litWin(z), OUT, 1);
-    } }]);
-    B.box(.05, .05, 140, .9, .9, 6, '#3f6f7a'); B.box(.2, .2, 146, .6, .6, 10, '#3f6f7a'); B.box(.35, .35, 156, .3, .3, 10, '#3f6f7a');
-  },
-  kiosk(B, o, D, col) {
-    const open = !PLACES.torg || isOpen(PLACES.torg);
-    B.box(.1, .1, 0, 2.2, 1.4, 34, '#f4f1ea', [B.rect('front', .3, 1.5, 2.1, 1.5, 14, 28, open ? '#ffd98a' : '#9a9aa6')]);
-    B.box(0, 0, 34, 2.4, 1.8, 4, col);
-    B.box(.6, 1.52, 40, 1.2, .05, 12, col, [{ f: 'front', fn: (c, P) => { const [x, y] = P(1.2, 1.57, 46); c.fillStyle = '#fff'; c.font = '800 9px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(D.txt || '', x, y); } }]);
-  },
-  icecart(B, o, D, col) {
-    if (seasonOf()[0] === 'vinter') return;
-    B.box(.1, .2, 8, 1.2, .6, 16, '#fff', [B.rect('front', .2, .8, 1.2, .8, 12, 20, col, { s: 0 })]);
-    B.cyl(.35, .8, 0, .14, 3, '#3b3b48'); B.cyl(1.05, .8, 0, .14, 3, '#3b3b48');
-    B.cyl(.7, .5, 24, .025, 22, '#9aa3b0'); B.cyl(.7, .5, 46, .55, 4, col, { top: .05, cap: '#fff' });
-  },
-  cityfountain(B, o, D, col) {
-    B.box(.05, .05, 0, 1.9, 1.9, 9, '#cfc6d8', [], { top: '#7cc7ef' });
-    B.box(.82, .82, 9, .36, .36, 15, '#b9b2a6');
-    if (o.c % 2) { B.box(.88, .88, 24, .24, .24, 20, '#7fa69a'); B.ball(1, 1, 44, .12, '#7fa69a'); }
-    else { B.box(.6, .6, 22, .8, .8, 3, '#cfc6d8', [], { top: '#9fd8f0' }); B.ball(1, 1, 26, .12, '#d6f1fb'); }
-  }
-});
 Object.assign(OBJ, {
   gatlykta: { n: 'Gatlykta', cat: 'ute', pr: 380, w: 1, d: 1, b: 1, draw: 'streetlamp', cols: ['#3b3b48', '#2f5a3a'], el: 1, d2: 'Lyser upp på kvällen.' },
   marknadsstand: { n: 'Marknadsstånd', cat: 'ute', pr: 1400, w: 3, d: 2, b: 2, draw: 'stall', cols: ['#e2553f', '#3fa7d6', '#5fbf6f', '#f2a541', '#a05bd6', '#ff7eb6'], d2: 'Stånd med randigt tak och varor.' },
@@ -108,13 +52,6 @@ Object.assign(OBJ, {
   biltvatt: { n: 'Biltvätt', cat: 'foretag', pr: 9800, w: 3, d: 4, b: 3, draw: 'carwash', cols: ['#3fa7d6', '#5fbf6f'], walk: 1, d2: 'Biltvätt med stora borstar, man kör rakt igenom.' }
 });
 Object.assign(DRAW, {
-  bin(B, o, D, col) { B.cyl(.5, .5, 0, .19, 20, col, { cap: '#2e2e36' }); B.box(.44, .3, 0, .12, .06, 22, '#6b6b78'); },
-  hydrant(B, o, D, col) { B.cyl(.5, .5, 0, .13, 14, col); B.ball(.5, .5, 12, .1, col); B.box(.3, .44, 7, .4, .12, 3, shade(col, -.15)); B.cyl(.5, .5, 21, .03, 3, '#f4f1ea'); },
-  utility(B, o, D, col) {
-    B.box(.2, .32, 0, .6, .36, 30, col, [B.rect('front', .28, .68, .72, .68, 6, 26, shade(col, -.1), { s: 0 }),
-      { f: 'front', fn: (c, P) => { const [x, y] = P(.5, .68, 18); c.fillStyle = '#f6d04d'; c.font = '9px sans-serif'; c.textAlign = 'center'; c.fillText('⚡', x, y + 3); } }], { top: shade(col, .1) });
-  },
-  citymail(B, o, D, col) { B.box(.45, .45, 0, .1, .1, 26, WOOD); B.box(.3, .3, 26, .4, .4, 14, col); B.box(.7, .4, 32, .04, .06, 16, '#e2553f'); },
   airpump(B, o, D, col) {
     B.box(.3, .35, 0, .4, .3, 30, col, [B.rect('front', .36, .65, .64, .65, 16, 25, '#2e3a32', { s: 0 }), B.rect('front', .38, .65, .62, .65, 19, 23, '#7fd0ff', { s: 0 })], { top: '#f4f1ea' });
     B.custom(.6, .4, .4, .5, 2, 22, (c, P) => { const a = P(.7, .5, 18), b = P(.95, .85, 4), d2 = P(.8, .92, 2); c.strokeStyle = '#2e2e36'; c.lineWidth = 2; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...b, ...d2); c.stroke(); });
@@ -134,16 +71,13 @@ OBJ.gatlykta.glow = [58, 110, '255,225,150', 'lamp'];
 const signTxt = (o, D) => (o.txt != null && o.txt !== '' ? o.txt : D.txt) || '';
 function signFace(B, o, D, u0, u1, v, z0, z1, bg, fg) {
   return { f: 'front', fn: (c, P) => {
-    const t = signTxt(o, D), [x, y] = P((u0 + u1) / 2, v, (z0 + z1) / 2), [xa] = P(u0, v, z0), [xb] = P(u1, v, z0), wpx = Math.abs(xb - xa) * 1.5;
-    let fs = Math.min(z1 - z0 - 3, 13); c.font = `800 ${fs}px Nunito, sans-serif`; while (fs > 7 && c.measureText(t).width > wpx) { fs--; c.font = `800 ${fs}px Nunito, sans-serif`; }
+    // storleken räknas i skyltens egen skala, så att texten ryms både i 2D och på 3D-strukturen
+    const t = signTxt(o, D), [x, y] = P((u0 + u1) / 2, v, (z0 + z1) / 2), A = P(u0, v, z0), Bp = P(u1, v, z0), Cp = P(u0, v, z1);
+    const k = Math.hypot(Cp[0] - A[0], Cp[1] - A[1]) / (z1 - z0), wpx = Math.hypot(Bp[0] - A[0], Bp[1] - A[1]) * (Math.abs(Bp[1] - A[1]) < .5 ? .92 : 1.3);   // 3D-strukturen är rak, i 2D är sidan sned men texten rak
+    let fs = Math.min(z1 - z0 - 3, 13) * k; c.font = `800 ${fs}px Nunito, sans-serif`; while (fs > 3 * k && c.measureText(t).width > wpx) { fs *= .92; c.font = `800 ${fs}px Nunito, sans-serif`; }
     c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y + 1);
   } };
 }
-Object.assign(DRAW, {
-  signpost(B, o, D, col) { const bg = o.bg || col, fg = o.fg || '#fff'; B.box(.46, .45, 0, .08, .08, 46, '#3b3b48'); B.box(.06, .42, 40, .88, .1, 20, bg, [signFace(B, o, D, .06, .94, .52, 40, 60, bg, fg)]); },
-  wallsign(B, o, D, col) { const bg = o.bg || col, fg = o.fg || '#fff'; B.box(.06, 0, 40, .88, .06, 18, bg, [signFace(B, o, D, .06, .94, .06, 40, 58, bg, fg)]); },
-  asign(B, o, D, col) { const bg = o.bg || col, fg = o.fg || '#fff'; B.box(.2, .35, 0, .6, .3, 30, '#3b3b48', [signFace(B, o, D, .24, .76, .65, 6, 28, bg, fg), B.rect('front', .24, .65, .76, .65, 6, 28, bg, { s: 0 })]); }
-});
 Object.assign(OBJ, {
   skylt: { n: 'Skylt på stolpe', cat: 'skylt', pr: 150, w: 1, d: 1, b: 1, draw: 'signpost', sign: 1, txt: 'Välkommen!', cols: ['#3f7a4a', '#3b4f8a', '#8a4a3b', '#e2553f', '#3b3b48', '#f6d02a'], d2: 'Skriv vad du vill på skylten.' },
   skylt_vagg: { n: 'Väggskylt', cat: 'skylt', pr: 120, w: 1, d: 1, b: 1, draw: 'wallsign', sign: 1, txt: 'Hem ljuva hem', cols: ['#3b4f8a', '#8a4a3b', '#3f7a4a', '#f4f1ea'], walk: 1, wall: 1, d2: 'Hängs på väggen. Skriv vad du vill.' },
