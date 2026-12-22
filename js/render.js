@@ -165,39 +165,6 @@ const DRAW = {
     B.box(.15, .22, 0, .7, .56, 18, col, [B.rect('front', .3, .78, .7, .78, 6, 12, '#fff', { a: .6 })]);
     B.ball(.35, .45, 18, .1, '#e2553f'); B.box(.55, .4, 18, .18, .18, 9, '#3fa7d6');
   },
-  lamp(B, o, D, col) {
-    const L = LX(D);
-    if (L.lv >= 4) {
-      B.cyl(.5, .5, 0, .18, 4, GOLD); B.cyl(.5, .5, 4, .03, 44, GOLD);
-      B.cyl(.5, .5, 48, .24, 6, col, { top: .2, cap: '#fff' }); B.cyl(.5, .5, 54, .18, 8, col, { top: .12, cap: '#fff' }); B.ball(.5, .5, 62, .07, GOLD);
-      B.custom(.2, .2, .6, .6, 40, 50, (c, P) => { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, [x, y] = P(.5 + Math.cos(a) * .22, .5 + Math.sin(a) * .22, 48); c.strokeStyle = 'rgba(200,230,255,.9)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 6); c.stroke(); c.fillStyle = (i + Math.floor(R.time * 3)) % 3 ? '#e8f4ff' : '#fff'; c.beginPath(); c.arc(x, y + 7, 1.8, 0, 7); c.fill(); } });
-      return;
-    }
-    B.cyl(.5, .5, 0, .16, 3, L.lv >= 3 ? L.trim : DARK); B.cyl(.5, .5, 3, .03, 52, L.lv >= 3 ? L.trim : METAL);
-    B.cyl(.5, .5, 52, .22, 16, col, { top: .12, cap: shade(col, .4) });
-  },
-  painting(B, o, D, col) {
-    const lux = LX(D).lv >= 4;
-    B.box(.1, .0, lux ? 26 : 30, .8, .06, lux ? 40 : 32, lux ? GOLD : WOOD, [{ f: 'front', fn: (c, P) => {
-      const z0 = lux ? 31 : 34, z1 = lux ? 61 : 58;
-      poly(c, [P(.17, .06, z0), P(.83, .06, z0), P(.83, .06, z1), P(.17, .06, z1)], lux ? '#f2d9a8' : '#bfe0ff', null);
-      if (lux) {
-        poly(c, [P(.17, .06, z0), P(.17, .06, z0 + 14), P(.35, .06, z0 + 20), P(.55, .06, z0 + 12), P(.83, .06, z0 + 18), P(.83, .06, z0)], col, null);
-        poly(c, [P(.17, .06, z0), P(.4, .06, z0 + 8), P(.83, .06, z0 + 4), P(.83, .06, z0)], shade(col, -.25), null);
-        const [x, y] = P(.62, .06, z1 - 8); c.fillStyle = '#ff9f4a'; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill();
-        poly(c, [P(.1, .06, 26), P(.9, .06, 26), P(.9, .06, 66), P(.1, .06, 66)], null, '#b8860b', 1.5);
-        poly(c, [P(.16, .06, z0 - 1), P(.84, .06, z0 - 1), P(.84, .06, z1 + 1), P(.16, .06, z1 + 1)], null, '#b8860b', 1);
-        return;
-      }
-      poly(c, [P(.15, .06, 34), P(.4, .06, 48), P(.6, .06, 38), P(.85, .06, 50), P(.85, .06, 34)], col, null);
-      const [x, y] = P(.7, .06, 53); c.fillStyle = '#ffd166'; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill();
-    } }]);
-  },
-  sculpture(B, o, D, col) { B.box(.25, .25, 0, .5, .5, 24, '#e8e2d6', [goldLine('front', .25, .75, .75, .75, 21, 24, GOLD), goldLine('right', .75, .25, .75, .75, 21, 24, GOLD)]); B.ball(.5, .5, 24, .2, col); B.ball(.5, .5, 42, .14, shade(col, .1)); B.ball(.52, .48, 55, .08, GOLD); },
-  grave(B, o, D, col) {
-    B.box(.2, .35, 0, .6, .3, 26, col, [{ f: 'front', fn: (c, P) => { const [x, y] = P(.5, .65, 16); c.fillStyle = '#6f6f7c'; c.font = 'bold 10px sans-serif'; c.textAlign = 'center'; c.fillText('♥', x, y); } }]);
-    B.ball(.5, .5, 18, .14, col); B.box(.15, .3, 0, .7, .45, 3, '#7fb069');
-  },
   mailbox(B, o, D, col) {
     B.box(.45, .45, 0, .1, .1, 26, WOOD);
     B.box(.3, .3, 26, .4, .4, 14, col);
@@ -244,15 +211,6 @@ const DRAW = {
     B.box(.18, .22, 0, .64, .56, 22, col, [{ f: 'front', fn: (c, P) => { poly(c, [P(.42, .78, 0), P(.58, .78, 0), P(.58, .78, 12), P(.5, .78, 16), P(.42, .78, 12)], '#6b3f26'); } }]);
     for (const [u, v] of [[.22, .26], [.78, .26], [.22, .74], [.78, .74]]) B.cyl(u, v, 0, .1, 32, shade(col, .1), { cap: shade(col, .2), deco: (c, x, y) => { c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x, y - 14); c.lineTo(x + 5, y); c.closePath(); c.fillStyle = D.cols[(o.c + 1) % D.cols.length]; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); c.beginPath(); c.moveTo(x, y - 14); c.lineTo(x, y - 22); c.stroke(); c.fillStyle = '#e2553f'; c.beginPath(); c.moveTo(x, y - 22); c.lineTo(x + 6, y - 20); c.lineTo(x, y - 18); c.fill(); } });
     B.ball(.4, .45, 22, .06, '#e2553f'); B.box(.5, .4, 22, .12, .12, 6, '#3fa7d6');
-  },
-  palm(B, o, D, col) {
-    const wilt = o.water != null && o.water < 25;
-    B.cyl(.5, .5, 0, .2, 18, col, { deco: (c, x, y, rx, ry) => { c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y + 6, rx, ry, 0, 0, Math.PI); c.stroke(); } });
-    B.custom(.1, .1, .8, .8, 18, 90, (c, P) => {
-      const [x, y] = P(.5, .5, 18), g = wilt ? '#b5a24a' : '#3f9f5f';
-      c.strokeStyle = '#8a5a3b'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 4, y - 26, x + 1, y - 46); c.stroke();
-      for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * .55 + (wilt ? .3 : 0), L = 26; const ex = x + 1 + Math.cos(a) * L, ey = y - 46 + Math.sin(a) * L * .6 + (wilt ? 12 : 6); c.fillStyle = shade(g, (i % 2) * .1); c.strokeStyle = OUT; c.lineWidth = 1; c.beginPath(); c.moveTo(x + 1, y - 46); c.quadraticCurveTo((x + ex) / 2 + Math.sin(a) * 6, (y - 46 + ey) / 2 - 10, ex, ey); c.quadraticCurveTo((x + ex) / 2, (y - 46 + ey) / 2 + 2, x + 1, y - 46); c.fill(); c.stroke(); }
-    });
   },
   grand(B, o, D, col) {
     for (const [u, v] of [[.2, .3], [1.75, .3], [1.0, 1.5]]) B.box(u, v, 0, .08, .08, 22, col, [goldLine('front', u, v + .08, u + .08, v + .08, 2, 5, GOLD)]);

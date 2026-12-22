@@ -3,7 +3,7 @@
    z och h i höjdenheter (45 per ruta) som i B.box.
      B.rbox(u, v, z, w, d, h, col, opt)     rundad låda. opt: r (hörnradie), bev (rundad överkant), mat, side, top, deco
      B.cushion(u, v, z, w, d, h, col, opt)  kudde med buktning och söm. opt: r, seam, mat
-     B.leg(u, v, z, h, r, col, opt)         ben från (u, v, z) uppåt. opt: top (radie upptill), du, dv (foten snett ut), foot
+     B.leg(u, v, z, h, r, col, opt)         ben från (u, v, z) uppåt. opt: top (radie upptill), du, dv (foten snett ut), foot, live (rörlig: cachas inte)
      B.rod(u, v, z, len, r, col, opt)       liggande cylinder längs u (opt.ax = 'v' längs v), z = underkant
      B.slab(u, v, z, w, d, h, col, opt)     tunn skiva med kantlist. opt: edge (kantens färg), r
      B.drape(u, v, z, w, d, h, col, opt)    tyg med veck: duk/överkast (d > 0) eller gardin längs u (d = 0). opt: folds, amp
@@ -150,7 +150,8 @@ function mfWBox(o, u, v, w, d) { const [ax, ay] = tf(o, u, v), [bx, by] = tf(o, 
 // färdigritade delar: varje del ritas en gång per zoom och möbelläge och läggs sedan ut som en bild
 const MF_C = new Map();   // skala -> Map(nyckel -> { cv, ox, oy })
 let MF_CACHE = true;
-function mfOKey(o) { let k = ''; for (const f in o) if (f !== 'id' && f !== 'x' && f !== 'y' && f !== 'lv') { const v = o[f]; if (v != null && typeof v !== 'object' && typeof v !== 'function') k += f + ':' + v + ','; } return k; }
+// vattnet sjunker hela tiden: bara torr eller inte (under 25) syns på växten
+function mfOKey(o) { let k = ''; for (const f in o) if (f !== 'id' && f !== 'x' && f !== 'y' && f !== 'lv') { const v = o[f]; if (v != null && typeof v !== 'object' && typeof v !== 'function') k += f + ':' + (f === 'water' ? v < 25 : v) + ','; } return k; }
 function mfCached(c, key, x0, y0, x1, y1, ax, ay, f) {
   const T = c.getTransform();
   if (!MF_CACHE || T.b || T.c || Math.abs(T.a - T.d) > 1e-6 || T.a < .15) { f(c); return; }
@@ -216,7 +217,7 @@ function mfAdd2(B, o) {
       const g = c.createLinearGradient(Math.min(T[0], F[0]) - a, 0, Math.max(T[0], F[0]) + a, 0); g.addColorStop(0, shade(col, .1)); g.addColorStop(.45, col); g.addColorStop(1, shade(col, -.3));
       mfFill(c, [[T[0] - a, T[1]], [T[0] + a, T[1]], [F[0] + b, F[1]], [F[0] - b, F[1]]], g, (m && m.edge) || OUT, 1);
       c.beginPath(); c.ellipse(F[0], F[1], b, b * .5, 0, 0, Math.PI); c.fillStyle = opt.foot || shade(col, -.25); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
-    });
+    }, opt.live);
   };
   B.rod = function (u, v, z, len, r, col, opt = {}) {
     const m = mfM(opt.mat); col = mfCol(col, m);

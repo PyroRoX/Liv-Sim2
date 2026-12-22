@@ -14,11 +14,13 @@ const OMGJORD = ['bed', 'sofa', 'chair', 'stove', 'dresser', 'plant',
   'armchair', 'tv', 'stereo', 'bookshelf', 'coffeetable', 'aquarium', 'pouf', 'beanbag', 'rocker', 'tvbench', 'vitrine', 'stove2', 'fireplace', 'recordplayer', 'smalltv',
   'nightstand', 'wardrobe', 'vanity', 'mirror', 'trunk', 'hooks',
   'counter', 'sink', 'coffee', 'table', 'doilytable', 'fridge', 'oven', 'barstool', 'microwave', 'island', 'wallcab', 'backsplash',
-  'toilet', 'shower', 'tub', 'basin', 'medcab', 'washer', 'towelrack', 'wallmirror', 'curtainshower'];
+  'toilet', 'shower', 'tub', 'basin', 'medcab', 'washer', 'towelrack', 'wallmirror', 'curtainshower',
+  'palm', 'lamp', 'painting', 'sculpture', 'grave', 'grandclock', 'wallclock', 'lavalamp', 'cactus', 'floorvase', 'curtains', 'blinds', 'wallshelf', 'barelamp',
+  'nailhook', 'threshold', 'trophy', 'heirloom', 'souvenir', 'alarm', 'growth', 'photos'];
 // möbler som med flit har en del utanför sina rutor (sminkbordets pall står där man sätter sig)
 const UTANFOR_OK = ['sminkbord'];
 // effekter som får vara platta bilder i 3D
-const EFFEKT = ['shower', 'fireplace', 'firepit', 'fountain', 'cityfountain', 'pond', 'graffiti', 'stain', 'wallstain', 'dampstain', 'crackedtile', 'mess', 'smLitter'];
+const EFFEKT = ['heirloom', 'souvenir', 'shower', 'fireplace', 'firepit', 'fountain', 'cityfountain', 'pond', 'graffiti', 'stain', 'wallstain', 'dampstain', 'crackedtile', 'mess', 'smLitter'];
 
 async function kor(del, n) {
   const S = await starta({ root: process.env.MOB_ROOT, vp: { width: 900, height: 700 } }), p = S.p;   // MOB_ROOT: kör mot en annan kopia (baslinjen)

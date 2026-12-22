@@ -175,15 +175,6 @@ function famIds(k) { const D = DEST[k]; return hh().filter(s => canTravel(s, D))
 }
 
 // ---- souvenirer ------------------------------------------------------------------------------------
-Object.assign(DRAW, {
-  souvenir(B, o, D, col) {
-    B.box(.18, .18, 0, .64, .64, 30, col, [B.rect('front', .25, .82, .75, .82, 6, 24, shade(col, .12))]);
-    B.custom(.18, .18, .64, .64, 30, 52, (c, P) => {
-      const [x, y] = P(.5, .5, 30);
-      c.save(); c.font = '17px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(o.ico || '🎁', x, y - 1); c.restore();
-    });
-  }
-});
 {
   const _om = objMenu;
   objMenu = function (o, sx, sy) { _om(o, sx, sy); if (o.t === 'souvenir' && o.label) { const h = $('#pie .ph'); if (h) h.textContent = o.label; } };

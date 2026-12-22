@@ -61,38 +61,11 @@ function measure(s, quiet) {
   return null;
 }
 IT.mata_langd = { n: 'Mäta längden', e: '📏', dur: 4, anim: 'use', minStage: 'barn', ok: s => !s || s.stage === 'barn' || s.stage === 'tonaring', done: s => { const was = measure(s); if (!was) addMood(s, 'langd'); else toast(`${s.name} har inte vuxit sedan sist (${was.h} cm).`, '📏', s); } };
-DRAW.growth = function (B, o, D, col) {
-  B.box(.36, .62, 0, .28, .1, 104, col);
-  B.custom(.36, .62, .28, .14, 0, 108, (c, P) => {
-    if (!faceVis(o, 'front')) return;
-    c.strokeStyle = '#8a5a3a'; c.lineWidth = .8;
-    for (let cm = 60; cm <= 190; cm += 10) { const a = P(.36, .725, cm * .52), b = P(cm % 50 ? .44 : .5, .725, cm * .52); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
-    const S = G.spar; if (!S) return;
-    S.marks.slice(-14).forEach((m, i) => {
-      const a = P(.4, .725, m.h * .52), b = P(.64, .725, m.h * .52); c.strokeStyle = m.c || '#e2553f'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
-      c.font = 'bold 7px Nunito,sans-serif'; c.fillStyle = m.c || '#e2553f'; c.textAlign = 'left'; c.fillText(m.name[0], b[0] + 1.5, b[1] + 2.5);
-      void i;
-    });
-  });
-};
 
 // ---- fotohyllan med riktiga minnesbilder -----------------------------------------------------------------------------------
 const IMGC = new Map();
 const imgOf = src => { if (!src) return null; let im = IMGC.get(src); if (!im) { im = new Image(); im.src = src; IMGC.set(src, im); if (IMGC.size > 12) IMGC.delete(IMGC.keys().next().value); } return im.complete && im.naturalWidth ? im : null; };
 IT.foton = { n: 'Titta på familjefotona', e: '🖼️', eff: { noje: .45, komfort: .4 }, dur: 12, auto: 1, anim: 'use', minStage: 'barn', mood: ['nostalgi'] };
-DRAW.photos = function (B, o, D, col) {
-  B.box(.08, .3, 0, .84, .5, 30, col, [B.rect('front', .14, .8, .48, .8, 5, 25, shade(col, .1)), B.rect('front', .52, .8, .86, .8, 5, 25, shade(col, .1))]);
-  B.custom(.1, .32, .8, .46, 30, 70, (c, P) => {
-    const ph = (typeof mems === 'function' ? mems() : []).filter(m => m.snap).slice(-3);
-    [[.25, .5, 1], [.5, .45, 1.25], [.75, .52, 1]].forEach(([u, v, k], i) => {
-      const [x, y] = P(u, v, 30), w = 13 * k, h = 11 * k, m = ph[ph.length - 1 - i];
-      c.fillStyle = ['#c9a23a', '#3b3b48', '#f4f1ea'][i]; c.fillRect(x - w / 2 - 2, y - h - 4, w + 4, h + 4); c.strokeStyle = OUT; c.lineWidth = .8; c.strokeRect(x - w / 2 - 2, y - h - 4, w + 4, h + 4);
-      const im = m && imgOf(m.snap);
-      if (im) c.drawImage(im, 16, 8, 96, 80, x - w / 2, y - h - 2, w, h);
-      else { c.fillStyle = '#bfe0ff'; c.fillRect(x - w / 2, y - h - 2, w, h); c.fillStyle = '#5fbf6f'; c.fillRect(x - w / 2, y - 6, w, 4); c.fillStyle = '#e2553f'; c.beginPath(); c.arc(x - 2, y - h + 3, 2, 0, 7); c.arc(x + 3, y - h + 4, 2, 0, 7); c.fill(); }
-    });
-  });
-};
 
 // ---- minnesträd ----------------------------------------------------------------------------------------------------------------
 function treeSpot() {

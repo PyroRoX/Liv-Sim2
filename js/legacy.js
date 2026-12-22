@@ -242,19 +242,6 @@ function treeModal(fromOver) {
 }
 
 // ---- arvegodset ------------------------------------------------------------------------------------
-Object.assign(DRAW, {
-  heirloom(B, o, D, col) {
-    B.box(.2, .2, 0, .6, .6, 22, col, [B.rect('front', .28, .8, .72, .8, 4, 18, shade(col, .12)), goldLine('front', .2, .8, .8, .8, 20, 22, GOLD)]);
-    B.custom(.2, .2, .6, .6, 22, 50, (c, P) => {
-      const [x, y] = P(.5, .5, 22);
-      c.save(); c.font = '15px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(o.ico || '📷', x, y - 2); c.restore();
-      // glaskupa
-      c.beginPath(); c.moveTo(x - 11, y); c.lineTo(x - 11, y - 16); c.arc(x, y - 16, 11, Math.PI, 0); c.lineTo(x + 11, y); c.closePath();
-      c.fillStyle = 'rgba(191,232,247,.28)'; c.fill(); c.strokeStyle = 'rgba(59,47,74,.55)'; c.lineWidth = 1.2; c.stroke();
-      c.beginPath(); c.ellipse(x - 5, y - 18, 2, 5, .3, 0, 7); c.fillStyle = 'rgba(255,255,255,.6)'; c.fill();
-    });
-  }
-});
 { // arvegods visar namnet i menyn
   const _om = objMenu;
   objMenu = function (o, sx, sy) { _om(o, sx, sy); if (o.t === 'arvegods' && o.label) { const h = $('#pie .ph'); if (h) h.textContent = o.label; } };

@@ -55,13 +55,6 @@ function hobbyOptions(s, opts) {
 // ---- pokaler -------------------------------------------------------------------------------------------
 Object.assign(OBJ, { pokal: { n: 'Pokal', cat: 'dekor', pr: 0, w: 1, d: 1, b: 3, draw: 'trophy', cols: ['#e8b931', '#c0c6d0', '#c98d5a'], use: STAND_FRONT, it: ['beundra_pokal'], nobuy: 1, keep: 1 } });
 Object.assign(IT, { beundra_pokal: { n: 'Beundra pokalen', e: '🏆', dur: 8, auto: 1, eff: { noje: .6 }, score: s => s.needs.noje < 55 ? 7 : 2, done: s => addMood(s, 'stolt') } });
-Object.assign(DRAW, {
-  trophy(B, o, D, col) {
-    B.box(.22, .22, 0, .56, .56, 20, '#6b3f26', [B.rect('front', .3, .78, .7, .78, 5, 15, '#f4e1c1')]);
-    B.cyl(.5, .5, 20, .07, 10, col); B.cyl(.5, .5, 30, .2, 18, col, { top: .25, cap: shade(col, -.25) });
-    B.ball(.29, .5, 40, .05, col); B.ball(.71, .5, 40, .05, col);
-  }
-});
 function placeTrophy(s, tier, label) {
   rebuildWorld();
   const p = s && s.x != null ? [Math.floor(s.x), Math.floor(s.y)] : frontDoor(), d = frontDoor(), cand = [];

@@ -23,16 +23,6 @@ Object.assign(MOODLETS, {
 // ---- inbrottslarm ----------------------------------------------------------------------------------
 OBJ.larm = { n: 'Inbrottslarm Vaktis', cat: 'dekor', pr: 900, w: 1, d: 1, b: 1, draw: 'alarm', cols: ['#f4f1ea', '#3b3b48'], walk: 1, wall: 1,
   d2: 'Tjuter och larmar polisen om någon bryter sig in. Tjuvar undviker hus med larm.' };
-DRAW.alarm = function (B, o, D, col) {
-  B.box(.3, 0, 40, .4, .06, 22, col, [{ f: 'front', fn: (c, P) => {
-    const dark = shade(col, -.55);
-    poly(c, [P(.35, .06, 45), P(.65, .06, 45), P(.65, .06, 56), P(.35, .06, 56)], dark, null);
-    c.fillStyle = '#7fe0ff'; const [tx, ty] = P(.5, .06, 52); c.fillRect(tx - 5, ty - 2, 10, 3);
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const [x, y] = P(.4 + i * .1, .06, 46 + j * 2.6); c.fillStyle = '#d8dce4'; c.fillRect(x - 1.2, y - 1, 2.4, 1.8); }
-    const on = typeof R !== 'undefined' && Math.sin((R.time || 0) * 5) > 0, [lx, ly] = P(.6, .06, 59);
-    c.fillStyle = on ? '#ff3b3b' : '#7a1f1f'; c.beginPath(); c.arc(lx, ly, 1.8, 0, 7); c.fill();
-  } }]);
-};
 const hasAlarm = () => G.objs.some(o => o.t === 'larm');
 
 // ---- inbrott hemma ------------------------------------------------------------------------------------
