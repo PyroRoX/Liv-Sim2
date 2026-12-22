@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v243 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v244 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -9,7 +9,7 @@ Version: livet2-v243 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Arbetsflöde:** två hjälpagenter i `.claude/agents/`: `kollaren` (Haiku, effort low, bara läsa och köra: tester, rutinkollar och sökningar) och `assistenten` (Sonnet, effort medium: data, mekaniska ändringar, diffgranskning och `SPELINNEHALL.md`/`STATUS.md`). De används bara när jobbet tar minst 3–4 verktygsanrop. Ingen av dem committar, utan Opus kontrollerar och committar.
 
-**Grafikpolish (pågår):** genomgången och listan finns i `GRAFIKPOLISH.md`. Steg 2 görs ett område i taget: 1) fel med prioritet 1 (klart, v241), 2) gränssnittet (klart, v242), 3) ljus (klart, v243), 4) staden, 5) hemmet, 6) figurer, 7) 3D och byggläget, 8) finputs. Verktyg: `tools/test/galleri.js` och `tools/test/ritning.js`.
+**Grafikpolish (pågår):** genomgången och listan finns i `GRAFIKPOLISH.md`. Steg 2 görs ett område i taget: 1) fel med prioritet 1 (klart, v241), 2) gränssnittet (klart, v242), 3) ljus (klart, v243), 4) staden (klart, v244), 4) staden, 5) hemmet, 6) figurer, 7) 3D och byggläget, 8) finputs. Verktyg: `tools/test/galleri.js` och `tools/test/ritning.js`.
 
 **Kända brister:**
 - Bussens dörrar öppnas inte vid hållplatserna.

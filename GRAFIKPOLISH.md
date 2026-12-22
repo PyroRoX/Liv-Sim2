@@ -38,7 +38,7 @@ Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillna
 | Plats | Problem | Prio | Status |
 |---|---|---|---|
 | Inställningar (menyn) | Emojier i stället för linjeikoner | 2 | ☑ v242 (`ikoner.js`) |
-| Stadsfönstret och kartnålarna | Emojier | 2 | ◐ v242: stadsfönstret klart. Kartnålarna ritas på canvas och görs i område 4 (staden) |
+| Stadsfönstret och kartnålarna | Emojier | 2 | ☑ v242 stadsfönstret, v244 kartnålarna (linjeikon via `ikonPath`, emojin bara som reserv) |
 | Katalogens flikar, byggverktygen och verktygsraden i byggläget | Emojier | 2 | ☑ v242 |
 | Telefonens listrader (Samtal, Nyheter, Butik, Hemservice m.fl.) | Emojier bredvid apparnas linjeikoner | 2 | ☑ v242 |
 | Toppfältet | 💰 och väderemoji bland linjeikonerna | 3 | ☑ v242 |
@@ -54,10 +54,10 @@ Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillna
 ### Staden
 | Plats | Problem | Prio | Status |
 |---|---|---|---|
-| Stora platta tak (klubben, biblioteket) | Kala ytor utan detaljer | 3 | ☐ |
-| Tomma markytor | Kala | 3 | ☐ |
-| Stadsbussen | Dörrarna öppnas inte vid hållplatserna | 2 | ☐ |
-| Stadsbussen | Destinationsskylten är släckt på natten | 2 | ☐ |
+| Stora platta tak (klubben, biblioteket) | Kala ytor utan detaljer | 3 | ☑ v244: `flatRoofDetail` i `roof()` (gäller alla platta tak) |
+| Tomma markytor | Kala | 3 | ☑ v244: `groundDetail` i markens cache (ingen kostnad per bild) |
+| Stadsbussen | Dörrarna öppnas inte vid hållplatserna | 2 | ☑ v244: lampsort `door` i modellen, mörk öppning när `dwell > 0`, 2D och 3D. `fordon.js` har läget natt_hallplats |
+| Stadsbussen | Destinationsskylten är släckt på natten | 2 | ☑ v244: lampsort `sign` bakom skylttexten, lyser alltid |
 
 ### 3D och byggläget
 | Plats | Problem | Prio | Status |

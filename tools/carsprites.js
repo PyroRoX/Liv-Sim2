@@ -40,6 +40,8 @@ function lampKind(m) {
   const e = m.emissiveFactor; if (!e || !(e[0] + e[1] + e[2] > 0)) return null;
   const n = (m.name || '').toLowerCase();
   if (/skarm|skärm|screen/.test(n)) return null;  // skärmar lyser men är inga lampor
+  if (/skylt|sign/.test(n)) return 'sign';   // destinationsskylt: lyser alltid
+  if (/dörr|dorr|door/.test(n)) return 'door'; // dörröppning: syns när bussen står vid en hållplats
   if (/blåljus|blaljus|blue/.test(n)) return /_h$/.test(n) ? 'blueR' : 'blueL'; // blåljus: vänster/höger sida blinkar växelvis
   if (/extraljus|flash/.test(n)) return 'flash'; // vita blixtljus i ljusrampen (bara under utryckning)
   if (/framl|head|halvljus|strålkast|stralkast/.test(n)) return 'head';

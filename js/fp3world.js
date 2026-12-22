@@ -447,7 +447,7 @@ function f3WTruck(kind) {
   return g;
 }
 // ---- egna modeller (js/modeller3d.js, från tools/modell3d.js): postbilen med lampor som tänds rätt ----
-const F3W_LAMP_ON = { head: '#fffdf0', drl: '#f6fbff', pos: '#fffdf0', side: '#ffb030', blueL: '#4d9bff', blueR: '#4d9bff', flash: '#ffffff', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
+const F3W_LAMP_ON = { sign: '#ffa52a', door: '#0b0e12', head: '#fffdf0', drl: '#f6fbff', pos: '#fffdf0', side: '#ffb030', blueL: '#4d9bff', blueR: '#4d9bff', flash: '#ffffff', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
 function f3WModel(id) {
   const M = typeof MODELS3D !== 'undefined' && MODELS3D[id]; if (!M) return null;
   const raw = atob(M.b64), buf = new ArrayBuffer(raw.length), u8 = new Uint8Array(buf);
@@ -467,7 +467,7 @@ function f3WModel(id) {
       mat = new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide, alphaTest: G.cut || 0, transparent: false });
     }
     else if (G.a != null) mat = f3Mat(G.c, G.a); // rutor
-    else if (G.lamp) { const off = typeof shade === 'function' ? shade(G.c, -.4) : G.c; mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(off).convertSRGBToLinear() }); mat.userData = { off, on: F3W_LAMP_ON[G.lamp] || G.e }; } // släckt lampa: mörkare glas
+    else if (G.lamp) { const off = G.lamp === 'door' || typeof shade !== 'function' ? G.c : shade(G.c, -.4); mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(off).convertSRGBToLinear() }); mat.userData = { off, on: F3W_LAMP_ON[G.lamp] || G.e }; } // släckt lampa: mörkare glas
     else mat = f3Mat(G.c);
     if (G.po) { mat = mat.userData.own || G.t != null ? mat : mat.clone(); mat.polygonOffset = true; mat.polygonOffsetFactor = -G.po; mat.polygonOffsetUnits = -G.po * 2; } // lack och dekaler vinner över delar strax innanför
     const m = new THREE.Mesh(geo, mat); if (G.lamp) { m.userData.lamp = G.lamp; m.userData.noOl = true; } if (G.t != null || G.a != null || M.tex) m.userData.noOl = true; g.add(m); // modeller med texturer (förenklade): ingen konturskal, den lyser igenom
@@ -479,7 +479,7 @@ function f3WModel(id) {
 // lampor på en modell: samma regler som i 2D (vehLampState i city.js)
 function f3WLamps3(m, car) {
   const st = typeof vehLampState === 'function' ? vehLampState(car) : {}, U = m.userData;
-  const k = (st.brake ? 1 : 0) + (st.bl ? 2 : 0) + (st.br ? 4 : 0) + (st.park ? 8 : 0) + (st.bL ? 16 : 0) + (st.bR ? 32 : 0) + (st.fl ? 64 : 0); if (U.lk === k) return; U.lk = k;
+  const k = (st.brake ? 1 : 0) + (st.bl ? 2 : 0) + (st.br ? 4 : 0) + (st.park ? 8 : 0) + (st.bL ? 16 : 0) + (st.bR ? 32 : 0) + (st.fl ? 64 : 0) + (st.door ? 128 : 0); if (U.lk === k) return; U.lk = k;
   for (const n of U.lamps || (U.lamps = (() => { const a = []; m.traverse(x => { if (x.userData.lamp) a.push(x); }); return a; })())) {
     const L = n.userData.lamp, on = typeof vehLampOn === 'function' ? vehLampOn(L, st) : L === 'head' || L === 'tail';
     const col = on ? (L === 'tail' && st.brake ? F3W_LAMP_ON.brake : n.material.userData.on) : n.material.userData.off;

@@ -70,6 +70,8 @@ const YTOR = {
   back: { r: [-1.22, 1.22, YB, YT - 0.05], base: capB, map: (a, b) => [-E, b, a], n: [-1, 0, 0] },
 };
 const GRUPPER = ['kaross-dekor', 'fönster', 'dörrar', 'ljus', 'text'];
+// destinationsskyltens och linjenumrets text (orange i gruppen ljus) blir hål i dekalen, med en lampa bakom
+for (const d of B.DEKALER) if (d.text && d.grupp === 'ljus' && /^#ff9a1f$/i.test(d.fill)) d.lys = true;
 const jobb = Object.entries(YTOR).map(([namn, Y]) => ({
   namn, r: Y.r, base: Y.base, hjul: Y.hjul ? AXLAR : null, spegelText: !!Y.spegelText, K, RED,
   dek: GRUPPER.flatMap(g => B.DEKALER.filter(d => d.yta === namn && d.grupp === g)),
@@ -91,7 +93,8 @@ function rita(J) {
     if (d.text) {
       c.save(); c.translate(X(d.a), Y(d.b)); if (J.spegelText) c.scale(-1, 1);
       c.font = `bold ${d.size * K}px ${d.mono ? "'DejaVu Sans Mono'" : "'DejaVu Sans'"}`;
-      c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = d.fill; c.fillText(d.text, 0, 0); c.restore();
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = d.fill; if (d.lys) c.globalCompositeOperation = 'destination-out'; // skylttext: hål, lampan bakom lyser igenom
+      c.fillText(d.text, 0, 0); c.restore();
     } else { path(d.poly); c.fillStyle = d.fill; c.fill(); }
   }
   if (clipped) c.restore();
@@ -130,11 +133,20 @@ for (const s of [1, -1]) { // bak: a = z, så s = 1 är höger sida
   lampa('back', 'Lampa_Bakljus', '#B3060C', [1, .05, .02], rekt(a0, a1, 1.28, 1.9));
 }
 
+// destinationsskylten och linjenumret: lampor bakom dekalen (bak: true), syns genom texten. Delade i bitar så att
+// 2D-spritens lamppunkter blir en rad i stället för en stor prick.
+const seg = (a0, a1, b0, b1, n) => Array.from({ length: n }, (_, i) => rekt(a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n, b0, b1));
+const skylt = (yta, ps) => LAMPOR.push({ yta, mat: mat('Lampa_Skylt', '#FF9A1F', { em: [1, .42, .05] }), ps, bak: true });
+for (const ps of seg(-0.95, 0.95, 2.72, 2.98, 5)) skylt('front', ps);
+for (const ps of seg(-0.85, -0.35, 2.55, 2.78, 2)) skylt('back', ps);
+// dörrarna på högersidan: mörk öppning när bussen står vid en hållplats (lampsorten door), annars samma färg som dörrbladen
+for (const [x0, x1] of [[3.15, 4.3], [L - 1.38, L - 0.24]]) for (const col of seg(x0 + .05, x1 - .05, 0, 1, 4)) for (const ps of seg(YB + 0.1, 2.78, col[0][0], col[1][0], 9)) LAMPOR.push({ yta: 'side+', mat: mat('Lampa_Dorr', '#1D2830', { em: [.004, .005, .006] }), ps: ps.map(([b, a]) => [a, b]) }); // ett rutnät av små bitar, så att 2D-spritens lamppunkter fyller dörren
+
 (async () => {
   const { chromium } = require('playwright');
   const br = await chromium.launch(), pg = await br.newPage();
   const png = [];
-  for (const J of jobb) J.hål = LAMPOR.filter(l => l.yta === J.namn).map(l => l.ps);
+  for (const J of jobb) J.hål = LAMPOR.filter(l => l.yta === J.namn && !l.bak).map(l => l.ps);
   for (const J of jobb) png.push(Buffer.from((await pg.evaluate(rita, J)).split(',')[1], 'base64'));
   await br.close();
   // dekalskal: en plan rektangel per sida med texturen
@@ -145,7 +157,7 @@ for (const s of [1, -1]) { // bak: a = z, så s = 1 är höger sida
   });
   // lamporna en bit utanför dekalerna; varje lampa är en egen del
   for (const l of LAMPOR) {
-    const Y = YTOR[l.yta], o = Y.n.map(v => v * E);
+    const Y = YTOR[l.yta], o = Y.n.map(v => v * (l.bak ? -E : E)); // bak: strax innanför dekalen
     poly(part(l.mat), l.ps.map(([a, b]) => { const q = Y.map(a, b); return [q[0] + o[0], q[1] + o[1], q[2] + o[2]]; }), Y.n);
   }
   writeGLB(path.join(__dirname, 'models', 'buss.glb'), png);

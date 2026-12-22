@@ -147,6 +147,29 @@ function buildGrid() {
   return g;
 }
 const cellCol = (x, y) => (x < GX0 || x >= GX1 || y < GY0 || y >= GY1) ? undefined : cityC.grid[(y - GY0) * GNX + (x - GX0)];
+// små detaljer i marken (ritas en gång i markens cache, kostar inget per bild): grästuvor och blommor i gräset,
+// lagningar i asfalten och fogar och fläckar på stenlagda ytor
+const PAVED = new Set(['#e3dccf', '#e8dcc4', '#e6d3a8', '#cfc6b8', '#ddd5c7', '#bfb5a5', '#8d8d99', '#6b6b78']);
+function groundDetail(c, x0 = GX0, x1 = GX1, y0 = GY0, y1 = GY1) {
+  const se = seasonOf()[0], flowers = se === 'var' || se === 'sommar' ? ['#ffffff', '#f6d04d', '#ff9ec4', '#b9a7ff'] : null;
+  c.lineWidth = 1.6; c.lineCap = 'round';
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const col = cellCol(x, y); if (!col) continue;
+    const h = hash(x * 5 + 1, y * 3 + 2);
+    if (col === ROAD) { if (h > .965) { const q = hash(x, y * 9) * .5; poly(c, [iso(x + .2 + q, y + .25), iso(x + .7 + q * .4, y + .25), iso(x + .7 + q * .4, y + .6), iso(x + .2 + q, y + .6)], 'rgba(0,0,0,.08)', null); } continue; } // asfaltlagning
+    if (col === WALK) { if (h > .93) { const [sx, sy] = iso(x + .3 + h * .4, y + .5); c.strokeStyle = 'rgba(70,70,85,.18)'; c.beginPath(); c.moveTo(sx - 6, sy - 1); c.lineTo(sx - 1, sy + 1); c.lineTo(sx + 5, sy - 2); c.stroke(); } continue; } // spricka i plattan
+    if (PAVED.has(col)) { // fogar mellan stenplattorna och någon fläck
+      poly(c, [iso(x + .5, y), iso(x + .5, y + 1)], null, shade(col, -.1), 1); poly(c, [iso(x, y + .5), iso(x + 1, y + .5)], null, shade(col, -.1), 1);
+      if (h > .9) { const [sx, sy] = iso(x + .5, y + .5); c.beginPath(); c.ellipse(sx, sy, 9, 4, 0, 0, 7); c.fillStyle = 'rgba(60,50,40,.07)'; c.fill(); }
+      continue;
+    }
+    const r = parseInt(col.slice(1, 3), 16), g = parseInt(col.slice(3, 5), 16), b = parseInt(col.slice(5, 7), 16);
+    if (!(g > r + 12 && g > b)) continue; // bara gräs
+    if (h > .55) { const [sx, sy] = iso(x + .2 + hash(x, y) * .6, y + .2 + hash(y, x) * .6); c.strokeStyle = shade(col, -.16); c.beginPath(); c.moveTo(sx - 3, sy); c.lineTo(sx - 4, sy - 4); c.moveTo(sx, sy); c.lineTo(sx, sy - 5); c.moveTo(sx + 3, sy); c.lineTo(sx + 4, sy - 4); c.stroke(); } // grästuva
+    if (flowers && h > .9) { const [sx, sy] = iso(x + .3 + hash(y * 2, x) * .4, y + .3 + hash(x * 2, y) * .4); c.fillStyle = flowers[(h * 1000 | 0) % 4]; for (const [dx, dy] of [[0, 0], [5, 2], [-4, 3]]) { c.beginPath(); c.arc(sx + dx, sy + dy, 1.8, 0, 7); c.fill(); } }
+  }
+  c.lineCap = 'butt';
+}
 function groundCache() {
   if (cityC.cache) return cityC.cache;
   const px0 = (GX0 - GY1) * HW, px1 = (GX1 - GY0) * HW, py0 = (GX0 + GY0) * HHt, py1 = (GX1 + GY1) * HHt;
@@ -156,6 +179,7 @@ function groundCache() {
   const c = cv.getContext('2d'); if (!c) return (cityC.cache = { cv: null, px0, py0, w: px1 - px0, h: py1 - py0 });
   c.setTransform(s, 0, 0, s, -px0 * s, -py0 * s);
   for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) { const col = cellCol(x, y); if (col) { const p = tilePts(x, y); poly(c, p, col, col, 1.2); } }
+  groundDetail(c);
   return (cityC.cache = { cv, px0, py0, w: px1 - px0, h: py1 - py0 });
 }
 function cityMarks(c) {
@@ -206,6 +230,7 @@ function groundChunk(i, j) {
     const px = (x - y) * HW, py = (x + y) * HHt; if (px < px0 - HW || px > px1 + HW || py < py0 - 2 * HHt || py > py1) continue;
     const col = cellCol(x, y); if (col) poly(c, tilePts(x, y), col, col, .8);
   }
+  groundDetail(c, x0, x1, y0, y1);
   cityMarks(c);
   const e = { cv, n, pad };
   GCH.map.set(k, e); while (GCH.map.size > GCH.max) { const k0 = GCH.map.keys().next().value; gchFree(GCH.map.get(k0)); GCH.map.delete(k0); }
@@ -274,7 +299,7 @@ function windowX(c, x, y0, y1, z0, z1, col, opt = {}) {
   c.strokeStyle = opt.frame || '#fff'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.moveTo(d[0], d[1]); c.lineTo(e[0], e[1]); c.stroke();
 }
 function roof(c, x, y, w, d, z, type, col) {
-  if (type === 'flat') { drawBox(c, x - .1, y - .1, z, x + w + .1, y + d + .1, z + 6, shade(col, -.1)); drawBox(c, x + .2, y + .2, z + 6, x + w - .2, y + d - .2, z + 7, '#9a9aa6', { noStroke: true }); return 0; }
+  if (type === 'flat') { drawBox(c, x - .1, y - .1, z, x + w + .1, y + d + .1, z + 6, shade(col, -.1)); drawBox(c, x + .2, y + .2, z + 6, x + w - .2, y + d - .2, z + 7, '#9a9aa6', { noStroke: true }); flatRoofDetail(c, x + .2, y + .2, w - .4, d - .4, z + 7); return 0; }
   const rise = type === 'steep' ? Math.min(70, d * 11) : Math.min(48, d * 7.5), mid = y + d / 2, o = .25;
   if (type === 'hip') {
     const top = [iso(x + d / 2, mid, z + rise), iso(x + w - d / 2, mid, z + rise)];
@@ -289,6 +314,21 @@ function roof(c, x, y, w, d, z, type, col) {
     c.stroke();
   }
   return rise;
+}
+// platta tak: skarvar i takpappen, fläckar, ventilationshuvar och (på stora tak) ett aggregat. Placeringen följer
+// husets läge, så att samma hus alltid ser likadant ut.
+function flatRoofDetail(c, x, y, w, d, z) {
+  if (w < 1.2 || d < 1.2) return;
+  const H = k => { const v = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
+  const snow = seasonOf()[0] === 'vinter';
+  c.save(); c.lineWidth = 1; c.strokeStyle = snow ? 'rgba(160,170,190,.35)' : 'rgba(60,60,75,.22)'; c.beginPath();
+  for (let a = x + 1.4; a < x + w - .3; a += 1.4) { const p = iso(a, y, z), q = iso(a, y + d, z); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); } // takpappens våder
+  c.stroke();
+  if (!snow) for (let i = 0; i < 2; i++) { const [sx, sy] = iso(x + w * (.2 + H(i) * .6), y + d * (.2 + H(i + 5) * .6), z); c.beginPath(); c.ellipse(sx, sy, 7 + H(i + 9) * 9, 3.5 + H(i + 9) * 4, 0, 0, 7); c.fillStyle = 'rgba(70,70,85,.1)'; c.fill(); } // slitage och vattenfläckar
+  c.restore();
+  const n = Math.min(3, 1 + Math.floor(w * d / 18));
+  for (let i = 0; i < n; i++) { const vx = x + .5 + H(i + 20) * (w - 1.2), vy = y + .5 + H(i + 30) * (d - 1.2); drawBox(c, vx, vy, z, vx + .32, vy + .32, z + 5, '#b9bcc6', { top: '#d5d8e0' }); drawBox(c, vx - .05, vy - .05, z + 5, vx + .37, vy + .37, z + 6.5, '#8c909c'); } // ventilationshuvar
+  if (w * d > 24) { const ax = x + w - 2.4, ay = y + .6; drawBox(c, ax, ay, z, ax + 1.6, ay + 1, z + 9, '#c6c9d1', { top: '#dfe2e8' }); const [fx, fy] = iso(ax + .8, ay + .5, z + 9); c.beginPath(); c.ellipse(fx, fy, 9, 4.5, 0, 0, 7); c.fillStyle = '#7d818c'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); } // aggregat med fläkt
 }
 function tree(c, x, y, s = 1, kind = 0) {
   const se = seasonOf()[0];
@@ -386,15 +426,17 @@ function vehLampState(car) {
   // utryckning: blåljusen blinkar växelvis vänster/höger (dubbelblixt), vita blixtljus emellanåt
   if (car.pol) { if (!car.siren) return {}; const t = R.time * 2.6 % 1, a = t < .25 && (t * 16 | 0) % 2 === 0, b = t >= .5 && t < .75 && (t * 16 | 0) % 2 === 0; return { bL: a, bR: b, fl: (R.time * 7.3 % 1) < .08 }; }
   const hz = car.kind === 'post' && car.dwell > 0, ph = Math.sin(R.time * 11) > 0;
-  return { brake: car.v < car.vmax * .5, bl: ph && (hz || car.blink === 'L'), br: ph && (hz || car.blink === 'R'), hz };
+  return { brake: car.v < car.vmax * .5, bl: ph && (hz || car.blink === 'L'), br: ph && (hz || car.blink === 'R'), hz, door: car.kind === 'buss' && car.dwell > 0 };
 }
-const LAMP_COL = { head: '#fffbe6', drl: '#f2f8ff', pos: '#fffbe6', side: '#ffa31a', blueL: '#3d8bff', blueR: '#3d8bff', flash: '#ffffff', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
+const LAMP_COL = { sign: '#ffad33', door: '#0b0e12', head: '#fffbe6', drl: '#f2f8ff', pos: '#fffbe6', side: '#ffa31a', blueL: '#3d8bff', blueR: '#3d8bff', flash: '#ffffff', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
 // helljus, dimljus och backljus är släckta; halvljus och varselljus släcks när bilen står parkerad
-function vehLampOn(k, st) { return ((k === 'head' || k === 'drl') && !st.park) || k === 'pos' || k === 'side' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'blueL' && st.bL) || (k === 'blueR' && st.bR) || (k === 'flash' && st.fl) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
+function vehLampOn(k, st) { return ((k === 'head' || k === 'drl') && !st.park) || k === 'pos' || k === 'sign' || (k === 'door' && st.door) || k === 'side' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'blueL' && st.bL) || (k === 'blueR' && st.bR) || (k === 'flash' && st.fl) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
 function vehLamps(c, id, key, px, py, st) {
   const Ls = typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id] && CAR_LAMPS[id][key]; if (!Ls) return;
   for (const [k, dx, dy, r] of Ls) {
     if (!vehLampOn(k, st)) continue;
+    if (k === 'door') { c.fillStyle = LAMP_COL.door; c.beginPath(); c.arc(px + dx, py + dy, r * 1.25, 0, 7); c.fill(); continue; } // öppen dörr: mörk, inget sken
+    if (k === 'sign') { if (glow()) { c.save(); c.globalAlpha = .22; c.beginPath(); c.arc(px + dx, py + dy, 4, 0, 7); c.fillStyle = LAMP_COL.sign; c.fill(); c.restore(); } continue; } // skylten: texten är orange i spriten, på natten ett svagt sken
     const big = k === 'brake' || k === 'bl' || k === 'br' || k === 'blueL' || k === 'blueR' || k === 'flash' || (k === 'tail' && st.brake);
     c.save(); c.globalAlpha = big ? .38 : .2; c.beginPath(); c.arc(px + dx, py + dy, Math.min(r, 3) * (big ? 1.8 : 1.4), 0, 7); c.fillStyle = LAMP_COL[k]; c.fill();
     c.globalAlpha = 1; c.beginPath(); c.arc(px + dx, py + dy, r * (k === 'tail' && !st.brake ? .75 : 1), 0, 7); c.fillStyle = k === 'tail' && st.brake ? LAMP_COL.brake : LAMP_COL[k]; c.fill(); c.restore();
@@ -1127,8 +1169,10 @@ function arrowsDraw() {
     c.beginPath(); c.moveTo(sx - 7 * k, sy + r - 3 * k); c.lineTo(sx + 7 * k, sy + r - 3 * k); c.lineTo(sx, sy + r + 9 * k); c.closePath();
     c.fillStyle = sel ? '#ffcf3a' : '#fff'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 2; c.stroke();
     c.beginPath(); c.arc(sx, sy, r, 0, 7); c.fillStyle = sel ? '#ffcf3a' : '#fff'; c.fill(); c.stroke();
-    c.font = `${Math.round(16 * k)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(A0.e, sx, sy + 1);
-    c.textBaseline = 'alphabetic';
+    // linjeikon (ikondata.js) om den finns, annars emojin
+    const ikn = typeof ikonFor === 'function' && ikonFor(A0.e), pth = ikn && ikonPath(ikn);
+    if (pth) { const sc = 18 * k / 24; c.save(); c.translate(sx - 12 * sc, sy - 12 * sc); c.scale(sc, sc); c.strokeStyle = '#2b2b3a'; c.lineWidth = 1.9; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(pth); c.restore(); }
+    else { c.font = `${Math.round(16 * k)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(A0.e, sx, sy + 1); c.textBaseline = 'alphabetic'; }
     UI.arrows.push({ id: A0.id, sx, sy, r });
   }
   c.restore();
