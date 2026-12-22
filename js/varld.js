@@ -253,7 +253,7 @@ function vDoorOk(B) {
   return false;
 }
 function worldReport(list) {
-  VW.last = list;
+  VW._last = list;
   if (!list.length) { console.info(`Världen: 0 krockar (${VW.moved} flyttade, ${VW.removed} borttagna saker).`); return; }
   console.groupCollapsed(`Världen: ${list.length} krockar (${VW.moved} flyttade, ${VW.removed} borttagna saker)`);
   for (const e of list) console.warn(`${e.msg} vid ${e.x},${e.y}`);
@@ -328,6 +328,10 @@ BLD_LAYOUTS.gatudetaljer = () => {
   const _np = neighborPrims;
   neighborPrims = function (list) {
     _np.apply(this, arguments);
-    if (cityC.prims && VW.checked !== cityC.prims) { VW.checked = cityC.prims; try { worldReport(worldCheck(cityC.prims)); } catch (e) { console.warn('worldCheck', e); } }
   };
+  // krockkontrollen (ca 20 ms) körs först när någon läser VW.last, t.ex. tools/test/krockar.js, inte vid varje ombyggnad av stan
+  Object.defineProperty(VW, 'last', { configurable: true, get() {
+    if (cityC.prims && VW.checked !== cityC.prims) { VW.checked = cityC.prims; try { worldReport(worldCheck(cityC.prims)); } catch (e) { console.warn('worldCheck', e); } }
+    return VW._last || [];
+  } });
 }

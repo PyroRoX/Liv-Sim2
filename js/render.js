@@ -102,10 +102,16 @@ const DRAW = {
 
 // ---- golvlager --------------------------------------------------------------------------
 function tilePts(x, y, z = 0) { return [iso(x, y, z), iso(x + 1, y, z), iso(x + 1, y + 1, z), iso(x, y + 1, z)]; }
+// gräsets färg per ruta och årstid ligger i ett eget minne (heltalsnyckel), samma färg som shade ger
+const _grass = { se: '', m: new Map() };
 function grassColor(x, y) {
   const se = seasonOf()[0];
+  const ok = (x | 0) === x && (y | 0) === y && x > -2048 && x < 2048 && y > -2048 && y < 2048;
+  if (ok) { if (_grass.se !== se) { _grass.se = se; _grass.m.clear(); } const v = _grass.m.get((x + 2048) * 4096 + y + 2048); if (v) return v; }
   const base = se === 'vinter' ? '#e9f1f4' : se === 'host' ? '#a8b956' : se === 'sommar' ? '#7fc35e' : '#8fd26a';
-  return shade(base, (hash(x, y) - .5) * .08);
+  const v = shade(base, (hash(x, y) - .5) * .08);
+  if (ok) _grass.m.set((x + 2048) * 4096 + y + 2048, v);
+  return v;
 }
 function drawGround(c) {
   // stort område runt tomten

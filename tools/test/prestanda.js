@@ -234,9 +234,10 @@ function tabell(R) {
   if (flag('--avtryck')) {   // samma frö ska ge samma spel: kör N dygn från ett nytt spel (eller dag 300) och skriv ett avtryck av sparfilen
     const n = +opt('--avtryck', 30), S = await oppna(b, SPEL === '300' ? fs.readFileSync(FIL300, 'utf8') : null);
     const r = await S.p.evaluate(n => { const t = performance.now(); for (let d = 0; d < n; d++) { runGameMinutes(1440); G.ev.q = []; closeModal(); }
-      const s = packState(); delete s.savedAt; const j = JSON.stringify(s); let h = 0; for (let i = 0; i < j.length; i++) h = (Math.imul(h, 31) + j.charCodeAt(i)) | 0;
+      const s = packState(); delete s.savedAt; const j = JSON.stringify(s); window.__avj = j; let h = 0; for (let i = 0; i < j.length; i++) h = (Math.imul(h, 31) + j.charCodeAt(i)) | 0;
       return { ms: Math.round(performance.now() - t), dag: dayOf(), pengar: Math.round(G.money), npc: G.npcs.length, kb: Math.round(j.length / 1024), behov: hh().map(x => Object.values(x.needs).map(v => v.toFixed(2)).join(',')).join(' / '), logg: (G.log || []).slice(0, 3).map(l => l.t || l.txt || JSON.stringify(l)).join(' | ').slice(0, 160), avtryck: (h >>> 0).toString(16) }; }, n);
     console.log(JSON.stringify(r, null, 1)); if (S.errs.length) console.log('FEL:', S.errs.slice(0, 5));
+    if (opt('--dumpa')) fs.writeFileSync(opt('--dumpa'), await S.p.evaluate(() => window.__avj));   // hela sparfilen, för att se vad som skiljer
     await b.close(); return;
   }
   if (flag('--profilsim')) {   // JS-profil av ett spelddygn i bakgrunden (utan broms), nytt spel eller dag 300

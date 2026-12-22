@@ -15,6 +15,7 @@ function frame(now) {
 function frameBody(now) {
   const rdt = Math.min(.1, (now - last) / 1000); last = now;
   if (G && !document.hidden) bgClock = Date.now();
+  if (CATCH.on) return;   // under ikappkörningen står spelslingan still (förloppsrutan visas)
   if (G) {
     const rate = gameRate(); let gm = rdt * rate;
     while (gm > 0) { const st = Math.min(.25, gm); simStep(st); gm -= st; }
@@ -54,11 +55,37 @@ function runGameMinutes(min) { // kör spelet snabbt framåt utan ljud och rutor
   finally { QUIET = q; G.set.fw = fw; }
   return min - left;
 }
+// ikappkörning i bitar: samma steg som runGameMinutes men högst ca 40 ms åt gången, med en liten förloppsruta,
+// så att sidan inte fryser i flera sekunder när spelet har varit stängt länge. Korta stycken körs direkt.
+const CATCH = { on: false, left: 0, tot: 0, done: [], el: null };
+function runGameMinutesBit(min, done) {
+  if (!G || min <= 0) { if (done) done(); return; }
+  if (CATCH.on) { const add = Math.min(min, BG_MAX - CATCH.left); CATCH.left += add; CATCH.tot += add; if (done) CATCH.done.push(done); return; }
+  min = Math.min(min, BG_MAX);
+  if (min < 240) { runGameMinutes(min); if (done) done(); return; }
+  Object.assign(CATCH, { on: true, left: min, tot: min, done: done ? [done] : [] });
+  const el = CATCH.el = document.createElement('div'); el.id = 'ikapp';
+  el.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(20,20,30,.25)';
+  el.innerHTML = '<div style="background:var(--glass-fallback,rgba(255,255,255,.85));border:var(--glass-border);box-shadow:var(--glass-shadow);border-radius:16px;padding:14px 18px;min-width:220px;font-weight:700;color:#2b2b3a;text-align:center">⏰ Livet har fortsatt…<div style="margin-top:8px;height:8px;border-radius:4px;background:rgba(43,43,58,.15);overflow:hidden"><i style="display:block;height:100%;width:0;background:#5fbf6f"></i></div></div>';
+  document.body.appendChild(el);
+  const bar = el.querySelector('i');
+  const bit = () => {
+    const q = QUIET, fw = G ? G.set.fw : true, t0 = performance.now();
+    if (G) { QUIET = true; G.set.fw = true; }
+    try { while (G && CATCH.left > 0 && !G.over && performance.now() - t0 < 40) { const st = Math.min(1, CATCH.left); simStep(st); CATCH.left -= st; } }
+    finally { QUIET = q; if (G) G.set.fw = fw; }
+    bar.style.width = Math.round((1 - CATCH.left / CATCH.tot) * 100) + '%';
+    if (G && CATCH.left > 0 && !G.over) { setTimeout(bit, 0); return; }
+    CATCH.on = false; CATCH.left = 0; el.remove(); CATCH.el = null; bgClock = Date.now();
+    const L = CATCH.done; CATCH.done = []; for (const f of L) try { f(); } catch (e) { console.error(e); }
+  };
+  setTimeout(bit, 0);
+}
 function awayStart() { if (!bgFrom && G) bgFrom = { t: G.t, money: G.money, real: Date.now() }; }
-function catchUpReal() { // kör ikapp den verkliga tiden sedan förra gången
+function catchUpReal(done) { // kör ikapp den verkliga tiden sedan förra gången
   const now = Date.now(), gap = now - bgClock; bgClock = now;
-  if (!G || gap <= 0) return;
-  const r = bgRate(); if (r) runGameMinutes(gap / 60000 * r);
+  if (!G || gap <= 0) { if (done) done(); return; }
+  const r = bgRate(); if (r) runGameMinutesBit(gap / 60000 * r, done); else if (done) done();
 }
 function awaySummary() {
   if (!bgFrom || !G) return; const f = bgFrom; bgFrom = null;
@@ -85,7 +112,7 @@ setInterval(() => { if (G && document.hidden) { awayStart(); catchUpReal(); } },
 document.addEventListener('visibilitychange', () => {
   if (!G) return;
   if (document.hidden) { awayStart(); bgClock = Date.now(); }
-  else { catchUpReal(); awaySummary(); }
+  else catchUpReal(awaySummary);
 });
 
 // ---- kamera och inmatning ----------------------------------------------------------------------
@@ -305,11 +332,11 @@ function bootGame() {
   UI.build.orig = null; UI.simsKey = ''; setMode('live'); centerCam();
   const sel = selSim(); if (sel && present(sel)) { const [px, py] = iso(sel.x, sel.y); R.cam.x = px; R.cam.y = py; clampCam(); }
   // ikappspelning om spelaren valt det
-  bgClock = Date.now(); bgFrom = null;
+  bgClock = Date.now(); bgFrom = null; if (CATCH.on) { CATCH.left = 0; CATCH.done = []; }   // en ny laddning avbryter en pågående ikappkörning
   if (G.bgPaused) { G.speed = 0; delete G.bgPaused; }
   else if (G.savedAt && !G.over) {
     const r = (BG_MODES[G.set.bg] || BG_MODES.lever).rate, gap = Date.now() - G.savedAt;
-    if (r && gap > 5000) { awayStart(); bgFrom.real = G.savedAt; runGameMinutes(gap / 60000 * r); setTimeout(awaySummary, 300); }
+    if (r && gap > 5000) { awayStart(); bgFrom.real = G.savedAt; runGameMinutesBit(gap / 60000 * r, () => { if (G.over) showGameOver(); else setTimeout(awaySummary, 300); }); }
   }
   if (G.over) showGameOver();
   hud();

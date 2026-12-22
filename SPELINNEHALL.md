@@ -612,6 +612,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Mindre frysningar (v278): staden byggs om ungefär dubbelt så fort när Mäklaren får en ny annons (det gav ett ryck på fart 3), och när spelet har varit stängt länge körs livet ikapp i bitar med en liten förloppsruta (⏰ Livet har fortsatt…) i stället för att sidan står still. Samma resultat som förut.
 - **2026-12-22** – Snabbare ritning (v277): delarna sorteras med en hög, färgerna hämtas ur ett snabbare minne, och toppfältets klocka och namn skrivs bara om när de ändrats. Spelet ser ut och fungerar som förut (pixelidentiskt i 9 testscener). Nytt test: `tools/test/bildlika.js`.
 - **2026-12-22** – Snabbare simulering i långa spel (v275): relationerna har ett index per person, så ett spelddygn på dag 300 tar ca 0,5 s i stället för 3,3 s (ikappkörning och fart 3 blir inte segare med tiden på samma sätt). Spelet fungerar som förut. Nytt mätverktyg: `tools/test/prestanda.js`.
 - **2026-12-22** – Kyrkan är omgjord i det nya formspråket i 2D och 3D (v274, `mobkyrka.js`): kyrktorn, gravstenar, mur, grindstolpe, kyrkbänk, altare, altartavla, predikstol, orgel, dopfunt, ljusbärare och minneslund. Tornurets visare är nu riktiga delar. Därmed är alla möbler i spelet omgjorda. De gamla ritfunktionerna är borttagna.

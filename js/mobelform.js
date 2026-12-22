@@ -168,7 +168,7 @@ function mfCached(c, key, x0, y0, x1, y1, ax, ay, f) {
     if (M.size > 2500) M.delete(M.keys().next().value);
   }
   c.setTransform(1, 0, 0, 1, 0, 0);   // bara transformen ändras: sätt tillbaka den i stället för save/restore (som kopierar hela läget)
-  c.drawImage(e.cv, Math.round(T.a * (ax + e.ox) + T.e - 1), Math.round(T.d * (ay + e.oy) + T.f - 1)); c.setTransform(T);
+  c.drawImage(e.cv, Math.round(T.a * (ax + e.ox) + T.e - 1), Math.round(T.d * (ay + e.oy) + T.f - 1)); c.setTransform(T.a, T.b, T.c, T.d, T.e, T.f);   // sex tal är 3–4× snabbare än att ge matrisen
 }
 
 function mfAdd2(B, o) {
@@ -184,9 +184,10 @@ function mfAdd2(B, o) {
   B.rbox = function (u, v, z, w, d, h, col, opt = {}) {
     const m = mfM(opt.mat); col = mfCol(col, m);
     const r = opt.r ?? .08, bev = Math.min(opt.bev ?? Math.min(h * .25, 3), h * .6), ins = Math.min(opt.ins ?? bev / 30, w / 3, d / 3);
-    const outL = mfRound(u, v, w, d, r), inL = mfRound(u + ins, v + ins, w - 2 * ins, d - 2 * ins, Math.max(0, r - ins));
+    // hörnen räknas först när delen ritas (en färdig bild ritas inte om), inte varje gång möbeln byggs
+    let outL, inL;
     const [x0, y0, x1, y1] = mfWBox(o, u, v, w, d);
-    push(x0, y0, x1, y1, z, z + h, c => { mfPrism2(c, o, outL, inL, z, z + h, bev, col, { ...opt, m, P }); if (opt.deco) mfDeco2(c, o, P, opt.deco); }, opt.live);
+    push(x0, y0, x1, y1, z, z + h, c => { if (!outL) { outL = mfRound(u, v, w, d, r); inL = mfRound(u + ins, v + ins, w - 2 * ins, d - 2 * ins, Math.max(0, r - ins)); } mfPrism2(c, o, outL, inL, z, z + h, bev, col, { ...opt, m, P }); if (opt.deco) mfDeco2(c, o, P, opt.deco); }, opt.live);
   };
   B.slab = function (u, v, z, w, d, h, col, opt = {}) {
     B.rbox(u, v, z, w, d, h, col, { r: opt.r ?? .03, bev: Math.min(1.2, h * .4), side: opt.edge || shade(mfCol(col, mfM(opt.mat)), -.12), ...opt });
@@ -194,10 +195,10 @@ function mfAdd2(B, o) {
   B.cushion = function (u, v, z, w, d, h, col, opt = {}) {
     const m = mfM(opt.mat || 'tyg'); col = mfCol(col, m);
     const r = opt.r ?? Math.min(.2, Math.min(w, d) * .3), bev = Math.min(h * .55, 7), ins = Math.min(.09, w / 4, d / 4);
-    const outL = mfRound(u, v, w, d, r), inL = mfRound(u + ins, v + ins, w - 2 * ins, d - 2 * ins, Math.max(.02, r - ins));
-    const sL = mfRound(u + ins * .45, v + ins * .45, w - ins * .9, d - ins * .9, Math.max(.02, r - ins * .45));
+    let outL, inL, sL;
     const [x0, y0, x1, y1] = mfWBox(o, u, v, w, d);
     push(x0, y0, x1, y1, z, z + h, c => {
+      if (!outL) { outL = mfRound(u, v, w, d, r); inL = mfRound(u + ins, v + ins, w - 2 * ins, d - 2 * ins, Math.max(.02, r - ins)); sL = mfRound(u + ins * .45, v + ins * .45, w - ins * .9, d - ins * .9, Math.max(.02, r - ins * .45)); }
       const R2 = mfPrism2(c, o, outL, inL, z, z + h, bev, col, { ...opt, m, P });
       if (!mfLod2()) return;
       // buktning: mjuk ljus fläck mitt på
