@@ -10,7 +10,7 @@ const { starta } = require('./spel');
   await p.evaluate(() => { G.speed = 0; QUIET = true; window._not = []; const _n = notify; notify = t => { window._not.push(dayOf() + ': ' + t); try { _n(t); } catch (e) { } };
     window._dag = () => { const d0 = dayOf(); for (let h = 0; h < 24; h++) { G.t = d0 * 1440 + h * 60; try { nlTick(); } catch (e) { } } G.t = (d0 + 1) * 1440; newDay(); try { nlDecay(); nlChainDay(); nlWorldDay(); nlMemFade(); } catch (e) { } G.ev.q = []; closeModal(); }; });
   // 1. vänta på en ledig lokal
-  const v = await p.evaluate(() => { G.money = Math.max(G.money, 30000); for (let d = 0; d < 200; d++) { if (shops().some(u => u.phase === 'ledig')) return { dag: d, notis: window._not.find(t => t.includes('står ledig')) || null }; window._dag(); } return { dag: null }; });
+  const v = await p.evaluate(() => { G.money = Math.max(G.money, FTG.start + 5000); for (let d = 0; d < 200; d++) { if (shops().some(u => u.phase === 'ledig')) return { dag: d, notis: window._not.find(t => t.includes('står ledig')) || null }; window._dag(); } return { dag: null }; });
   console.log(`1. ledig lokal efter ${v.dag} dagar. Notis: ${v.notis ? 'ja' : 'NEJ'}`);
   if (v.dag == null) { await S.klar(); return; }
   // 2. telefonen → Jobb → Eget företag (som en spelare)
@@ -30,7 +30,7 @@ const { starta } = require('./spel');
   // 5. kör ett halvår och svara på lönekrav
   const r = await p.evaluate(({ dagar, nej }) => {
     const M = ftgMin(), u = M[0], ut = { veckor: [], sjuk: 0, hoj: 0, anstSlut: [], ateranst: 0, aterbetald: null, lon: [] };
-    const start = u.kost || 25000, m0 = G.money;
+    const start = u.kost || FTG.start, m0 = G.money;
     for (let d = 0; d < dagar; d++) {
       if (!ftgMin()) { ut.slut = `butiken stängd dag ${d}`; break; }
       if (u.hoj) { ut.hoj++; anstHojSvar(u, !nej); }
@@ -41,11 +41,11 @@ const { starta } = require('./spel');
       if ((d + 1) % 30 === 0) ut.veckor.push(`dag ${d + 1}: ${Math.round((u.res || []).slice(-30).reduce((a, b) => a + b, 0) / 30)} kr/dag (${seasonOf()[0]})`);
     }
     const k = 'butik' + (M[1] + 1), P = stad().p[k]; ut.diag = { rykte: Math.round(spar().rep), besok: +spBesok(k, 28).toFixed(1), grannar: +spNamnBesok(k, 28).toFixed(1), in: Math.round(spMean(P.in.slice(-28))), ut: Math.round(spMean(P.ut.slice(-28))), anstF: u.anst != null && npcById(u.anst) ? +anstF(npcById(u.anst)).toFixed(2) : 0 };
-    ut.tot = u.tot; ut.lon = anstLon(u); ut.pengar = Math.round(G.money - m0); ut.typ = u.type;
+    ut.tot = u.tot; ut.lon = anstLon(u); ut.pengar = Math.round(G.money - m0); ut.typ = u.type; ut.start = start;
     ut.notiser = window._not.slice(-6);
     return ut;
   }, { dagar, nej });
-  console.log(`5. ${dagar} dagar med ${r.typ}: totalt ${r.tot} kr (startkostnad 25 000), återbetald ${r.aterbetald != null ? 'dag ' + r.aterbetald : 'inte än'}`);
+  console.log(`5. ${dagar} dagar med ${r.typ}: totalt ${r.tot} kr (startkostnad ${r.start}), återbetald ${r.aterbetald != null ? 'dag ' + r.aterbetald : 'inte än'}`);
   console.log('   per månad: ' + r.veckor.join(' · '));
   console.log(`   sjukdagar ${r.sjuk}, lönekrav ${r.hoj}, lön nu ${r.lon} kr, anställda som slutat ${r.anstSlut.length}${r.slut ? ', ' + r.slut : ''}`);
   console.log('   ' + JSON.stringify(r.diag));

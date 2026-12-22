@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v259 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v260 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -24,7 +24,7 @@ Version: livet2-v259 (cache-versionen i `sw.js`, syns i Inställningar)
 | fattig (1 500 kr) | 42 000 / 17 000 | 56 / 48 | – / – | 2,0 / 2,0 | 1,6 / 1,6 | 5,0 / 5,4 | 12 / 13 |
 | mål | sparmål | 55–65 | ≥ 60 | ≤ 2 | 1–2 | ≤ 10 | – |
 
-- Kvar att se över: humöret med slösstil i par och fattig (48–50) beror delvis på testspelaren. Den fattiga familjen med slösstil somnar på golvet ca 35 gånger på 60 dagar, för att testspelarens möbler stänger in sängen. Med sparstil händer det aldrig, och en riktig spelare får varningen 🚧. Sparsamma familjer samlar mycket pengar (ca 1 000 kr/dag), och ingen sänkning är gjord än. Ryktestexterna är omgjorda (v259). Detaljerna från delarna finns i ändringsloggen i `SPELINNEHALL.md`.
+- Kvar att se över: humöret med slösstil i par och fattig (48–50) beror delvis på testspelaren. Den fattiga familjen med slösstil somnar på golvet ca 35 gånger på 60 dagar, för att testspelarens möbler stänger in sängen. Med sparstil händer det aldrig, och en riktig spelare får varningen 🚧. Sparsamma familjer går plus ca 1 000 kr/dag. I stället för att sänka det kostar de stora köpen mer (`PRIS` i `data.js`, v260), så ett eget hus tar några månader. Ryktestexterna är omgjorda (v259). Detaljerna från delarna finns i ändringsloggen i `SPELINNEHALL.md`.
 
 **Kända brister:**
 - Provspelad vecka (v249, `node tools/test/provspel.js`): inga fel. Att se över:

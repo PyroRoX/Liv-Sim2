@@ -358,10 +358,11 @@ function buildStarterHouse() {
   addObj('trad', 1, 2, 0); addObj('trad', 16, 9, 0, 1); addObj('gran', 1, 9, 0); addObj('buske', 2, 11, 0); addObj('blommor', 7, 11, 0); addObj('blommor', 6, 11, 0, 1); addObj('buske', 16, 3, 0, 1);
   worldDirty = true;
 }
-function lotValue() {
-  let v = 0; for (const o of G.objs) v += OBJ[o.t].pr || 0;
-  for (let l = 0; l < levelsN(); l++) { const L = lvLot(l); for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { if (L.floor[y][x] >= 0) v += 30; if (L.hw[y][x]) v += 40; if (L.vw[y][x]) v += 40; } }
-  return v;
+// hemmets värde: möblerna plus skalet. raw = utan prisnivån för bygge (räkningarna räknas på det, så att de inte ändras)
+function lotValue(raw) {
+  let v = 0, sk = 0; for (const o of G.objs) v += OBJ[o.t].pr || 0;
+  for (let l = 0; l < levelsN(); l++) { const L = lvLot(l); for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) { if (L.floor[y][x] >= 0) sk += 30; if (L.hw[y][x]) sk += 40; if (L.vw[y][x]) sk += 40; } }
+  return v + sk * (raw ? 1 : PRIS.bygg);
 }
 
 // ---- framkomlighet: får ett nytt föremål stänga vägen till andra? ----------------------

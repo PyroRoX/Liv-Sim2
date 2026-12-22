@@ -878,6 +878,7 @@ function planCost() {
   }
   for (let y = 0; y < O.floor.length; y++) for (let x = 0; x < O.floor[y].length; x++) { const a = O.floor[y][x], b = G.lot.floor[y][x]; if (a !== b) { n++; if (b >= 0) cost += FLOORS[b].pr; } }
   if (O.ext !== G.lot.ext) { n++; cost += 200; }
+  cost *= PRIS.bygg; refund *= PRIS.bygg;
   return { cost, refund, net: cost - refund, n };
 }
 function planBar() {

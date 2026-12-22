@@ -18,7 +18,7 @@ const rakDef = k => RAK.types[k] || RAK.once[k] || RAK.once.gammal;
 function rakCtx() {
   const H = hh();
   return {
-    val: typeof lotValue === 'function' ? lotValue() : 20000,
+    val: typeof lotValue === 'function' ? lotValue(true) : 20000,
     adults: H.filter(s => isAdult(s)).length, kids: H.filter(s => !isAdult(s)).length,
     phones: H.filter(s => stageIdx(s) >= 2).length,
     season: seasonOf()[0], tv: G.objs.some(o => OBJ[o.t] && OBJ[o.t].draw === 'tv')

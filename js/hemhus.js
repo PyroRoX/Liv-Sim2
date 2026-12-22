@@ -177,7 +177,7 @@ function husPrice(def) {
   v += ((def.w + def.d) * 2 + (def.parts || []).reduce((a, p) => a + p.a1 - p.a0, 0)) * 40;
   for (const u of def.up || []) { for (const r of u.rooms || []) v += (r.u1 - r.u0) * (r.v1 - r.v0) * 30; v += ((def.w + def.d) * 2 + (u.parts || []).reduce((a, p) => a + p.a1 - p.a0, 0)) * 40; }
   const furn = [...(def.objs || []), ...(def.yard || []), ...(def.up || []).flatMap(u => u.objs || [])].reduce((a, [t]) => a + (OBJ[t] ? OBJ[t].pr || 0 : 0), 0);
-  return Math.round((v * 1.6 + furn * .8) / 100) * 100 + 4000;
+  return Math.round((v * 1.6 * PRIS.bygg + furn * .8) / 100) * 100 + 4000 * PRIS.bygg;
 }
 // husen som byggs med layouter (inbyggda + sparade)
 const HEM_LAYOUTS = {

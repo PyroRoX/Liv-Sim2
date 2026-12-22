@@ -1181,7 +1181,7 @@ function wander(s) {
 }
 function newBill() {
   G.billDay = dayOf();
-  const amt = Math.round((150 + lotValue() * .012) / 10) * 10;
+  const amt = Math.round((150 + lotValue(true) * .012) / 10) * 10;
   G.bills.push({ amt, at: G.t });
   toast(`Det har kommit en räkning på ${kr(amt)} i brevlådan.`, '📬'); notify(`Räkning på ${kr(amt)} i brevlådan.`);
   if (G.bills.length >= 3 && G.power) { G.power = false; toast('Ni har för många obetalda räkningar – strömmen har stängts av! Betala vid brevlådan.', '🔌'); logEv('Strömmen stängdes av på grund av obetalda räkningar.'); }

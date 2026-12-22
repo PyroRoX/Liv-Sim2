@@ -7,7 +7,8 @@ const BK_ROWS = [['vagg', '🧱 Väggar'], ['open', '🚪 Dörrar och fönster']
 // räknar som planCost men per sort: { sort: [antal, kronor] }, minus = pengar tillbaka
 function bkSum() {
   const S = {}; for (const [k] of BK_ROWS) S[k] = [0, 0];
-  const add = (k, n, kr) => { S[k][0] += n; S[k][1] += kr; };
+  const SKAL = ['vagg', 'open', 'farg', 'golv', 'fasad', 'tak'];   // samma prisnivå som planCost (PRIS.bygg)
+  const add = (k, n, kr) => { S[k][0] += n; S[k][1] += kr * (SKAL.includes(k) ? PRIS.bygg : 1); };
   const O = UI.build.orig;
   if (O) {
     const extra = k => k === 2 ? 120 : k === 3 ? 100 : 0, blank = { hw: grid(0), vw: grid(0), floor: grid(-1) };

@@ -272,6 +272,7 @@ const CAR_MODELS = [
 ];
 const CURB = [14.6, 13.55];
 const famCar = () => G.ford && G.ford.car;
+for (const M of CAR_MODELS) M.pr *= PRIS.bil;   // prisnivå för bilar (data.js)
 const carModel = m => CAR_MODELS.find(x => x.m === m) || CAR_MODELS[0];
 const carAge = C => dayOf() - C.bought;
 const carValue = C => Math.round(carModel(C.m).pr * (.3 + .45 * C.cond / 100) * Math.max(.35, 1 - carAge(C) / 160) / 100) * 100;

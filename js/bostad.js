@@ -27,7 +27,7 @@ function lotLoc(i) {
 }
 const lotArea = i => { if (i === 'hem') return W * LOT_H; const L = HOME_SLOTS[i]; return (L.x1 - L.x0) * (L.y1 - L.y0); };
 const lotM2 = i => Math.round(lotArea(i) * BO_M2 / 10) * 10;
-const lotVal = i => r500((3000 + lotArea(i) * 15) * BO_LOC[lotLoc(i)].m);
+const lotVal = i => r500((3000 + lotArea(i) * 15) * BO_LOC[lotLoc(i)].m * PRIS.mark);
 const condF = c => .55 + clamp(c, 0, 100) / 100 * .6;
 const condWord = c => c >= 85 ? 'Nyskick' : c >= 70 ? 'Fint skick' : c >= 50 ? 'Okej skick' : c >= 30 ? 'Slitet' : 'Renoveringsobjekt';
 const slotCond = i => { const B = bo(); if (B.cond[i] == null) B.cond[i] = 45 + Math.round(hash(i, 77) * 50); return B.cond[i]; };

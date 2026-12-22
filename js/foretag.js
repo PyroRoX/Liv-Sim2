@@ -7,7 +7,7 @@
 'use strict';
 
 const FTG = {
-  start: 25000,          // startkostnad: hyresdeposition, inredning och första varorna
+  start: 25000 * PRIS.foretag,          // startkostnad: hyresdeposition, inredning och första varorna
   hyra: .08,             // familjen betalar också hyra och moms: 8 % av en vanlig dags omsättning
   mark: 2000, markDagar: 7, markF: 1.25,   // marknadsföring: fler kunder en vecka
   ryktF: 500,            // ryktet (0–100) ger upp till 20 % fler kunder

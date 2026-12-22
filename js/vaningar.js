@@ -368,6 +368,7 @@ planCost = function () {
   }
   if (O.ext !== G.lot.ext) { n++; cost += 200; }
   if ((O.roof || ROOF_DEF).join() !== (G.lot.roof || ROOF_DEF).join()) { n++; cost += 300; }
+  cost *= PRIS.bygg; refund *= PRIS.bygg;   // prisnivån för bygge (data.js)
   return { cost, refund, net: cost - refund, n };
 };
 // golv uppe kräver golv på våningen under; väggar uppe kräver golv på minst ena sidan

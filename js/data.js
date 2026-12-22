@@ -7,6 +7,9 @@ const RUTA_M = 1.5;              // meter per ruta (byggläget och boytan)
 const LOT_H = 12;                // byggbara rader 0..11
 const SIDEWALK = 12;
 const START_MONEY = 20000;
+// prisnivå för de stora köpen (balans): bygge = väggar, golv, fasad, tak och husets grund, mark = tomter, bil = bilar,
+// foretag = startkostnad för eget företag. Möbler, löner och räkningar påverkas inte.
+const PRIS = { bygg: 4, mark: 4, bil: 3, foretag: 2 };
 
 const NEEDS = [
   ['hunger', 'Hunger', '🍔'], ['energi', 'Energi', '⚡'], ['hygien', 'Hygien', '🛁'],

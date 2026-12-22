@@ -136,7 +136,7 @@ const ACH = [
   ['flytt', '🚚', 'Nytt hem', 'Flytta till ett nytt hus.', () => !!G.home],
   ['herrgard', '🏰', 'Herrgårdsägare', 'Bo i herrgården.', () => G.home === 'herrgard'],
   ['lyx', '👑', 'Lyxliv', 'Äga en möbel i lyxklass.', () => G.objs.some(o => (OBJ[o.t].lv || 1) >= 4)],
-  ['inredare', '🛋️', 'Inredare', 'Ha ett hem värt 60 000 kr.', () => lotValue() >= 60000],
+  ['inredare', '🛋️', 'Inredare', 'Ha ett hem värt 60 000 kr.', () => lotValue(true) >= 60000],
   ['gron', '🪴', 'Grön tumme', 'Ha tio växter hemma.', () => G.objs.filter(o => OBJ[o.t].plant).length >= 10],
   ['kock', '🍲', 'Husets kock', 'Laga 50 måltider.', () => (G.stats.c && G.stats.c.meal) >= 50],
   ['hobby', '💫', 'Fantast', 'Bli fantast inom en hobby.', () => hh().some(s => (s.hobbyE || 0) >= 60)],
