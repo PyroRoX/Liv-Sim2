@@ -91,7 +91,7 @@ function panel(force) {
   if (head.dataset.k !== pk) { head.dataset.k = pk; const pc = $('#pport'); pc.innerHTML = ''; pc.appendChild(portrait(s, 58)); }
   $('#pname').textContent = s.name + ' ' + s.sur;
   $('#pemo').innerHTML = s.state === 'away' ? `${awayIcon(s)} ${esc(awayText(s).replace(/^./, ch => ch.toUpperCase()))}` : `${E[1]} ${E[0]} <span class="mood" style="--mc:${moodColor(s.mood)}"><i style="width:${(s.mood + 100) / 2}%"></i></span> <small>${moodLabel(s.mood)}</small>`;
-  $('#queue').innerHTML = q.length ? q.map((a, i) => `<button class="qi ${i === 0 && s.cur ? 'now' : ''} ${a.user === false ? 'auto' : ''}" data-uid="${a.uid}" title="${esc(a.n || '')} – tryck för att avbryta"><span>${a.e || '•'}</span><small>${esc(a.n || '')}</small></button>`).join('') : `<span class="sub">${s.stage === 'bebis' ? 'Bebisar behöver hjälp av de vuxna.' : G.set.fw ? `Gör det som faller ${pron(s)} in…` : 'Väntar på dig.'}</span>`;
+  $('#queue').innerHTML = q.length ? q.map((a, i) => `<button class="qi ${i === 0 && s.cur ? 'now' : ''} ${a.user === false ? 'auto' : ''}" data-uid="${a.uid}" title="${esc(a.n || '')} – tryck för att avbryta"><span>${a.e || '•'}</span><small>${esc(a.n || '')}</small></button>`).join('') : `<span class="sub">${s.stage === 'bebis' ? 'Bebisar behöver hjälp av de vuxna.' : fwLv() === 'full' ? `Gör det som faller ${pron(s)} in…` : fwLv() === 'behov' ? 'Sköter sina behov och väntar på dig.' : 'Väntar på dig.'}</span>`;
   $$('#queue .qi').forEach(b => b.onclick = () => { cancelAction(s, +b.dataset.uid); sfx('click'); panel(true); });
   if (!UI.panel) return;
   $$('#ptabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
@@ -411,7 +411,7 @@ function mainMenu() {
   </div>
   <h3>Inställningar</h3>
   <div class="settings">
-    <div><span>Fri vilja</span><button id="s-fw" class="tog ${st.fw ? 'on' : ''}">${st.fw ? 'På' : 'Av'}</button></div>
+    <div><span>Fri vilja</span><button id="s-fw" class="tog ${st.fw ? 'on' : ''}" title="Full: gör allt själv · Behov: sköter mat, sömn, hygien och jobbet men väljer inga hobbyer · Av: bara nödfall">${{ full: 'Full', behov: 'Behov', av: 'Av' }[fwLv()]}</button></div>
     <div><span>Åldrande</span><button id="s-age" class="tog on">${AG[st.aging]}</button></div>
     <div><span>Väggar</span><button id="s-wall" class="tog on">${WM[R.wallMode]}</button></div>
     <div><span>Livshändelser</span><button id="s-ev" class="tog ${st.evAuto !== 'alltid' ? 'on' : ''}">${st.evAuto === 'alltid' ? 'Figurerna väljer alltid själva' : 'Jag väljer (annars de själva)'}</button></div>
@@ -439,7 +439,7 @@ function mainMenu() {
   $('#m-cal').onclick = () => calModal();
   $('#m-tro').onclick = () => trophyModal();
   $('#m-help').onclick = helpModal;
-  $('#s-fw').onclick = () => { st.fw = !st.fw; mainMenu(); };
+  $('#s-fw').onclick = () => { const v = { full: 'behov', behov: 'av', av: 'full' }[fwLv()]; st.fw = v !== 'av'; if (v !== 'av') st.fwl = v; mainMenu(); };   // Full → Behov → Av
   $('#s-age').onclick = () => { const L = ['normal', 'lang', 'kort', 'av']; st.aging = L[(L.indexOf(st.aging) + 1) % 4]; mainMenu(); };
   $('#s-wall').onclick = () => { const L = ['kap', 'upp', 'ned', 'tak']; R.wallMode = st.walls = L[(L.indexOf(R.wallMode) + 1) % 4]; mainMenu(); };
   $('#s-ev').onclick = () => { st.evAuto = st.evAuto === 'alltid' ? 'borta' : 'alltid'; mainMenu(); };

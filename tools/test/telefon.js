@@ -33,7 +33,8 @@ const { starta } = require('./spel');
           }
           for (const id of ['s-fw', 's-ev', 's-sfx', 's-mus']) { // av och på igen, så inställningen blir som förut
             telOpen('installningar'); const txt = () => (document.getElementById(id) || {}).textContent;
-            const t0 = txt(); document.getElementById(id).click(); const t1 = txt(); document.getElementById(id).click();
+            const t0 = txt(); document.getElementById(id).click(); const t1 = txt();
+            for (let k = 0; k < 4 && txt() !== t0; k++) document.getElementById(id).click();   // knappar med fler än två lägen (t.ex. fri vilja)
             ut.knappar++; if (t0 === t1 || txt() !== t0 || !iTel()) ut.fel.push(`installningar/${id} (${i + 1}: ${t0} → ${t1} → ${txt()})`);
             closeModal(); telClose();
           }

@@ -147,7 +147,7 @@ function gqMinute() {
   }
   // fri vilja: den som lovade (annars någon som kan) går själv när det är högst fyra timmar kvar,
   // om hen är hemma, ledig, inte ska till jobbet eller skolan snart och inte har något akut behov
-  if (G.set.fw) for (const q of gqOpen()) {
+  if (fwLv() === 'full') for (const q of gqOpen()) {
     const left = q.until - G.t; if (left > 240 || left < 30 || (q.auto && G.t - q.auto < 120)) continue;
     const ok = s => s && gqCan(s, q) && present(s) && s.state !== 'away' && !s.q.length && !(s.cur && s.cur.k === 'trip') && !Object.values(s.needs).some(v => v < 20)
       && !canGo(s, gqPlace(q)) && !(() => { const j = jobToday(s); return j && h >= j.start - 2 && h < j.start + j.hrs; })();

@@ -8,7 +8,8 @@
 // Stil:  spar (betalar räkningar, köper billigaste bilen med god marginal) eller slos (köper möbler och dyrare bil så fort det går)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os');
 const DAYS = +(process.argv[2] || 60), SEED = +(process.argv[3] || 1), TYP = process.argv[4] || 'barn', STIL = process.argv[5] || 'spar';
-const OUT = process.argv[6] || path.join(os.tmpdir(), `balans_${TYP}_${STIL}_${SEED}.json`);
+const FW = process.env.FW || 'full';   // fri vilja: full, behov eller av (FW=behov node tools/balans.js ...)
+const OUT = process.argv[6] || path.join(os.tmpdir(), `balans_${TYP}_${STIL}_${SEED}_${FW}.json`);
 const TYPER = ['ensam', 'par', 'barn', 'pension', 'fattig'];
 // målvärden (från uppdraget): skrivs ut bredvid resultatet
 const MAL = { humor: '55–65', niva5: '≥ dag 60', sjuk: '≤ 2 per person', val: '1–2/dag', avis: '≤ 10/dag', upprepning: '0 (utom vardagliga)' };
@@ -18,7 +19,7 @@ if (TYP === 'alla') {
   const { spawn } = require('child_process');
   const kö = TYPER.slice(), res = {};
   const kör = t => new Promise(ok => {
-    const ut = path.join(os.tmpdir(), `balans_${t}_${STIL}_${SEED}.json`);
+    const ut = path.join(os.tmpdir(), `balans_${t}_${STIL}_${SEED}_${FW}.json`);
     const pr = spawn(process.execPath, [__filename, DAYS, SEED, t, STIL, ut], { stdio: ['ignore', 'pipe', 'inherit'] });
     let sist = ''; pr.stdout.on('data', d => { sist = String(d).trim().split('\n').pop(); });
     pr.on('close', () => { try { res[t] = JSON.parse(fs.readFileSync(ut, 'utf8')).sum; } catch (e) { res[t] = { fel: 'ingen fil: ' + sist }; } ok(); });
@@ -26,7 +27,7 @@ if (TYP === 'alla') {
   (async () => {
     const t0 = Date.now(); await Promise.all([0, 1, 2].map(async () => { while (kö.length) await kör(kö.shift()); }));
     tabell(TYPER.map(t => [t, res[t]]));
-    console.log(`(${DAYS} dagar, frö ${SEED}, ${STIL}, ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+    console.log(`(${DAYS} dagar, frö ${SEED}, ${STIL}, fri vilja ${FW}, ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   })();
   return;
 }
@@ -49,14 +50,14 @@ function tabell(rader) {
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !m.text().includes('sw.js')) errs.push(m.text()); });
   await p.goto('file://' + path.resolve(__dirname, '../index.html')); await p.waitForTimeout(500);
-  const info = await p.evaluate(([seed, typ, stil]) => {
+  const info = await p.evaluate(([seed, typ, stil, fw]) => {
     // slumpgenerator med frö (mulberry32): samma frö ger samma körning
     let a = (seed * 2654435761) >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     localStorage.setItem('livsim2-help', '1'); closeModal();
     const M = { ensam: [['k', 'vuxen']], par: [['k', 'vuxen'], ['m', 'vuxen']], barn: [['k', 'vuxen'], ['m', 'vuxen'], ['m', 'barn'], ['k', 'barn']], pension: [['k', 'aldre'], ['m', 'aldre']], fattig: [['k', 'vuxen'], ['m', 'barn']] }[typ];
     newGame({ sur: 'Bal', members: M.map(([g, st]) => newSimDraft(g, st)) }); closeModal();
     if (typ === 'fattig') G.money = 1500;
-    QUIET = true; setSpeed(0); G.set.evAuto = 'alltid'; G.set.fw = true;
+    QUIET = true; setSpeed(0); G.set.evAuto = 'alltid'; G.set.fw = fw !== 'av'; G.set.fwl = fw === 'behov' ? 'behov' : 'full';
     const C = Object.keys(CAREERS); hh().filter(s => s.stage === 'vuxen' || s.stage === 'ung').forEach((s, i) => takeJob(s, typ === 'fattig' ? 'kock' : C[(seed + i) % C.length]));
     const L = window.BAL = { ev: {}, evDag: {}, sista: {}, upp: {}, val: 0, avis: 0, toast: 0, sjuk: {}, days: [], kop: 0, kopKr: 0, kr0: Math.round(G.money), niva5: null };
     const wrap = (name, body) => (0, eval)(`{ const _o = ${name}; ${name} = function () { try { ${body} } catch (e) {} return _o.apply(this, arguments); }; }`);
@@ -65,8 +66,8 @@ function tabell(rader) {
     wrap('toast', `BAL.toast++;`);
     { const _c = catchIll; catchIll = function (s) { const r = _c.apply(this, arguments); if (r !== false && s && s.ill) BAL.sjuk[s.id] = (BAL.sjuk[s.id] || 0) + 1; return r; }; }
     return { fam: hh().map(s => s.name + ':' + s.stage + (s.job ? '/' + s.job.c : '')).join(' '), kr: G.money };
-  }, [SEED, TYP, STIL]);
-  console.log(TYP, STIL, 'frö', SEED, info.fam);
+  }, [SEED, TYP, STIL, FW]);
+  console.log(TYP, STIL, 'frö', SEED, 'fri vilja ' + FW, info.fam);
 
   const t0 = Date.now();
   for (let d = 0; d < DAYS; d++) {

@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v254 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v255 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -11,7 +11,7 @@ Version: livet2-v254 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Grafikpolish (pågår):** genomgången och listan finns i `GRAFIKPOLISH.md`. Steg 2 görs ett område i taget: 1) fel med prioritet 1 (klart, v241), 2) gränssnittet (klart, v242), 3) ljus (klart, v243), 4) staden (klart, v244), 5) hemmet (klart, v245), 6) figurer och husdjur (klart, v246), 7) 3D och byggläget (klart, v247), 8) finputs (klart, v248). Hela genomgången är klar. Kvar för användaren: göra om händelsebilderna `ev-hol-lucia.webp` och `intro.webp` i ComfyUI. Verktyg: `tools/test/galleri.js` och `tools/test/ritning.js`.
 
-**Balans och levande värld (pågår, uppdrag i 6 delar):** 1) mätverktyget – klart. 2) balans – klart (v254). 3) fri vilja i tre lägen – nästa. 4) grannar och bakgrundsvärld. 5) händelser med orsak och en dirigent. 6) helhetsintrycket.
+**Balans och levande värld (pågår, uppdrag i 6 delar):** 1) mätverktyget – klart. 2) balans – klart (v254). 3) fri vilja i tre lägen – klart (v255). 4) grannar och bakgrundsvärld – nästa. 5) händelser med orsak och en dirigent. 6) helhetsintrycket.
 - Mät: `node tools/balans.js 60 1 alla spar|slos` (fem familjetyper, tre åt gången, ca 80 s). En typ: `node tools/balans.js 60 1 barn slos`. Slumpen har frö, så samma frö ger samma körning. Den slösaktiga köper en möbel om dagen (som inte stänger in något) och dyraste bilen den har råd med.
 - Utgångsläge v253 (60 dagar, frö 1, spar / slos):
 
@@ -36,6 +36,7 @@ Version: livet2-v254 (cache-versionen i `sw.js`, syns i Inställningar)
 | fattig (1 500 kr) | 79 000 / 44 000 | 57 / 54 | 44 / 47 | 2,0 / 1,0 | 2,9 / 2,9 | 6,0 / 6,1 |
 
 - Kvar efter del 2: val/dag är 2–4 (mål 1–2), och `gq_fraga`, `glassbil`, `knack` och `dorrklocka` upprepas inom en vecka. Det tas i del 5 (dirigent som fördelar händelserna). Barnen i barnfamiljen har lägre humör (ca 49) och hälsa (ca 65) än de vuxna. Sparsamma familjer samlar mycket pengar (ca 1 000 kr/dag); ingen ändring än.
+- Del 3 (v255): fri vilja Full / Behov / Av (`G.set.fw` + nytt fält `G.set.fwl`, standard 'full', `fwLv()` i sim.js). Mät ett läge med `FW=behov` eller `FW=av` före kommandot. 60 dagar, frö 1, spar: Behov ger humör 41–48 (ensam 48, par 47, barn 41, pension 42, fattig 45), alla går plus, men jobbnivån stannar på 0–4 och sjukdomarna blir fler (2,5–4,5 per person) utan jogging. Av ger humör kring −50 och 12–45 aviseringar/dag, eftersom testspelaren inte gör något.
 
 **Kända brister:**
 - Provspelad vecka (v249, `node tools/test/provspel.js`): inga fel. Att se över:

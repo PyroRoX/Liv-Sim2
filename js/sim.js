@@ -893,15 +893,22 @@ function tickWalkers() {
 
 // ---- fri vilja ---------------------------------------------------------------------------------
 const wN = n => Math.pow(clamp((100 - n) / 100, 0, 1), 2.2) * 3 + .02;
+// fri vilja i tre lägen (G.set.fw = på/av, G.set.fwl = 'behov' eller 'full'):
+//   av: bara nödfall (toa och sömn i sista stund) · behov: sköter behoven, sömnen, maten och jobbet men väljer inga hobbyer,
+//   färdigheter, livsmål eller grannhjälp själv · full: allt
+const fwLv = () => !G.set.fw ? 'av' : G.set.fwl === 'behov' ? 'behov' : 'full';
+const FW_BEH_IT = new Set(['sova', 'toa', 'dusch', 'bada', 'tvatta_hander', 'ta_medicin', 'snack']);
+const fwBehOk = (s, id, I) => FW_BEH_IT.has(id) || id.startsWith('tupplur') || Object.entries(I.eff || {}).some(([k, v]) => v > 0 && s.needs[k] < 45);
 function autoChoose(s) {
   const opts = [];
-  const isGuest = s.role === 'guest';
+  const isGuest = s.role === 'guest', beh = s.role === 'hh' && fwLv() === 'behov';
   for (const o of G.objs) {
     const D = OBJ[o.t]; if (!D.it || o.hidden) continue;
     const [cx, cy] = objCenter(o), dist = Math.hypot(cx - s.x, cy - s.y) + Math.abs(objLv(o) - (s.lv | 0)) * 6;
     for (const id of D.it) {
       const I = IT[id]; if (!I.auto) continue;
       if (!itAllowed(s, id, o)) continue;
+      if (beh && !fwBehOk(s, id, I)) continue;
       if (id === 'sova' && (s.needs.energi > 55 || (!isNight() && s.needs.energi > 30))) continue;
       if (id === 'sova' && isAdult(s) && D.kid) continue;
       if (id === 'sova' && isGuest) continue;
@@ -913,7 +920,7 @@ function autoChoose(s) {
       const eff = I.eff || {}; const dur = I.dur || 60;
       for (const k in eff) if (eff[k] > 0) sc += wN(s.needs[k]) * Math.min(100 - s.needs[k], eff[k] * dur);
       if (id === 'sova') sc += wN(s.needs.energi) * 120;
-      if (I.skill) sc += 6 + (s.asp === 'kunskap' ? 6 : 0);
+      if (I.skill && !beh) sc += 6 + (s.asp === 'kunskap' ? 6 : 0);
       if (id === 'vattna') sc = 15 + (55 - o.water);
       if (id === 'fyll_skal') sc = bowlScore(s, o);
       if (I.score) sc = I.score(s, o);
@@ -951,7 +958,7 @@ function autoChoose(s) {
   // bebisar
   if (!isGuest && stageIdx(s) >= 2) for (const o of G.objs) if (o.baby) { const b = simById(o.baby); if (!b) continue; for (const [k, id] of [['hunger', 'b_mata'], ['hygien', 'b_blojor'], ['socialt', 'b_gosa'], ['energi', 'b_vagga']]) if (b.needs[k] < 45) opts.push({ sc: (60 - b.needs[k]) * 3, a: A.use(o, id) }); }
   // sällskap
-  if (s.needs.socialt < 70 || isGuest) {
+  if (s.needs.socialt < (beh ? 45 : 70) || isGuest) {
     for (const t of G.sims) {
       if (t === s || !present(t) || t.stage === 'bebis' || t.role === 'service' || t.role === 'walker' || (t.cur && t.cur.k === 'social') || asleep(t)) continue;
       const d = Math.hypot(t.x - s.x, t.y - s.y); if (d > 12) continue;
@@ -967,10 +974,10 @@ function autoChoose(s) {
     }
   }
   if (typeof petOptions === 'function') petOptions(s, opts, isGuest);
-  if (typeof healthOptions === 'function' && !isGuest) healthOptions(s, opts);
+  if (typeof healthOptions === 'function' && !isGuest && (!beh || s.ill)) healthOptions(s, opts);
   if (typeof socialOptions === 'function' && !isGuest) socialOptions(s, opts);
-  if (typeof hobbyOptions === 'function' && !isGuest) hobbyOptions(s, opts);
-  if (typeof lmOptions === 'function' && !isGuest) lmOptions(s, opts);
+  if (typeof hobbyOptions === 'function' && !isGuest && !beh) hobbyOptions(s, opts);
+  if (typeof lmOptions === 'function' && !isGuest && !beh) lmOptions(s, opts);
   // städa
   if (!isGuest && stageIdx(s) >= 2) {
     for (const p of G.puddles) opts.push({ sc: hasTrait(s, 'prydlig') ? 30 : hasTrait(s, 'slarvig') ? 2 : 10, a: A.mop(p) });
