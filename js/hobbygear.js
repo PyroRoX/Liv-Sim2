@@ -244,11 +244,4 @@ Object.assign(DRAW, {
     B.box(.18, .18, 49, .64, .64, 4, col);
     if (dayHours() && !['regn', 'sno'].includes(G.weather)) for (let i = 0; i < 2; i++) { const hop = Math.abs(Math.sin(R.time * 3 + i * 2)) * 2; B.ball(.38 + i * .25, .45 + i * .1, 37 + hop, .04, ['#f2a541', '#3fa7d6'][i]); }
   },
-  oven(B, o, D, col) {
-    const on = using(o, 'cook');
-    B.box(.08, .08, 0, .84, .84, 26, '#c9c6cf', [B.rect('front', .1, .92, .9, .92, 6, 8, '#a8a4b0', { s: 0 }), B.rect('front', .1, .92, .9, .92, 16, 18, '#a8a4b0', { s: 0 })]);
-    B.ball(.5, .5, 26, .34, col, { squash: .85, deco: (c, x, y, r) => { c.fillStyle = on ? '#ffb347' : '#2e2a2a'; c.beginPath(); c.ellipse(x + 2, y + r * .45, r * .45, r * .35, 0, Math.PI, 0); c.fill(); if (on) { c.fillStyle = 'rgba(255,120,40,.6)'; c.beginPath(); c.ellipse(x + 2, y + r * .4, r * .3, r * .2, 0, Math.PI, 0); c.fill(); } } });
-    B.box(.62, .32, 50, .12, .12, 14, '#8f8a96');
-    B.box(.72, .7, 26, .22, .18, 2, '#e8c48a');
-  }
 });

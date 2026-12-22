@@ -107,33 +107,6 @@ function mbFlame(c, x, y, s, t) {
 const mbFireOn = o => mbEvening() || using(o);
 
 Object.assign(DRAW, {
-  barstool(B, o, D, col) {
-    const L = LX(D);
-    B.cyl(.5, .5, 0, .2, 2, L.metal); B.cyl(.5, .5, 2, .035, 24, L.metal);
-    B.custom(.3, .3, .4, .4, 8, 9, (c, P) => { const [x, y] = P(.5, .5, 9); c.strokeStyle = L.metal; c.lineWidth = 1.6; c.beginPath(); c.ellipse(x, y, 8, 4, 0, 0, 7); c.stroke(); });
-    B.cyl(.5, .5, 24, .22, 4, col, { cap: shade(col, .2) });
-  },
-  microwave(B, o, D, col) {
-    B.box(.08, .12, 0, .84, .76, 22, '#c98d5a', [B.rect('front', .14, .88, .86, .88, 3, 19, shade('#c98d5a', -.1), { s: 1, lw: 1 })]);
-    B.box(.08, .12, 22, .84, .76, 2, '#3b3b48');
-    B.box(.15, .2, 24, .7, .55, 15, col, [{ f: 'front', fn: (c, P) => {
-      poly(c, [P(.2, .75, 27), P(.62, .75, 27), P(.62, .75, 36), P(.2, .75, 36)], o.on ? '#ffd27a' : '#2a2e36', null);
-      if (o.on) { const [x, y] = P(.41, .75, 30); c.fillStyle = '#c95a3a'; c.beginPath(); c.ellipse(x + Math.sin(R.time * 3) * 3, y, 4, 2, 0, 0, 7); c.fill(); }
-      const [dx, dy] = P(.74, .75, 34); c.fillStyle = o.on ? '#5fdf7f' : '#e2553f'; c.font = 'bold 4px sans-serif'; c.fillText(o.on ? '0:' + String(59 - Math.floor(R.time * 4) % 60).padStart(2, '0') : '12:00', dx - 4, dy);
-      for (let i = 0; i < 3; i++) { const [bx, by] = P(.74, .75, 31 - i * 2.5); c.fillStyle = '#9aa0aa'; c.fillRect(bx - 2, by - 1, 4, 1.4); }
-    } }]);
-  },
-  island(B, o, D, col) {
-    const L = LX(D);
-    B.box(.05, .15, 0, D.w - .1, .7, 22, col, [
-      B.rect('front', .12, .85, .95, .85, 3, 19, shade(col, -.08), { s: 1, lw: 1 }),
-      B.rect('front', 1.05, .85, 1.88, .85, 3, 19, shade(col, -.08), { s: 1, lw: 1 }),
-      B.rect('front', .4, .85, .65, .85, 15, 16, L.metal, { s: 0 }), B.rect('front', 1.35, .85, 1.6, .85, 15, 16, L.metal, { s: 0 })
-    ]);
-    B.box(0, .08, 22, D.w, .84, 3, '#efe6d6', [marble('top', 0, .08, D.w, .92, 25)]);
-    B.ball(1.5, .45, 25, .1, '#e2553f', { squash: .5 }); B.ball(1.45, .42, 27, .05, '#f6d04d'); B.ball(1.56, .48, 27, .05, '#5fbf6f');
-    B.box(.3, .35, 25, .3, .2, 2, '#c98d5a');
-  },
   washer(B, o, D, col) {
     const spin = o.on ? R.time * 8 : 0;
     B.box(.1, .15, 0, .8, .7, 34, col, [{ f: 'front', fn: (c, P) => {
@@ -227,18 +200,6 @@ Object.assign(DRAW, {
     B.box(.26, .05, 35, .48, .12, 2.5, col);
     B.box(.32, .08, 37.5, .06, .06, 5, '#7fd3c9'); B.box(.62, .08, 37.5, .05, .05, 7, '#ff7eb6');
   },
-  wallcab(B, o, D, col) {
-    B.box(.04, 0, 44, .92, .36, 22, col, [B.rect('front', .5, .36, .5, .36, 45, 65, shade(col, -.25), { s: 0 }),
-      B.rect('front', .4, .36, .44, .36, 47, 51, '#8a8a94', { s: 0 }), B.rect('front', .56, .36, .6, .36, 47, 51, '#8a8a94', { s: 0 })]);
-  },
-  backsplash(B, o, D, col) {
-    B.box(.01, 0, 24, .98, .03, 20, col, [{ f: 'front', fn: (c, P) => {
-      c.strokeStyle = shade(col, -.2); c.lineWidth = 1; c.beginPath();
-      for (let u = .01; u < 1; u += .245) { c.moveTo(...P(u, .03, 24)); c.lineTo(...P(u, .03, 44)); }
-      for (let z = 24; z <= 44; z += 5) { c.moveTo(...P(.01, .03, z)); c.lineTo(...P(.99, .03, z)); }
-      c.stroke();
-    } }]);
-  },
   curtainshower(B, o, D, col) {
     B.box(.06, .06, 0, .88, .88, 3, '#f4f1ea', [B.rect('top', .4, .4, .6, .6, 3, 3, '#a9c4cf', { s: 0 })]);
     B.box(.45, .04, 58, .1, .1, 4, '#b9c0cc'); B.box(.48, .04, 30, .04, .04, 28, '#b9c0cc');
@@ -275,15 +236,6 @@ Object.assign(DRAW, {
   barelamp(B, o, D, col) {
     B.cyl(.5, .5, 0, .16, 3, col); B.cyl(.5, .5, 3, .025, 50, col);
     B.box(.47, .47, 53, .06, .06, 3, '#3b3b48'); B.ball(.5, .5, 58, .055, G.power ? '#fff6c8' : '#e8e4dc');
-  },
-  doilytable(B, o, D, col) {
-    DRAW.table(B, o, D, col);
-    B.box(.2, .2, 21, .6, .6, .4, '#fbf8f0', [{ f: 'top', fn: (c, P) => {
-      c.strokeStyle = '#d8cfbf'; c.lineWidth = 1; c.beginPath();
-      for (const r of [.08, .17, .26]) { for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI * 2, [x, y] = P(.5 + Math.cos(a) * r, .5 + Math.sin(a) * r, 21.4); if (i) c.lineTo(x, y); else c.moveTo(x, y); } }
-      c.stroke();
-    } }]);
-    B.cyl(.5, .5, 21.4, .06, 8, '#9fc7d8'); B.ball(.5, .5, 31, .05, '#e2553f'); B.ball(.46, .54, 30, .04, '#f6d04d');
   },
   wallstain(B, o, D, col) {
     const bg = o.bg || '#efe6c6';

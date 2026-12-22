@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v264 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v265 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -12,10 +12,11 @@ Version: livet2-v264 (cache-versionen i `sw.js`, syns i Inställningar)
 **Grafikpolish (pågår):** genomgången och listan finns i `GRAFIKPOLISH.md`. Steg 2 görs ett område i taget: 1) fel med prioritet 1 (klart, v241), 2) gränssnittet (klart, v242), 3) ljus (klart, v243), 4) staden (klart, v244), 5) hemmet (klart, v245), 6) figurer och husdjur (klart, v246), 7) 3D och byggläget (klart, v247), 8) finputs (klart, v248). Hela genomgången är klar. Kvar för användaren: göra om händelsebilderna `ev-hol-lucia.webp` och `intro.webp` i ComfyUI. Verktyg: `tools/test/galleri.js` och `tools/test/ritning.js`.
 
 **Snyggare möbler (pågår):** uppdraget i tre steg. 1) byggklossar och material (`mobelform.js`): klart. 2) prov på sex möbler (`mobelny.js`: alla sängar, soffor, stolar och spisar samt byrån och krukväxten): klart, **väntar på godkännande** innan steg 3. 3) alla kategorier i tur och ordning: vardagsrum, sovrum, kök, badrum, dekor, hobby och barn, husdjur/garage/våningar, utomhus/natur/skyltar, företag/kyrka.
-- Steg 3 pågår, en kategori i taget i ordningen: vardagsrum (klart, `mobvardag.js`, v263), sovrum (klart, `mobsovrum.js`, v264), kök, badrum, dekor, hobby + barn, husdjur + garage + våningar, utomhus + natur + skyltar, företag + kyrka.
+- Steg 3 pågår, en kategori i taget i ordningen: vardagsrum (klart, `mobvardag.js`, v263), sovrum (klart, `mobsovrum.js`, v264), kök (klart, `mobkok.js`, v265), badrum, dekor, hobby + barn, husdjur + garage + våningar, utomhus + natur + skyltar, företag + kyrka.
 - Test: `node tools/test/mobler.js [kategori|alla] [--bild]` ritar alla möbler i alla färger och vridningar i 2D och 3D i tre parallella delar. Fel: ritfel, tom bild, delar utanför rutorna (bara omgjorda, listan `OMGJORD`), ändrad sitt-/liggyta mot `tools/test/mobhojd.json`. Varningar: cirklar i djupordningen och platta bilder i 3D. `--bild` sparar `tools/test/ut/mobler-<kategori>.png`.
 - Prestanda vardagsrummet (median av 9, svänger ±10 % mellan körningar): 2D −3 till +11 %, byggläget −1 till +20 %, 3D-bildrutan +10 %. Glans (Phong) bara på glas, annars Lambert: Phong kostade 3–4 ms per bild med 54 möbler.
 - Prestanda sovrummet (median av 9): 2D −7 till +13 %, byggläget +3 till +18 %, 3D-bildrutan −8 till +9 %. Siffrorna svänger lika mycket mellan körningar med samma kod.
+- Prestanda köket (median av 9): 2D −5 %, byggläget −9 %, 3D-bildrutan 0 %.
 - 3D: `mfMerge3` (mobelform.js) slår ihop en möbels delar per material när den byggs. `F3_ANIMIF` (fp3d.js) säger när en rörlig möbel faktiskt rör sig. 2D: `sortPrims` sveper i x-led (samma ordning som förut, kontrollerat).
 - Nya ritfunktioner läggs i `mobelny.js` (eller en fil per kategori) med `Object.assign(DRAW, ...)`, och den gamla funktionen i `render.js`/`mobler.js` tas bort när kategorin är klar.
 - Före och efter: `node tools/test/mobjamfor.js id,id [commit] [namn]` (`ROT=2` visar baksidan). Prestanda: `node tools/test/mobperf.js [id,id|alla] [commit] [omgångar]`. Provet: 2D −8 %, byggläget −7 %, 3D-bildrutan −12 % (gräns +10 %).

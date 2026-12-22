@@ -12,7 +12,8 @@ const DEL = arg.find(a => a.startsWith('--del=')), HOJD = path.join(__dirname, '
 // ritfunktioner som är omgjorda med mobelform.js (delar utanför rutorna räknas som fel för dem)
 const OMGJORD = ['bed', 'sofa', 'chair', 'stove', 'dresser', 'plant',
   'armchair', 'tv', 'stereo', 'bookshelf', 'coffeetable', 'aquarium', 'pouf', 'beanbag', 'rocker', 'tvbench', 'vitrine', 'stove2', 'fireplace', 'recordplayer', 'smalltv',
-  'nightstand', 'wardrobe', 'vanity', 'mirror', 'trunk', 'hooks'];
+  'nightstand', 'wardrobe', 'vanity', 'mirror', 'trunk', 'hooks',
+  'counter', 'sink', 'coffee', 'table', 'doilytable', 'fridge', 'oven', 'barstool', 'microwave', 'island', 'wallcab', 'backsplash'];
 // möbler som med flit har en del utanför sina rutor (sminkbordets pall står där man sätter sig)
 const UTANFOR_OK = ['sminkbord'];
 // effekter som får vara platta bilder i 3D

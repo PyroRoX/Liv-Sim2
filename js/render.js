@@ -96,49 +96,6 @@ const marble = (f, u0, v0, u1, v1, z) => ({ f, fn: (c, P) => { c.save(); c.strok
 const tufts = (f, u0, u1, v, z0, z1, n, col) => ({ f, fn: (c, P) => { c.fillStyle = col; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const [x, y] = P(u0 + (u1 - u0) * (i + .5 + (r ? .5 : 0)) / (n + (r ? 1 : 0)), v, z0 + (z1 - z0) * (r ? .3 : .7)); if (r && i === n - 1) continue; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } } });
 
 const DRAW = {
-  fridge(B, o, D, col) {
-    const L = LX(D);
-    if (L.lv >= 3) {
-      B.box(.06, .12, 0, .88, .8, 72, col, [B.rect('front', .5, .92, .5, .92, 22, 70, OUT, { lw: 1 }), B.rect('front', .06, .92, .94, .92, 20, 21, OUT),
-        B.rect('front', .42, .92, .46, .92, 34, 62, L.metal), B.rect('front', .54, .92, .58, .92, 34, 62, L.metal), B.rect('front', .3, .92, .7, .92, 8, 10, L.metal),
-        B.rect('front', .14, .92, .38, .92, 44, 58, '#3b4656')]);
-      return;
-    }
-    B.box(.1, .15, 0, .8, .75, 66, col, [B.rect('front', .1, .9, .9, .9, 44, 45, OUT), B.rect('front', .74, .9, .8, .9, 48, 60, METAL), B.rect('front', .74, .9, .8, .9, 26, 40, METAL),
-      { f: 'front', pts: [[.2, .9, 30], [.32, .9, 30], [.32, .9, 40], [.2, .9, 40]], c: '#ffd166' }, { f: 'front', pts: [[.36, .9, 32], [.46, .9, 32], [.46, .9, 38], [.36, .9, 38]], c: '#ff7eb6' }]);
-  },
-  counter(B, o, D, col) {
-    const L = LX(D), lux = L.lv >= 3;
-    B.box(.02, .06, 0, .96, .88, 21, col, [B.rect('front', .5, .94, .5, .94, 3, 18, OUT, { lw: 1 }), B.rect('front', .38, .94, .44, .94, 13, 16, lux ? L.trim : METAL), B.rect('front', .56, .94, .62, .94, 13, 16, lux ? L.trim : METAL)]);
-    B.box(0, .02, 21, 1, .96, 3, lux ? '#f6f3ee' : '#ece6da', lux ? [marble('top', 0, .02, 1, .98, 24)] : []);
-  },
-  sink(B, o, D, col) {
-    DRAW.counter(B, o, D, col);
-    B.box(.2, .25, 24, .6, .55, .8, METAL); B.box(.24, .29, 24.8, .52, .47, .2, '#a9c4cf', [], { noStroke: true });   // vasken: stålkant och blå botten
-    B.box(.46, .1, 24, .08, .1, 14, METAL); B.box(.46, .18, 34, .08, .16, 3, METAL);
-  },
-  coffee(B, o, D, col) {
-    const L = LX(D);
-    DRAW.counter(B, o, D, L.lv >= 3 ? '#2e3a4a' : '#f4f1ea');
-    if (L.lv >= 3) {
-      B.box(.24, .18, 24, .52, .4, 22, col, [B.rect('front', .3, .58, .7, .58, 34, 42, '#2e2e36'), B.rect('front', .24, .58, .76, .58, 44, 46, '#8f2f2f', { s: 0 })]);
-      B.box(.42, .58, 32, .16, .06, 4, '#2e2e36'); B.cyl(.36, .7, 24, .06, 5, '#fff'); B.cyl(.64, .7, 24, .06, 5, '#fff');
-      return;
-    }
-    B.box(.28, .22, 24, .44, .36, 20, col, [B.rect('front', .36, .58, .64, .58, 28, 38, DARK)]);
-    B.cyl(.5, .52, 24, .08, 8, '#fff');
-  },
-  table(B, o, D, col) {
-    const w = D.w, L = LX(D);
-    if (L.lv >= 3) {
-      for (let i = 0; i < w; i++) { B.cyl(.5 + i, .5, 0, .2, 3, L.metal); B.cyl(.5 + i, .5, 3, .06, 14, L.metal); }
-      B.box(.04, .04, 17, w - .08, .92, 4, col, [marble('top', .04, .04, w - .04, .96, 21), goldLine('front', .04, .96, w - .04, .96, 17, 18.5, L.trim)]);
-      if (L.lv >= 4) { B.cyl(w / 2, .5, 21, .07, 10, '#bfe8f7', { cap: '#9fd3e6' }); B.ball(w / 2 - .06, .5, 31, .06, '#ff7eb6'); B.ball(w / 2 + .06, .45, 30, .05, '#f6d04d'); B.ball(w / 2, .56, 32, .05, '#e2553f'); }
-      return;
-    }
-    legs4(B, w, 1, 17, shade(col, -.15), .1, .07);
-    B.box(.04, .04, 17, w - .08, .92, 4, col);
-  },
   toilet(B, o, D, col) {
     const L = LX(D), lux = L.lv >= 3;
     B.box(.34, .38, 0, .32, .38, 12, '#fff');
