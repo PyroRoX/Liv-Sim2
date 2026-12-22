@@ -78,7 +78,7 @@ const vOverlap = (a, b, m = 0) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 
 // avstånd från en punkt till närmaste ruta av en viss zon (inom rad rutor)
 function vNear(x, y, ks, rad = 2) {
   let best = Infinity; const fx = Math.floor(x), fy = Math.floor(y);
-  for (let ty = fy - rad; ty <= fy + rad; ty++) for (let tx = fx - rad; tx <= fx + rad; tx++) if (ks.includes(zoneAt(tx, ty))) best = Math.min(best, vRectD(x, y, { x0: tx, y0: ty, x1: tx + 1, y1: ty + 1 }));
+  for (let ty = fy - rad; ty <= fy + rad; ty++) for (let tx = fx - rad; tx <= fx + rad; tx++) if (ks.includes(zoneAt(tx, ty))) best = Math.min(best, Math.hypot(Math.max(tx - x, 0, x - tx - 1), Math.max(ty - y, 0, y - ty - 1)));
   return best;
 }
 // ett gårdsföremåls fotavtryck: träd och lyktor ritas som en smal stam mitt i rutan
@@ -88,6 +88,17 @@ function vBox(o) {
   return { x0: o.x + .1, y0: o.y + .1, x1: o.x + w - .1, y1: o.y + d - .1, cx, cy };
 }
 const vPlayer = (x, y) => x >= -1.5 && x <= W + 1.5 && y >= -1.5 && y <= H + 1.5;
+
+// finns en byggnad närmare än d (utom own)? Samma svar som Bs.some(vRectD < d), men med ett rutnät över VW.bldX
+const vBsIx = new WeakMap();
+function vBsNear(Bs, x, y, d, own) {
+  if (Bs !== VW.bldX) return Bs.some(r => (own == null || r.id !== own) && vRectD(x, y, r) < d);
+  let ix = vBsIx.get(Bs);
+  if (!ix) { ix = new Map(); Bs.forEach(r => { for (let gy = Math.floor((r.y0 - 1) / 4); gy <= Math.floor((r.y1 + 1) / 4); gy++) for (let gx = Math.floor((r.x0 - 1) / 4); gx <= Math.floor((r.x1 + 1) / 4); gx++) { const k = gx * 8192 + gy; let a = ix.get(k); if (!a) ix.set(k, a = []); a.push(r); } }); vBsIx.set(Bs, ix); }
+  const a = ix.get(Math.floor(x / 4) * 8192 + Math.floor(y / 4)); if (!a) return false;   // d ≤ 1: rutan räcker eftersom husen lagts ut med 1 rutas marginal
+  for (const r of a) if ((own == null || r.id !== own) && vRectD(x, y, r) < d) return true;
+  return false;
+}
 
 // ---- reglerna ----------------------------------------------------------------------------------------------
 // returnerar en beskrivning av felet eller '' om föremålet står rätt. own = byggnaden föremålet hör till.
@@ -101,11 +112,11 @@ function vRule(t, cx, cy, own) {
     if (z === VZ.BYGG) return 'Träd i byggnad';
     if (z !== VZ.TOMT && z !== VZ.PARK) return `Träd på ${VZ_N[z]}`;
     if (vNear(cx, cy, [VZ.VAG, VZ.OVER]) < 1) return 'Träd för nära vägen';
-    if (Bs.some(r => vRectD(cx, cy, r) < 1)) return 'Träd för nära en vägg';
+    if (vBsNear(Bs, cx, cy, 1)) return 'Träd för nära en vägg';
     return '';
   }
   if (z === VZ.VAG || z === VZ.OVER) return `${n} på väg`;
-  if (Bs.some(r => r.id !== own && vRectD(cx, cy, r) < .05)) return `${n} i byggnad`;
+  if (vBsNear(Bs, cx, cy, .05, own)) return `${n} i byggnad`;
   if (cl === 'lykta') {
     if (z === VZ.PARKERING) return 'Lyktstolpe på parkering';
     if (z === VZ.TERRASS) return 'Lyktstolpe på terrass';
@@ -121,7 +132,9 @@ function vRule(t, cx, cy, own) {
 // ritbitar från hus, platser och tjänster (utan gårdsföremålen, de räknas för sig) + trafikljus och hållplatser
 function vSandboxPrims() {
   const g = cityC.glow, L = []; cityC.glow = [];
-  try { homePrims(L); placePrims(L); streetPrims(L); emptyLots(L); } catch (e) { console.warn('varld', e); } finally { cityC.glow = g; }
+  // husens egna delar (bld/bob) räknas inte som hinder, så de ritas inte här (ca hälften av ombyggnadens tid)
+  BLD.utanHus = 1;
+  try { homePrims(L); placePrims(L); streetPrims(L); emptyLots(L); } catch (e) { console.warn('varld', e); } finally { cityC.glow = g; BLD.utanHus = 0; }
   return L;
 }
 // en enkel rutnätsindelning så att sökningen går fort
@@ -129,21 +142,21 @@ function vHash() {
   const M = new Map(), key = (x, y) => x * 4096 + y;
   return {
     add(b) { for (let y = Math.floor(b.y0); y <= Math.floor(b.y1); y++) for (let x = Math.floor(b.x0); x <= Math.floor(b.x1); x++) { const k = key(x, y); let a = M.get(k); if (!a) M.set(k, a = []); a.push(b); } },
+    // som near, men utan Set: fn(q) får varje föremål en gång och sökningen slutar när fn svarar true
+    any(b, m, fn) { const st = ++vHash.st; for (let y = Math.floor(b.y0 - m); y <= Math.floor(b.y1 + m); y++) for (let x = Math.floor(b.x0 - m); x <= Math.floor(b.x1 + m); x++) { const a = M.get(key(x, y)); if (a) for (const q of a) { if (q._vs === st) continue; q._vs = st; if (fn(q)) return true; } } return false; },
     near(b, m) { const s = new Set(); for (let y = Math.floor(b.y0 - m); y <= Math.floor(b.y1 + m); y++) for (let x = Math.floor(b.x0 - m); x <= Math.floor(b.x1 + m); x++) for (const q of M.get(key(x, y)) || []) s.add(q); return s; }
   };
 }
+vHash.st = 0;
 const vGap = (a, b) => Math.hypot(Math.max(a.x0 - b.x1, 0, b.x0 - a.x1), Math.max(a.y0 - b.y1, 0, b.y0 - a.y1));
 // fri från annat? träd vill ha luft runt stammen, lyktor står inte tätt
 function vFree(H, b, cl, self) {
   const m = cl === 'trad' ? .6 : cl === 'lykta' ? .35 : .15;
-  for (const q of H.near(b, Math.max(m, 3))) {
-    if (q === self || q.over) continue;
+  return !H.any(b, Math.max(m, 3), q => {
+    if (q === self || q.over) return false;
     const g = vGap(b, q);
-    if (g < m) return false;
-    if (cl === 'lykta' && q.cl === 'lykta' && g < 3) return false;
-    if (cl === 'trad' && q.cl === 'trad' && g < .5) return false;
-  }
-  return true;
+    return g < m || (cl === 'lykta' && q.cl === 'lykta' && g < 3) || (cl === 'trad' && q.cl === 'trad' && g < .5);
+  });
 }
 
 // ---- flytta det som står fel ------------------------------------------------------------------------------
@@ -166,10 +179,16 @@ function vRelocate(H, o, b, own) {
 }
 // inte in på en annan plats tomt (butiker, polis, nya företag): bara i parken, på naturen och på hustomter
 function vInLot(x, y, own) {
+  if (VW.lots) { for (const [k, L] of VW.lots) if (k !== own && x >= L[0] && x <= L[2] && y >= L[1] && y <= L[3]) return true; return false; }
   for (const k in PLACES) { const P = PLACES[k]; if (k === own || k === 'park') continue; const L = P.lot || [P.x - 1, P.y - 1, P.x + P.w + 1, P.y + P.d + 1]; if (x >= L[0] && x <= L[2] && y >= L[1] && y <= L[3]) return true; }
   return false;
 }
 function worldFix(L) {
+  // platsernas tomter ändras inte under en körning (vInLot)
+  VW.lots = []; for (const k in PLACES) { if (k === 'park') continue; const P = PLACES[k]; VW.lots.push([k, P.lot || [P.x - 1, P.y - 1, P.x + P.w + 1, P.y + P.d + 1]]); }
+  try { worldFix0(L); } finally { VW.lots = null; }
+}
+function worldFix0(L) {
   vZones(); const prims = vSandboxPrims(), H = vHash();
   VW.bldX = vBuildings(prims);
   for (const r of VW.bldX) H.add({ ...r, k: 'bygg' });

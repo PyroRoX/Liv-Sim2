@@ -714,7 +714,7 @@ function bldFloors(c) {
       const area = Math.max(1e-4, (p.x1 - p.x0) * (p.y1 - p.y0)); return ox * oy / area > .5;
     });
     for (let i = list.length - 1; i >= 0; i--) if (inside(list[i])) list.splice(i, 1);
-    for (const B of Bs) { bldPrims(B, list); bldClosed(B, list); }
+    if (!BLD.utanHus) for (const B of Bs) { bldPrims(B, list); bldClosed(B, list); }   // worldFix (varld.js) läser inte husdelarna
   };
   const _dg = drawGround;
   drawGround = function (c) { _dg.apply(this, arguments); try { bldFloors(c); } catch (e) { tyst(e); } };

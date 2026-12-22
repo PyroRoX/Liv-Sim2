@@ -120,7 +120,9 @@ function traitWords(h) {
 // marken når ut i utkanten där polisen (norr), sjukhuset (söder) och taxistationen (väster) ligger
 const GX0 = CB.x0 - 14, GX1 = CB.x1 + 24, GY0 = CB.y0 - 9, GY1 = CB.y1 + 14, GNX = GX1 - GX0, GNY = GY1 - GY0;
 const ROAD = '#5d5d6b', WALK = '#d4d2da';
-const cityC = { key: '', grid: null, cache: null, prims: null, glow: [] };
+const cityC = { key: '', grid: null, cache: null, prims: null, glow: [], old: null, steg: 0 };
+// när stadens ritdelar kastas sparas de gamla, så att de kan ritas medan de nya byggs över två bildrutor (neighborPrims)
+{ let pr = null; Object.defineProperty(cityC, 'prims', { enumerable: true, get: () => pr, set(v) { if (!v && pr) cityC.old = pr; pr = v; } }); }
 // husets frö beror bara på efternamnet (samma som homeStyle(h).seed), så nyckeln behöver inte räkna fram hela stilen varje bild
 const surSeed = sur => [...sur].reduce((a, c) => a + c.charCodeAt(0), 0);
 const cityKeyNow = () => seasonOf()[0] + '|' + households().map(h => h.slot + h.sur + surSeed(h.sur)).join(',');
@@ -762,14 +764,21 @@ function movers(list) {
 }
 neighborPrims = function (list) {
   cityFresh();
-  if (!cityC.prims) { const L = []; cityC.glow = []; homePrims(L); placePrims(L); streetPrims(L); emptyLots(L); cityC.prims = L; }
-  if (R.cullCity) cityVisible(list); else list.push(...cityC.prims);
+  if (!cityC.prims) {
+    // ombyggnaden delas på två bildrutor: först byggnaderna (bldAll med worldFix), sedan ritdelarna. Under tiden ritas den gamla staden.
+    // Bara i den vanliga 2D-vyn när det finns en gammal stad att visa; annars allt på en gång som förut.
+    let vanta = false;
+    if (cityC.old && cityC.steg !== 1 && !GFX.fp && typeof bldAll === 'function' && !(typeof CATCH !== 'undefined' && CATCH.on)) { bldAll(); if (BLD.ver !== cityC.bv) { cityC.steg = 1; vanta = true; } }   // byggnaderna byggdes om i den här bildrutan (här eller i golven)
+    if (!vanta) { const L = []; cityC.glow = []; homePrims(L); placePrims(L); streetPrims(L); emptyLots(L); cityC.prims = L; cityC.old = null; cityC.steg = 0; cityC.bv = typeof BLD !== 'undefined' ? BLD.ver : 0; }
+  }
+  const P = cityC.prims || cityC.old;
+  if (R.cullCity) cityVisible(list, P); else list.push(...P);
   movers(list);
 };
 // bara de fasta delar som ligger nära skärmen (när render() ritar): ett rutnät över delarnas rutor på skärmen.
 // Ordningen blir densamma som i cityC.prims, och render() gallrar sedan exakt som förut (marginalen här är större).
-function cityVisible(list) {
-  const L = cityC.prims, z = R.cam.z, m = 240, CS = 512;
+function cityVisible(list, L = cityC.prims) {
+  const z = R.cam.z, m = 240, CS = 512;
   const vx0 = R.cam.x - R.cw / 2 / z - 80 - m, vy0 = R.cam.y - R.ch / 2 / z - 140 - m, vx1 = R.cam.x + R.cw / 2 / z + 80 + m, vy1 = R.cam.y + R.ch / 2 / z + 80 + m;
   let V = cityC.vgrid;
   if (!V || V.src !== L) {

@@ -613,6 +613,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Mindre hack i stan (v283): när ett hus byter ägare, säljs eller byggs byggs staden om ungefär dubbelt så snabbt och i två steg, så att spelet inte fryser i en lång bildruta. Allt står på samma plats som förut.
 - **2026-12-22** – Tak för personerna i stan (v282): 15 nya efternamn (30 i stället för 15), och nya familjer flyttar bara in med ett eget efternamn och när stan har färre än 60 personer. Stan planar ut på ca 35–55 personer över ett helt liv i stället för att växa förbi 100, och hushållen blir inte längre 14–17 personer stora. Lagat: händelsen Dejtkväll kunde krascha om partnern hunnit flytta.
 - **2026-12-22** – Städad kod (v281): 24 oanvända funktioner och en oanvänd stilregel är borttagna. Barnens namn i grannlivets betygsrad visas säkert, och gamla sparfiler med trasiga pengar eller behov lagas när de laddas. I övrigt ser spelet ut och fungerar som förut.
 - **2026-12-22** – Snabbare start och säkra uppdateringar (v280): det installerade spelet startar direkt från telefonens minne utan att vänta på nätet. En ny version laddas ner i bakgrunden, och då visas en liten knapp, ✨ Ny version – tryck för att starta om. Annars används den nya versionen nästa gång spelet startas. Ny fil: `js/nyversion.js`.
