@@ -600,6 +600,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Grafikpolish, figurer och husdjur: seniorhundar och seniorkatter har grå nos och gråa ögonbryn. Nytt test `tools/test/figurer.js` ritar alla åldrar, poser, gång, animationer, frisyrer, kläder och husdjur i ett ark och larmar om något ger fel (v246).
 - **2026-12-22** – Grafikpolish, hemmet: runda mattor ryms inom sin yta och går inte längre ut genom väggen. Figurlistan visar rätt namn när en figur byter namn. Busken (Ute) är en klunga av tre bollar. Nytt test `tools/test/mobler.js` ritar alla möbler i ett ark och larmar om någon ger fel (v245).
 - **2026-12-22** – Grafikpolish, staden: platsnålarna i stan visar linjeikoner i stället för emojier, och klubbens ikon är en discokula. Platta tak har ventilationshuvar, skarvar och fläckar, och stora tak har ett fläktaggregat (`flatRoofDetail`). Marken har grästuvor, blommor på våren och sommaren, fogar på stenlagda ytor och lagningar i asfalten (`groundDetail`, ritas i markens cache). Stadsbussens destinationsskylt lyser dygnet runt, och dörrarna står öppna vid hållplatserna i både 2D och 3D (nya lampsorter `sign` och `door`) (v244).
 - **2026-12-22** – Grafikpolish, ljuset: lamporna och de tända fönstren i stan tänds vid solnedgången, även under ljusa sommarnätter. Tända fönster lyser igenom nattens mörker (`R.litWin` i `render.js`), gatlyktorna har en synlig glödlampa och starkare ljuskägla, och skyltar och neon lyser lika starkt hela natten (v243).

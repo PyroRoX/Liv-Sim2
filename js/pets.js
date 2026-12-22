@@ -425,6 +425,8 @@ function drawPet(c, p, x, y, S, still) {
   // nos
   if (cat) { c.fillStyle = '#f08aa0'; c.beginPath(); c.moveTo(hx + 4.6, hy + 1); c.lineTo(hx + 7, hy + 1); c.lineTo(hx + 5.8, hy + 2.6); c.closePath(); c.fill(); c.strokeStyle = 'rgba(59,47,74,.6)'; c.lineWidth = .8; for (const dy of [1.6, 3.2]) { c.beginPath(); c.moveTo(hx + 6, hy + dy); c.lineTo(hx + 12, hy + dy - .8 + (dy - 2)); c.stroke(); } c.lineWidth = 1.6; c.strokeStyle = OUT; }
   else { c.beginPath(); c.ellipse(hx + 6.5, hy + 2, 4.6, 3.4, 0, 0, 7); fillS(p.pat === 'brost' ? col2 : shade(col, .12)); c.fillStyle = OUT; c.beginPath(); c.ellipse(hx + 10, hy + .8, 1.8, 1.4, 0, 0, 7); c.fill(); if (happy || eat) { c.fillStyle = '#ff7e9a'; c.beginPath(); c.ellipse(hx + 7.5, hy + 5.6, 1.8, 2.4 + Math.sin(t * 8) * .5, 0, 0, 7); c.fill(); } }
+  // senior: grå nos och gråa ögonbryn
+  if (p.stage === 'senior') { c.fillStyle = 'rgba(232,232,238,.8)'; c.beginPath(); c.ellipse(hx + (cat ? 4.5 : 4.2), hy + (cat ? 2.6 : 3.4), cat ? 2.6 : 3.2, cat ? 1.8 : 2.2, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(232,232,238,.95)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx + .8, hy - 4.6); c.lineTo(hx + 4.2, hy - 5.2); c.stroke(); c.strokeStyle = OUT; c.lineWidth = 1.6; }
   // öga
   c.fillStyle = OUT; c.beginPath(); c.arc(hx + 2.5, hy - 2, young ? 1.9 : 1.5, 0, 7); c.fill();
   c.fillStyle = '#fff'; c.beginPath(); c.arc(hx + 2.9, hy - 2.5, .6, 0, 7); c.fill();

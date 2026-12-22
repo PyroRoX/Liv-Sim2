@@ -5,6 +5,7 @@ Prioritet: **1** = trasigt, **2** = stör, **3** = finputs. Status: ☐ kvar, �
 ## Verktyg
 - `node tools/test/galleri.js <hem|stad|tel|ui|bygg|alla> [mobil|liggande|dator] [namn]` ger ett rutnät i `tools/test/ut/` och listar text som klipps, hamnar utanför skärmen eller är mindre än 11 px.
 - `node tools/test/mobler.js` ritar alla möbler en och en i `tools/test/ut/mobler.png` och listar dem som ger fel.
+- `node tools/test/figurer.js` ritar figurer (åldrar, poser, gång, animationer, frisyrer, kläder) och husdjur i `tools/test/ut/figurer.png` och listar det som ger fel.
 - `node tools/test/ritning.js` mäter ritningstiden per bildruta (390×844, DPR 2, med tvingad utritning).
 
 ## Ritningstid (ms per bildruta, median / p90, headless utan GPU)
@@ -68,6 +69,12 @@ Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillna
 | Busken | En enda liten platt boll | 3 | ☑ v245: klunga av tre bollar |
 | Golvlampan vid ytterväggen | Foten syns ovanför den kapade väggen | ➖ | Inget fel: lampan står precis vid väggen och syns rätt i den vinkeln (sorteringen kontrollerad) |
 | Alla 275 möbler | Ritade en och en i ett ark | – | Inga fel eller tomma ritningar |
+
+### Figurer och husdjur
+| Plats | Problem | Prio | Status |
+|---|---|---|---|
+| Seniorhusdjur | Såg exakt likadana ut som vuxna djur | 3 | ☑ v246: grå nos och gråa ögonbryn |
+| Alla åldrar, poser, gång, 24 animationer, alla frisyrer och kläder, hund och katt i alla åldrar | Ritade i ett ark | – | Inga fel. Proportioner, gång och vändningar är enhetliga |
 
 ### 3D och byggläget
 | Plats | Problem | Prio | Status |
