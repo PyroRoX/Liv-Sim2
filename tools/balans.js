@@ -1,54 +1,123 @@
-// Balanskörning: snabbspolar en familj i DAYS dagar och loggar händelser, pengar och humör.
-// Kör: node tools/balans.js [dagar] [frö] [utfil.json]   (kräver playwright)
-const { chromium } = require('playwright');
-const fs = require('fs');
-const DAYS = +(process.argv[2] || 3), SEED = process.argv[3] || '1', OUT = process.argv[4] || require('path').join(require('os').tmpdir(), 'balans_' + SEED + '.json');
+// Balanskörning: snabbspolar en familj i ett antal dagar med fri vilja och slumpade val i alla händelser, och mäter
+// pengar, humör, jobb, sjukdom, händelser och aviseringar. Slumpen har ett frö, så att samma frö ger samma körning
+// före och efter en ändring (så länge koden drar slumptal i samma ordning).
+//
+// Kör:  node tools/balans.js [dagar=60] [frö=1] [typ=barn] [stil=spar] [utfil.json]
+//       node tools/balans.js [dagar] [frö] alla [stil]     – alla fem familjetyperna, tre åt gången, och en samlad tabell
+// Typer: ensam (en vuxen), par (två vuxna), barn (två vuxna och två barn), pension (två äldre), fattig (en vuxen och ett barn, 1 500 kr)
+// Stil:  spar (betalar räkningar, köper billigaste bilen med god marginal) eller slos (köper möbler och dyrare bil så fort det går)
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os');
+const DAYS = +(process.argv[2] || 60), SEED = +(process.argv[3] || 1), TYP = process.argv[4] || 'barn', STIL = process.argv[5] || 'spar';
+const OUT = process.argv[6] || path.join(os.tmpdir(), `balans_${TYP}_${STIL}_${SEED}.json`);
+const TYPER = ['ensam', 'par', 'barn', 'pension', 'fattig'];
+// målvärden (från uppdraget): skrivs ut bredvid resultatet
+const MAL = { humor: '55–65', niva5: '≥ dag 60', sjuk: '≤ 2 per person', val: '1–2/dag', avis: '≤ 10/dag', upprepning: '0 (utom vardagliga)' };
+
+// ---- alla typerna: kör barnprocesser, högst tre åt gången ------------------------------------------------------
+if (TYP === 'alla') {
+  const { spawn } = require('child_process');
+  const kö = TYPER.slice(), res = {};
+  const kör = t => new Promise(ok => {
+    const ut = path.join(os.tmpdir(), `balans_${t}_${STIL}_${SEED}.json`);
+    const pr = spawn(process.execPath, [__filename, DAYS, SEED, t, STIL, ut], { stdio: ['ignore', 'pipe', 'inherit'] });
+    let sist = ''; pr.stdout.on('data', d => { sist = String(d).trim().split('\n').pop(); });
+    pr.on('close', () => { try { res[t] = JSON.parse(fs.readFileSync(ut, 'utf8')).sum; } catch (e) { res[t] = { fel: 'ingen fil: ' + sist }; } ok(); });
+  });
+  (async () => {
+    const t0 = Date.now(); await Promise.all([0, 1, 2].map(async () => { while (kö.length) await kör(kö.shift()); }));
+    tabell(TYPER.map(t => [t, res[t]]));
+    console.log(`(${DAYS} dagar, frö ${SEED}, ${STIL}, ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  })();
+  return;
+}
+
+function tabell(rader) {
+  const kol = [['typ', r => r[0]], ['kr start→slut (lägst)', r => `${r[1].kr0}→${r[1].kr} (${r[1].krMin})`], ['humör snitt (dag min–max)', r => `${r[1].humor} (${r[1].humorMin}–${r[1].humorMax})`],
+    ['jobbnivå (nivå 5 dag)', r => `${r[1].niva} (${r[1].niva5 ?? '–'})`], ['sjuk/person', r => r[1].sjuk], ['val/dag', r => r[1].valDag], ['händelser/dag', r => r[1].evDag],
+    ['avis/dag', r => r[1].avisDag], ['notiser/dag', r => r[1].toastDag], ['upprepn. <7 d', r => r[1].upp], ['fel', r => r[1].fel || 0]];
+  const rows = rader.map(r => r[1] && !r[1].fel?.length ? kol.map(([, f]) => String(f(r))) : [r[0], 'FEL: ' + JSON.stringify(r[1] && r[1].fel).slice(0, 80)]);
+  const w = kol.map((k, i) => Math.max(k[0].length, ...rows.map(r => (r[i] || '').length)));
+  const line = r => r.map((c, i) => (c || '').padEnd(w[i])).join(' | ');
+  console.log(line(kol.map(k => k[0]))); console.log(w.map(n => '-'.repeat(n)).join('-|-')); rows.forEach(r => console.log(line(r)));
+  console.log(line(['mål', '', MAL.humor, MAL.niva5, MAL.sjuk, MAL.val, '', MAL.avis, '', MAL.upprepning, '0']));
+  for (const [t, s] of rader) if (s && s.topp) console.log(`${t}: vanligast ${s.topp}${s.uppLista ? ' · upprepade: ' + s.uppLista : ''}`);
+}
+
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 800, height: 600 } }); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + require('path').resolve(__dirname, '../index.html')); await p.waitForTimeout(500);
-  await p.evaluate((seed) => {
+  p.on('console', m => { if (m.type() === 'error' && !m.text().includes('sw.js')) errs.push(m.text()); });
+  await p.goto('file://' + path.resolve(__dirname, '../index.html')); await p.waitForTimeout(500);
+  const info = await p.evaluate(([seed, typ, stil]) => {
+    // slumpgenerator med frö (mulberry32): samma frö ger samma körning
+    let a = (seed * 2654435761) >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     localStorage.setItem('livsim2-help', '1'); closeModal();
-    newGame({ sur: 'Bal', members: [newSimDraft('k', 'vuxen'), newSimDraft('m', 'vuxen'), newSimDraft('m', 'barn'), newSimDraft('k', 'barn')] }); closeModal();
+    const M = { ensam: [['k', 'vuxen']], par: [['k', 'vuxen'], ['m', 'vuxen']], barn: [['k', 'vuxen'], ['m', 'vuxen'], ['m', 'barn'], ['k', 'barn']], pension: [['k', 'aldre'], ['m', 'aldre']], fattig: [['k', 'vuxen'], ['m', 'barn']] }[typ];
+    newGame({ sur: 'Bal', members: M.map(([g, st]) => newSimDraft(g, st)) }); closeModal();
+    if (typ === 'fattig') G.money = 1500;
     QUIET = true; setSpeed(0); G.set.evAuto = 'alltid'; G.set.fw = true;
-    const [a, b2] = hh(); takeJob(a, 'kontor'); takeJob(b2, Object.keys(CAREERS)[seed % Object.keys(CAREERS).length === 0 ? 1 : seed % Object.keys(CAREERS).length]);
-    const L = window.BAL = { ev: {}, toast: {}, news: [], days: [], fires: 0, cfires: 0, ice: 0, breakdowns: 0, wx: {}, rep: [], carBought: null, deaths: [], births: 0, statues: 0, errands: {}, bills: 0 };
-    const inc = (o, k) => o[k] = (o[k] || 0) + 1;
-    const w = (name, fn) => { const f = window[name]; if (typeof f !== 'function') return; window[name] = function () { try { fn.apply(this, arguments); } catch (e) { } return f.apply(this, arguments); }; };
-    // eval i sidans globala scope så att funktionsbindningarna byts ut
+    const C = Object.keys(CAREERS); hh().filter(s => s.stage === 'vuxen' || s.stage === 'ung').forEach((s, i) => takeJob(s, typ === 'fattig' ? 'kock' : C[(seed + i) % C.length]));
+    const L = window.BAL = { ev: {}, evDag: {}, sista: {}, upp: {}, val: 0, avis: 0, toast: 0, sjuk: {}, days: [], kop: 0, kopKr: 0, kr0: Math.round(G.money), niva5: null };
     const wrap = (name, body) => (0, eval)(`{ const _o = ${name}; ${name} = function () { try { ${body} } catch (e) {} return _o.apply(this, arguments); }; }`);
-    wrap('evFire', `inc2(BAL.ev, arguments[0]);`);
-    wrap('toast', `inc2(BAL.toast, arguments[1] || '?'); BAL.tt = BAL.tt || {}; const k = arguments[1] || '?'; if (!BAL.tt[k] || BAL.tt[k].length < 4) (BAL.tt[k] = BAL.tt[k] || []).push(dayOf() + ':' + String(arguments[0]).slice(0, 90));`);
-    wrap('news', `BAL.news.push(dayOf() + ':' + arguments[0] + ' ' + String(arguments[1]).slice(0, 60));`);
-    wrap('fireStart', `BAL.fires++;`);
-    wrap('breakdown', `BAL.breakdowns++;`);
-    wrap('legacyDeath', `BAL.deaths.push(dayOf() + ':' + arguments[0].name + ':' + arguments[0].stage);`);
-    wrap('legacyBirth', `BAL.births++;`);
-    wrap('repAdd', `BAL.rep.push(dayOf() + ':' + arguments[0] + ':' + arguments[1]);`);
-    window.inc2 = inc;
-  }, +SEED);
+    wrap('evFire', `const id = arguments[0], d = dayOf(); BAL.ev[id] = (BAL.ev[id] || 0) + 1; if (BAL.sista[id] != null && d - BAL.sista[id] < 7) BAL.upp[id] = (BAL.upp[id] || 0) + 1; BAL.sista[id] = d; const E = EVENTS[id]; if (E && E.opts && E.opts.length > 1) BAL.val++;`);
+    wrap('notify', `BAL.avis++;`);
+    wrap('toast', `BAL.toast++;`);
+    { const _c = catchIll; catchIll = function (s) { const r = _c.apply(this, arguments); if (r !== false && s && s.ill) BAL.sjuk[s.id] = (BAL.sjuk[s.id] || 0) + 1; return r; }; }
+    return { fam: hh().map(s => s.name + ':' + s.stage + (s.job ? '/' + s.job.c : '')).join(' '), kr: G.money };
+  }, [SEED, TYP, STIL]);
+  console.log(TYP, STIL, 'frö', SEED, info.fam);
+
   const t0 = Date.now();
   for (let d = 0; d < DAYS; d++) {
-    const r = await p.evaluate(() => {
-      const end = (Math.floor(G.t / 1440) + 1) * 1440, moods = [], start = G.money; let n = 0;
+    const r = await p.evaluate((stil) => {
+      const end = (Math.floor(G.t / 1440) + 1) * 1440, moods = []; let n = 0;
       while (G.t < end && !G.over) {
         simStep(.25); if ((++n & 3) === 0) tickCars(.25);
         if (n % 240 === 0) for (const s of hh()) if (s.state !== 'away') moods.push(s.mood);
-        // enkel spelare: betala räkningar och köp billigaste bil när det finns råd med marginal
-        if (n % 2400 === 0) { for (const s of hh()) if ((s.stage === 'ung' || s.stage === 'vuxen') && !s.job && !s.retired) takeJob(s, Object.keys(CAREERS)[s.id % Object.keys(CAREERS).length]); if (G.bills.length && typeof payBills === 'function') payBills(); const F = G.ford; if (F && !F.car && typeof buyCar === 'function' && G.money > CAR_MODELS[0].pr + 8000) { buyCar(CAR_MODELS[0].m); BAL.carBought = dayOf(); } }
-        if (G.ford && G.ford.ice && G.ford.ice.here && !G.ford.ice.cnt) { G.ford.ice.cnt = 1; BAL.ice++; }
-        if (G.ford && G.ford.cfire && G.ford.cfire.told && !G.ford.cfire.cnt) { G.ford.cfire.cnt = 1; BAL.cfires++; }
+        if (n % 240 === 0) {
+          // en enkel spelare (varje speltimme): jobb åt vuxna utan jobb, betala räkningar, och köp enligt stilen
+          for (const s of hh()) if ((s.stage === 'ung' || s.stage === 'vuxen') && !s.job && !s.retired) takeJob(s, Object.keys(CAREERS)[s.id % Object.keys(CAREERS).length]);
+          if (G.bills.length && G.money > G.bills.reduce((a, b) => a + b.amt, 0)) payBills();
+          const F = G.ford;
+          if (stil === 'spar') { if (F && !F.car && typeof buyCar === 'function' && G.money > CAR_MODELS[0].pr + 8000) buyCar(CAR_MODELS[0].m); }
+          else {
+            if (F && !F.car && typeof buyCar === 'function') { const m = CAR_MODELS.filter(c => c.pr * 1.2 < G.money).sort((a, b) => b.pr - a.pr)[0]; if (m) buyCar(m.m); }
+            // en möbel om dagen kl 18 för upp till en tredjedel av pengarna, där den får plats i huset
+            if (hourOf() >= 18 && BAL.kopDag !== dayOf() && G.money > 1500) { BAL.kopDag = dayOf();
+              const val = Object.entries(OBJ).filter(([, D]) => !D.nobuy && D.pr >= 150 && D.pr <= G.money / 3);
+              for (let f = 0; f < 6 && val.length; f++) {
+                const [t, D] = val[Math.floor(Math.random() * val.length)]; let ok = false;
+                for (let i = 0; i < 80 && !ok; i++) { const x = 1 + Math.floor(Math.random() * (W - 2)), y = 1 + Math.floor(Math.random() * (LOT_H - 2)); if (roomAt(x + .5, y + .5) > 0 && canPlace(t, x, y, 0).ok) { const o = addObj(t, x, y, 0); rebuildWorld(); if (blocksOthers(o) || nbUnreachable().length) { G.objs.splice(G.objs.indexOf(o), 1); rebuildWorld(); continue; } spend(D.pr, false); BAL.kop++; BAL.kopKr += D.pr; ok = true; } }   // som en spelare: inget som stänger in något
+                if (ok) break;
+              }
+            }
+          }
+        }
       }
-      const S = G.spar || {}, N = G.nat || { plan: [] };
-      for (const pl of N.plan) BAL.wx[pl.k] = (BAL.wx[pl.k] || 0) + (pl.cnt ? 0 : (pl.cnt = 1));
-      const fam = hh().map(s => `${s.name}:${s.stage}${s.job ? '/' + s.job.c + s.job.lvl : ''}`).join(' ');
-      const day = { d: dayOf(), money: Math.round(G.money), delta: Math.round(G.money - start), mood: moods.length ? Math.round(moods.reduce((a, b) => a + b, 0) / moods.length) : null, rep: Math.round(S.rep || 0), wx: G.weather, fam, car: G.ford && G.ford.car ? `${G.ford.car.m} c${Math.round(G.ford.car.cond)} d${Math.round(G.ford.car.dirt)}` : '-', bills: G.bills.length, over: !!G.over };
+      const vuxna = hh().filter(s => s.job);
+      const niva = vuxna.length ? Math.max(...vuxna.map(s => s.job.lvl)) : 0; if (niva >= 5 && BAL.niva5 == null) BAL.niva5 = dayOf();
+      const day = { d: dayOf(), kr: Math.round(G.money), humor: moods.length ? Math.round(moods.reduce((a, b) => a + b, 0) / moods.length) : null, niva, over: !!G.over, fam: hh().length };
       BAL.days.push(day); return day;
-    });
-    console.log(JSON.stringify(r), ((Date.now() - t0) / 1000).toFixed(0) + 's');
+    }, STIL);
+    if (d % 10 === 9 || r.over) console.log(JSON.stringify(r), ((Date.now() - t0) / 1000).toFixed(0) + 's');
     if (r.over) break;
   }
-  const res = await p.evaluate(() => { BAL.statues = (G.spar && G.spar.statues.length) || 0; BAL.trees = G.spar ? G.spar.trees.length : 0; BAL.marks = G.spar ? G.spar.marks.length : 0; BAL.arch = G.spar ? G.spar.arch.length : 0; BAL.mem = (G.mem || []).length; return BAL; });
-  res.errs = errs; fs.writeFileSync(OUT, JSON.stringify(res));
-  console.log('KLAR', errs.slice(0, 5)); await b.close();
+  const res = await p.evaluate(() => {
+    const B = BAL, D = B.days, n = Math.max(1, D.length), hum = D.map(d => d.humor).filter(v => v != null);
+    const per = hh().length || 1, sjuk = Object.values(B.sjuk);
+    // vardagliga händelser räknas inte som upprepning (utan val)
+    const uppL = Object.entries(B.upp).filter(([id]) => (EVENTS[id] && EVENTS[id].opts && EVENTS[id].opts.length > 1)).sort((a, b) => b[1] - a[1]);
+    B.sum = {
+      kr0: B.kr0, kr: D.length ? D.at(-1).kr : B.kr0, krMin: Math.min(...D.map(d => d.kr)),
+      humor: hum.length ? Math.round(hum.reduce((a, b) => a + b, 0) / hum.length) : '–', humorMin: hum.length ? Math.min(...hum) : '–', humorMax: hum.length ? Math.max(...hum) : '–',
+      niva: D.length ? D.at(-1).niva : 0, niva5: B.niva5, sjuk: (sjuk.reduce((a, b) => a + b, 0) / per).toFixed(1) + ' (max ' + Math.max(0, ...sjuk) + ')',
+      valDag: (B.val / n).toFixed(1), evDag: (Object.values(B.ev).reduce((a, b) => a + b, 0) / n).toFixed(1), avisDag: (B.avis / n).toFixed(1), toastDag: (B.toast / n).toFixed(1),
+      upp: uppL.reduce((a, [, v]) => a + v, 0), uppLista: uppL.slice(0, 5).map(([k, v]) => k + ' ' + v).join(', '),
+      topp: Object.entries(B.ev).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(', '), kop: B.kop + ' köp för ' + B.kopKr + ' kr', fam: hh().length
+    };
+    return B;
+  });
+  res.errs = errs; res.sum.fel = errs.length ? errs.slice(0, 3) : 0; fs.writeFileSync(OUT, JSON.stringify(res));
+  tabell([[TYP + '/' + STIL, res.sum]]); console.log('köp: ' + res.sum.kop, errs.length ? '\nFEL: ' + errs.slice(0, 3).join('\n') : '');
+  await b.close();
 })();

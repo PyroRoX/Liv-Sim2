@@ -11,6 +11,21 @@ Version: livet2-v253 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Grafikpolish (pågår):** genomgången och listan finns i `GRAFIKPOLISH.md`. Steg 2 görs ett område i taget: 1) fel med prioritet 1 (klart, v241), 2) gränssnittet (klart, v242), 3) ljus (klart, v243), 4) staden (klart, v244), 5) hemmet (klart, v245), 6) figurer och husdjur (klart, v246), 7) 3D och byggläget (klart, v247), 8) finputs (klart, v248). Hela genomgången är klar. Kvar för användaren: göra om händelsebilderna `ev-hol-lucia.webp` och `intro.webp` i ComfyUI. Verktyg: `tools/test/galleri.js` och `tools/test/ritning.js`.
 
+**Balans och levande värld (pågår, uppdrag i 6 delar):** 1) mätverktyget – klart. 2) balans – nästa. 3) fri vilja i tre lägen. 4) grannar och bakgrundsvärld. 5) händelser med orsak och en dirigent. 6) helhetsintrycket.
+- Mät: `node tools/balans.js 60 1 alla spar|slos` (fem familjetyper, tre åt gången, ca 80 s). En typ: `node tools/balans.js 60 1 barn slos`. Slumpen har frö, så samma frö ger samma körning. Den slösaktiga köper en möbel om dagen (som inte stänger in något) och dyraste bilen den har råd med.
+- Utgångsläge v253 (60 dagar, frö 1, spar / slos):
+
+| Typ | Kr slut | Humör | Nivå 5 dag | Sjuk/person | Val/dag | Avis/dag |
+|---|---|---|---|---|---|---|
+| ensam | 78 000 / 40 000 | 46 / 47 | 58 / – | 2,0 / 5,0 | 2,8 / 3,1 | 5,0 / 5,3 |
+| par | 64 000 / 108 000 | 42 / 40 | – / 33 | 2,5 / 4,0 | 3,9 / 3,8 | 8,8 / 8,3 |
+| barn | 119 000 / 24 000 | 34 / 29 | 34 / – | 7,8 / 7,8 | 5,2 / 5,1 | 15,0 / 14,8 |
+| pension | −300 / 0 | 48 / 14 | – | 1,0 / 5,0 | 5,2 / 5,1 | 6,4 / 14,5 |
+| fattig (1 500 kr) | 46 000 / 25 000 | 28 / 36 | – | 6,0 / 4,5 | 3,3 / 3,6 | 9,6 / 8,6 |
+| mål | sparmål | 55–65 | ≥ 60 | ≤ 2 | 1–2 | ≤ 10 |
+
+- Att ta i del 2: pensionärer i ett nytt spel får ingen pension (pengarna tar slut). Sjukdom 5–8 per person i barnfamiljer (smittar runt). Humöret ligger 30–48. `gq_fraga` kommer ca var annan dag och upprepas, liksom `knack`, `sjuk` och `glassbil` (del 5). 3–5 val och upp till 15 aviseringar per dag.
+
 **Kända brister:**
 - Provspelad vecka (v249, `node tools/test/provspel.js`): inga fel. Att se över:
   - Färdigheterna: klart (v250). Nivå 5 tar ca ett flitigt levnadsår, toppen av karriären ca 9–12 levnadsår med bara fri vilja.

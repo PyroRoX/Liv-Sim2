@@ -605,6 +605,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Mätverktyget `tools/balans.js` är omgjort: slump med frö, fem familjetyper (ensam, par, barnfamilj, pensionär, fattig start) som spelas sparsamt eller slösaktigt, och en tabell med pengar, humör, jobbnivå, sjukdom, val, händelser, aviseringar och upprepningar. `alla` kör alla typer, tre åt gången.
 - **2026-12-22** – Fri vilja lägger sig i tid före en arbets- eller skoldag (`bedAct`), duschar först om den är smutsig och sover vidare på natten även när energin är full. Förut kom de vuxna hem trötta kl 17, somnade och vaknade vid midnatt, var uppe hela natten och åkte till jobbet med 40–55 i energi. Nu vaknar de kl 5 och åker med 67–81. Larmen om låg energi under en provvecka: 7 → 2 (v253).
 - **2026-12-22** – Fri vilja går på toa och duschar före jobbet och skolan (`prepAct`) och avbryter det man gör när blåsan nästan är tom. I en provspelad vecka: inga olyckor på toaletten (förut 2), lägsta hygien 15 (förut 0) och ingen som missade jobbet (v252).
 - **2026-12-22** – Glesare notiser: högst två rutor åt gången i stående läge, inga dubbletter, och småprat (`TOAST_LAG`) väntar tills inget annat syns och glöms efter 20 s. I ett test i högsta hastighet syntes aldrig tre notiser samtidigt och två bara i 8 av 110 sekunder (förut tre i 15 och två i 10 av 120) (v251).
