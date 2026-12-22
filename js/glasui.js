@@ -38,15 +38,15 @@
     const nk = s ? s.id + '|' + s.stage + '|' + JSON.stringify(s.look) + '|' + s.name + '|' + G.name : G.name;
     const hn = $('#hname');
     // hud() skriver över namnet varje gång, så det skrivs alltid om; porträttet bara vid byte
-    hn.innerHTML = s ? `<span class="hn">${esc(s.name)}</span><small>${esc(G.name)}</small>` : `<span class="hn">Familjen ${esc(G.name)}</span>`;
-    hn.title = s ? `${s.name} ${s.sur || G.name} – familjen ${G.name}` : 'Familjen ' + G.name;
+    const hh2 = s ? `<span class="hn">${esc(s.name)}</span><small>${esc(G.name)}</small>` : `<span class="hn">Familjen ${esc(G.name)}</span>`;
+    if (hn._g !== hh2) { hn._g = hh2; hn.innerHTML = hh2; hn.title = s ? `${s.name} ${s.sur || G.name} – familjen ${G.name}` : 'Familjen ' + G.name; }
     const hp = $('#hport'); if (hp.dataset.k !== nk) { hp.dataset.k = nk; hp.innerHTML = ''; if (s) hp.appendChild(portrait(s, 32)); }
     // kompakt tid: "08:00 · Lör d6 · ☀️", hela texten vid tryck
     const c = $('#clock'), hd = holidayOf(), sky = typeof skyTag === 'function' ? skyTag() : '';
     const wx = wxIc(), full = `${WEEKDAYS[weekday()]} ${dateStr()} · ${seasonOf()[2]} ${wx}${sky}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}`;
     const short = `${WD3[weekday()]} d${dayOf() + 1} · ${wx}${hd ? ' ' + hd.e : ''}`;
-    c.innerHTML = `<b>${clockStr()}</b><span class="cs">${short}</span><span class="cf">${full}</span>`;
-    c.title = full + '\nTryck för hela texten, tryck igen för kalendern';
+    const ch = `<b>${clockStr()}</b><span class="cs">${short}</span><span class="cf">${full}</span>`;
+    if (c._g !== ch) { c._g = ch; c.innerHTML = ch; c.title = full + '\nTryck för hela texten, tryck igen för kalendern'; }
     fitMaybe();
   }
 

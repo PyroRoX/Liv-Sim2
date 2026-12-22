@@ -160,6 +160,36 @@ function tabell(R) {
     return;
   }
   const b = await chromium.launch();
+  if (flag('--ab')) {   // A/B i samma sida: huvudtrådens upptagna tid per bild (JS + stil + målning + rastrering) med ett uttryck av/på
+    // --ab <scen> --uttryck "RC.on = X" (X byts mot false/true), 4 omgångar om 2 s växelvis
+    const nm = opt('--ab'), ut = opt('--uttryck', 'RC.on = X'), S = await oppna(b, SPEL === '300' ? fs.readFileSync(FIL300, 'utf8') : null);
+    await S.cdp.send('Emulation.setCPUThrottlingRate', { rate: BROMS });
+    await SCEN[nm](S.p); await S.p.waitForTimeout(VARM);
+    const res = { false: [], true: [] };
+    for (let r = 0; r < 6; r++) {
+      const v = r % 2 ? 'true' : 'false';
+      await S.p.evaluate(e => { eval(e); window.__nf = 0; const f = () => { window.__nf++; requestAnimationFrame(f); }; if (!window.__nfOn) { window.__nfOn = 1; requestAnimationFrame(f); } }, ut.replace(/X/g, v));
+      await S.p.waitForTimeout(500);
+      let busy = 0, n0, n1;
+      if (flag('--cpu')) {   // huvudtrådens CPU-tid (påverkas mindre av andra program på datorn), helst utan broms
+        await S.cdp.send('Performance.enable'); const tt = async () => (await S.cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'ThreadTime').value;
+        const a = await tt(); n0 = await S.p.evaluate(() => window.__nf); await S.p.waitForTimeout(3000); n1 = await S.p.evaluate(() => window.__nf); busy = (await tt() - a) * 1000;
+      } else {
+        await b.startTracing(S.p, { categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline'] });
+        n0 = await S.p.evaluate(() => window.__nf);
+        await S.p.waitForTimeout(2000);
+        n1 = await S.p.evaluate(() => window.__nf);
+        const ev = JSON.parse((await b.stopTracing()).toString()).traceEvents;
+        const main = ev.find(e => e.name === 'thread_name' && e.args && e.args.name === 'CrRendererMain');
+        for (const e of ev) if (e.ph === 'X' && e.name === 'RunTask' && e.tid === main.tid && e.pid === main.pid) busy += e.dur / 1000;
+      }
+      if (r >= 2) res[v].push(busy / Math.max(1, n1 - n0));
+      process.stdout.write('.');
+    }
+    const mean = a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1);
+    console.log(`\n${nm}: ms upptagen per bild  ${ut.replace(/X/g, 'false')}: ${res.false.map(x => x.toFixed(1)).join(' / ')} (medel ${mean(res.false)})   ${ut.replace(/X/g, 'true')}: ${res.true.map(x => x.toFixed(1)).join(' / ')} (medel ${mean(res.true)})`);
+    await b.close(); return;
+  }
   if (flag('--kor')) {   // kör ett eget mätskript (module.exports = async page => resultat) i en scen
     const nm = opt('--scen', 'hem'), S = await oppna(b, SPEL === '300' ? fs.readFileSync(FIL300, 'utf8') : null);
     await S.cdp.send('Emulation.setCPUThrottlingRate', { rate: BROMS });

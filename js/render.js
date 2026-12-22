@@ -9,12 +9,13 @@ const R = { cam: { x: 0, y: 140, z: 1.25 }, cv: null, c: null, dpr: 1, cw: 0, ch
 // ---- färghjälp ------------------------------------------------------------------
 const _shade = new Map();
 function shade(hex, amt) {
-  const k = hex + amt; let v = _shade.get(k); if (v) return v;
+  // minne i två steg (färg → mängd), utan att bygga en ny nyckelsträng för varje anrop
+  let m = _shade.get(hex); if (!m) _shade.set(hex, m = new Map()); let v = m.get(amt); if (v) return v;
   let c = hex.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join('');
   let r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
   if (amt >= 0) { r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt; } else { r *= 1 + amt; g *= 1 + amt; b *= 1 + amt; }
   v = '#' + [r, g, b].map(x => Math.round(clamp(x, 0, 255)).toString(16).padStart(2, '0')).join('');
-  _shade.set(k, v); return v;
+  m.set(amt, v); return v;
 }
 function mix(a, b, t) { const pa = shade(a, 0), pb = shade(b, 0); const f = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16); return '#' + [0, 1, 2].map(i => Math.round(f(pa, i) * (1 - t) + f(pb, i) * t).toString(16).padStart(2, '0')).join(''); }
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -374,7 +375,12 @@ function sortPrims(list) {
   for (const l of adj) if (l.length > 1) l.sort((x, y) => x - y);
   const key = list.map(p => p.x0 + p.x1 + p.y0 + p.y1 + p.z0 * .0005);
   const out = [], done = new Uint8Array(n);
-  let ready = [], S = null; for (let i = 0; i < n; i++) if (!indeg[i]) ready.push(i);
+  // de som är redo ligger i en hög: minst nyckel först, och vid lika nyckel den som blev redo först (samma ordning som en lista som letas igenom)
+  const hk = [], hs = [], hi = []; let seq = 0;
+  const hpush = i => { let j = hk.length; hk.push(key[i]); hs.push(seq++); hi.push(i); while (j > 0) { const q = (j - 1) >> 1; if (hk[q] < hk[j] || (hk[q] === hk[j] && hs[q] < hs[j])) break; [hk[q], hk[j]] = [hk[j], hk[q]]; [hs[q], hs[j]] = [hs[j], hs[q]]; [hi[q], hi[j]] = [hi[j], hi[q]]; j = q; } };
+  const hpop = () => { const top = hi[0], lk = hk.pop(), ls = hs.pop(), li = hi.pop(), m = hk.length; if (m) { hk[0] = lk; hs[0] = ls; hi[0] = li; let j = 0; for (;;) { const a = 2 * j + 1, b = a + 1; let s = j; if (a < m && (hk[a] < hk[s] || (hk[a] === hk[s] && hs[a] < hs[s]))) s = a; if (b < m && (hk[b] < hk[s] || (hk[b] === hk[s] && hs[b] < hs[s]))) s = b; if (s === j) break; [hk[s], hk[j]] = [hk[j], hk[s]]; [hs[s], hs[j]] = [hs[j], hs[s]]; [hi[s], hi[j]] = [hi[j], hi[s]]; j = s; } } return top; };
+  const ready = { push: hpush, get length() { return hk.length; } };
+  let S = null; for (let i = 0; i < n; i++) if (!indeg[i]) ready.push(i);
   while (out.length < n) {
     if (!ready.length) {
       if (!S) { // komponenterna räknas ut första gången sorteringen fastnar
@@ -387,8 +393,7 @@ function sortPrims(list) {
       }
       const m = cycleBreak(n, adj, done, key, sbs, S); ready.push(m); indeg[m] = 0;
     }
-    let bi = 0; for (let k = 1; k < ready.length; k++) if (key[ready[k]] < key[ready[bi]]) bi = k;
-    const i = ready[bi]; ready.splice(bi, 1); if (done[i]) continue; done[i] = 1; out.push(list[i]);
+    const i = hpop(); if (done[i]) continue; done[i] = 1; out.push(list[i]);
     for (const j of adj[i]) { if (S && S.comp[i] !== S.comp[j]) S.extIn[S.comp[j]]--; if (!done[j] && --indeg[j] === 0) ready.push(j); }
   }
   return out;

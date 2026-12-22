@@ -82,7 +82,7 @@ const famOf = sur => households().find(h => h.sur === sur);
 // stil efter personligheterna i familjen
 function homeStyle(h) {
   const T = {}; for (const n of h.members) for (const t of n.traits || []) T[t] = (T[t] || 0) + 1;
-  const has = t => (T[t] || 0) > 0, seed = [...h.sur].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const has = t => (T[t] || 0) > 0, seed = surSeed(h.sur);
   const old = h.members.filter(n => n.stage === 'aldre').length >= Math.max(1, h.members.filter(n => isAdult(n)).length);
   const kids = h.members.some(n => ['barn', 'tonaring'].includes(n.stage));
   const walls = has('kreativ') ? ['#f59ac6', '#8ad6d0', '#c6a3f0'] : has('romantisk') ? ['#f8c6d2', '#f3d1e6'] : has('enstoring') ? ['#7d8796', '#6d6a7a'] : has('glad') ? ['#f7dd72', '#fbe7a1'] : old ? ['#e8dcc4', '#d9c9a8'] : has('ambitios') ? ['#f4f4f6', '#dfe3ea'] : ['#e9a37a', '#a7c7e7', '#c7e2b2', '#f4e1c1', '#d9b9e8'];
@@ -113,7 +113,9 @@ function traitWords(h) {
 const GX0 = CB.x0 - 14, GX1 = CB.x1 + 24, GY0 = CB.y0 - 9, GY1 = CB.y1 + 14, GNX = GX1 - GX0, GNY = GY1 - GY0;
 const ROAD = '#5d5d6b', WALK = '#d4d2da';
 const cityC = { key: '', grid: null, cache: null, prims: null, glow: [] };
-const cityKeyNow = () => seasonOf()[0] + '|' + households().map(h => h.slot + h.sur + (homeStyle(h).seed)).join(',');
+// husets frö beror bara på efternamnet (samma som homeStyle(h).seed), så nyckeln behöver inte räkna fram hela stilen varje bild
+const surSeed = sur => [...sur].reduce((a, c) => a + c.charCodeAt(0), 0);
+const cityKeyNow = () => seasonOf()[0] + '|' + households().map(h => h.slot + h.sur + surSeed(h.sur)).join(',');
 function cityFresh() {
   const k = cityKeyNow(); if (k === cityC.key) return;
   cityC.key = k; cityC.grid = buildGrid(); if (cityC.cache && cityC.cache.cv) { cityC.cache.cv.width = 0; cityC.cache.cv.height = 0; } cityC.cache = null; cityC.prims = null;

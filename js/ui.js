@@ -40,11 +40,12 @@ function moneyFx(v) {
 // ---- HUD ----------------------------------------------------------------------------------
 const WX = { sol: '☀️', moln: '⛅', regn: '🌧️', sno: '🌨️' };
 function hud() {
-  $('#hname').textContent = 'Familjen ' + G.name;
-  $('#money b').textContent = kr(G.money);
-  $('#money').classList.toggle('neg', G.money < 0);
+  // texterna skrivs bara när de ändrats (annars ritar webbläsaren om toppfältet varje bild); _g nollas så att glasui skriver sin version igen
+  const hn = 'Familjen ' + G.name; if (hud.hn !== hn) { hud.hn = hn; const e = $('#hname'); e.textContent = hn; e._g = null; }
+  const mk = kr(G.money); if (hud.mk !== mk) { hud.mk = mk; $('#money b').textContent = mk; $('#money').classList.toggle('neg', G.money < 0); }
   const hd = holidayOf();
-  $('#clock').innerHTML = `<b>${clockStr()}</b> <span>${WEEKDAYS[weekday()]} ${dateStr()}</span> <span>${seasonOf()[2]} ${WX[G.weather] || ''}${typeof skyTag === 'function' ? skyTag() : ''}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}</span>`;
+  const ck = `<b>${clockStr()}</b> <span>${WEEKDAYS[weekday()]} ${dateStr()}</span> <span>${seasonOf()[2]} ${WX[G.weather] || ''}${typeof skyTag === 'function' ? skyTag() : ''}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}</span>`;
+  if (hud.ck !== ck) { hud.ck = ck; const e = $('#clock'); e.innerHTML = ck; e._g = null; }
   $$('#speed button').forEach(b => b.classList.toggle('on', +b.dataset.sp === (UI.paused ? 0 : G.speed)));
   $('#ff').hidden = !fastForward();
   const evn = evCount(), wk = (G.power ? 1 : 0) + '|' + G.bills.length + '|' + evn;
