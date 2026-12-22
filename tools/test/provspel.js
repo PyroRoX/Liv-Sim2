@@ -51,22 +51,26 @@ const DAGAR = +(process.argv[2] || 7), FRO = +(process.argv[3] || 1);
   });
   const status = () => p.evaluate(() => ({
     dag: dateStr(), kl: Math.floor(hourOf()), kr: Math.round(G.money),
-    fam: hh().map(s => ({ n: s.name, st: s.stage, borta: s.state === 'away', humor: Math.round(moodletSum(s)), lagst: Object.entries(s.needs).sort((a, b) => a[1] - b[1]).slice(0, 2).map(([k, v]) => k + ' ' + Math.round(v)).join(', '), jobb: s.job ? CAREERS[s.job.c].t[s.job.lvl] + ' ' + Math.round(s.job.perf) : '' })),
+    fam: hh().map(s => ({ n: s.name, st: s.stage, borta: s.state === 'away', humor: s.mood, stam: Math.round(moodletSum(s)), behov: Math.round(s.mood - moodletSum(s)), neg: s.moodlets.map(m => MOODLETS[m.k]).filter(M => M && M.v < 0).map(M => M.n), pos: s.moodlets.map(m => MOODLETS[m.k]).filter(M => M && M.v > 0).map(M => M.n), lagst: Object.entries(s.needs).sort((a, b) => a[1] - b[1]).slice(0, 2).map(([k, v]) => k + ' ' + Math.round(v)).join(', '), jobb: s.job ? CAREERS[s.job.c].t[s.job.lvl] + ' ' + Math.round(s.job.perf) : '' })),
   }));
 
   const bilder = [], dagar = [];
   let min = {}; // lägsta behov per figur och dag
+  const hum = {}, dygn = {}, negN = {}, posN = {}, etik = {}; // humör varje timme, stämningar som räknas varje timme
   for (let d = 0; d < DAGAR; d++) {
     min = {};
     for (let h = 0; h < 24; h++) {
       if (await timme() === 'over') { console.log('Spelet tog slut'); d = DAGAR; break; }
       const st = await status();
+      for (const f of st.fam) { (hum[f.n] = hum[f.n] || []).push(f.humor); (dygn[f.n] = dygn[f.n] || []).push(f.humor); for (const n of f.neg) negN[n] = (negN[n] || 0) + 1; for (const n of f.pos) posN[n] = (posN[n] || 0) + 1;
+        const lb = f.humor > 60 ? 'Strålande' : f.humor > 25 ? 'Glad' : f.humor > -10 ? 'Okej' : f.humor > -45 ? 'Missnöjd' : 'Eländig'; etik[lb] = (etik[lb] || 0) + 1; }
       for (const f of st.fam) for (const part of f.lagst.split(', ')) { const [k, v] = part.split(' '); const key = f.n + ' ' + k; min[key] = Math.min(min[key] ?? 100, +v); }
       if (st.kl === 13 || st.kl === 21) {
         await p.evaluate(() => { closeModal(); if (UI.mode !== 'live') setMode('live'); if (typeof camHome === 'function') camHome(); });
         await p.waitForTimeout(500);
         bilder.push([st.dag + ' kl ' + st.kl, (await p.screenshot()).toString('base64')]);
       }
+      if (st.kl === 23) { st.fam.forEach(f => { const a = dygn[f.n] || [0]; f.snitt = Math.round(a.reduce((x, y) => x + y, 0) / a.length); f.min = Math.min(...a); f.max = Math.max(...a); }); for (const k in dygn) dygn[k] = []; }
       if (st.kl === 23) dagar.push({ ...st, lagstaDygn: Object.entries(min).filter(([, v]) => v < 20).map(([k, v]) => k + ' ' + v).join(' | ') || '–' });
     }
   }
@@ -77,9 +81,14 @@ const DAGAR = +(process.argv[2] || 7), FRO = +(process.argv[3] || 1);
   console.log('== Dag för dag (kl 23) ==');
   for (const d of dagar) {
     console.log(`${d.dag}: ${d.kr} kr`);
-    for (const f of d.fam) console.log(`  ${f.n} (${f.st}${f.borta ? ', borta' : ''}): humör ${f.humor}, lägst ${f.lagst}${f.jobb ? ', ' + f.jobb : ''}`);
+    for (const f of d.fam) console.log(`  ${f.n} (${f.st}${f.borta ? ', borta' : ''}): humör ${f.humor} (snitt ${f.snitt}, ${f.min}…${f.max}; behov ${f.behov}, stämningar ${f.stam}), lägst ${f.lagst}${f.jobb ? ', ' + f.jobb : ''}`);
     console.log(`  behov under 20 under dygnet: ${d.lagstaDygn}`);
   }
+  const alla = Object.values(hum).flat(), tot = alla.length;
+  console.log('\n== Humör (s.mood varje timme) ==\n' + Object.entries(hum).map(([n, a]) => `${n}: snitt ${Math.round(a.reduce((x, y) => x + y, 0) / a.length)}, ${Math.min(...a)}…${Math.max(...a)}`).join('\n'));
+  console.log(['Strålande', 'Glad', 'Okej', 'Missnöjd', 'Eländig'].map(k => `${k} ${Math.round((etik[k] || 0) / tot * 100)} %`).join(' · '));
+  console.log('Negativa stämningar (timmar): ' + Object.entries(negN).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${k} ${v}`).join(', '));
+  console.log('Positiva stämningar (timmar): ' + Object.entries(posN).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${k} ${v}`).join(', '));
   console.log('\n== Färdigheter och jobb till sist ==\n' + fard.join('\n'));
   console.log(`\n== Pengar: ${L.start} → ${dagar.length ? dagar.at(-1).kr : '?'} kr ==`);
   console.log('\n== Rutor och val (' + L.rutor.length + ') ==\n' + L.rutor.join('\n'));

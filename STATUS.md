@@ -15,7 +15,8 @@ Version: livet2-v251 (cache-versionen i `sw.js`, syns i Inställningar)
 - Provspelad vecka (v249, `node tools/test/provspel.js`): inga fel. Att se över:
   - Färdigheterna: klart (v250). Nivå 5 tar ca ett flitigt levnadsår, toppen av karriären ca 9–12 levnadsår med bara fri vilja.
   - Notiserna: klart (v251). Högst två i stående läge, småprat bara när inget annat syns (`TOAST_LAG` i ui.js).
-  - Humöret ligger lågt (8–25, Okej) hela veckan med bara fri vilja.
+  - Humöret: inget fel. Provspelet mätte först bara stämningarna (`moodletSum`). Det verkliga humöret (`s.mood`) ligger i snitt kring 50: Glad 74 % av timmarna, Strålande 22 %, Okej 4 % och aldrig Missnöjd. Möjligen för lätt, men det är ett designval.
+  - Fri vilja låter ibland hygienen gå ner till 0 och blåsan till 5 (en olycka på en vecka) för de vuxna som jobbar.
 - Bussens dörrar öppnas inte vid hållplatserna.
 - Bussens destinationsskylt lyser inte på natten.
 - Bebisfasen är nu 21 dagar (förut 2). Det behöver provspelas så att den inte blir långtråkig.
