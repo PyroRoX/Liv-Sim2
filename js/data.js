@@ -19,7 +19,7 @@ const SKILLS = [
   ['matlagning', 'Matlagning', '🍳'], ['fitness', 'Fitness', '💪'], ['logik', 'Logik', '🧠'],
   ['kreativitet', 'Kreativitet', '🎨'], ['charm', 'Charm', '😎'], ['musik', 'Musik', '🎸']
 ];
-const skillXp = L => 60 + 45 * L;   // xp för att gå från nivå L till L+1
+const skillXp = L => 200 + 150 * L + 15 * L * L;   // xp för att gå från nivå L till L+1. Nivå 5 tar ca ett levnadsår av flitigt övande, nivå 10 ca fem
 
 const STAGES = {
   // days = levnadsår × 7 (ett levnadsår är en spelvecka, se alder.js): bebis 0–2 år, barn 3–12, tonåring 13–19, ung 20–29, vuxen 30–66, äldre 67–84

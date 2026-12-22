@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v249 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v250 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -13,8 +13,8 @@ Version: livet2-v249 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Kända brister:**
 - Provspelad vecka (v249, `node tools/test/provspel.js`): inga fel. Att se över:
-  - Färdigheterna går för fort. Saga nådde nivå 10 (max) i matlagning på en vecka, alltså ett levnadsår (`skillXp` = 60 + 45 × nivå i data.js).
-  - Notiserna kommer tätt. Tre rutor syns nästan hela tiden överst i stående läge, mest "nådde nivå N".
+  - Färdigheterna: klart (v250). Nivå 5 tar ca ett flitigt levnadsår, toppen av karriären ca 9–12 levnadsår med bara fri vilja.
+  - Notiserna kommer tätt. Tre rutor syns nästan hela tiden överst i stående läge. Notiserna om nya nivåer är nu hälften så många (v250).
   - Humöret ligger lågt (8–25, Okej) hela veckan med bara fri vilja.
 - Bussens dörrar öppnas inte vid hållplatserna.
 - Bussens destinationsskylt lyser inte på natten.

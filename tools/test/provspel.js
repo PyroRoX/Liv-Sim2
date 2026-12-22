@@ -71,6 +71,7 @@ const DAGAR = +(process.argv[2] || 7), FRO = +(process.argv[3] || 1);
     }
   }
   const L = await p.evaluate(() => window.__pl);
+  const fard = await p.evaluate(() => hh().map(s => `${s.name} (${s.stage}): ` + Object.entries(s.skills).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', ') + (s.job ? ` · ${CAREERS[s.job.c].t[s.job.lvl]}` : '')));
 
   // rapport
   console.log('== Dag för dag (kl 23) ==');
@@ -79,6 +80,7 @@ const DAGAR = +(process.argv[2] || 7), FRO = +(process.argv[3] || 1);
     for (const f of d.fam) console.log(`  ${f.n} (${f.st}${f.borta ? ', borta' : ''}): humör ${f.humor}, lägst ${f.lagst}${f.jobb ? ', ' + f.jobb : ''}`);
     console.log(`  behov under 20 under dygnet: ${d.lagstaDygn}`);
   }
+  console.log('\n== Färdigheter och jobb till sist ==\n' + fard.join('\n'));
   console.log(`\n== Pengar: ${L.start} → ${dagar.length ? dagar.at(-1).kr : '?'} kr ==`);
   console.log('\n== Rutor och val (' + L.rutor.length + ') ==\n' + L.rutor.join('\n'));
   console.log('\n== Larm (' + L.notify.length + ') ==\n' + L.notify.join('\n'));
