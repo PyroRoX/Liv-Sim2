@@ -19,7 +19,6 @@ const LT = {
 const LAN_GRADES = [[800, 'Utmärkt', '#2e9b4f', 0], [650, 'Bra', '#5fae3c', .5], [500, 'Okej', '#d6a21e', 1.5], [350, 'Svag', '#e0782b', 2.5], [0, 'Dålig', '#d2463a', 4]];
 const LAN_FIXM = { 0: 0, 1: .2, 3: .4, 5: .6 };
 const pct = v => (Math.round(v * 100) / 100).toLocaleString('sv') + ' %';
-const r100 = v => Math.round(v / 100) * 100;
 
 function lan() {
   if (!G.lan) G.lan = { base: 2.5, loans: [], lofte: {}, hist: 0, miss: 0, anm: 0, anst: -99, notes: [], log: [], nid: 1, jt: {} };

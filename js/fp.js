@@ -70,7 +70,7 @@ function objSprite(o) {
   const cv = (e && e.cv && e.cv.width >= cw && e.cv.height >= ch) ? e.cv : document.createElement('canvas');
   cv.width = cw; cv.height = ch;
   const c = cv.getContext('2d'); c.setTransform(K, 0, 0, K, (-x0 + 1) * K, (-y0 + 1) * K); c.lineJoin = 'round'; c.lineCap = 'round';
-  try { for (const p of sortPrims(B.prims)) p.draw(c); } catch (er) { }
+  try { for (const p of sortPrims(B.prims)) p.draw(c); } catch (er) { tyst(er); }
   const [w, d] = objDims(o), [ax, ay] = iso(o.x + w / 2, o.y + d / 2, 0);
   e = { key, t: R.time, cv, w: cw, h: ch, ax: (ax - x0 + 1) * K, ay: (ay - y0 + 1) * K, K };
   FPV.spr.set(o.id, e); return e;
@@ -83,7 +83,7 @@ function simSprite(s, camX, camY) {
   const dir = fwd > .5 ? [.7, .7] : fwd < -.5 ? [-.7, -.7] : fwd >= 0 ? (side > 0 ? [1, 0] : [0, 1]) : (side > 0 ? [0, -1] : [-1, 0]);
   const S = (STAGES[s.stage] || {}).s || 1, c = e.cv.getContext('2d');
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 180, 240); c.setTransform(2, 0, 0, 2, 0, 0); c.lineJoin = 'round'; c.lineCap = 'round';
-  try { drawSim(c, { ...s, dir, gx: 0, gy: 0 }, 45, 112, S * (s.stage === 'bebis' ? 1.1 : 1)); } catch (er) { }
+  try { drawSim(c, { ...s, dir, gx: 0, gy: 0 }, 45, 112, S * (s.stage === 'bebis' ? 1.1 : 1)); } catch (er) { tyst(er); }
   e.w = 180; e.h = 240; e.ax = 90; e.ay = 224; e.K = 2; return e;
 }
 
@@ -273,7 +273,7 @@ function fpRender(rdt) {
   R.time += rdt || 0;
   if (worldDirty) { rebuildWorld(); R.roomVer = (R.roomVer || 0) + 1; }
   try { fpRender(rdt || 0); } catch (e) { console.error(e); GFX.fp = false; fpSync(); }
-  try { if (typeof ambTick === 'function') ambTick(); } catch (e) { }
+  try { if (typeof ambTick === 'function') ambTick(); } catch (e) { tyst(e); }
 }; }
 // byt figur: kameran vänder sig mjukt mot den nya
 { const _sel = selectSim; selectSim = function () { const r = _sel.apply(this, arguments); FPV.yaw = null; FPV.look = 0; return r; }; }

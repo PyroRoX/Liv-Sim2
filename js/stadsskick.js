@@ -51,7 +51,7 @@ Object.assign(CACTS, {
       const hjalp = kand.filter(n => n.nb && n.pers).map(n => [n, n.pers.social + n.nb.humor / 2 + (n.wk ? 0 : 20) + Math.random() * 40]).sort((a, b) => b[1] - a[1]).slice(0, 2 + rnd(4)).map(x => x[0]);
       for (const A of Object.keys(SK_DEL_N)) S.skick[A] = clamp(skVarde(A) + (A === 'centrum' ? 8 : 4), 0, 100);
       S.ply = S.ply || {}; S.ply.centrum = dayOf();
-      for (const n of hjalp) { n.nb.socialt = clamp(n.nb.socialt + 10, 0, 100); n.nb.humor = clamp(n.nb.humor + 6, 0, 100); try { const r = rel(s, n); r.met = 1; r.f = Math.min(100, r.f + 5); } catch (e) { } }
+      for (const n of hjalp) { n.nb.socialt = clamp(n.nb.socialt + 10, 0, 100); n.nb.humor = clamp(n.nb.humor + 6, 0, 100); try { const r = rel(s, n); r.met = 1; r.f = Math.min(100, r.f + 5); } catch (e) { tyst(e); } }
       if (typeof repAdd === 'function') repAdd(3, 'Ordnade städdag på torget');
       const namn = hjalp.map(n => n.name);
       news('🧹', `Städdag på torget! ${s.name}${namn.length ? ', ' + krLista(namn) : ''} plockade skräp i hela stan.`);
@@ -61,14 +61,14 @@ Object.assign(CACTS, {
 });
 
 // ett gott skick gör att folk trivs lite bättre (och ett dåligt tvärtom), så att en insats håller i sig
-{ const _tn = spTrivselNu; spTrivselNu = function () { const out = _tn.apply(this, arguments); try { const S = smState(); for (const A in out) if (S.skick[A] != null) out[A] = clamp(out[A] + clamp((S.skick[A] - 60) * .1, -4, 4), 0, 100); } catch (e) { } return out; }; }
+{ const _tn = spTrivselNu; spTrivselNu = function () { const out = _tn.apply(this, arguments); try { const S = smState(); for (const A in out) if (S.skick[A] != null) out[A] = clamp(out[A] + clamp((S.skick[A] - 60) * .1, -4, 4), 0, 100); } catch (e) { tyst(e); } return out; }; }
 
 // skicket syns överst i stadskrönikan
 if (typeof krHtml === 'function') {
   const _kh = krHtml;
   krHtml = function () {
     let top = '';
-    try { top = `<div class="news"><div><p>${Object.entries(SK_DEL_N).map(([A, n]) => { const v = Math.round(skVarde(A)); return `${v >= 70 ? '🌷' : v >= 45 ? '🏘️' : '🗑️'} <b>${n}</b> ${v} %`; }).join(' · ')}</p></div></div><p class="sub">Stadsdelarnas skick. Plocka skräp, tvätta bort klotter eller skänk blomlådor när ni är ute i stan, eller ordna städdag på torget en lördag.</p>`; } catch (e) { }
+    try { top = `<div class="news"><div><p>${Object.entries(SK_DEL_N).map(([A, n]) => { const v = Math.round(skVarde(A)); return `${v >= 70 ? '🌷' : v >= 45 ? '🏘️' : '🗑️'} <b>${n}</b> ${v} %`; }).join(' · ')}</p></div></div><p class="sub">Stadsdelarnas skick. Plocka skräp, tvätta bort klotter eller skänk blomlådor när ni är ute i stan, eller ordna städdag på torget en lördag.</p>`; } catch (e) { tyst(e); }
     return top + _kh.apply(this, arguments);
   };
 }

@@ -255,5 +255,5 @@ function airDraw() {
   const _mv = movers;
   movers = function (list) { _mv.apply(this, arguments); try { tidPrims(list); } catch (e) { console.warn(e); } };
   const _render = render;
-  render = function () { _render.apply(this, arguments); try { eventGlow(); airDraw(); } catch (e) { } };
+  render = function () { _render.apply(this, arguments); try { eventGlow(); airDraw(); } catch (e) { tyst(e); } };
 }

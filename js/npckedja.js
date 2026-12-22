@@ -15,7 +15,6 @@ const NL_KS = { // tillstånd: ikon och namn
 };
 const nlKs = n => n.ks || (n.ks = {});
 const nlHas = (n, k) => !!(n && n.ks && n.ks[k]);
-const nlPartnerOf = n => { const id = partnersOf(n)[0]; return id != null ? npcById(id) || simById(id) : null; };
 
 // ---- kedjor -----------------------------------------------------------------------------------------------
 function nlKds() { const W = nl(); if (!W.kd) W.kd = []; return W.kd; }

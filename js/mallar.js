@@ -52,13 +52,13 @@ function tplThumb(T) {
   cv.width = cv.height = size * dpr; cv.style.width = cv.style.height = size + 'px';
   const ctx = cv.getContext('2d'); ctx.lineJoin = ctx.lineCap = 'round';
   let ps = [];
-  T.items.forEach((it, i) => { const D = OBJ[it.t], fake = { id: -900 - i, t: it.t, x: it.dx, y: it.dy, r: it.r, c: it.c, water: 100, ...(it.ex || {}) }; const B = Builder(fake); try { (DRAW[D.draw] || DRAW.counter)(B, fake, D, D.cols[it.c % D.cols.length]); } catch (e) { } ps.push(...B.prims); });
+  T.items.forEach((it, i) => { const D = OBJ[it.t], fake = { id: -900 - i, t: it.t, x: it.dx, y: it.dy, r: it.r, c: it.c, water: 100, ...(it.ex || {}) }; const B = Builder(fake); try { (DRAW[D.draw] || DRAW.counter)(B, fake, D, D.cols[it.c % D.cols.length]); } catch (e) { tyst(e); } ps.push(...B.prims); });
   if (ps.length > 400) ps = ps.slice(0, 400);
   ps = sortPrims(ps); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const p of ps) { const b = screenBox(p); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
   const sc = Math.min(1.2, (size - 8) / Math.max(1, x1 - x0, y1 - y0));
   ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * (size / 2 - (x0 + x1) / 2 * sc), dpr * (size / 2 - (y0 + y1) / 2 * sc));
-  for (const p of ps) try { p.draw(ctx); } catch (e) { }
+  for (const p of ps) try { p.draw(ctx); } catch (e) { tyst(e); }
   tplThumbs.set(key, cv); return cloneCanvas(cv);
 }
 
@@ -103,7 +103,7 @@ function tplGhost(wx, wy) {
   for (const it of placed) for (const [x, y] of objTiles(it)) ghost.push({ x0: x, y0: y, x1: x + 1, y1: y + 1, z0: 0, z1: .05, ref: { k: 'ghost' }, draw: c => poly(c, tilePts(x, y), chk.ok ? 'rgba(95,191,111,.4)' : 'rgba(226,85,63,.45)', null) });
   placed.forEach((it, i) => {
     const D = OBJ[it.t], fake = { id: -600 - i, t: it.t, x: it.x, y: it.y, r: it.r, c: it.c, water: 100, ...(it.ex || {}) }, B = Builder(fake);
-    try { (DRAW[D.draw] || DRAW.counter)(B, fake, D, D.cols[it.c % D.cols.length]); } catch (e) { }
+    try { (DRAW[D.draw] || DRAW.counter)(B, fake, D, D.cols[it.c % D.cols.length]); } catch (e) { tyst(e); }
     for (const p of B.prims) { const d = p.draw; p.draw = c => { c.save(); c.globalAlpha = .75; d(c); c.restore(); }; ghost.push(p); }
   });
   R.ghost = ghost; R.ghostInfo = null; P.chk = chk;

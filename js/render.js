@@ -84,7 +84,6 @@ function Builder(o) {
   };
 }
 const WOOD = '#c98d5a', DARK = '#3b3b48', WHITE = '#f4f1ea', METAL = '#b9c0cc', GLASS = '#bfe8f7';
-function legs4(B, w, d, h, col, ins = .08, th = .07) { B.box(ins, ins, 0, th, th, h, col); B.box(w - ins - th, ins, 0, th, th, h, col); B.box(ins, d - ins - th, 0, th, th, h, col); B.box(w - ins - th, d - ins - th, 0, th, th, h, col); }
 
 // material per möbelnivå: dyrare = mörkare trä, krom och guld
 const GOLD = '#e8b931';
@@ -93,8 +92,6 @@ function LX(D) {
   return { lv, wood: ['#c98d5a', '#c98d5a', '#a8703f', '#6b3f26', '#4a2a22'][lv], metal: lv >= 4 ? GOLD : lv >= 3 ? '#dfe4ec' : METAL, trim: lv >= 4 ? GOLD : lv >= 3 ? '#d6b45a' : null };
 }
 const goldLine = (f, u0, v0, u1, v1, z0, z1, c) => ({ f, pts: f === 'top' ? [[u0, v0, z0], [u1, v0, z0], [u1, v1, z0], [u0, v1, z0]] : [[u0, v0, z0], [u1, v1, z0], [u1, v1, z1], [u0, v0, z1]], c, s: 0 });
-const marble = (f, u0, v0, u1, v1, z) => ({ f, fn: (c, P) => { c.save(); c.strokeStyle = 'rgba(120,120,140,.35)'; c.lineWidth = .8; for (let i = 0; i < 3; i++) { const a = P(u0 + (u1 - u0) * (.15 + i * .3), v0, z), b = P(u0 + (u1 - u0) * (.35 + i * .3), v1, z), m = P(u0 + (u1 - u0) * (.3 + i * .25), (v0 + v1) / 2, z); c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(m[0] + 4, m[1], ...b); c.stroke(); } c.restore(); } });
-const tufts = (f, u0, u1, v, z0, z1, n, col) => ({ f, fn: (c, P) => { c.fillStyle = col; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const [x, y] = P(u0 + (u1 - u0) * (i + .5 + (r ? .5 : 0)) / (n + (r ? 1 : 0)), v, z0 + (z1 - z0) * (r ? .3 : .7)); if (r && i === n - 1) continue; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } } });
 
 const DRAW = {
   rug(B, o, D, col) { B.custom(0, 0, D.w, D.d, 0, .5, c => paintRug(c, o, D.w, D.d, col, LX(D).lv)); }

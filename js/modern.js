@@ -86,7 +86,7 @@ function sunBeams(c) {
     }
   }
 }
-{ const _dr = drawRugs; drawRugs = function (c) { _dr.apply(this, arguments); if (!GFX.fx || !G || !G.lot) return; try { wallAO(c); sunBeams(c); objShadows(c); } catch (e) { } }; }
+{ const _dr = drawRugs; drawRugs = function (c) { _dr.apply(this, arguments); if (!GFX.fx || !G || !G.lot) return; try { wallAO(c); sunBeams(c); objShadows(c); } catch (e) { tyst(e); } }; }
 
 // färgsättning efter tid på dygnet + vinjett (skärmkoordinater)
 const GRADE = [[0, 0, 0, 0, 0], [4.5, 255, 160, 120, 0], [6.5, 255, 165, 105, .2], [8.5, 255, 215, 165, .09], [11, 255, 250, 235, 0], [15.5, 255, 236, 190, .05], [17.5, 255, 165, 100, .2], [19.3, 255, 120, 140, .18], [21, 130, 110, 210, .08], [23, 0, 0, 0, 0], [24, 0, 0, 0, 0]];
@@ -169,7 +169,7 @@ function worldParticles(c) {
     c.restore();
   }
 }
-{ const _ow = R.overlayWorld; R.overlayWorld = function (c) { if (_ow) _ow.apply(this, arguments); try { if (G) worldParticles(c); } catch (e) { } }; }
+{ const _ow = R.overlayWorld; R.overlayWorld = function (c) { if (_ow) _ow.apply(this, arguments); try { if (G) worldParticles(c); } catch (e) { tyst(e); } }; }
 
 // mjuk zoom (mushjul och +/−); nypzoom på pekskärm är fortfarande direkt
 const ZM = { tz: null, ax: 0, ay: 0, touch: new Set() };
@@ -187,7 +187,7 @@ function zoomTick(rdt) {
   if (Math.abs(ZM.tz - nz) < .002) { _zoomAt(ZM.tz / cur, ZM.ax, ZM.ay); ZM.tz = null; } else _zoomAt(nz / cur, ZM.ax, ZM.ay);
 }
 
-{ const _r = render; render = function (rdt) { try { zoomTick(rdt || 0); } catch (e) { } _r.apply(this, arguments); try { if (GFX.fx && G) screenGrade(); } catch (e) { } }; }
+{ const _r = render; render = function (rdt) { try { zoomTick(rdt || 0); } catch (e) { tyst(e); } _r.apply(this, arguments); try { if (GFX.fx && G) screenGrade(); } catch (e) { tyst(e); } }; }
 
 // ---- 3. ljud --------------------------------------------------------------------------------
 // generativ musik som byter stämning efter tid på dygnet (inga ljudfiler)
@@ -256,7 +256,7 @@ setInterval(() => {
     noiseHit(t, .03 + Math.random() * .06, v * (.5 + Math.random()), 1500 + Math.random() * 3000, 0, 2);
     if (Math.random() < .3) noiseHit(t + .04, .02, v * .6, 3500, 0, 3);
     fireNext = t + .08 + Math.random() * .35;
-  } catch (e) { }
+  } catch (e) { tyst(e); }
 }, 90);
 
 // mjukt klick på alla knappar, sus när rutor öppnas, vibration vid viktiga händelser
@@ -287,12 +287,12 @@ function bRestore(js) {
   if (UI.buy.move) dropMove();
   const by = new Map(G.objs.map(o => [o.id, o])), keep = new Set();
   const next = S.objs.map(so => { const o = by.get(so.id); keep.add(so.id); if (o) { for (const k of Object.keys(o)) if (!(k in so) && k !== 'hidden') delete o[k]; Object.assign(o, so); o.hidden = false; return o; } return so; });
-  for (const s of G.sims) if (s.cur && s.cur.obj != null && !keep.has(s.cur.obj)) { try { cancelCur(s); } catch (e) { } }
+  for (const s of G.sims) if (s.cur && s.cur.obj != null && !keep.has(s.cur.obj)) { try { cancelCur(s); } catch (e) { tyst(e); } }
   G.objs = next; G.lot = S.lot; G.money = S.money; G.inv = S.inv; UI.build.orig = S.orig;
   UI.buy.item = null; UI.buy.at = null; R.ghost = null; R.ghostId = null;
   worldDirty = true; rebuildWorld();
   if (UI.mode === 'buy') { buildCatalog(); buyToolbar(); } else if (UI.mode === 'build') { buildTools(); if (typeof planBar === 'function') planBar(); }
-  if (typeof hud === 'function') try { hud(); } catch (e) { }
+  if (typeof hud === 'function') try { hud(); } catch (e) { tyst(e); }
 }
 function undoStep(back) {
   const from = back ? UNDO.st : UNDO.re, to = back ? UNDO.re : UNDO.st; if (!from.length) return;
@@ -336,7 +336,7 @@ function paintAt(e) {
 }
 function hookPaint() {
   const cv = document.getElementById('cv'); if (!cv || cv._paint) return; cv._paint = 1;
-  cv.addEventListener('pointerdown', e => { if (!G || UI.mode !== 'buy' || !UI.buy.item || UI.buy.move || !e.shiftKey || e.pointerType !== 'mouse') return; e.stopImmediatePropagation(); e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { } PAINT.on = true; PAINT.last = null; PAINT.pt = null; paintAt(e); }, true);
+  cv.addEventListener('pointerdown', e => { if (!G || UI.mode !== 'buy' || !UI.buy.item || UI.buy.move || !e.shiftKey || e.pointerType !== 'mouse') return; e.stopImmediatePropagation(); e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { tyst(er); } PAINT.on = true; PAINT.last = null; PAINT.pt = null; paintAt(e); }, true);
   cv.addEventListener('pointermove', e => { if (!PAINT.on) return; e.stopImmediatePropagation(); paintAt(e); }, true);
   const end = e => { if (!PAINT.on) return; if (e.type === 'pointerup') paintAt(e); PAINT.on = false; e.stopImmediatePropagation(); };
   cv.addEventListener('pointerup', end, true); cv.addEventListener('pointercancel', end, true);

@@ -136,7 +136,7 @@ function repDay() {
   evResolve = function (e, i) {
     const g = e && e.x && e.x.gid != null ? simById(e.x.gid) : null, s = e && simById(e.sid), before = g && s ? (G.rels[relKey(s.id, g.id)] || {}).f || 0 : null;
     const r = _er.apply(this, arguments);
-    try { if (before != null && /^granne_/.test(e.id)) { const after = (G.rels[relKey(s.id, g.id)] || {}).f || 0; if (after > before) repAdd(2, `Hjälpte ${g.name}`); else if (after < before) repAdd(-2, `Nobbade ${g.name}`); } } catch (er) { }
+    try { if (before != null && /^granne_/.test(e.id)) { const after = (G.rels[relKey(s.id, g.id)] || {}).f || 0; if (after > before) repAdd(2, `Hjälpte ${g.name}`); else if (after < before) repAdd(-2, `Nobbade ${g.name}`); } } catch (er) { tyst(er); }
     return r;
   };
   if (typeof startAct === 'function') { const _sa = startAct; startAct = function (s, id) { const r = _sa.apply(this, arguments); if (id === 'volontar') repAdd(3, `${s.name} var volontär i skolan`); return r; }; }
@@ -169,7 +169,7 @@ function repModal() {
 // ---- stadens historia: arkiv, statyer och stadens dag ---------------------------------------------------------------------------
 {
   const _nw = news;
-  news = function (e, t) { _nw.apply(this, arguments); try { const S = spar(); if (!S.arch.some(a => a.d === dayOf() && a.t === t)) { S.arch.push({ d: dayOf(), e, t }); if (S.arch.length > 400) S.arch.splice(0, S.arch.length - 400); } } catch (er) { } };
+  news = function (e, t) { _nw.apply(this, arguments); try { const S = spar(); if (!S.arch.some(a => a.d === dayOf() && a.t === t)) { S.arch.push({ d: dayOf(), e, t }); if (S.arch.length > 400) S.arch.splice(0, S.arch.length - 400); } } catch (er) { tyst(er); } };
 }
 const fameOf = s => { const top = Math.max(s.topLvl || 0, s.job ? s.job.lvl : 0), sk = Object.values(s.skills || {}); return (top >= 5 ? 2 : top >= 4 ? 1 : 0) + (sk.some(v => v >= 10) ? 1 : 0) + (sk.filter(v => v >= 9).length >= 3 ? 1 : 0); };
 function fameWhy(s) {
@@ -180,12 +180,12 @@ function fameWhy(s) {
 if (typeof legacyDeath === 'function') {
   const _ld = legacyDeath;
   legacyDeath = function (s) {
-    try { if (s && fameOf(s) >= 2) { const S = spar(); S.statues.push({ name: s.name, sur: G.name, why: fameWhy(s), d: dayOf(), look: lookCol(s) }); news('🗽', `Staden reser en staty i parken till minne av ${s.name} ${G.name} – ${fameWhy(s).toLowerCase()}.`); toast(`🗽 Staden hedrar ${s.name} med en staty i stadsparken.`, '🗽'); for (const o of hh()) if (o !== s && present(o)) addMood(o, 'staty'); } } catch (e) { }
+    try { if (s && fameOf(s) >= 2) { const S = spar(); S.statues.push({ name: s.name, sur: G.name, why: fameWhy(s), d: dayOf(), look: lookCol(s) }); news('🗽', `Staden reser en staty i parken till minne av ${s.name} ${G.name} – ${fameWhy(s).toLowerCase()}.`); toast(`🗽 Staden hedrar ${s.name} med en staty i stadsparken.`, '🗽'); for (const o of hh()) if (o !== s && present(o)) addMood(o, 'staty'); } } catch (e) { tyst(e); }
     return _ld.apply(this, arguments);
   };
 }
-if (typeof legacyBirth === 'function') { const _lb = legacyBirth; legacyBirth = function (b) { _lb.apply(this, arguments); try { if (b && b.role === 'hh') plantTree(b); } catch (e) { } }; }
-if (typeof legacyGrowUp === 'function') { const _lg = legacyGrowUp; legacyGrowUp = function (s) { _lg.apply(this, arguments); try { if (s && (s.stage === 'barn' || s.stage === 'tonaring')) measure(s, true); } catch (e) { } }; }
+if (typeof legacyBirth === 'function') { const _lb = legacyBirth; legacyBirth = function (b) { _lb.apply(this, arguments); try { if (b && b.role === 'hh') plantTree(b); } catch (e) { tyst(e); } }; }
+if (typeof legacyGrowUp === 'function') { const _lg = legacyGrowUp; legacyGrowUp = function (s) { _lg.apply(this, arguments); try { if (s && (s.stage === 'barn' || s.stage === 'tonaring')) measure(s, true); } catch (e) { tyst(e); } }; }
 const STATUE_SPOTS = [[6.2, 11.6], [4.2, 10.8], [7.9, 12.8], [3.2, 12.6], [8.6, 11]];
 const FOUNDER = { name: 'Agnes', sur: 'Lindqvist', why: 'Stadens grundare', d: -1, look: { cloth: '#7fa69a', skin: '#7fa69a', hair: '#7fa69a' } };
 function statueDraw(c, x, y, st, k) {
@@ -249,7 +249,7 @@ function archiveModal(tab = 'tidning') {
   const _mv = movers;
   movers = function (list) { _mv.apply(this, arguments); try { historyPrims(list); founderPlaque(list); } catch (e) { console.warn(e); } };
   const _r = render;
-  render = function () { _r.apply(this, arguments); try { repOverlay(); fireworks(); } catch (e) { } };
+  render = function () { _r.apply(this, arguments); try { repOverlay(); fireworks(); } catch (e) { tyst(e); } };
   const _nd = newDay;
   newDay = function () {
     const last = G.lastDay; _nd.apply(this, arguments); if (G.lastDay === last) return;

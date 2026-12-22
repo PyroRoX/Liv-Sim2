@@ -30,7 +30,6 @@ function nlInit(n) {
   if (!n.nb) n.nb = { ekonomi: 45 + rnd(30), socialt: 45 + rnd(35), humor: 50 + rnd(25) };
   return n;
 }
-const nlP = (n, k) => (nlInit(n).pers[k]);
 // hur lika två personer är: 1 = identiska, 0 = helt olika
 function nlCompat(a, b) {
   nlInit(a); nlInit(b); let d = 0;

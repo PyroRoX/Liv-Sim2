@@ -6,7 +6,6 @@
 'use strict';
 
 const ET = { on: null };
-const etOn = () => !!ET.on;
 
 // ---- planritning av en layout (svg) ---------------------------------------------------------------------
 function husPlan(def, px = 132) {
@@ -114,7 +113,7 @@ function etEnd(keep) {
     const L = HOME_SLOTS[S.slot], [px, py] = iso((L.x0 + L.x1) / 2, (L.y0 + L.y1) / 2); R.camT = { x: px, y: py };
     sfx('pop'); toast(N.kind === 'tomt' ? 'Tomten är tom igen.' : `${N.n} är sparat. Du ser det i stan.`, '🏗️');
   } else { R.cam = { ...R.cam, ...S.cam }; R.camT = null; toast('Bygget avbröts. Allt är som innan.', '↩️'); }
-  try { save(); } catch (e) { }
+  try { save(); } catch (e) { tyst(e); }
 }
 function etBar() {
   $('#etbar') && $('#etbar').remove();

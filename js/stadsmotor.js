@@ -81,7 +81,7 @@ function smButikDag() {
     try { smButikDag(); } catch (e) { console.warn('stadsmotor', e); }
     _sd.apply(this, arguments);
     // en butik som just stängt står tom några dagar
-    try { for (const u of shops()) if (u.phase === 'ledig' && !u.smLedig) smLedig(u); } catch (e) { }
+    try { for (const u of shops()) if (u.phase === 'ledig' && !u.smLedig) smLedig(u); } catch (e) { tyst(e); }
   };
 }
 // en butik med en ägare från stan lockar vänner och grannar
@@ -134,7 +134,7 @@ Object.assign(OBJ, {
 });
 // platser längs gatorna (på gräskanten utanför trottoaren) i varje stadsdel, i en bestämd ordning
 const SM_SPOTS = (() => {
-  let busy = []; try { busy = BLD_LAYOUTS.natur().yard.map(o => [o[1] + .5, o[2] + .5]); } catch (e) { }
+  let busy = []; try { busy = BLD_LAYOUTS.natur().yard.map(o => [o[1] + .5, o[2] + .5]); } catch (e) { tyst(e); }
   const out = {}, ok = (x, y) => {
     if (HOME_SLOTS.some(L => x >= L.x0 - 1 && x <= L.x1 + 1 && y >= L.y0 - 1 && y <= L.y1 + 1)) return false;   // inte på villatomterna
     if (busy.some(([a, b]) => Math.abs(a - x) < 1.6 && Math.abs(b - y) < 1.6)) return false;                  // inte vid lyktor och gatuträd

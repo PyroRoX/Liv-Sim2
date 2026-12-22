@@ -252,7 +252,7 @@ function chatPrims(list) {
     _pm.apply(this, arguments);
     if (id === 'skola' && $('#pie') && !$('#pie').hidden) {
       const ks = hh().filter(k => k.school), box = $('#pie');
-      if (ks.length) box.insertAdjacentHTML('beforeend', `<div class="psep">${ks.map(k => `${k.name}: betyg ${grade(k.school.perf)}${k.state === 'away' && k.awayKind === 'school' ? ' · i skolan nu' : ''}`).join(' · ')}</div>`);
+      if (ks.length) box.insertAdjacentHTML('beforeend', `<div class="psep">${ks.map(k => `${esc(k.name)}: betyg ${grade(k.school.perf)}${k.state === 'away' && k.awayKind === 'school' ? ' · i skolan nu' : ''}`).join(' · ')}</div>`);
     }
   };
 }

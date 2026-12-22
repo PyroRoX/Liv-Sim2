@@ -13,10 +13,10 @@ function krS() { const S = stad(); S.kr = S.kr || []; S.kap = S.kap || []; retur
 function krPost(e, t, typ) { const S = krS(); S.kr.push({ d: dayOf(), e, t, typ }); if (S.kr.length > 200) S.kr.splice(0, S.kr.length - 200); }
 
 // ---- händelser från resten av spelet ---------------------------------------------------------------------------------
-if (typeof malKlar === 'function') { const _mk = malKlar; malKlar = function (n) { const D = typeof malDef === 'function' && malDef(n), t = typeof malTxt === 'function' ? malTxt(n, 'klar') : ''; _mk.apply(this, arguments); try { if (D && t) krPost(D.e, t, 'mal'); } catch (e) { } }; }
-if (typeof kyrkaNpcDeath === 'function') { const _kd = kyrkaNpcDeath; kyrkaNpcDeath = function (n) { _kd.apply(this, arguments); try { krPost('🕯️', `${n.name} ${n.sur} gick bort${typeof ageY === 'function' ? `, ${ageY(n)} år gammal` : ''}.`, 'dod'); } catch (e) { } }; }
-if (typeof kyrkaNpcWedding === 'function') { const _kw = kyrkaNpcWedding; kyrkaNpcWedding = function (a, b) { _kw.apply(this, arguments); try { krPost('💒', `${a.name} och ${b.name} gifte sig.`, 'gift'); } catch (e) { } }; }
-if (typeof nlMoveOut === 'function') { const _mo = nlMoveOut; nlMoveOut = function (n, why, withFam) { const ok = _mo.apply(this, arguments); try { if (ok) krPost('🚚', `${n.name} ${n.sur} flyttade från stan.`, 'flytt'); } catch (e) { } return ok; }; }
+if (typeof malKlar === 'function') { const _mk = malKlar; malKlar = function (n) { const D = typeof malDef === 'function' && malDef(n), t = typeof malTxt === 'function' ? malTxt(n, 'klar') : ''; _mk.apply(this, arguments); try { if (D && t) krPost(D.e, t, 'mal'); } catch (e) { tyst(e); } }; }
+if (typeof kyrkaNpcDeath === 'function') { const _kd = kyrkaNpcDeath; kyrkaNpcDeath = function (n) { _kd.apply(this, arguments); try { krPost('🕯️', `${n.name} ${n.sur} gick bort${typeof ageY === 'function' ? `, ${ageY(n)} år gammal` : ''}.`, 'dod'); } catch (e) { tyst(e); } }; }
+if (typeof kyrkaNpcWedding === 'function') { const _kw = kyrkaNpcWedding; kyrkaNpcWedding = function (a, b) { _kw.apply(this, arguments); try { krPost('💒', `${a.name} och ${b.name} gifte sig.`, 'gift'); } catch (e) { tyst(e); } }; }
+if (typeof nlMoveOut === 'function') { const _mo = nlMoveOut; nlMoveOut = function (n, why, withFam) { const ok = _mo.apply(this, arguments); try { if (ok) krPost('🚚', `${n.name} ${n.sur} flyttade från stan.`, 'flytt'); } catch (e) { tyst(e); } return ok; }; }
 
 // ---- ett kapitel om en månad -------------------------------------------------------------------------------------------
 const krPlats = k => (PLACES[k] && PLACES[k].n) || k;

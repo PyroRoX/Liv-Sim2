@@ -439,7 +439,7 @@ function sxInitiative() {
     if (sxIsHH(o) && o.state !== 'here') continue;
     for (const [id, I] of Object.entries(SX_INI)) {
       if (sxIsHH(o) && !['ursakt', 'grall', 'trost'].includes(id)) continue;
-      try { if (I.can(me, o, r)) cands.push([id, o, { ursakt: 5, grall: 3, dejt: 3, trost: 1, lana: 1.2, skvaller: 1.6, hang: 1.6 }[id] || 1]); } catch (e) { }
+      try { if (I.can(me, o, r)) cands.push([id, o, { ursakt: 5, grall: 3, dejt: 3, trost: 1, lana: 1.2, skvaller: 1.6, hang: 1.6 }[id] || 1]); } catch (e) { tyst(e); }
     }
   }
   if (!cands.length) {

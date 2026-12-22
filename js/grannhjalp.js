@@ -251,5 +251,5 @@ function gqStreetPrims(list) {
     return _aa.apply(this, arguments);
   };
   const _ca = cityArrive;
-  cityArrive = function (s) { _ca.apply(this, arguments); try { const V = s.trip; if (V) for (const id in CACTS) if (CACTS[id].gq && actOK(s, id, V)) { const q = gqFor(s, ...CACTS[id].gq); { const t = GQ[q.k].steps[q.step].n(q); vlog(s, `${GQ[q.k].e} Dags att ${t[0].toLowerCase() + t.slice(1)}!`); }; break; } } catch (e) { } };
+  cityArrive = function (s) { _ca.apply(this, arguments); try { const V = s.trip; if (V) for (const id in CACTS) if (CACTS[id].gq && actOK(s, id, V)) { const q = gqFor(s, ...CACTS[id].gq); { const t = GQ[q.k].steps[q.step].n(q); vlog(s, `${GQ[q.k].e} Dags att ${t[0].toLowerCase() + t.slice(1)}!`); }; break; } } catch (e) { tyst(e); } };
 }

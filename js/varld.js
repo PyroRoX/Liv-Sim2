@@ -49,7 +49,6 @@ function vBuildZones() {
 }
 function vZones() { if (!VW.z || VW.key !== cityC.key || VW.zv !== BLD.ver) { VW.key = cityC.key; VW.zv = BLD.ver; VW.z = null; VW.bld = null; VW.z = vBuildZones(); } return VW.z; }
 function zoneAt(x, y) { x = Math.floor(x); y = Math.floor(y); if (x < GX0 || x >= GX1 || y < GY0 || y >= GY1) return VZ.TOMT; return (VW.z && VW.key === cityC.key && VW.zv === BLD.ver ? VW.z : vZones())[(y - GY0) * GNX + (x - GX0)]; }
-const zoneName = (x, y) => VZ_N[zoneAt(x, y)];
 
 // ---- byggnader och fasta saker som inte kommer från byggsystemets gårdar ------------------------------------
 // husens väggar: byggsystemets hus (bldAll), och lediga eller egna hus som ritas utanför listan (grupperade ritbitar)

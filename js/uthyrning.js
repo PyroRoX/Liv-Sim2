@@ -160,7 +160,7 @@ const uhUte = (h = hourOf()) => !['regn', 'sno'].includes(G.weather) && (uhHelg(
         P1(list, ref, x - .2, y - .2, x + .2, y + .2, 40, c => person(c, x, y, pk, walk ? rt : 0, { s: 1.35, walk, dir, talk: !walk && Math.floor(rt / 2) % 2, ...lk }));
       }
     }
-  } catch (e) { }
+  } catch (e) { tyst(e); }
   return r;
 }; }
 

@@ -139,7 +139,7 @@ Object.defineProperty(CACTS.mocktail, 'cost', { get: () => klubbTema().k === 'st
 Object.defineProperty(CACTS.dagens, 'n', { get: () => 'Dagens: ' + kafeDagens().n, enumerable: true, configurable: true });
 Object.defineProperty(CACTS.dagens, 'e', { get: () => kafeDagens().e, enumerable: true, configurable: true });
 if (CSOC.bjuda) Object.defineProperty(CSOC.bjuda, 'cost', { get: () => klubbTema().k === 'student' ? 30 : 60, enumerable: true, configurable: true });
-const setExprSafe = (s, k) => { if (typeof setExpr === 'function') try { setExpr(s, k, 30); } catch (e) { } };
+const setExprSafe = (s, k) => { if (typeof setExpr === 'function') try { setExpr(s, k, 30); } catch (e) { tyst(e); } };
 
 // dyra kurser väljs bara när man själv trycker
 let lkAuto = false;
@@ -219,7 +219,7 @@ function lkFig(c, s0, f, me, act) {
   const bob = f.anim === 'dance' ? Math.abs(Math.sin(R.time * 6 + s0.id)) * 4 : 0;
   const [sx, sy] = iso(f.x, f.y, (f.z || 0) + (f.sit ? 14 : 0) + bob);
   if (me) { const [rx, ry] = iso(f.x, f.y, (f.z || 0) + 1); c.beginPath(); c.ellipse(rx, ry, 17, 8.5, 0, 0, 7); c.fillStyle = 'rgba(246,208,77,.55)'; c.fill(); }
-  try { drawSim(c, fake, sx, sy, S); } catch (e) { }
+  try { drawSim(c, fake, sx, sy, S); } catch (e) { tyst(e); }
   if (me && act) { c.font = '16px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(act.e, sx, sy - (f.sit ? 66 : 78) * S); }
 }
 

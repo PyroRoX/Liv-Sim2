@@ -34,7 +34,6 @@ const slotCond = i => { const B = bo(); if (B.cond[i] == null) B.cond[i] = 45 + 
 const defM2 = def => def && def.w ? Math.round(def.w * def.d * (1 + ((def.up || []).length || (def.floors > 1 ? 1 : 0))) * BO_M2) : 0;
 const defVal = (def, cond) => r500(husPrice(def) * condF(cond));
 const boDirty = () => { if (typeof ownChanged === 'function') ownChanged(); else stadDirty(); BLD.list = null; };
-const boName = i => i === 'hem' ? 'Ert hem' : `${BO_LOC[lotLoc(i)].n.toLowerCase()} (tomt ${i + 1})`;
 
 // grannhusets planlösning som en layout (för hus som blir tomma eller köps): fånga det bldHome bygger
 function homeDefOf(h) {
@@ -193,7 +192,7 @@ function boFamilyIn(slot, sur0, amt) {
     const b = newSim({ stage: st === 'aldre' ? 'aldre' : pick(['ung', 'vuxen']), role: 'npc', sur, g: a.g === 'k' ? 'm' : 'k' }); delete b.x; G.npcs.push(b); const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 70; r.met = 1; fam.push(b);
     if (st !== 'aldre' && chance(.6)) for (let k = 0; k < 1 + rnd(2); k++) { const c = newSim({ stage: pick(['barn', 'barn', 'tonaring']), role: 'npc', sur, parents: [a.id, b.id] }); delete c.x; G.npcs.push(c); fam.push(c); }
   }
-  for (const n of fam) { if (typeof nlInit === 'function') try { nlInit(n); } catch (e) { } if (typeof nbInit === 'function') try { nbInit(n); } catch (e) { } }
+  for (const n of fam) { if (typeof nlInit === 'function') try { nlInit(n); } catch (e) { tyst(e); } if (typeof nbInit === 'function') try { nbInit(n); } catch (e) { tyst(e); } }
   C.homes[sur] = slot; if (typeof moveTruck === 'function') moveTruck(slot, 'in');
   news('📦', `Familjen ${sur} (${fam.map(n => n.name).join(', ')}) har köpt huset ${BO_LOC[lotLoc(slot)].n.toLowerCase()}${amt ? ` för ${kr(amt)}` : ''} och flyttar in idag.`);
   boDirty();

@@ -38,7 +38,7 @@ function f3SHeadTex(e, s, A, t) {
   const LH = A.L.hat && HAT_FLAT[A.L.hair] ? { ...A.L, hair: HAT_FLAT[A.L.hair] } : A.L;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = A.skin; c.fillRect(0, 0, W, H);
   c.lineJoin = c.lineCap = 'round';
-  const at = (u, fn) => { c.save(); c.translate(u * W, H / 2); c.scale(k, k); try { fn(); } catch (er) { } c.restore(); };
+  const at = (u, fn) => { c.save(); c.translate(u * W, H / 2); c.scale(k, k); try { fn(); } catch (er) { tyst(er); } c.restore(); };
   const fake = { ...s, dir: [.7, .7], _part: null };
   // framsidan (ansiktet ritas lite åt höger i 2D: flytta tillbaka); håret ligger på ett eget skal
   at(.25, () => {
@@ -62,30 +62,13 @@ function f3SBabyTex(e, s, A) {
   c.restore(); e.headMat.map.needsUpdate = true;
 }
 
-// hårskalet: frisyren framifrån (vänstra halvan) och bakifrån (högra halvan), projicerad rakt på en ellipsoid
-// projicerat skal (används för hattar, se fp3hair.js)
-function f3SShellGeo() {
-  return f3SGeo('sshell', () => {
-    const g = new THREE.SphereGeometry(1, 28, 20).toNonIndexed(), p = g.attributes.position, uv = g.attributes.uv;
-    for (let i = 0; i < p.count; i += 3) {
-      const back = p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2) < 0;
-      // halvvägs mellan rak projektion och jämn utbredning: sidorna sträcks inte ut till långa fenor
-      const f = a => .5 * Math.sin(a) + a / Math.PI;
-      for (let j = i; j < i + 3; j++) {
-        const x = p.getX(j), y = p.getY(j), z = Math.abs(p.getZ(j)), X = f(Math.atan2(back ? -x : x, z)), Y = f(Math.asin(clamp(y, -1, 1)));
-        uv.setXY(j, (back ? .5 : 0) + .5 * (X + 1) / 2, (Y + 1) / 2);
-      }
-    }
-    return g;
-  });
-}
 
 // en del av 2D-ritningen (kroppen eller håret) till en textur, framifrån eller bakifrån
 function f3SPart(cv, s, part, back, sit, x0, y0, x1, y1) {
   const c = cv.getContext('2d'), kx = cv.width / (x1 - x0), ky = cv.height / (y1 - y0);
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   c.setTransform(kx, 0, 0, ky, -x0 * kx, -y0 * ky); c.lineJoin = c.lineCap = 'round';
-  try { drawSim(c, { ...s, _part: part, dir: back ? [-.7, -.7] : [.7, .7], pose: sit ? 'sit' : 'stand', anim: s.anim === 'shower' ? 'shower' : null, carry: null, gx: 0, gy: 0, expr: null }, 0, 0, 1); } catch (er) { }
+  try { drawSim(c, { ...s, _part: part, dir: back ? [-.7, -.7] : [.7, .7], pose: sit ? 'sit' : 'stand', anim: s.anim === 'shower' ? 'shower' : null, carry: null, gx: 0, gy: 0, expr: null }, 0, 0, 1); } catch (er) { tyst(er); }
 }
 
 // kroppens skal: framsida och baksida som möts vid kroppens sidor (kjolar och klänningar blir platta kort utanför)

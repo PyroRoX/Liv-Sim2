@@ -28,7 +28,7 @@ function ikonifiera(root) {
 
 (function () {
   const kö = new Set(); let raf = 0;
-  const kör = () => { raf = 0; for (const r of kö) if (r.isConnected) try { ikonifiera(r); } catch (e) { } kö.clear(); };
+  const kör = () => { raf = 0; for (const r of kö) if (r.isConnected) try { ikonifiera(r); } catch (e) { tyst(e); } kö.clear(); };
   const mo = new MutationObserver(ms => {
     for (const m of ms) {
       const t = m.target; if (t.nodeType !== 1 || t.closest('#hud,#toasts,#simbar,#panel')) continue; // de ritas om varje bildruta

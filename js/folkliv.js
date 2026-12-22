@@ -165,24 +165,9 @@ function vehDraw(c, x, y, v, d, id, car) {
   if (K.label) { const [tx, ty] = v ? iso(x + Wd + .02, y, 22) : iso(x, y + Wd + .02, 22); c.font = 'bold 9px Nunito,sans-serif'; c.textAlign = 'center'; c.fillStyle = id === 'buss' ? '#fff' : OUT; c.fillText(K.label, tx, ty); }
   if (K.light && Math.sin(R.time * 9) > 0) { const [lx, ly] = iso(x + (v ? 0 : d * (L - .45)), y + (v ? d * (L - .45) : 0), K.h * .7 + 6); c.beginPath(); c.arc(lx, ly, 4, 0, 7); c.fillStyle = '#ffb02e'; c.fill(); }
 }
-// rör sig fram och stannar med jämna mellanrum: v = medelhastighet, T = tid mellan stoppen
-const stopGo = (t, v, T) => v * (t - T / (2 * Math.PI) * Math.sin(2 * Math.PI * t / T));
 
 // ---- busslinjen ---------------------------------------------------------------------------------------
 const BUS = { road: RY[2], stops: [{ x: -38, d: 1, n: 'Torget' }, { x: 17, d: 1, n: 'Skolan' }, { x: 52, d: 1, n: 'Parken' }, { x: 30, d: -1, n: 'Biblioteket' }, { x: -15, d: -1, n: 'Gymmet' }], sp: 2.2, dwell: 5 };
-function busPos(t, d) {
-  const a = GX0 + 2, b = GX1 - 2, L = b - a, stops = BUS.stops.filter(s => s.d === d).map(s => d > 0 ? s.x - a : b - s.x).sort((p, q) => p - q);
-  const T = L / BUS.sp + stops.length * BUS.dwell, u = ((t % T) + T) % T;
-  let time = 0, pos = 0;
-  for (const s of stops) {
-    const run = (s - pos) / BUS.sp;
-    if (u < time + run) { pos += (u - time) * BUS.sp; return { p: d > 0 ? a + pos : b - pos, at: null }; }
-    time += run; pos = s;
-    if (u < time + BUS.dwell) return { p: d > 0 ? a + pos : b - pos, at: s, left: (time + BUS.dwell - u) / BUS.dwell };
-    time += BUS.dwell;
-  }
-  pos += (u - time) * BUS.sp; return { p: d > 0 ? a + pos : b - pos, at: null };
-}
 function busStopDraw(list, ref, st, waiting) {
   const y = st.d > 0 ? BUS.road + 4.8 : BUS.road - .8, x = st.x, dy = st.d > 0 ? 1 : -1;
   P1(list, ref, x - 1, y - .3, x + 1, y + .3, 50, c => {
@@ -365,7 +350,7 @@ function birdsDraw() {
   const _mv = movers;
   movers = function (list) { _mv.apply(this, arguments); try { folkPrims(list); } catch (e) { console.warn(e); } };
   const _render = render;
-  render = function () { _render.apply(this, arguments); try { birdsDraw(); } catch (e) { } };
+  render = function () { _render.apply(this, arguments); try { birdsDraw(); } catch (e) { tyst(e); } };
   // tryck på en granne på trottoaren för att se vem det är
   const _tap = tapAt;
   tapAt = function (sx, sy) {

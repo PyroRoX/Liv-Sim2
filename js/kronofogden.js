@@ -108,7 +108,7 @@ function kfmDay() {
     if (dayOf() >= R.kv.at && hourOf() >= kfmC().visitHour) {
       const s = hh().find(x => isAdult(x) && present(x)) || hh().find(isAdult); if (!s) return;
       R.kv = null; R.lastVisit = dayOf();
-      if (kfmDebt() > 0) { evFire('kfm_besok', s, {}); if (typeof evShow === 'function' && UI.mode === 'live' && $('#modal').hidden) try { evShow(); } catch (e) { } }
+      if (kfmDebt() > 0) { evFire('kfm_besok', s, {}); if (typeof evShow === 'function' && UI.mode === 'live' && $('#modal').hidden) try { evShow(); } catch (e) { tyst(e); } }
     }
   };
 }
@@ -199,7 +199,7 @@ function evictDay() {
   } else if (R.ev && R.ev.st === 'kfm' && d >= R.ev.at) {
     R.ev.st = 'nu';
     const s = hh().find(x => isAdult(x) && present(x)) || hh().find(isAdult);
-    if (s) { evFire('kfm_avhys', s, {}); if (typeof evShow === 'function' && UI.mode === 'live' && $('#modal').hidden) try { evShow(); } catch (e) { } }
+    if (s) { evFire('kfm_avhys', s, {}); if (typeof evShow === 'function' && UI.mode === 'live' && $('#modal').hidden) try { evShow(); } catch (e) { tyst(e); } }
     else evictNow();
   }
 }

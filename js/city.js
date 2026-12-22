@@ -251,7 +251,7 @@ function drawCityGround(c) {
       // inte färdig än: ta den grova bilden av hela stan för just den biten
       if (!miss) { miss = true; }
       const C = groundCache(); if (!C.cv) continue;
-      const sc = C.cv.width / C.w; try { c.drawImage(C.cv, (i * S - C.px0) * sc, (j * S - C.py0) * sc, S * sc, S * sc, i * S, j * S, S, S); } catch (e) { }
+      const sc = C.cv.width / C.w; try { c.drawImage(C.cv, (i * S - C.px0) * sc, (j * S - C.py0) * sc, S * sc, S * sc, i * S, j * S, S, S); } catch (e) { tyst(e); }
     }
   }
   return miss;
@@ -270,7 +270,6 @@ drawGround = function (c) {
 // lamporna tänds när solen går ned och släcks när den går upp, även under ljusa sommarnätter
 const glow = () => { if (!G) return false; const h = hourOf(), L = daylight(); return h > L.set - .2 || h < L.rise + .3; };
 // hur stor del av fönstren som är tända: många på kvällen, nästan inga mitt i natten
-const litShare = () => { const h = hourOf(); return h >= 17 && h < 22 ? .7 : h >= 22 && h < 23.5 ? .4 : h >= 23.5 || h < 5 ? .1 : h < 6.5 ? .3 : .55; };
 // grannarnas bil på uppfarten (null = borta) och tända fönster efter familjens dygnsrytm – byts ut i grannliv.js
 let carOff = () => 0, famLit = () => true;
 const famWin = (seed, k) => glow() && !famLit(seed) ? '#5a6488' : litWin(k);
@@ -1111,7 +1110,7 @@ function venueDraw() {
     const fake = { ...f.s, pose: 'stand', anim: f.anim, dir: f.face, carry: null, bub: null, crying: false, sleepUntil: 0, emo: f.me ? s.emo : 'glad', look: f.s.look, _ui: Sc.wall ? 1 : 0, _out: Sc.wall ? 0 : 1 };
     const [sx, sy] = iso(f.x, f.y, f.anim === 'dance' ? Math.abs(Math.sin(t * 6 + f.s.id)) * 4 : 0);
     if (f.me) { c.beginPath(); c.ellipse(sx, sy, 17, 8.5, 0, 0, 7); c.fillStyle = 'rgba(246,208,77,.55)'; c.fill(); }
-    try { drawSim(c, fake, sx, sy, S); } catch (e) { }
+    try { drawSim(c, fake, sx, sy, S); } catch (e) { tyst(e); }
     if (f.me && D) { c.font = '16px sans-serif'; c.textAlign = 'center'; c.fillText(D.e, sx, sy - 78 * S); }
   }
   if (Sc.dark && darkness() >= 0) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = `rgba(20,10,40,${Sc.dark * .4})`; c.fillRect(0, 0, Wd, Hd); }
@@ -1206,7 +1205,7 @@ function arrowHit(sx, sy) {
 }
 {
   const _render = render;
-  render = function () { _render.apply(this, arguments); try { arrowsDraw(); } catch (e) { } };
+  render = function () { _render.apply(this, arguments); try { arrowsDraw(); } catch (e) { tyst(e); } };
 }
 {
   const _tap = tapAt;

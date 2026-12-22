@@ -9,8 +9,6 @@ const PET_AGE_Y0 = { unge: 0, vuxen: 1, senior: 9 };
 const OLD_STAGE_DAYS = { bebis: 2, barn: 6, tonaring: 6, ung: 12, vuxen: 12, aldre: 9 }, OLD_PET_DAYS = { unge: 3, vuxen: 16, senior: 8 };
 
 const ageY = s => Math.floor((AGE_Y0[s.stage] || 0) + (s.age || 0) / LIFE_YEAR);
-const petAgeY = p => Math.floor((PET_AGE_Y0[p.stage] || 0) + (p.age || 0) / LIFE_YEAR);
-const ageStr = s => { const y = ageY(s); return y + ' år'; };
 // dagar tills nästa födelsedag, med åldrandets hastighet
 function daysToBirthday(s, mult = 1) { return mult ? (LIFE_YEAR - ((s.age || 0) % LIFE_YEAR)) / mult : Infinity; }
 

@@ -8,7 +8,6 @@
 // ============================================================================================
 CAT.push(['natur', 'Natur', '🌲'], ['skylt', 'Skyltar', '🪧']);
 for (const k of ['trad', 'gran', 'buske', 'blommor', 'hack']) if (OBJ[k]) OBJ[k].cat = 'natur';
-const leafNow = col => { const se = seasonOf()[0]; return se === 'host' ? '#e2a43a' : se === 'vinter' ? '#e9f1f4' : col; };
 Object.assign(DRAW, {
   stone(B, o, D, col) { B.ball(.5, .5, 0, .24, col, { squash: .62 }); B.ball(.62, .62, 0, .12, shade(col, -.08), { squash: .7 }); },
   boulder(B, o, D, col) { B.ball(.7, .5, 0, .42, col, { squash: .7 }); B.ball(1.35, .55, 0, .3, shade(col, .06), { squash: .75 }); B.ball(.4, .7, 0, .14, '#6fb05f', { squash: .5 }); },

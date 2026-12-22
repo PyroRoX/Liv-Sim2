@@ -95,5 +95,5 @@ function nlBadge() {
 }
 {
   const _mt = minuteTick;
-  minuteTick = function () { _mt.apply(this, arguments); if (Math.floor(G.t) % 30 === 0) try { nlBadge(); } catch (e) { } };
+  minuteTick = function () { _mt.apply(this, arguments); if (Math.floor(G.t) % 30 === 0) try { nlBadge(); } catch (e) { tyst(e); } };
 }

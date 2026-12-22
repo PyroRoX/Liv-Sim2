@@ -41,7 +41,7 @@ function inne3Sel() {
 { const _r = fpRender; fpRender = function (rdt) {
   if (inne3Sel() && !(F3.ready && GFX.fp3 !== false)) {
     if (!F3.failed) f3Load();
-    try { const tmp = []; neighborPrims(tmp); } catch (e) { }       // figurerna fortsätter röra sig
+    try { const tmp = []; neighborPrims(tmp); } catch (e) { tyst(e); }       // figurerna fortsätter röra sig
     const c = FPV.c; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#2a2440'; c.fillRect(0, 0, FPV.cv.width, FPV.cv.height);
     const t = $('#fptxt'); if (t) t.textContent = '👁️ Laddar 3D…';
     return;

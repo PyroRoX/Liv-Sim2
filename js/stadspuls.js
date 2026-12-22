@@ -34,7 +34,7 @@ function spBas(k, d = dayOf()) {
   let f = spVeckoF(k, wd);
   f *= (SP_SES[typ] && SP_SES[typ][se]) || 1;
   if (['torg', 'glass'].includes(typ) && ['regn', 'storm', 'sno'].includes(G.weather)) f *= .7;
-  try { if (P) f *= .8 + spTrivsel(areaAt(P.x + P.w / 2, P.y + P.d / 2).k) / 250; } catch (e) { }
+  try { if (P) f *= .8 + spTrivsel(areaAt(P.x + P.w / 2, P.y + P.d / 2).k) / 250; } catch (e) { tyst(e); }
   return D.bas * f * (.85 + hash(d, k.length * 7 + k.charCodeAt(0)) * .3);
 }
 const SP_DAGAR = 28;   // så många dagar bakåt som sparas
@@ -71,18 +71,18 @@ function spBesokare(k, w = 1) { const I = stad().idag; I.b[k] = (I.b[k] || 0) + 
 // familjen: ett besök räknas som två besökstimmar, och det man köper går till platsens kassa
 {
   const _ca = cityArrive;
-  cityArrive = function (s) { _ca.apply(this, arguments); try { const p = s.trip && s.trip.p; if (p && PLACES[p]) spBesokare(p, 2); } catch (e) { } };
+  cityArrive = function (s) { _ca.apply(this, arguments); try { const p = s.trip && s.trip.p; if (p && PLACES[p]) spBesokare(p, 2); } catch (e) { tyst(e); } };
   const _sa = startAct;
   startAct = function (s) {
     const m0 = G.money; _sa.apply(this, arguments);
-    try { const p = s.trip && s.trip.p, d = m0 - G.money; if (p && d > 0 && PLACES[p]) { const I = stad().idag; I.in[p] = (I.in[p] || 0) + d; } } catch (e) { }
+    try { const p = s.trip && s.trip.p, d = m0 - G.money; if (p && d > 0 && PLACES[p]) { const I = stad().idag; I.in[p] = (I.in[p] || 0) + d; } } catch (e) { tyst(e); }
   };
 }
 // trivsel i en stadsdel: de boendes humör och sociala liv, minus ovänskaper mellan grannar som bor där
 function spTrivselNu() {
   const res = {};
   for (const h of households()) {
-    let A = 'utkant'; try { const q = homeGeo(h); A = areaAt(q.hx + q.hw / 2, q.hy + q.hd / 2).k; } catch (e) { }
+    let A = 'utkant'; try { const q = homeGeo(h); A = areaAt(q.hx + q.hw / 2, q.hy + q.hd / 2).k; } catch (e) { tyst(e); }
     for (const n of h.members) if (n.nb) (res[A] = res[A] || []).push(n);
   }
   const out = {};

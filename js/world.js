@@ -53,7 +53,6 @@ function trimLevels() {
 // går rutan att gå på på våning l?
 function walkOnLv(l, x, y) { const c = LVC[l]; return !!c && inWalk(x, y) && !c.OCC[y][x]; }
 // hissar och var man kliver in
-const lifts = () => G.objs.filter(o => OBJ[o.t] && OBJ[o.t].lift && !o.hidden);
 function liftDoor(o) { return slotAccess(o, OBJ[o.t].use[0])[0]; }
 // vilka våningar hissen stannar på (golv framför dörren)
 function liftStops(o) { const [x, y] = liftDoor(o), out = []; for (let l = 0; l < levelsN(); l++) if (walkOnLv(l, x, y)) out.push(l); return out; }
@@ -223,7 +222,6 @@ function findPath(fx, fy, goals, opt = {}) {
   }
   return null;
 }
-function pathLen(p) { return p ? p.length : 999; }
 
 // ---- föremålsplacering -------------------------------------------------------
 function canPlace(t, x, y, r, ignoreId) {

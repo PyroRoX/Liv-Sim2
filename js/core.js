@@ -4,6 +4,14 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// fel som fångas utan åtgärd syns i testläge (localStorage 'livsim2-test' = '1', ?test i adressen eller tyst.on = true):
+// varje sorts fel loggas en gång och räknas i tyst.n
+function tyst(e) {
+  if (tyst.on == null) { try { tyst.on = localStorage.getItem('livsim2-test') === '1' || /[?&]test\b/.test(location.search); } catch (er) { tyst.on = false; } }
+  if (!tyst.on) return;
+  const k = String(e && e.stack || e).split('\n').slice(0, 2).join(' | '); tyst.n = tyst.n || {}; tyst.n[k] = (tyst.n[k] || 0) + 1;
+  if (tyst.n[k] === 1) console.warn('Tyst fel:', e);
+}
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(Math.abs(r), Math.abs(w) / 2, Math.abs(h) / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
 
 // ---- sparplatser ------------------------------------------------------------------------
@@ -47,6 +55,9 @@ function fixState(s) {
   for (const o of s.objs || []) delete o.hidden; // en möbel som var lyft när spelet sparades
   if (s.set.bg === 'paus' || s.set.bg === 'fortsatt') s.set.bg = 'lever'; // gamla inställningar
   s.speed = 1;
+  // pengar och behov som blivit NaN sparas som null i JSON: laga dem så att de inte smittar vidare
+  if (!Number.isFinite(s.money)) s.money = 0;
+  for (const sim of s.sims || []) if (sim.needs) for (const k in sim.needs) if (!Number.isFinite(sim.needs[k])) sim.needs[k] = 50;
   if (typeof ageMigrate === 'function') ageMigrate(s);   // ålder i levnadsår (alder.js)
   if (typeof kyrkaMigrate === 'function') kyrkaMigrate(s);   // gravarna på kyrkogården (kyrka.js)
   for (const sim of s.sims) { sim.q = sim.q || []; sim.moodlets = sim.moodlets || []; sim.wishes = sim.wishes || []; sim.rewards = sim.rewards || {}; sim.dir = sim.dir || [0, 1]; sim.state = sim.state || 'here'; if (sim.g !== 'k' && sim.g !== 'm') sim.g = Math.random() < .5 ? 'k' : 'm'; }
@@ -113,7 +124,7 @@ function parseSaveText(t) {
 const packCode = () => 'LIV2:' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...packState(), log: G.log.slice(0, 40) }))));
 function importCode(v) { const o = parseSaveText(v); localStorage.setItem(K, JSON.stringify(o)); bootGame(); }
 function transferModal() {
-  if (!G) return; save(); let code = ''; try { code = packCode(); } catch (e) { }
+  if (!G) return; save(); let code = ''; try { code = packCode(); } catch (e) { tyst(e); }
   modal(`<h2>Flytta sparning</h2><p>Kopiera koden och klistra in den på den andra enheten, till exempel från datorn till mobilappen.</p>
   <textarea id="xout" readonly rows="4" class="code">${esc(code)}</textarea>
   <div class="row"><button class="primary" id="xcopy">Kopiera koden</button></div>
@@ -153,7 +164,7 @@ function notify(t) {
   try {
     if (!G || !window.PWA || !G.set.notify || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
     navigator.serviceWorker.ready.then(r => r.showNotification('Familjen ' + G.name, { body: t, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'ls' + t.length })).catch(() => { });
-  } catch (e) { }
+  } catch (e) { tyst(e); }
 }
 async function toggleNotify() {
   if (!('Notification' in window)) { toast('Den här webbläsaren stöder inte notiser.', '🔕'); return; }

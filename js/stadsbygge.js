@@ -143,7 +143,7 @@ Object.assign(INNE_ACT, { eget_tv: [...OWN_TV, 'soffa', 'soffa2', 'soffa3'], ege
 }; }
 { const _sa = startAct; startAct = function (s, id) {
   const r = _sa.apply(this, arguments);
-  if (s && s.trip && s.trip.p && s.trip.p.startsWith('eget:') && (id === 'eget_bjuda' || (String(id).indexOf('soc:') !== 0 && (s.trip.ppl || []).length))) { try { refreshPeople(s, true); } catch (e) { } }
+  if (s && s.trip && s.trip.p && s.trip.p.startsWith('eget:') && (id === 'eget_bjuda' || (String(id).indexOf('soc:') !== 0 && (s.trip.ppl || []).length))) { try { refreshPeople(s, true); } catch (e) { tyst(e); } }
   return r;
 }; }
 // stadsrutan: visa var de lediga tomterna finns

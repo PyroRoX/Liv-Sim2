@@ -246,7 +246,7 @@ function f3WYard(B, grp) {
   const yard = new THREE.Group();
   for (const o of B.oy || []) {
     const D = OBJ[o.t]; if (!D || D.fast || typeof DRAW === 'undefined') continue;
-    const Bd = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { }
+    const Bd = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { tyst(e); }
     yard.add(Bd.group);
   }
   f3WMerge(yard, grp);
@@ -352,7 +352,7 @@ function f3WBuilding(B) {
   (B.oN ? B.oN.map((L, f) => [L, f * H]) : [[B.o1, 0], [B.floors > 1 ? B.o2 : [], H]]).forEach(([list, zb], f) => {
     for (const o of list) {
       const D = OBJ[o.t]; if (!D || D.draw === 'rug' || typeof DRAW === 'undefined') continue;
-      const Bd = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { }
+      const Bd = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(Bd, o, D, D.cols[o.c % D.cols.length]); } catch (e) { tyst(e); }
       Bd.group.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, zb / TZ, 0)); furn.add(Bd.group);
     }
     if (perFloor) { const g = new THREE.Group(); f3WMerge(furn, g); grp.add(g); flG.push(g); furn = new THREE.Group(); }
@@ -500,7 +500,7 @@ function f3World(px, py) {
   cityFresh();
   // stadens fasta delar: mark, träd och lyktor (görs om när stan eller årstiden ändras)
   const key = cityC.key + '|' + seasonOf()[0];
-  const tmp = []; try { neighborPrims(tmp); } catch (e) { }
+  const tmp = []; try { neighborPrims(tmp); } catch (e) { tyst(e); }
   if (F3W.key !== key || F3W.static !== cityC.prims) {
     F3W.key = key; F3W.static = cityC.prims; F3W.statSet = new Set(cityC.prims || []);
     if (F3W.groundMesh) { F3.scene.remove(F3W.groundMesh); f3Dispose(F3W.groundMesh); }
@@ -536,7 +536,7 @@ function f3World(px, py) {
   if (F3W.lampMat) F3W.lampMat.color.set(darkness() > .2 ? 0xffe9a8 : 0xf4f1ea);
   // fordon: trafiken i stan, bilar framför huset och familjens bil
   const near = [px - 40, py - 40, px + 40, py + 40], dyn = tmp.filter(p => !F3W.statSet.has(p));
-  try { carPrims(dyn); } catch (e) { }
+  try { carPrims(dyn); } catch (e) { tyst(e); }
   const all = f3WRecord(dyn, ['carDraw', 'truckDraw', 'vehDraw'].concat(typeof F3F_NAMES !== 'undefined' ? F3F_NAMES : []), near);
   const rec = all.filter(r => r[0] === 'carDraw' || r[0] === 'truckDraw' || r[0] === 'vehDraw').concat(F3W.parked || []);
   if (typeof f3Folk === 'function') try { f3Folk(all, px, py); } catch (e) { console.warn('f3Folk', e); }

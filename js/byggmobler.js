@@ -28,7 +28,7 @@ BL_HINT.mobel = 'Välj en möbel i katalogen och tryck på golvet. Tryck på en 
 const BM_H = new Map();
 function bmHeight(t) {
   if (BM_H.has(t)) return BM_H.get(t);
-  let z0 = 1e9, z1 = 0; try { const D = OBJ[t], B = Builder({ id: -8, t, x: 0, y: 0, r: 0, c: 0, water: 100 }); (DRAW[D.draw] || DRAW.counter)(B, { id: -8, t, x: 0, y: 0, r: 0, c: 0 }, D, D.cols[0]); for (const p of B.prims) { if (p.z0 != null) z0 = Math.min(z0, p.z0); if (p.z1 != null) z1 = Math.max(z1, p.z1); } } catch (e) { }
+  let z0 = 1e9, z1 = 0; try { const D = OBJ[t], B = Builder({ id: -8, t, x: 0, y: 0, r: 0, c: 0, water: 100 }); (DRAW[D.draw] || DRAW.counter)(B, { id: -8, t, x: 0, y: 0, r: 0, c: 0 }, D, D.cols[0]); for (const p of B.prims) { if (p.z0 != null) z0 = Math.min(z0, p.z0); if (p.z1 != null) z1 = Math.max(z1, p.z1); } } catch (e) { tyst(e); }
   const h = z1 > 0 ? Math.max(.05, (z1 - Math.min(z0, z1)) / TZ * RUTA_M) : 0; BM_H.set(t, h); return h;
 }
 const bmDim = t => { const D = OBJ[t], h = bmHeight(t), f = n => n.toLocaleString('sv-SE', { maximumFractionDigits: 1 }); return `${f(D.w * RUTA_M)}×${f(D.d * RUTA_M)}${h ? '×' + f(h) : ''} m`; };
@@ -44,7 +44,7 @@ function bmWire() {
   $$('#bygg [data-bmc]').forEach(b => b.onclick = () => { BM.cat = b.dataset.bmc; blUi(); });
   const add = (key, t, c, sub, on, fn) => {
     const D = OBJ[t]; if (!D) return; const b = document.createElement('button'); b.className = on ? 'on' : ''; b.title = D.n + (D.d2 ? ' – ' + D.d2 : '');
-    try { b.appendChild(thumb(t, c)); } catch (e) { }
+    try { b.appendChild(thumb(t, c)); } catch (e) { tyst(e); }
     b.insertAdjacentHTML('beforeend', `<b>${esc(D.n)}</b><small>${sub}</small><small>${bmDim(t)}</small>`);
     b.onclick = fn; box.appendChild(b);
   };
@@ -71,8 +71,8 @@ function bmPlaceNew(w) {
   if (A.inv == null) { if (!spend(OBJ[A.t].pr)) return null; }
   const extra = A.inv != null ? (G.inv[A.inv].extra || {}) : {};
   if (A.inv != null) { G.inv.splice(A.inv, 1); BM.inv = null; }
-  const o = addObj(A.t, g.x, g.y, g.r, A.c, extra); try { shoveSims(o); } catch (e) { }
-  if (A.inv == null) { try { emit(selSim(), 'buy', { t: A.t }); } catch (e) { } }
+  const o = addObj(A.t, g.x, g.y, g.r, A.c, extra); try { shoveSims(o); } catch (e) { tyst(e); }
+  if (A.inv == null) { try { emit(selSim(), 'buy', { t: A.t }); } catch (e) { tyst(e); } }
   BM.item = null; BL.sel = { k: 'mob', id: o.id }; sfx('place');
   if (g.use === false) toast('Framsidan är blockerad – ingen kommer åt den.', '⚠️');
   return o;
@@ -83,8 +83,8 @@ function bmMoveTo(o, w0, w) {
 }
 function bmApplyMove(o, g) {
   if (!g || !g.ok) { toast((g && g.why) || 'Den får inte plats där.', '⛔'); sfx('fail'); return; }
-  for (const s of G.sims) if (s.cur && s.cur.obj === o.id) { try { cancelCur(s); } catch (e) { } }
-  o.x = g.x; o.y = g.y; o.r = g.r; worldDirty = true; try { shoveSims(o); } catch (e) { } sfx('place');
+  for (const s of G.sims) if (s.cur && s.cur.obj === o.id) { try { cancelCur(s); } catch (e) { tyst(e); } }
+  o.x = g.x; o.y = g.y; o.r = g.r; worldDirty = true; try { shoveSims(o); } catch (e) { tyst(e); } sfx('place');
 }
 function bmRot(o) {
   for (let i = 1; i <= 3; i++) { const r = (o.r + i) & 3, ok = canPlace(o.t, o.x, o.y, r, o.id); if (ok.ok) { o.r = r; worldDirty = true; sfx('click'); return; } }
@@ -93,12 +93,12 @@ function bmRot(o) {
 const bmBack = o => o.id > (BL.nid0 || 0) ? OBJ[o.t].pr : Math.round(OBJ[o.t].pr * .7);
 function bmSell(o) {
   if (o.baby) { toast('Du kan inte sälja spjälsängen medan bebisen ligger i den.', '👶'); return; }
-  for (const s of G.sims) if (s.cur && s.cur.obj === o.id) { try { cancelCur(s); } catch (e) { } }
+  for (const s of G.sims) if (s.cur && s.cur.obj === o.id) { try { cancelCur(s); } catch (e) { tyst(e); } }
   const back = bmBack(o); removeObj(o); earn(back); sfx('sell'); BL.sel = null;
 }
 function bmStore(o) {
   if (o.baby) { toast('Bebisen ligger i spjälsängen.', '👶'); return; }
-  for (const s of G.sims) if (s.cur && s.cur.obj === o.id) { try { cancelCur(s); } catch (e) { } }
+  for (const s of G.sims) if (s.cur && s.cur.obj === o.id) { try { cancelCur(s); } catch (e) { tyst(e); } }
   const { id, x, y, r, t, c, baby, on, hidden, lv, ...extra } = o; (G.inv = G.inv || []).push({ t, c: c || 0, extra });
   removeObj(o); sfx('click'); BL.sel = null; toast(`${OBJ[t].n} ligger i förrådet.`, '📦');
 }

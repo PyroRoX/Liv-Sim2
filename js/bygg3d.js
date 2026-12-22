@@ -29,7 +29,7 @@ function b3Show(on) {
 }
 function b3Init(box) {
   const cv = document.createElement('canvas'); cv.className = 'b3'; box.insertBefore(cv, box.firstChild); B3.cv = cv;
-  if (B3.R) { b3Release(); try { B3.R.dispose(); } catch (e) { } }
+  if (B3.R) { b3Release(); try { B3.R.dispose(); } catch (e) { tyst(e); } }
   B3.R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); B3.R.outputEncoding = THREE.sRGBEncoding;
   B3.R.setClearColor(0xe9ecf3, 1);
   const sc = B3.scene = new THREE.Scene();
@@ -46,10 +46,10 @@ function b3Init(box) {
 // (de laddas upp igen vid nästa användning) och lyssnarna försvinner.
 function b3Release() {
   if (!B3.scene) return; const seen = new Set();
-  const rel = x => { if (!x || seen.has(x) || (x.userData && x.userData.own)) return; seen.add(x); try { x.dispatchEvent({ type: 'dispose' }); } catch (e) { } };
+  const rel = x => { if (!x || seen.has(x) || (x.userData && x.userData.own)) return; seen.add(x); try { x.dispatchEvent({ type: 'dispose' }); } catch (e) { tyst(e); } };
   B3.scene.traverse(n => { for (const m of n.material ? (Array.isArray(n.material) ? n.material : [n.material]) : []) { rel(m); for (const k of ['map', 'normalMap', 'alphaMap', 'emissiveMap']) rel(m[k]); } rel(n.geometry); });
 }
-function b3Free() { cancelAnimationFrame(B3.raf); B3.raf = 0; b3Release(); if (B3.root) { b3Clear(); } if (B3.R) { try { B3.R.dispose(); B3.R.forceContextLoss(); } catch (e) { } } B3.R = null; B3.cv = null; B3.scene = null; }
+function b3Free() { cancelAnimationFrame(B3.raf); B3.raf = 0; b3Release(); if (B3.root) { b3Clear(); } if (B3.R) { try { B3.R.dispose(); B3.R.forceContextLoss(); } catch (e) { tyst(e); } } B3.R = null; B3.cv = null; B3.scene = null; }
 function b3Clear() { const R0 = B3.root; while (R0.children.length) { const n = R0.children.pop(); f3Dispose(n); } B3.walls = []; B3.objs = []; B3.ghost = null; B3.sel = null; }
 
 // ---- bygg scenen från G.lot -------------------------------------------------------------------------------
@@ -64,7 +64,7 @@ function b3Build() {
   // möblerna på de synliga våningarna
   for (const o of G.objs) {
     const D = OBJ[o.t]; if (!D || o.hidden || (o.lv | 0) > top) continue;
-    const B = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(B, o, D, D.cols[(o.c || 0) % D.cols.length]); } catch (e) { }
+    const B = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(B, o, D, D.cols[(o.c || 0) % D.cols.length]); } catch (e) { tyst(e); }
     if (o.lv) B.group.matrix.elements[13] = o.lv * B3_WH;
     B.group.userData.oid = o.id; B3.root.add(B.group); B3.objs.push(B.group);
   }

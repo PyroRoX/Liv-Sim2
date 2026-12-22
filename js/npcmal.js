@@ -78,7 +78,7 @@ function malLog(n, k, e) { const t = malTxt(n, k); if (t) nlLog(e || malDef(n).e
 
 // ---- välja, följa upp och avsluta mål (en gång per dag) ---------------------------------------------------------
 function malValj(n) {
-  const L = Object.entries(NPC_MAL).map(([id, D]) => { let s = 0; try { s = D.passar(n); } catch (e) { } return [id, s * (.6 + Math.random() * .8)]; }).filter(x => x[1] > 8).sort((a, b) => b[1] - a[1]);
+  const L = Object.entries(NPC_MAL).map(([id, D]) => { let s = 0; try { s = D.passar(n); } catch (e) { tyst(e); } return [id, s * (.6 + Math.random() * .8)]; }).filter(x => x[1] > 8).sort((a, b) => b[1] - a[1]);
   if (!L.length) return;
   const id = L[0][0], m = { id, p: 0, d: dayOf() };
   if (id === 'foretag') {
@@ -159,13 +159,13 @@ function malLokal(u) {
         if (o) o[1] = Math.max(1, o[1] + b);
         else if (b > 0 && h >= 8 && h < 21 && NL_ACT[k] && NL_ACT[k].at && PLACES[NL_ACT[k].at] && isOpen(PLACES[NL_ACT[k].at], h)) out.push([k, b + 6]);
       }
-    } catch (e) { }
+    } catch (e) { tyst(e); }
     return out;
   };
   const _nt = nlTick;
   nlTick = function () {
     _nt.apply(this, arguments);
-    try { for (const n of nlAgents()) { const D = malDef(n); if (D && !n.mal.redo && n.akt) n.mal.p += D.prog[n.akt.k] || 0; } } catch (e) { }
+    try { for (const n of nlAgents()) { const D = malDef(n); if (D && !n.mal.redo && n.akt) n.mal.p += D.prog[n.akt.k] || 0; } } catch (e) { tyst(e); }
   };
   const _nd = newDay;
   newDay = function () { _nd.apply(this, arguments); try { malDag(); } catch (e) { console.warn('npcmal', e); } };

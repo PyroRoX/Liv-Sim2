@@ -416,7 +416,7 @@ if (typeof cityHome === 'function') {
   const _r = render;
   render = function () {
     _r.apply(this, arguments);
-    try { fireBeep(); const F = G && G.ford, t = F && F.ice && F.ice.here && iceTruck(); if (t && performance.now() - (F.ice.jt || 0) > 22000) { F.ice.jt = performance.now(); jingle(); } } catch (e) { }
+    try { fireBeep(); const F = G && G.ford, t = F && F.ice && F.ice.here && iceTruck(); if (t && performance.now() - (F.ice.jt || 0) > 22000) { F.ice.jt = performance.now(); jingle(); } } catch (e) { tyst(e); }
   };
   const _tap = tapAt;
   tapAt = function (sx, sy) {

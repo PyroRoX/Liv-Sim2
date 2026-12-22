@@ -11,7 +11,7 @@ const hgVuxna = H => hgFolk(H).filter(n => isAdult(n));
 
 // skapa familjen som flyttar in
 function hgSkapa(i, H) {
-  const T = HG.typ[H.typ] || HG.typ.par, st = pick(T[0]), add = (stage, o = {}) => { const n = newSim({ stage, role: 'npc', sur: H.sur, ...o }); delete n.x; n.age = rnd(STAGES[stage].days); n.hyr = i; G.npcs.push(n); try { nlInit(n); if (typeof nbInit === 'function') nbInit(n); } catch (e) { } return n; };
+  const T = HG.typ[H.typ] || HG.typ.par, st = pick(T[0]), add = (stage, o = {}) => { const n = newSim({ stage, role: 'npc', sur: H.sur, ...o }); delete n.x; n.age = rnd(STAGES[stage].days); n.hyr = i; G.npcs.push(n); try { nlInit(n); if (typeof nbInit === 'function') nbInit(n); } catch (e) { tyst(e); } return n; };
   const a = add(H.typ === 'student' ? 'ung' : st), b = add(H.typ === 'student' ? 'ung' : st, H.typ === 'student' ? {} : { g: a.g === 'k' ? 'm' : 'k' });
   if (H.typ !== 'student') { const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 65; r.met = 1; } else { const r = rel(a, b); r.f = 55; r.met = 1; }
   const ids = [a.id, b.id];
@@ -21,7 +21,7 @@ function hgSkapa(i, H) {
 // de flyttar från stan när avtalet tar slut
 function hgFlytta(H) {
   const ids = new Set(H && H.ids || []); if (!ids.size) return;
-  for (const s of G.sims.filter(s => ids.has(s.id) && s.role !== 'hh')) { try { despawn(s); } catch (e) { } }
+  for (const s of G.sims.filter(s => ids.has(s.id) && s.role !== 'hh')) { try { despawn(s); } catch (e) { tyst(e); } }
   G.npcs = G.npcs.filter(n => !ids.has(n.id));
 }
 { const _in = uhInflytt; uhInflytt = function (i) { const r = _in.apply(this, arguments); const H = uhE(i).hyr; if (H && H.st === 'bor' && !H.ids) hgSkapa(i, H); return r; }; }

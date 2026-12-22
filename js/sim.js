@@ -20,7 +20,6 @@ const isNight = () => { const h = hourOf(); return h >= 22 || h < 6; };
 const stageIdx = s => STAGE_ORDER.indexOf(s.stage || 'ung');
 const hh = () => G.sims.filter(s => s.role === 'hh');
 const present = s => s.state !== 'away' && s.vis !== false;
-const fullName = s => s.name + ' ' + (s.sur || '');
 const pron = s => s.g === 'k' ? 'hon' : 'han';
 
 // ---- figurer -------------------------------------------------------------------
@@ -1322,5 +1321,4 @@ function deliverBaby() {
   setTimeout(() => nameBaby(b), 300);
   logEv(`${b.name} föddes!`);
 }
-function familyLink(a, b) { const r = rel(a, b); r.met = 1; r.st = 'familj'; r.f = Math.max(r.f, 40); }
 function selSim() { return simById(G.sel) || hh()[0]; }

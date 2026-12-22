@@ -38,7 +38,7 @@ function kyrkaMigrate(s) {
 // en ny grav på kyrkogården
 function kyrkaBury(p, kind) {
   const K = kyrka(), id = p.id || 0;
-  let a = 0; try { a = ageY(p); } catch (e) { }
+  let a = 0; try { a = ageY(p); } catch (e) { tyst(e); }
   const g = { n: `${p.name} ${p.sur}`, d: dayOf(), a, k: kind, id, st: Math.floor(hash(id + 3, K.graves.length) * 4) % 4, c: Math.floor(hash(K.graves.length, id + 5) * 4) % 4 };
   K.graves.push(g); kyrkaDirty();
   if (typeof news === 'function' && kind === 'hh') news('⛪', `${g.n} har fått sin sista vila på kyrkogården vid Heliga Kors kyrka.`);
@@ -249,7 +249,7 @@ function kyrkaBells(m) {
           if (sl && hash(i, d) < .6) personAt(list, ref, X + sl[0] + .5, Y + sl[1] + 1.4, 50 + i, { ...(n ? lookCol(n) : {}), dir: [0, -1] });
         }
       }
-    } catch (e) { }
+    } catch (e) { tyst(e); }
   };
 }
 // ljusen i kyrkfönstren på kvällen

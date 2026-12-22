@@ -512,7 +512,7 @@ function bldAll() {
   const L = [];
   try { for (const h of households()) { L.push(bldHome(h)); L.push(bldGarage(h)); } } catch (e) { console.warn('bldHome', e); }
   for (const k in BLD_LAYOUTS) { try { const B = BLD_LAYOUTS[k](); B.id = B.id || k; B.ref = B.ref || { k: 'place', id: k === 'verkstad' ? 'taxi' : k }; L.push(B); } catch (e) { console.warn('bld', k, e); } }
-  if (typeof SHOP_UNITS !== 'undefined') SHOP_UNITS.forEach((_, i) => { try { L.push(bldShop(i)); } catch (e) { } });
+  if (typeof SHOP_UNITS !== 'undefined') SHOP_UNITS.forEach((_, i) => { try { L.push(bldShop(i)); } catch (e) { tyst(e); } });
   for (const B of L) { B.ref = B.ref || { k: 'place', id: B.id }; if (B.objsN) { B.oN = B.objsN.map((L, f) => bldObjs(B, L, f)); B.o1 = B.oN[0]; B.o2 = B.oN[1] || []; B.stairs = bldStairs(B); } else { B.o1 = bldObjs(B); B.o2 = bldObjs(B, B.objs2); } B.oy = bldYard(B); }
   BLD.key = cityC.key + '|' + BLD.shopSig; BLD.ver = (BLD.ver || 0) + 1;
   return (BLD.list = L);
@@ -589,7 +589,7 @@ function bldPrims(B, list0) {
   // skylt på en stolpe framför entrén
   if (B.sign) {
     const dr = B.doors.find(q => q.side === 's'), sx = B.x + (B.signU != null ? B.signU : dr ? dr.at + dr.hw + .35 : B.w / 2), sy = B.y + B.d + .35, [txt, fg, bg] = B.sign;
-    always.push({ x0: sx - .06, x1: sx + .06, y0: sy - .06, y1: sy + .06, z0: 0, z1: 70, ref, draw: c => { drawBox(c, sx - .04, sy - .04, 0, sx + .04, sy + .04, 48, '#3b3b48'); sign(c, sx, sy, 62, txt, fg, bg, 11); if (B.ref.k === 'place' && PLACES[B.ref.id] && typeof closedSign === 'function' && B.id !== 'verkstad') { try { if (!isOpen(PLACES[B.ref.id])) sign(c, sx, sy, 42, 'Stängt', '#fff', '#8d8d99', 9); } catch (e) { } } } });
+    always.push({ x0: sx - .06, x1: sx + .06, y0: sy - .06, y1: sy + .06, z0: 0, z1: 70, ref, draw: c => { drawBox(c, sx - .04, sy - .04, 0, sx + .04, sy + .04, 48, '#3b3b48'); sign(c, sx, sy, 62, txt, fg, bg, 11); if (B.ref.k === 'place' && PLACES[B.ref.id] && typeof closedSign === 'function' && B.id !== 'verkstad') { try { if (!isOpen(PLACES[B.ref.id])) sign(c, sx, sy, 42, 'Stängt', '#fff', '#8d8d99', 9); } catch (e) { tyst(e); } } } });
   }
   // områden utan hus: nålen som visar att familjen är här
   if (B.walls === false && B.ref.k === 'place' && typeof hereMark === 'function') {
@@ -717,7 +717,7 @@ function bldFloors(c) {
     for (const B of Bs) { bldPrims(B, list); bldClosed(B, list); }
   };
   const _dg = drawGround;
-  drawGround = function (c) { _dg.apply(this, arguments); try { bldFloors(c); } catch (e) { } };
+  drawGround = function (c) { _dg.apply(this, arguments); try { bldFloors(c); } catch (e) { tyst(e); } };
   // utzoomat: hoppa över möblerna i byggnaderna (går mycket fortare)
   const _np = neighborPrims;
   neighborPrims = function (list) {

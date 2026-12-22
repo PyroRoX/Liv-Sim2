@@ -216,7 +216,7 @@ function utFreeCheck() {
 // direkt när sista skulden betalas, inte först nästa morgon
 {
   const _pay = rakPay;
-  rakPay = function () { const r = _pay.apply(this, arguments); try { if (G.rak) utFreeCheck(); } catch (e) { } return r; };
+  rakPay = function () { const r = _pay.apply(this, arguments); try { if (G.rak) utFreeCheck(); } catch (e) { tyst(e); } return r; };
 }
 
 // ---- fliken Vägar ut ------------------------------------------------------------------------------------------

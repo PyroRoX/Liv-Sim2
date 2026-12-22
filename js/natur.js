@@ -123,7 +123,7 @@ function homeAnimals(list) {
   const _mv = movers;
   movers = function (list) { _mv.apply(this, arguments); try { cityAnimals(list); } catch (e) { console.warn(e); } };
   const _cp = carPrims;
-  carPrims = function (list) { _cp.apply(this, arguments); try { homeAnimals(list); } catch (e) { } };
+  carPrims = function (list) { _cp.apply(this, arguments); try { homeAnimals(list); } catch (e) { tyst(e); } };
 }
 
 // ---- skärmeffekter: blixtar, dimma, norrsken, regnbåge, flyttfåglar, fjärilar och eldflugor ----------------------------
@@ -172,7 +172,7 @@ function natOverlay() {
 }
 {
   const _r = render;
-  render = function () { _r.apply(this, arguments); try { natOverlay(); ambTick(); } catch (e) { } };
+  render = function () { _r.apply(this, arguments); try { natOverlay(); ambTick(); } catch (e) { tyst(e); } };
   const _mt = minuteTick;
   minuteTick = function () { _mt.apply(this, arguments); if (G) natMinute(); };
 }

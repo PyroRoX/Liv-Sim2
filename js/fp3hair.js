@@ -68,7 +68,7 @@ function f3HCapTex(s, A, LH, cf, Rx, Ry, cyC) {
   // 2D-frisyren framifrån, projicerad rakt på kalottens framsida
   const E = Math.max(Rx, Ry) + 2, K2 = 8, fc = f3SCanvas(Math.round(E * 2 * K2), Math.round(E * 2 * K2)), fx = fc.getContext('2d');
   fx.setTransform(K2, 0, 0, K2, E * K2, (E - cyC) * K2); fx.lineJoin = fx.lineCap = 'round';
-  try { hairDraw(fx, LH, 0, A.hr, hair, false, 'fram', 1, 1.6, 0); } catch (er) { }
+  try { hairDraw(fx, LH, 0, A.hr, hair, false, 'fram', 1, 1.6, 0); } catch (er) { tyst(er); }
   const fd = fx.getImageData(0, 0, fc.width, fc.height).data, FW = fc.width, FH = fc.height;
   const u0 = Math.floor(U(-85) * W), u1 = Math.ceil(U(85) * W), y1 = Math.ceil(Yp(-70));
   const img = c.getImageData(u0, 0, u1 - u0, y1), d = img.data, IW = u1 - u0;

@@ -201,7 +201,7 @@ function gardenGround(c) {
 }
 {
   const _dg = drawGround;
-  drawGround = function (c) { _dg.apply(this, arguments); try { if (G && G.lot) gardenGround(c); } catch (e) { } };
+  drawGround = function (c) { _dg.apply(this, arguments); try { if (G && G.lot) gardenGround(c); } catch (e) { tyst(e); } };
 }
 
 // ---- grannar knackar på ----------------------------------------------------------------------------------
@@ -245,7 +245,6 @@ function errandSpawn(force) {
   queue(g, A.errand(kind)); queue(g, A.leave());
   return g;
 }
-const errandGuest = id => { const g = simById(id); return g && g.errand && !g.errDone ? g : null; };
 function errandEnd(x, stayIn) {
   const g = simById(x.gid); if (!g) return; g.errDone = 1;
   if (stayIn) { g.role = 'guest'; g.door = 'in'; g.errand = null; g.leaveAt = G.t + 120 + rnd(60); g.q = []; cancelCur(g); const d = frontDoor(); queue(g, A.go(d[0], d[1] - 1)); }
@@ -401,7 +400,7 @@ function homeOverlay() {
 }
 {
   const _r = render;
-  render = function () { _r.apply(this, arguments); try { homeOverlay(); } catch (e) { } };
+  render = function () { _r.apply(this, arguments); try { homeOverlay(); } catch (e) { tyst(e); } };
   const _cp = carPrims;
   carPrims = function (list) {
     _cp.apply(this, arguments);

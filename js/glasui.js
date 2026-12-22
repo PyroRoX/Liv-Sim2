@@ -83,7 +83,7 @@
       for (let i = 0; i < FIT.length && bad(); i++) h.classList.add(FIT[i]);
     }
     const b = Math.round(h.getBoundingClientRect().bottom);
-    if (fitHud.b !== b) { fitHud.b = b; document.documentElement.style.setProperty('--hudb', b + 'px'); if (typeof placeTbar === 'function') try { placeTbar(); } catch (e) { } }
+    if (fitHud.b !== b) { fitHud.b = b; document.documentElement.style.setProperty('--hudb', b + 'px'); if (typeof placeTbar === 'function') try { placeTbar(); } catch (e) { tyst(e); } }
   }
   window.fitHud = fitHud;
   function fitKey() {
@@ -169,7 +169,7 @@
     document.body.classList.toggle('ui-focus', !!V.focus);
     const eb = document.getElementById('eyeb');
     if (eb) { eb.classList.toggle('on', !!V.focus); eb.title = V.focus ? 'Visa gränssnittet igen' : 'Fokusläge – dölj allt utom ögat och telefonen'; }
-    try { glasPanelSize(); } catch (e) { }
+    try { glasPanelSize(); } catch (e) { tyst(e); }
     fitK = ''; setTimeout(() => { fitK = ''; fitMaybe(); }, 220);
   }
   window.uiVisSet = (id, hide) => { if (id === 'focus') V.focus = !!hide; else V.hide[id] = !!hide; saveV(); applyV(); };
@@ -198,7 +198,7 @@
   // Kör en gång när allt har laddats (panelen kan skapas om) och vid lägesbyten.
   addEventListener('DOMContentLoaded', () => setTimeout(applyV, 0));
   const _sm = setMode;
-  setMode = function () { _sm.apply(this, arguments); try { applyV(); } catch (e) { } };
+  setMode = function () { _sm.apply(this, arguments); try { applyV(); } catch (e) { tyst(e); } };
   // katalogen glider upp (0,32 s); verktygsraden mättes mitt i rörelsen och hamnade för lågt – mät igen efteråt
   const cat = document.getElementById('catalog');
   if (cat) cat.addEventListener('animationend', () => { if (typeof placeTbar === 'function') placeTbar(); });

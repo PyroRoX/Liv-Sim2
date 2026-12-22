@@ -83,7 +83,7 @@ function bgrPad() {
   pad = box.querySelector('.bgr-pad');
   pad.querySelectorAll('[data-bgr]').forEach(b => {
     const k = BGR_KEYS[+b.dataset.bgr];
-    const on = e => { e.preventDefault(); if (!B3.walk) return; try { b.setPointerCapture(e.pointerId); } catch (er) { } B3.walk.mv = [k[1], k[2], k[3]]; B3.walk.t = performance.now(); B3.dirty = true; };
+    const on = e => { e.preventDefault(); if (!B3.walk) return; try { b.setPointerCapture(e.pointerId); } catch (er) { tyst(er); } B3.walk.mv = [k[1], k[2], k[3]]; B3.walk.t = performance.now(); B3.dirty = true; };
     const off = () => { if (B3.walk) B3.walk.mv = [0, 0, 0]; };
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('contextmenu', e => e.preventDefault());
   });

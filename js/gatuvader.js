@@ -72,7 +72,7 @@ function gvStorm() {
   const _mv = movers;
   movers = function (list) { _mv.apply(this, arguments); try { gvPrims(list); } catch (e) { console.warn(e); } };
   const _r = render;
-  render = function () { _r.apply(this, arguments); try { gvStorm(); } catch (e) { } };
+  render = function () { _r.apply(this, arguments); try { gvStorm(); } catch (e) { tyst(e); } };
 }
 // tjockare dimma i förstapersonsvyn
 if (typeof f3World === 'function') {

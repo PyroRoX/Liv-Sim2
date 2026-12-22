@@ -65,7 +65,7 @@ function hsBreak(s, pa, hard) {
 }
 // en familjemedlem flyttar ut och blir en vanlig invånare i stan
 function hsMoveOut(x, s) {
-  if (typeof release === 'function') try { release(x); } catch (e) { }
+  if (typeof release === 'function') try { release(x); } catch (e) { tyst(e); }
   x.role = 'npc'; x.q = []; x.cur = null; x.pose = 'stand'; x.anim = null; x.state = 'here'; delete x.x; delete x.y;
   G.sims = G.sims.filter(o => o.id !== x.id); if (!G.npcs.includes(x)) G.npcs.push(x);
   for (const o of G.objs) if (o.baby === x.id) o.baby = null;

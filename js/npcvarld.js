@@ -91,7 +91,7 @@ function nlWorldDay() {
   // kvarteret är fullt: någon som har ett skäl flyttar (nytt jobb någon annanstans, eller ensam här)
   const vis = G.npcs.filter(n => n.stage !== 'bebis');
   // hur benägna folk är att flytta följer stadens trivsel (stadspuls.js): trivs man stannar man
-  let triv = 60; try { const A = Object.keys(stad().a); if (A.length) triv = A.reduce((a, k) => a + spTrivsel(k), 0) / A.length; } catch (e) { }
+  let triv = 60; try { const A = Object.keys(stad().a); if (A.length) triv = A.reduce((a, k) => a + spTrivsel(k), 0) / A.length; } catch (e) { tyst(e); }
   if (vis.length > NL_FULL && chance(clamp(.15 * (1.8 - triv / 50), .03, .25))) {
     const ok = n => G.npcs.includes(n) && !hh().some(s => (G.rels[relKey(s.id, n.id)] || {}).f >= 20) && !(typeof npcKin === 'function' && npcKin(n));
     const friends = n => G.npcs.filter(m => m !== n && (G.rels[relKey(n.id, m.id)] || {}).f >= 35).length;

@@ -27,7 +27,7 @@ function shops() {
     C.shops = SHOP_UNITS.map((_, i) => ({ type: ts[i], phase: 'open', since: d - 10, until: d + 4 + rnd(10) + i * 3 }));
   }
   // äldre sparfiler har två butiker: den nya lokalen står ledig (och då kan familjen eller en granne ta den)
-  while (C.shops.length < SHOP_UNITS.length) { const d = dayOf(); C.shops.push({ type: '', phase: 'ledig', since: d, until: d + 7 }); try { news('🏗️', 'Butiksgatan har byggts om till tre mindre butiker. Den nya lokalen står ledig!'); } catch (e) { } }
+  while (C.shops.length < SHOP_UNITS.length) { const d = dayOf(); C.shops.push({ type: '', phase: 'ledig', since: d, until: d + 7 }); try { news('🏗️', 'Butiksgatan har byggts om till tre mindre butiker. Den nya lokalen står ledig!'); } catch (e) { tyst(e); } }
   return C.shops;
 }
 const shopOf = i => { const u = shops()[i]; return u && u.phase !== 'ledig' ? SHOP_TYPES[u.type] : null; };
@@ -75,7 +75,7 @@ shopAct('leksak', 'sh_kopleksak', { n: 'Köpa ett spel', e: '🎲', dur: 10, cos
 shopAct('spel', 'sh_provspel', { n: 'Provspela nya spel', e: '🎮', dur: 35, eff: { noje: 1, socialt: .2 }, anim: 'use', skill: ['logik', .3], meet: .2 });
 shopAct('bageri', 'sh_bulle', { n: 'Köpa nybakat', e: '🥐', dur: 15, cost: 40, eff: { hunger: 1.6, noje: .4 }, anim: 'eat', mood: 'stadsfika' });
 shopAct('bageri', 'sh_tarta', { n: 'Beställa en tårta', e: '🎂', dur: 10, cost: 180, eff: { noje: .3 }, anim: 'use',
-  done: s => { if (typeof addFood === 'function') { try { addFood('tarta'); } catch (e) { } } vlog(s, 'Tårtan blev jättefin!'); } });
+  done: s => { if (typeof addFood === 'function') { try { addFood('tarta'); } catch (e) { tyst(e); } } vlog(s, 'Tårtan blev jättefin!'); } });
 shopAct('frisor', 'sh_klipp', { n: 'Klippa sig', e: '💇', dur: 40, cost: 250, eff: { komfort: .4, hygien: .5 }, anim: 'use', sit: 1, mood: 'nyfrisyr', ok0: s => s.stage !== 'bebis',
   done: s => { const pool = HAIRS.map(h => h[0]).filter(h => h !== s.look.hair && h !== 'flint'); s.look.hair = pick(pool); UI.simsKey = ''; const hd = $('#phead'); if (hd) hd.dataset.k = ''; vlog(s, `Ny frisyr: ${HAIRS.find(h => h[0] === s.look.hair)[1].toLowerCase()}!`); } });
 // fallback om färdigheten inte finns

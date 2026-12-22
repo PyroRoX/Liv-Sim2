@@ -598,7 +598,7 @@ function catDrag(c) {
     fromH = !!e.target.closest('.chandle');
     if (!fromH && (catShown() === 'max' || e.pointerType === 'mouse' || !e.target.closest('.citems,.ctabs,.subm'))) { y0 = null; return; }
     y0 = e.clientY; x0 = e.clientX; moved = false;
-    if (fromH) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { } }
+    if (fromH) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) { tyst(er); } }
   });
   c.addEventListener('pointermove', e => {
     if (y0 == null) return; const dy = e.clientY - y0, dx = e.clientX - x0;
@@ -742,7 +742,6 @@ function ensureGhostVisible() {
   R.camT = { x: px, y: py - ((top + bottom) / 2 - R.ch / 2) / z };
 }
 function setRot(r) { if (UI.buy.move) UI.buy.move.r = r; else UI.buy.rot = r; }
-function curRot() { return UI.buy.move ? UI.buy.move.r : UI.buy.rot; }
 // kan någon använda möbeln där den står?
 function usable(t, x, y, r, ignore) {
   const D = OBJ[t]; if (!D.use) return true;
@@ -1015,9 +1014,9 @@ R.overlayWorld = c => {
 // ---- uppdatering ----------------------------------------------------------------------------------
 async function appVersions() {
   let cur = null, latest = null;
-  try { if (typeof swVersion === 'function') cur = await swVersion(); } catch (e) { }   // versionen som faktiskt körs
+  try { if (typeof swVersion === 'function') cur = await swVersion(); } catch (e) { tyst(e); }   // versionen som faktiskt körs
   if (!cur) try { cur = (await caches.keys()).filter(k => k.startsWith('livet2-')).sort((a, b) => parseInt(b.split('-v')[1]) - parseInt(a.split('-v')[1]))[0] || null; } catch (e) { }
-  try { const t = await (await fetch('sw.js?' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const C='([^']+)'/); latest = m && m[1]; } catch (e) { }
+  try { const t = await (await fetch('sw.js?' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const C='([^']+)'/); latest = m && m[1]; } catch (e) { tyst(e); }
   return { cur, latest };
 }
 async function checkUpdate() {
@@ -1031,8 +1030,8 @@ async function checkUpdate() {
 }
 async function updateGame() {
   const b = $('#s-upd'); if (b) { b.disabled = true; b.textContent = '⏳ Uppdaterar…'; }
-  try { save(); } catch (e) { }
-  try { if (typeof cloudPush === 'function') cloudPush(true); } catch (e) { }
+  try { save(); } catch (e) { tyst(e); }
+  try { if (typeof cloudPush === 'function') cloudPush(true); } catch (e) { tyst(e); }
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { }
   try { for (const k of await caches.keys()) if (k.startsWith('livet2-')) await caches.delete(k); } catch (e) { }
   setTimeout(() => location.replace(location.pathname + '?v=' + Date.now()), 300);

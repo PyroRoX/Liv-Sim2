@@ -83,7 +83,7 @@ function Builder3(o) {
       try {
         if (dd.fn) { dd.fn(c, P); continue; }
         c.save(); if (dd.a != null) c.globalAlpha = dd.a; poly(c, dd.pts.map(p => P(...p)), dd.c, dd.s === 0 ? null : (dd.s || OUT), dd.lw || 1); c.restore();
-      } catch (e) { }
+      } catch (e) { tyst(e); }
     }
     const m = new THREE.MeshLambertMaterial({ map: f3Tex(cv), side: THREE.DoubleSide, transparent: base.transparent, opacity: base.opacity });
     m.userData.own = 1; return m;
@@ -229,8 +229,8 @@ function f3Obj(o, hideId) {
   const key = [o.t, o.c, o.r, o.x, o.y, o.lv | 0, OBJ[o.t].lift ? levelsN() : 0, o.on ? 1 : 0, o.water != null && o.water < 25 ? 1 : 0, o.txt || '', o.fg || '', aif && anim ? 1 : 0].join('|');
   if (!e || e.key !== key || (anim && R.time - e.t > (D.draw === 'grandclock' || D.draw === 'wallclock' ? 1 : .15))) {
     if (e) { F3.scene.remove(e.g); f3Dispose(e.g); if (e.blob) F3.scene.remove(e.blob); }
-    const B = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(B, o, D, D.cols[(o.c || 0) % D.cols.length]); } catch (er) { }
-    if ((!anim || F3_MERGEANIM.has(D.draw)) && typeof mfMerge3 === 'function') try { mfMerge3(B.group); } catch (er) { }
+    const B = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(B, o, D, D.cols[(o.c || 0) % D.cols.length]); } catch (er) { tyst(er); }
+    if ((!anim || F3_MERGEANIM.has(D.draw)) && typeof mfMerge3 === 'function') try { mfMerge3(B.group); } catch (er) { tyst(er); }
     let g = B.group;
     if (o.lv) { g.matrix.elements[13] = o.lv * WALL_H / TZ; }
     if (D.lift && typeof levelsN === 'function' && levelsN() > 1) { const box = new THREE.Group(); box.add(g); for (let l = 1; l < levelsN(); l++) { const c2 = g.clone(); c2.matrix = g.matrix.clone(); c2.matrix.elements[13] = l * WALL_H / TZ; box.add(c2); } g = box; }

@@ -119,7 +119,6 @@ label{display:block;font-weight:800;font-size:13px;margin:12px 0 5px;color:var(-
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu button{text-align:left}
 .settings{display:flex;flex-direction:column;gap:6px}.settings>div{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #e4dcec;padding:4px 0}.tog{min-width:110px}
 .phone{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phone button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px}.phone span{font-size:26px}.phone small{color:var(--mute);font-weight:600}
-.invl{display:flex;flex-direction:column;gap:6px}.invl button{display:flex;align-items:center;gap:10px}.invl small{margin-left:auto;color:var(--mute)}
 .jobs,.rewards{display:flex;flex-direction:column;gap:8px}.job,.rw{display:flex;gap:10px;align-items:center;border:2.5px solid var(--line);border-radius:var(--r-l);padding:8px 10px;background:#fff}.job>div,.rw>div{flex:1}.job.cur{background:#fff4c9}.rw.own{background:#e3f7e6}
 .big{font-size:30px}
 .log{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.log div{border-bottom:2px dashed #e4dcec;padding-bottom:4px}.log small{color:var(--mute);font-weight:800;margin-right:6px}

@@ -166,7 +166,7 @@ function mfCached(c, key, x0, y0, x1, y1, ax, ay, f) {
     if (w * h > 2e6 || w < 1 || h < 1) { f(c); return; }
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
     g.setTransform(s, 0, 0, s, -x0 * s + 1, -y0 * s + 1); g.lineJoin = 'round'; g.lineCap = 'round';
-    try { f(g); } catch (er) { }
+    try { f(g); } catch (er) { tyst(er); }
     e = { cv, ox: x0 - ax, oy: y0 - ay }; M.set(key, e); MF_PX.n += w * h;
     if (M.size > 2500) { const k0 = M.keys().next().value, e0 = M.get(k0); M.delete(k0); mfFree(e0); }
     // tak på minnet (ca 32 MB): släpp först andra zoomnivåer, sedan de äldsta bilderna (de ritas om vid behov, likadana)
@@ -342,7 +342,7 @@ function mfDecal3(grp, decos, u, v, z, w, d, h) {
     c.setTransform(cw / Math.max(wpx, .01), 0, 0, ch / Math.max(hpx, .01), 0, 0); c.lineJoin = 'round'; c.lineCap = 'round';
     const P = name === 'front' ? (uu, vv, zz) => [(uu - u) * TZ, z1 - zz] : name === 'back' ? (uu, vv, zz) => [(u + w - uu) * TZ, z1 - zz]
       : name === 'right' ? (uu, vv, zz) => [(v + d - vv) * TZ, z1 - zz] : name === 'left' ? (uu, vv, zz) => [(vv - v) * TZ, z1 - zz] : (uu, vv, zz) => [(uu - u) * TZ, (vv - v) * TZ];
-    for (const dd of list) { try { if (dd.fn) { dd.fn(c, P); continue; } c.save(); if (dd.a != null) c.globalAlpha = dd.a; poly(c, dd.pts.map(p => P(...p)), dd.c, dd.s === 0 ? null : (dd.s || OUT), dd.lw || 1); c.restore(); } catch (e) { } }
+    for (const dd of list) { try { if (dd.fn) { dd.fn(c, P); continue; } c.save(); if (dd.a != null) c.globalAlpha = dd.a; poly(c, dd.pts.map(p => P(...p)), dd.c, dd.s === 0 ? null : (dd.s || OUT), dd.lw || 1); c.restore(); } catch (e) { tyst(e); } }
     const m = new THREE.MeshLambertMaterial({ map: f3Tex(cv), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }); m.userData.own = 1; mats.push(m);
   }
   if (!any) return;
