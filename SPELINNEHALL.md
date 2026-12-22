@@ -45,6 +45,7 @@ Senast uppdaterad: 2026-12-22
 
 ## 2. Familj och figurer
 - **Skapa familj:** namn, ålder, kön, hudfärg, frisyr, kläder och egenskaper (`ui.js`)
+- **Ladda gammal familj** i skaparen (`laddakod.js`): flyttkoden (LIV2:) eller synkkoden från molnsparningen. Spela vidare med hela familjen eller ta in upp till 4 personer i skaparen med utseende och egenskaper
 - **Livsfaser (6):** bebis, barn, tonåring, ung vuxen, vuxen och äldre (`data.js`). Faserna följer åldern i år: bebis 0–2, barn 3–12, tonåring 13–19, ung vuxen 20–29, vuxen 30–66, äldre 67–84.
 - **Levnadsår (`alder.js`):** alla har en ålder i år, och ett levnadsår är en spelvecka (7 dagar). Ett liv på ca 85 år tar ca 600 dagar, och en hälsosam livsstil ger upp till ±5 år. `STAGES.days`: bebis 21, barn 70, tonåring 49, ung 70, vuxen 259, äldre 126. Inställningen för åldrande (kort/normal/lång/av) finns kvar. Gamla sparfiler räknas om automatiskt (flaggan `ay` på personer och husdjur).
   - **Födelsedagar:** man fyller år var 7:e dag, får en gratulation och humöret "Födelsedag!". Jämna år (10, 20, 30 …) och fasbyten ger kalas. Födelsedagarna syns i kalendern ("Anna fyller 34 år"), och fliken Om visar "34 år · Vuxen · fyller år om N dagar".
@@ -618,6 +619,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Karaktärsskaparen lagad (v288): färgrutorna (hud, hår, ögon, kläder) syns igen, förhandsbilden står kvar överst på mobil, namnet byts när könet byts, och 📥 Ladda gammal familj läser in en familj med flyttkoden eller synkkoden. Flyttkoder med radbrytningar går nu att läsa.
 - **2026-12-22** – Android-appen letar efter en ny version av sig själv (v287): Inställningar → Appen visar 📦 Installera ny app när en nyare APK finns på GitHub. Appen kollar själv en gång om dagen, och nedladdningen kontrolleras innan Android installerar den.
 - **2026-12-22** – Android-appen som en riktig app (v286): startskärm, helskärm (av och på under Inställningar), Androids notiser och vibration, tyst ljud i bakgrunden och påminnelser när appen är stängd (födelsedagar, högtider, bebisen, räkningar och en "titta in").
 - **2026-12-22** – Android-app (v285): `apk/LivSim2.apk` med spelet inbyggt, och Uppdatera spelet i Inställningar hämtar nya versioner direkt från GitHub. Händelsebilderna (`img/ev-*.webp`, 13 st) följer nu med offline även i webbversionen.

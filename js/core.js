@@ -123,7 +123,7 @@ function parseSaveText(t) {
   return o;
 }
 const packCode = () => 'LIV2:' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...packState(), log: G.log.slice(0, 40) }))));
-function importCode(v) { const o = parseSaveText(v); localStorage.setItem(K, JSON.stringify(o)); bootGame(); }
+function importCode(v) { const o = readSaveCode(v); localStorage.setItem(K, JSON.stringify(o)); bootGame(); }
 function transferModal() {
   if (!G) return; save(); let code = ''; try { code = packCode(); } catch (e) { tyst(e); }
   modal(`<h2>Flytta sparning</h2><p>Kopiera koden och klistra in den på den andra enheten, till exempel från datorn till mobilappen.</p>
@@ -134,7 +134,7 @@ function transferModal() {
   <div class="row end"><button id="xload">Läs in</button><button id="xclose">Stäng</button></div>`);
   $('#xcopy').onclick = async () => { try { await navigator.clipboard.writeText(code); $('#xcopy').textContent = 'Kopierad!'; } catch (e) { const t = $('#xout'); t.focus(); t.select(); $('#xcopy').textContent = 'Markerad – kopiera själv'; } };
   $('#xclose').onclick = closeModal;
-  $('#xload').onclick = () => { const v = $('#xin').value.trim(); try { if (!v.startsWith('LIV2:')) throw 0; closeModal(); importCode(v); } catch (e) { $('#xmsg').textContent = 'Koden gick inte att läsa. Kontrollera att hela koden kom med och att den kommer från Liv_Sim 2.'; } };
+  $('#xload').onclick = () => { const v = $('#xin').value.trim(); try { const o = readSaveCode(v); localStorage.setItem(K, JSON.stringify(o)); closeModal(); bootGame(); } catch (e) { $('#xmsg').textContent = 'Koden gick inte att läsa. Kontrollera att hela koden kom med och att den kommer från Liv_Sim 2.'; } };
 }
 
 // ---- molnsparning (Firebase Realtime Database) ------------------------------------------------

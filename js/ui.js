@@ -251,7 +251,7 @@ function openJobPicker(s) {
 function openDressPicker(s) {
   const L = { ...s.look }; L.fits = JSON.parse(JSON.stringify(s.look.fits || genFits(s.g, s.stage, s.look))); LOOKV.fit = 'vardag'; LOOKV.dir = 0;
   const draw = () => { const pv = $('#dprev'); pv.innerHTML = ''; pv.appendChild(portrait({ ...s, look: L, _cas: 1 }, 120, true)); };
-  modal(`<h2>👗 Stil för ${esc(s.name)}</h2><div class="dress"><div id="dprev" class="prev"></div><div class="opts">${lookControls(L, s.stage !== 'bebis')}</div></div><div class="row end"><button id="dcancel">Avbryt</button><button class="primary" id="dok">Spara stilen</button></div>`);
+  modal(`<h2>👗 Stil för ${esc(s.name)}</h2><div class="dress"><div class="prevbar"><div id="dprev" class="prev"></div></div><div class="opts">${lookControls(L, s.stage !== 'bebis')}</div></div><div class="row end"><button id="dcancel">Avbryt</button><button class="primary" id="dok">Spara stilen</button></div>`);
   wireLook(L, draw, { g: s.g, stage: s.stage }); draw();
   $('#dcancel').onclick = closeModal;
   $('#dok').onclick = () => { s.look = L; UI.simsKey = ''; $('#phead').dataset.k = ''; closeModal(); sfx('wish'); };
@@ -349,8 +349,9 @@ function showCreate(keepHouse) {
     $('#mbox').innerHTML = `<div class="cas">
       <div class="cas-l"><h2>Skapa din familj</h2>
         <label>Efternamn</label><input id="csur" value="${esc(fam.sur)}" maxlength="18">
-        <div id="cprev" class="prev big"></div>
+        <div class="prevbar"><div id="cprev" class="prev big"></div></div>
         <div class="mem">${fam.members.map((x, i) => `<button data-m="${i}" class="${i === cur ? 'on' : ''}"><span class="rp" data-mi="${i}"></span>${esc(x.name)}</button>`).join('')}${fam.members.length < 4 ? '<button id="cadd" class="add">＋ Lägg till</button>' : ''}</div>
+        <button id="cload" class="ghost">📥 Ladda gammal familj</button>
       </div>
       <div class="cas-r">
         <div class="row"><input id="cname" value="${esc(m.name)}" maxlength="18" aria-label="Förnamn"><button id="crnd" class="ghost" title="Slumpa">🎲 Slumpa</button>${fam.members.length > 1 ? '<button id="cdel" class="ghost">🗑️ Ta bort</button>' : ''}</div>
@@ -370,7 +371,7 @@ function showCreate(keepHouse) {
     $('#csur').oninput = e => fam.sur = e.target.value;
     $('#cname').oninput = e => { m.name = e.target.value; };
     $('#cname').onchange = () => render();
-    $$('.chips[data-k="g"] button').forEach(b => b.onclick = () => { m.g = b.dataset.v; m.look.lash = m.g === 'k' ? 1 : 0; render(); });
+    $$('.chips[data-k="g"] button').forEach(b => b.onclick = () => { if (m.g !== b.dataset.v && (m.g === 'k' ? NAMES_A : NAMES_B).includes(m.name)) m.name = pick(b.dataset.v === 'k' ? NAMES_A : NAMES_B); m.g = b.dataset.v; m.look.lash = m.g === 'k' ? 1 : 0; render(); });
     $$('.chips[data-k="stage"] button').forEach(b => b.onclick = () => { m.stage = b.dataset.v; m.traits = m.traits.slice(0, allowedTraits(m.stage)); if (m.stage === 'aldre') m.look.hc = 7; render(); });
     $$('.chips[data-k="relto"] button').forEach(b => b.onclick = () => { m.relto = b.dataset.v; render(); });
     $$('.tchips [data-t]').forEach(b => b.onclick = () => {
@@ -387,6 +388,7 @@ function showCreate(keepHouse) {
     $$('.tchips [data-a]').forEach(b => b.onclick = () => { m.asp = b.dataset.a; render(); });
     $$('.mem [data-m]').forEach(b => b.onclick = () => { cur = +b.dataset.m; render(); });
     const ca = $('#cadd'); if (ca) ca.onclick = () => { const st = fam.members.length === 1 ? 'ung' : 'barn'; const nm = addMember(st); nm.relto = st === 'barn' ? 'barn' : 'gift'; cur = fam.members.length - 1; render(); };
+    $('#cload').onclick = () => loadOldFamily(() => { modal('', 'wide'); render(); }, (sur, drafts) => { if (sur) fam.sur = sur; fam.members = drafts; cur = 0; modal('', 'wide'); render(); });
     const cd = $('#cdel'); if (cd) cd.onclick = () => { fam.members.splice(cur, 1); cur = Math.max(0, cur - 1); render(); };
     $('#crnd').onclick = () => { const st = m.stage, rt = m.relto, nm = newSimDraft(pick(['k', 'm']), st); nm.relto = rt; fam.members[cur] = nm; render(); };
     $('#cgo').onclick = () => {

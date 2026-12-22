@@ -440,7 +440,8 @@ body[data-mode=buy] #simbar,body[data-mode=build] #simbar{display:none}
 .lm-g .lm-tip{flex-basis:100%;color:#7a6a2a;font-weight:600!important;font-size:11px}.lm-g .lm-btn{min-height:28px;padding:0 10px;font-size:12px}
 
 .hgrp{font-size:11px;font-weight:700;opacity:.6;margin:4px 0 2px;text-transform:uppercase;letter-spacing:.04em}
-.dress .prev{position:sticky;top:0;align-self:flex-start;z-index:2;box-shadow:0 4px 12px rgba(40,30,60,.12)}
+.dress .prev{box-shadow:0 4px 12px rgba(40,30,60,.12)}.dress>.prevbar{position:sticky;top:0;align-self:flex-start;z-index:2}
+@media (max-width:760px){.cas-l{display:contents}.prevbar{position:sticky;top:0;z-index:3;margin:0 0 8px;padding:6px;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:0 4px 12px rgba(40,30,60,.1);display:flex;justify-content:center}.prevbar .prev,.prevbar .prev.big{width:110px;height:110px;margin:0;position:static;box-shadow:none}.dress{display:block}}
 .lookbox details{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px}.lookbox summary{cursor:pointer;font-weight:800;padding:4px 0;list-style:none}.lookbox summary::before{content:'▾ ';opacity:.6}.lookbox details:not([open]) summary::before{content:'▸ '}
 .lktop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}.lktop .locks,.lktop .rot{display:flex;gap:4px;align-items:center;font-size:12px}.lktop .locks button,.lktop .rot button{padding:3px 8px;border-radius:var(--r-m);border:2px solid var(--line);background:#fff;font:inherit;font-size:12px;cursor:pointer}.lktop .locks button.on{background:var(--c-guld)}.lktop .rot{margin-left:auto}
 .lkhint{margin:2px 0 4px;font-size:12px}
@@ -797,3 +798,4 @@ body.ui-focus #bldfl{display:none!important}
 #intro .fg{object-fit:contain}
 @media (max-aspect-ratio:10/16){#intro .fg{object-fit:cover}}
 #intro.ut{opacity:0;pointer-events:none}
+.lkfam{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.lkp{text-transform:none;letter-spacing:0;font-size:14px;color:inherit;margin:0;display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-m);background:rgba(255,255,255,.5);cursor:pointer}.lkp .rp canvas{display:block;border-radius:50%}#cload{margin-top:8px}
