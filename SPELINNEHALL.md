@@ -619,6 +619,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Färdiga stilen Sportig ger kvinnor en huvtröja i stället för träningsoverall, så plagget syns som valt bland vardagskläderna (v289).
 - **2026-12-22** – Karaktärsskaparen lagad (v288): färgrutorna (hud, hår, ögon, kläder) syns igen, förhandsbilden står kvar överst på mobil, namnet byts när könet byts, och 📥 Ladda gammal familj läser in en familj med flyttkoden eller synkkoden. Flyttkoder med radbrytningar går nu att läsa.
 - **2026-12-22** – Android-appen letar efter en ny version av sig själv (v287): Inställningar → Appen visar 📦 Installera ny app när en nyare APK finns på GitHub. Appen kollar själv en gång om dagen, och nedladdningen kontrolleras innan Android installerar den.
 - **2026-12-22** – Android-appen som en riktig app (v286): startskärm, helskärm (av och på under Inställningar), Androids notiser och vibration, tyst ljud i bakgrunden och påminnelser när appen är stängd (födelsedagar, högtider, bebisen, räkningar och en "titta in").

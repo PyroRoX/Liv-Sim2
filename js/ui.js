@@ -262,7 +262,7 @@ const LOOKV = { fit: 'vardag', dir: 0, lock: {} };
 const LOOK_DIRS = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
 const LOOK_LOCKS = { har: ['hair', 'hc', 'beard', 'gray', 'gene'], ansikte: ['skin', 'eye', 'lash', 'freckles', 'mole', 'makeup'], klader: ['outfit', 'oc', 'pc', 'body', 'fits', 'cc'], acc: ['hat', 'hatc', 'glasses', 'jewel', 'tattoo'] };
 const LOOK_PRESETS = {
-  sportig: { n: '🏃 Sportig', k: { outfit: 'overall_tr', oc: 4, pc: 8, hair: 'hogsvans', hat: 'keps', hatc: 0, glasses: 0, jewel: '', makeup: '' }, m: { outfit: 'hoodie', oc: 0, pc: 8, hair: 'snagg', hat: 'keps', hatc: 4, glasses: 0, jewel: '' } },
+  sportig: { n: '🏃 Sportig', k: { outfit: 'hoodie', oc: 4, pc: 8, hair: 'hogsvans', hat: 'keps', hatc: 0, glasses: 0, jewel: '', makeup: '' }, m: { outfit: 'hoodie', oc: 0, pc: 8, hair: 'snagg', hat: 'keps', hatc: 4, glasses: 0, jewel: '' } },
   bohem: { n: '🌼 Bohemisk', k: { outfit: 'klanning', oc: 11, hair: 'vagigt', hat: 'blomkrans', jewel: 'bada', makeup: 'rouge' }, m: { outfit: 'stickad', oc: 10, pc: 11, hair: 'manknut', beard: 'kort', hat: '', jewel: 'halsband' } },
   affar: { n: '💼 Affärsmässig', k: { outfit: 'kavaj', oc: 8, pc: 8, hair: 'knut', glasses: 2, hat: '', jewel: 'orhangen', makeup: 'lappstift' }, m: { outfit: 'kavaj', oc: 8, pc: 8, hair: 'sidbena', glasses: 2, hat: '', beard: '' } },
   rockig: { n: '🎸 Rockig', k: { outfit: 'jacka', oc: 8, pc: 8, hair: 'undercut', tattoo: 'stjarna', jewel: 'orhangen', makeup: 'ogon', hat: '' }, m: { outfit: 'jacka', oc: 8, pc: 8, hair: 'tuppkam', tattoo: 'ankare', beard: 'stubb', hat: '' } },
