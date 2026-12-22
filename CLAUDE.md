@@ -76,7 +76,7 @@
 **Plattform:** installerbar mobil webbapp (PWA) som fungerar offline, via GitHub Pages.
 - Repo: `PyroRoX/Liv-Sim2`. Arbetet sker på arbetsgrenen och pushas dit.
 - Mobilvänligt: touch, porträtt- och liggande läge (`manifest.json`: `orientation: any`).
-- En Android-APK byggs först när den efterfrågas.
+- Android-appen byggs med `bash tools/apk/bygg.sh` (→ `apk/LivSim2.apk`) och uppdaterar spelet själv från GitHub Pages. Bygg om APK:n bara när `tools/apk/` ändras, inte för vanliga spelversioner.
 
 **Teknik:** HTML, CSS och vanlig JavaScript utan byggsteg och utan ramverk. Alla skript är globala `<script>` i `index.html`, och ordningen spelar roll. Spelvärlden ritas isometriskt i 2D på canvas. UI och telefonen är DOM med glasstil (`css/glas.css`, `css/telefon.css`). Förstapersonsvyn är riktig 3D med three.js (`js/vendor/three.min.js`), som laddas först när vyn används. En service worker (`sw.js`) cachar allt för offline.
 

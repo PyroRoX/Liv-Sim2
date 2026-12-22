@@ -95,6 +95,7 @@ function slotModal() {
   $('#fexp').onclick = async () => {
     if (!G) return; save();
     const txt = JSON.stringify({ app: 'livsim2', v: SAVE_V, at: Date.now(), data: packState() }), fn = `liv-sim2-${(G.name || 'familj').toLowerCase().replace(/[^a-zåäö0-9]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.json`;
+    if (window.LivApk) { const plats = LivApk.sparaFil(fn, txt); $('#fmsg').textContent = plats ? `Sparfilen sparades i ${plats}. Lägg den på ett säkert ställe.` : 'Sparfilen kunde inte sparas.'; return; }   // appen (js/apk.js)
     try { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename: fn, data: txt }); $('#fmsg').textContent = 'Sparfilen sparades. Lägg den på ett säkert ställe.'; return; } } catch (err) { $('#fmsg').textContent = 'Sparfilen sparades inte.'; return; }
     const blob = new Blob([txt], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     $('#fmsg').textContent = 'Sparfilen laddades ner. Spara den på ett säkert ställe.';

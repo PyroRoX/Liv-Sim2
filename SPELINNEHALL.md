@@ -10,6 +10,7 @@ Senast uppdaterad: 2026-12-22
 - **Startbild (`intro.js`, `img/intro.webp`):** visas i helskärm direkt när appen öppnas och tonas bort av sig själv när spelet har laddat (ett tryck hoppar över). I liggande läge visas hela bilden med en suddig kopia bakom. Appikonen (och därmed Androids startskärm) är Liv Sim 2-loggan.
 - Tecknad isometrisk grafik på canvas, med zoom och panorering (`render.js`, `main.js`)
 - Installerbar mobilapp (PWA) som fungerar offline (`manifest.json`, `sw.js`)
+- **Android-app** (`tools/apk/`, `js/apk.js`): `apk/LivSim2.apk` laddas ner från https://pyrorox.github.io/Liv-Sim2/apk/LivSim2.apk. Spelet följer med i appen och fungerar offline från första start. **Uppdatera spelet** i Inställningar hämtar den senaste versionen direkt från GitHub (samma filer som `sw.js` listar), visar hur många filer som kommit och startar om när alla är klara. En halv nedladdning används aldrig. Sparningen ligger kvar, sparfiler hamnar i Hämtade filer/Liv Sim 2 och import fungerar med filväljaren. Tillbakaknappen stänger telefonen, rutor och byggläget. Byggs med `bash tools/apk/bygg.sh`.
 - Sparning med sparplatser, sparfiler, flyttkod mellan enheter och molnsparning via Firebase (`core.js`)
 - Notiser när någon är hungrig, trött eller ensam, när ett barn gråter och när ett val väntar (`core.js`)
 - **Notisrutorna** (`toast` i `ui.js`): högst två åt gången i stående läge på mobil och tre annars, och samma besked syns aldrig två gånger samtidigt. Småprat och rutinbesked (nya nivåer, uppfyllda önskningar, "ska jobba om en timme" och repliker) visas bara när inget annat syns och kortare tid (`TOAST_LAG`)
@@ -614,6 +615,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Android-app (v285): `apk/LivSim2.apk` med spelet inbyggt, och Uppdatera spelet i Inställningar hämtar nya versioner direkt från GitHub. Händelsebilderna (`img/ev-*.webp`, 13 st) följer nu med offline även i webbversionen.
 - **2026-12-22** – Byggläget (v284): öppnas utan valt verktyg, så man kan flytta runt i ritningen utan att råka bygga rum eller väggar. Ett tryck på det valda verktyget väljer bort det igen.
 - **2026-12-22** – Mindre hack i stan (v283): när ett hus byter ägare, säljs eller byggs byggs staden om ungefär dubbelt så snabbt och i två steg, så att spelet inte fryser i en lång bildruta. Allt står på samma plats som förut.
 - **2026-12-22** – Tak för personerna i stan (v282): 15 nya efternamn (30 i stället för 15), och nya familjer flyttar bara in med ett eget efternamn och när stan har färre än 60 personer. Stan planar ut på ca 35–55 personer över ett helt liv i stället för att växa förbi 100, och hushållen blir inte längre 14–17 personer stora. Lagat: händelsen Dejtkväll kunde krascha om partnern hunnit flytta.

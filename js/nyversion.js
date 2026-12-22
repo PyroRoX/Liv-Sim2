@@ -2,7 +2,7 @@
    så att spelet aldrig kör filer från två versioner. När den är klar visas en liten knapp. Ett tryck sparar,
    låter den nya versionen ta över och laddar om sidan. Annars används den nya versionen nästa gång spelet startas. */
 (function () {
-  if (!('serviceWorker' in navigator)) return;
+  if (!('serviceWorker' in navigator) || window.LivApk) return;   // appen uppdateras från Inställningar (js/apk.js)
   let shown = false, reloading = false;
   function show(w) {
     if (shown || !w) return; shown = true;

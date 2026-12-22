@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Liv_Sim 2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
-<script>window.PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>window.PWA=true;if('serviceWorker' in navigator&&!window.LivApk)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </head>
 <body data-mode="live">
 <div id="intro" aria-label="Liv Sim 2"><img src="img/intro.webp" alt="" class="bg"><img src="img/intro.webp" alt="Liv Sim 2" class="fg"></div>
@@ -187,5 +187,6 @@
 <script src="js/belana.js"></script>
 <script src="js/hyresgaster.js"></script>
 <script src="js/nyversion.js"></script>
+<script src="js/apk.js"></script>
 </body>
 </html>

@@ -5,3 +5,6 @@ tools/models/waqas-*.glb
 # bilder från testerna i tools/test
 tools/test/ut/
 node_modules/
+
+# Android-appens nyckel (tools/apk/bygg.sh): committas inte
+tools/apk/*.keystore
