@@ -87,9 +87,25 @@ function simSprite(s, camX, camY) {
   e.w = 180; e.h = 240; e.ax = 90; e.ay = 224; e.K = 2; return e;
 }
 
-function fpWallBetween(x0, y0, x1, y1) {
-  for (let x = Math.ceil(Math.min(x0, x1)); x <= Math.floor(Math.max(x0, x1)); x++) { const t = (x - x0) / ((x1 - x0) || 1e-9), y = Math.floor(y0 + (y1 - y0) * t); const w = wallAtFP('v', x, y); if (w && !(w[0] === 2 && doorOpen('v', x, y))) return true; }
-  for (let y = Math.ceil(Math.min(y0, y1)); y <= Math.floor(Math.max(y0, y1)); y++) { const t = (y - y0) / ((y1 - y0) || 1e-9), x = Math.floor(x0 + (x1 - x0) * t); const w = wallAtFP('h', x, y); if (w && !(w[0] === 2 && doorOpen('h', x, y))) return true; }
+// blickriktning när figuren står still: står hen nära en vägg vänds kameran mot den öppnaste riktningen i rummet
+// (så nära figurens egen riktning som möjligt). Räknas bara om när figuren flyttar sig eller vänder sig.
+function fpRoomYaw(s, tgt, wallFn) {
+  if (s.anim === 'walk' || s.pose === 'run' || s.pose === 'sit' || s.pose === 'lie' || (s.cur && s.cur.obj != null)) return tgt;
+  const x = s.x + (s.gx || 0), y = s.y + (s.gy || 0), k = s.id + '|' + x.toFixed(2) + '|' + y.toFixed(2) + '|' + tgt.toFixed(2), C = fpRoomYaw.c || (fpRoomYaw.c = {});
+  if (C.k === k) return C.v;
+  // hemma räknas även möbler (OCC) och andra figurer som hinder, så att kameran inte startar med näsan i ett kylskåp
+  const home = wallFn === fpWallBetween && typeof OCC !== 'undefined', X0 = Math.floor(x), Y0 = Math.floor(y);
+  const others = G.sims.filter(o => o !== s && present(o) && (typeof simLv !== 'function' || simLv(o) === simLv(s)));
+  const hit = (px, py) => { const X = Math.floor(px), Y = Math.floor(py); return home && !(X === X0 && Y === Y0) && OCC[Y] && OCC[Y][X] || others.some(o => Math.hypot(o.x - px, o.y - py) < .45); };
+  const free = a => { const fx = Math.cos(a), fy = Math.sin(a); let d = .25; while (d < 4 && !wallFn(x, y, x + fx * d, y + fy * d, true) && !hit(x + fx * d, y + fy * d)) d += .25; return d; };
+  let v = tgt;
+  if (Math.min(free(tgt - .3), free(tgt), free(tgt + .3)) < 2.5) { // en kon, så att en stråle inte smiter ut genom ett hörn
+    let best = -1; for (let i = 0; i < 16; i++) { const a = tgt + i * Math.PI / 8, sc = Math.min(free(a - .3), free(a), free(a + .3)) - Math.min(i, 16 - i) * .12; if (sc > best) { best = sc; v = a; } } }
+  C.k = k; C.v = v; return v;
+}
+function fpWallBetween(x0, y0, x1, y1, solid) { // solid: dörrar räknas som vägg
+  for (let x = Math.ceil(Math.min(x0, x1)); x <= Math.floor(Math.max(x0, x1)); x++) { const t = (x - x0) / ((x1 - x0) || 1e-9), y = Math.floor(y0 + (y1 - y0) * t); const w = wallAtFP('v', x, y); if (w && (solid || !(w[0] === 2 && doorOpen('v', x, y)))) return true; }
+  for (let y = Math.ceil(Math.min(y0, y1)); y <= Math.floor(Math.max(y0, y1)); y++) { const t = (y - y0) / ((y1 - y0) || 1e-9), x = Math.floor(x0 + (x1 - x0) * t); const w = wallAtFP('h', x, y); if (w && (solid || !(w[0] === 2 && doorOpen('h', x, y)))) return true; }
   return false;
 }
 // ---- rendering ----------------------------------------------------------------------------
@@ -101,7 +117,7 @@ function fpRender(rdt) {
   FOV = clamp(2 * Math.atan(Math.tan(32 * Math.PI / 180) * Wd / Hd), 50 * Math.PI / 180, FOV_MAX);
   const s = selSim(), St = (STAGES[s.stage] || {}).s || 1;
   // kamera: ögonen på figuren
-  const tgt = Math.atan2(s.dir ? s.dir[1] : 1, s.dir ? s.dir[0] : 0);
+  const tgt = fpRoomYaw(s, Math.atan2(s.dir ? s.dir[1] : 1, s.dir ? s.dir[0] : 0), fpWallBetween);
   FPV.yaw = FPV.yaw == null ? tgt : angLerp(FPV.yaw, tgt, Math.min(1, rdt * 4));
   if (!FPV.drag && R.time - FPV.lookT > 2.5) FPV.look *= Math.max(0, 1 - rdt * 2);
   const yaw = FPV.yaw + FPV.look, fx = Math.cos(yaw), fy = Math.sin(yaw), rx = -fy, ry = fx;

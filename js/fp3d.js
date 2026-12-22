@@ -242,7 +242,7 @@ function f3Render(rdt) {
   if (F3.size !== Wd + 'x' + Hd + 'x' + dpr) { F3.size = Wd + 'x' + Hd + 'x' + dpr; R3.setPixelRatio(dpr); R3.setSize(Wd, Hd, false); }
   const s = selSim(), St = (STAGES[s.stage] || {}).s || 1;
   // kamera (samma regler som den enkla vyn)
-  const tgt = Math.atan2(s.dir ? s.dir[1] : 1, s.dir ? s.dir[0] : 0);
+  const tgt = fpRoomYaw(s, Math.atan2(s.dir ? s.dir[1] : 1, s.dir ? s.dir[0] : 0), F3.inne ? F3.inne.wall : fpWallBetween);
   FPV.yaw = FPV.yaw == null ? tgt : angLerp(FPV.yaw, tgt, Math.min(1, rdt * 4));
   if (!FPV.drag && R.time - FPV.lookT > 2.5) FPV.look *= Math.max(0, 1 - rdt * 2);
   const yaw = FPV.yaw + FPV.look, fx = Math.cos(yaw), fy = Math.sin(yaw);

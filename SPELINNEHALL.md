@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-18
+Senast uppdaterad: 2026-12-22
 
 ---
 
@@ -584,7 +584,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Nattljus i fönster och gatlyktor. Varje fönster har en egen läggdags mellan kl 21 och 01, så ljusen släcks ett i taget, och tänds igen ett i taget på morgonen. Några nattugglor har ljuset tänt hela natten (`city.js`)
 
 ## 15. Förstapersonsvy i 3D (three.js)
-- Se världen genom figurens ögon. Overview-läget är 2D som vanligt (`fp.js`, `fp3d.js`).
+- Se världen genom figurens ögon. Overview-läget är 2D som vanligt (`fp.js`, `fp3d.js`). Står figuren still nära en vägg, dörr, möbel eller annan figur vänds kameran mot den öppnaste riktningen i rummet (`fpRoomYaw`).
 - 3D-möbler för alla möbler, eftersom 2D-ritningarna byggs om automatiskt i 3D
 - **3D-simmar** som sitter på rätt höjd, med frisyrer och hattar i 3D (`fp3sim.js`, `fp3hair.js`)
 - **Husdjur i 3D** (`fp3pet.js`)
@@ -598,6 +598,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Grafikpolish, steg 1: förstapersonsvyn startar inte längre med blicken mot en vägg, dörr eller möbel, utan vänds in mot rummet. Nya verktyg för genomgången: `tools/test/galleri.js` (skärmdumpar i rutnät och kontroll av klippt eller liten text) och `tools/test/ritning.js` (ritningstid per bildruta). Listan finns i `GRAFIKPOLISH.md` (v241).
 - **2026-12-18** – Dröjsmålsräntan hos inkasso och räntan vid delbetalning i Nätbutiken räknas per levnadsår (7 dagar) som lånen, inte per 28 dagar (v240).
 - **2026-12-16** – Byggläget: möbler som inte går att nå får en röd streckad ram i 2D och en röd låda i 3D (syns även bakom andra möbler), så att man ser vilken varningen gäller (v239).
 - **2026-12-16** – Byggläget varnar 🚧 när en ändring gör att en möbel inte går att nå, till exempel en garderob framför toaletten eller en vägg som stänger in ett rum. Möbler som redan var stängda nämns inte igen (v238).

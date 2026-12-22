@@ -1,0 +1,71 @@
+# Grafikpolish – genomgång och åtgärder
+
+Prioritet: **1** = trasigt, **2** = stör, **3** = finputs. Status: ☐ kvar, ☑ lagad, ➖ medvetet kvar (med förklaring).
+
+## Verktyg
+- `node tools/test/galleri.js <hem|stad|tel|ui|bygg|alla> [mobil|liggande|dator] [namn]` ger ett rutnät i `tools/test/ut/` och listar text som klipps, hamnar utanför skärmen eller är mindre än 11 px.
+- `node tools/test/ritning.js` mäter ritningstiden per bildruta (390×844, DPR 2, med tvingad utritning).
+
+## Ritningstid (ms per bildruta, median / p90, headless utan GPU)
+| Vy | Före (v240) | Efter |
+|---|---|---|
+| Stad sommar dag | 48–52 / 54–56 | |
+| Stad vinter natt snö | 65–66 / 67–72 | |
+| Hemmet dag | 52–60 / 63–64 | |
+
+Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillnaden före och efter som räknas (brus ca ±10 %).
+
+## Fel och brister
+
+### Gränssnitt
+| Plats | Problem | Prio | Status |
+|---|---|---|---|
+| Toppfältet (mobil) | Knapparna är 29–34 px, tryckytan ska vara minst 40×40 | 2 | ☐ |
+| Toppfältet, klockan | Väderikonen visar sol kl 23, ska visa måne på natten | 2 | ☐ |
+| Välkomstrutan vid start | Täcker huset (stående och liggande) och byggverktygen i byggläget | 2 | ☐ |
+| Porträtten till vänster | Namnen under porträtten är 10 px | 2 | ☐ |
+| Stadsfönstret (`cityModal`) | Undertexterna är 10,5 px; emojier som ikoner; i liggande läge syns bara en rad platser | 2 | ☐ |
+| Telefonens hemskärm | "Mina fastig…" klipps | 2 | ☐ |
+| Möbelkatalogen | Namnen klipps ("Klädkroka…", "Nattduksb…"), priserna är 10,5 px | 2 | ☐ |
+| Inredning | Hjälprutan "Välj en möbel…" ligger över katalogen | 3 | ☐ |
+| Byggläget | "Botten" (våningsväljaren) är 10 px | 3 | ☐ |
+| Kalendern | Veckodagarna är 10 px | 3 | ☐ |
+| Banken | Flikraden klipps utan synlig ledtråd om att den går att svepa | 3 | ☐ |
+| CSS | 29 ställen med text på 8–10,5 px | 2 | ☐ |
+| CSS | 41 olika hörnradier och ca 290 färgkoder | 3 | ☐ |
+
+### Ikoner
+| Plats | Problem | Prio | Status |
+|---|---|---|---|
+| Inställningar (menyn) | Emojier i stället för linjeikoner | 2 | ☐ |
+| Stadsfönstret och kartnålarna | Emojier | 2 | ☐ |
+| Katalogens flikar, byggverktygen och verktygsraden i byggläget | Emojier | 2 | ☐ |
+| Telefonens listrader (Samtal, Nyheter, Butik, Hemservice m.fl.) | Emojier bredvid apparnas linjeikoner | 2 | ☐ |
+| Toppfältet | 💰 och väderemoji bland linjeikonerna | 3 | ☐ |
+
+### Ljus, natt och väder
+| Plats | Problem | Prio | Status |
+|---|---|---|---|
+| Stan på natten | Fönstren i stadens hus lyser inte | 2 | ☐ |
+| Stan på natten | Gatlyktorna ger nästan inget ljus | 2 | ☐ |
+| Klubben Nova | Ser likadan ut kl 23 som på dagen (sommar); vinternatt har ett svagt lila sken | 2 | ☐ |
+| Sommarnatt | Ljus skymning är avsiktlig, behålls | – | ➖ |
+
+### Staden
+| Plats | Problem | Prio | Status |
+|---|---|---|---|
+| Stora platta tak (klubben, biblioteket) | Kala ytor utan detaljer | 3 | ☐ |
+| Tomma markytor | Kala | 3 | ☐ |
+| Stadsbussen | Dörrarna öppnas inte vid hållplatserna | 2 | ☐ |
+| Stadsbussen | Destinationsskylten är släckt på natten | 2 | ☐ |
+
+### 3D och byggläget
+| Plats | Problem | Prio | Status |
+|---|---|---|---|
+| Förstapersonsvyn | Startar rakt mot en vägg | 1 | ☑ v241: `fpRoomYaw` i `fp.js` vänder kameran mot den öppnaste riktningen (väggar, dörrar, möbler och figurer räknas) |
+| Förstapersonsvyn | Springa vid dörrkarmen | 2 | ➖ Ingen springa syns i 390×844 vid ytterdörren eller innerdörrarna (v241) |
+
+## Händelsebilder som behöver göras om (ComfyUI)
+- `ev-hol-lucia.webp`: bullen är en vriden vetebulle. Lussekatter är gula av saffran och S-formade med russin.
+- `intro.webp`: blank 3D-stil med tjocka kanter som inte liknar spelets platta linjestil. Huset och möblerna stämmer inte heller med hur hemmet ser ut i spelet.
+- Övriga (avsked, bebis, befordran, bröllop, examen, jul, kanelbulle, midsommar, valborg, lotto, nyhem, pension) håller samma stil och fungerar.
