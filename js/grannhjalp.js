@@ -76,7 +76,7 @@ function gqAsk(force) {
   const h = hourOf(), until = D.hours ? dayOf() * 1440 + (h < D.hours[0] - 2 ? 0 : 1440) + D.hours[1] * 60 : dayOf() * 1440 + (h < 11 ? 20 * 60 : 1440 + (18 + rnd(4)) * 60);   // på kvällen, när man får knacka på
   const x = { k, sur: fam.sur, nid: n.id, until, pet: pick(GQ_PETS), cat: pick(GQ_CATS) };
   evFire('gq_fraga', me, x);
-  S.next = G.t + 900 + rnd(900);
+  S.next = G.t + 2880 + rnd(2880);   // var 2–4 dag
   return x;
 }
 EVENTS.gq_fraga = { t: (s, x) => `${GQ[x.k].e} Grannen ber om hjälp`, w: 0, who: () => false,

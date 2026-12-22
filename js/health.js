@@ -74,7 +74,7 @@ function catchIll(s, k, src) {
 }
 function healthCure(s, how) {
   if (!s.ill) return; const I = ILLS[s.ill.k];
-  s.ill = null; s.immune = G.t + 2 * 1440;
+  s.ill = null; s.immune = G.t + 5 * 1440;
   s.moodlets = s.moodlets.filter(m => m.k !== I.mood); addMood(s, 'frisk_igen');
   toast(`${s.name} är frisk från ${I.n.toLowerCase()}en igen!${how ? ' ' + how : ''}`, '💪', s); logEv(`${s.name} blev frisk.`);
 }
@@ -97,7 +97,7 @@ function healthMinute() {
       if (hour) {
         addMood(s, I.mood);
         if (present(s) && chance(.5)) bubble(s, pick(I.sound), 2);
-        if (I.cont) for (const o of hh()) if (o !== s && present(o) && present(s) && Math.hypot(o.x - s.x, o.y - s.y) < 3 && chance(I.cont * (o.health < 40 ? 2 : o.health > 80 ? .5 : 1))) catchIll(o, s.ill.k, s);
+        if (I.cont) for (const o of hh()) if (o !== s && present(o) && present(s) && Math.hypot(o.x - s.x, o.y - s.y) < 3 && chance(I.cont * .35 * (o.health < 40 ? 2 : o.health > 80 ? .5 : 1))) catchIll(o, s.ill.k, s);
       }
       if (s.ill && s.ill.left <= 0) healthCure(s);
     } else if (hour && s.state !== 'away') healthRisk(s);
@@ -105,7 +105,7 @@ function healthMinute() {
 }
 function healthRisk(s) {
   const h = s.health ?? 60, se = seasonOf()[0];
-  let p = .0045 * (h < 30 ? 3 : h < 50 ? 1.7 : h > 80 ? .5 : 1);
+  let p = .0025 * (h < 30 ? 3 : h < 50 ? 1.7 : h > 80 ? .5 : 1);
   if (s.needs.hygien < 20) p += .0012;
   if (se === 'vinter' || se === 'host') p *= 1.6;
   if (!chance(p)) return;

@@ -41,6 +41,7 @@ function tabell(rader) {
   console.log(line(kol.map(k => k[0]))); console.log(w.map(n => '-'.repeat(n)).join('-|-')); rows.forEach(r => console.log(line(r)));
   console.log(line(['mål', '', MAL.humor, MAL.niva5, MAL.sjuk, MAL.val, '', MAL.avis, '', MAL.upprepning, '0']));
   for (const [t, s] of rader) if (s && s.topp) console.log(`${t}: vanligast ${s.topp}${s.uppLista ? ' · upprepade: ' + s.uppLista : ''}`);
+  if (process.env.DIAG) for (const [t, s] of rader) if (s && s.diag) console.log(`${t}: ${s.diag}`);
 }
 
 (async () => {
@@ -60,7 +61,7 @@ function tabell(rader) {
     const L = window.BAL = { ev: {}, evDag: {}, sista: {}, upp: {}, val: 0, avis: 0, toast: 0, sjuk: {}, days: [], kop: 0, kopKr: 0, kr0: Math.round(G.money), niva5: null };
     const wrap = (name, body) => (0, eval)(`{ const _o = ${name}; ${name} = function () { try { ${body} } catch (e) {} return _o.apply(this, arguments); }; }`);
     wrap('evFire', `const id = arguments[0], d = dayOf(); BAL.ev[id] = (BAL.ev[id] || 0) + 1; if (BAL.sista[id] != null && d - BAL.sista[id] < 7) BAL.upp[id] = (BAL.upp[id] || 0) + 1; BAL.sista[id] = d; const E = EVENTS[id]; if (E && E.opts && E.opts.length > 1) BAL.val++;`);
-    wrap('notify', `BAL.avis++;`);
+    wrap('notify', `BAL.avis++; const k = String(arguments[0]).replace(/[A-ZÅÄÖ][a-zåäö]+/g, 'X').replace(/[0-9 ]+/g, ' ').slice(0, 40); BAL.avisK = BAL.avisK || {}; BAL.avisK[k] = (BAL.avisK[k] || 0) + 1;`);
     wrap('toast', `BAL.toast++;`);
     { const _c = catchIll; catchIll = function (s) { const r = _c.apply(this, arguments); if (r !== false && s && s.ill) BAL.sjuk[s.id] = (BAL.sjuk[s.id] || 0) + 1; return r; }; }
     return { fam: hh().map(s => s.name + ':' + s.stage + (s.job ? '/' + s.job.c : '')).join(' '), kr: G.money };
@@ -73,7 +74,12 @@ function tabell(rader) {
       const end = (Math.floor(G.t / 1440) + 1) * 1440, moods = []; let n = 0;
       while (G.t < end && !G.over) {
         simStep(.25); if ((++n & 3) === 0) tickCars(.25);
-        if (n % 240 === 0) for (const s of hh()) if (s.state !== 'away') moods.push(s.mood);
+        if (n % 240 === 0) for (const s of hh()) if (s.state !== 'away') { moods.push(s.mood);
+          // diagnos: stämningarnas och behovens bidrag till humöret, summerat per timme
+          const D = BAL.diag || (BAL.diag = { n: 0, ml: {}, need: {} }); D.n++;
+          for (const m of s.moodlets) { const M = MOODLETS[m.k]; if (M) D.ml[m.k] = (D.ml[m.k] || 0) + M.v; }
+          for (const [k] of NEEDS) D.need[k] = (D.need[k] || 0) + s.needs[k];
+          const ms = moodletSum(s); D.ms = (D.ms || 0) + ms; D.nd = (D.nd || 0) + (s.mood - ms); D.st = D.st || {}; D.st[s.stage] = D.st[s.stage] || [0, 0, 0, 0, 0, 0]; const A = D.st[s.stage]; A[0] += s.mood; A[1]++; A[2] += s.health ?? 0; A[3] += s.needs.hunger; A[4] += s.needs.energi; A[5] += ms; }
         if (n % 240 === 0) {
           // en enkel spelare (varje speltimme): jobb åt vuxna utan jobb, betala räkningar, och köp enligt stilen
           for (const s of hh()) if ((s.stage === 'ung' || s.stage === 'vuxen') && !s.job && !s.retired) takeJob(s, Object.keys(CAREERS)[s.id % Object.keys(CAREERS).length]);
@@ -113,7 +119,8 @@ function tabell(rader) {
       niva: D.length ? D.at(-1).niva : 0, niva5: B.niva5, sjuk: (sjuk.reduce((a, b) => a + b, 0) / per).toFixed(1) + ' (max ' + Math.max(0, ...sjuk) + ')',
       valDag: (B.val / n).toFixed(1), evDag: (Object.values(B.ev).reduce((a, b) => a + b, 0) / n).toFixed(1), avisDag: (B.avis / n).toFixed(1), toastDag: (B.toast / n).toFixed(1),
       upp: uppL.reduce((a, [, v]) => a + v, 0), uppLista: uppL.slice(0, 5).map(([k, v]) => k + ' ' + v).join(', '),
-      topp: Object.entries(B.ev).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(', '), kop: B.kop + ' köp för ' + B.kopKr + ' kr', fam: hh().length
+      topp: Object.entries(B.ev).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(', '), kop: B.kop + ' köp för ' + B.kopKr + ' kr', fam: hh().length,
+      diag: B.diag ? `aviseringar: ${Object.entries(B.avisK || {}).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => k.trim() + ' ' + v).join(' | ')}\n  humör = behov ${(B.diag.nd / B.diag.n).toFixed(1)} + stämningar ${(B.diag.ms / B.diag.n).toFixed(1)} · per fas ${Object.entries(B.diag.st).map(([k, v]) => `${k} ${Math.round(v[0] / v[1])} (hälsa ${Math.round(v[2] / v[1])}, hunger ${Math.round(v[3] / v[1])}, energi ${Math.round(v[4] / v[1])}, stämn. ${Math.round(v[5] / v[1])})`).join(', ')}\n  ` + 'behov ' + Object.entries(B.diag.need).map(([k, v]) => k + ' ' + Math.round(v / B.diag.n)).join(', ') + '\n  stämningar (snittbidrag/timme): ' + Object.entries(B.diag.ml).map(([k, v]) => [k, v / B.diag.n]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 14).map(([k, v]) => k + ' ' + v.toFixed(1)).join(', ') : ''
     };
     return B;
   });

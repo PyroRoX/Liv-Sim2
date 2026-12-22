@@ -485,7 +485,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Polis:** inbrott (som skyddas av larm, hund och vakna föräldrar), ficktjuvar, brottsplatser och utredningar (`brott.js`)
 - **Ambulans** vid olyckor och svår sjukdom (`akut.js`)
 - **Ekonomi:** sparkonto, fond, skraplotter, lönesamtal, varsel, a-kassa och Kronofogden (`economy.js`)
-- **Pension:** när en vuxen blir äldre frågar jobbet om det är dags att gå i pension. Pensionen är halva den genomsnittliga dagslönen (lönen för en arbetsvecka delad på sju dagar) och betalas varje dag, t.ex. ca 155 kr för en diskare och ca 1 000 kr för en VD.
+- **Pension:** när en vuxen blir äldre frågar jobbet om det är dags att gå i pension. Pensionen är halva den genomsnittliga dagslönen (lönen för en arbetsvecka delad på sju dagar) och betalas varje dag, t.ex. ca 155 kr för en diskare och ca 1 000 kr för en VD. Äldre som aldrig haft tjänstepension (t.ex. ett nytt spel som pensionärer) får garantipension, 270 kr om dagen (`PEN_GARANTI` i `sim.js`).
 
 ## 9a. Räkningar och budget (`rakningar.js`, inställningar i `rakdata.js`)
 - **Återkommande räkningar (6):** boendeavgift (Ekbacken Bostäder AB), el (Nordel Energi, dyrare på vintern), mobilabonnemang (Ringo Mobil, per person från tonåren), bredband (Fiberlina), hemförsäkring (Trygga Försäkringar) och streaming (Flimmer, bara med tv). De kommer i brevlådan varje måndag kl 9 och förfaller på fredagen. De ersätter den gamla räkningen var tredje dag.
@@ -559,6 +559,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## 10. Hälsa
 - Kondition, smittsamma sjukdomar, medicin, vårdcentral, läkarbesök och jogging (`health.js`)
+- Mat: barn tar av maten som finns, vuxna lagar mat till alla när ett barn är hungrigt, och man äter lunch i skolan och på jobbet. Efter en sjukdom är man immun i 5 dagar.
 
 ## 11. Hobbyer och tävlingar
 - **Hobbyer (7):** matlagning, konst, musik, sport, spel, böcker och trädgård. Entusiasmen växer med tiden (`hobbies.js`).
@@ -605,6 +606,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Balans del 2 (v254): garantipension för äldre utan tjänstepension, skollunch och jobblunch, barn äter av maten som finns och vuxna lagar mat när barnen är hungriga, färre sjukdomar och mindre smitta (immun 5 dagar), inbrott högst var 12:e dag, högre humör av välskötta behov, glesare grannfrågor, initiativ i samtal, glassbil och knackningar, och färre push-aviseringar (behovsvarningar och "åker till jobbet" en gång om dagen). `tools/balans.js` visar med `DIAG=1` humörets delar, behov, stämningar och aviseringar.
 - **2026-12-22** – Mätverktyget `tools/balans.js` är omgjort: slump med frö, fem familjetyper (ensam, par, barnfamilj, pensionär, fattig start) som spelas sparsamt eller slösaktigt, och en tabell med pengar, humör, jobbnivå, sjukdom, val, händelser, aviseringar och upprepningar. `alla` kör alla typer, tre åt gången.
 - **2026-12-22** – Fri vilja lägger sig i tid före en arbets- eller skoldag (`bedAct`), duschar först om den är smutsig och sover vidare på natten även när energin är full. Förut kom de vuxna hem trötta kl 17, somnade och vaknade vid midnatt, var uppe hela natten och åkte till jobbet med 40–55 i energi. Nu vaknar de kl 5 och åker med 67–81. Larmen om låg energi under en provvecka: 7 → 2 (v253).
 - **2026-12-22** – Fri vilja går på toa och duschar före jobbet och skolan (`prepAct`) och avbryter det man gör när blåsan nästan är tom. I en provspelad vecka: inga olyckor på toaletten (förut 2), lägsta hygien 15 (förut 0) och ingen som missade jobbet (v252).

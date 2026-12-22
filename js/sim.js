@@ -101,12 +101,12 @@ function calcMood(s) {
   for (const [k] of NEEDS) {
     let n = s.needs[k];
     if (k === 'hygien' && hasTrait(s, 'slarvig')) n = 50 + n / 2;
-    let v = n >= 50 ? (n - 50) / 50 * 8 : -Math.pow((50 - n) / 50, 1.6) * 24;
+    let v = n >= 50 ? (n - 50) / 50 * 11 : -Math.pow((50 - n) / 50, 1.6) * 24;
     if (k === 'hygien' && hasTrait(s, 'prydlig') && v < 0) v *= 1.6;
     sc += v;
   }
   const mv = moodletSum(s);
-  let mood = sc * .7 + mv + (hasTrait(s, 'glad') ? 8 : 0) + (hasRew(s, 'r_sol') ? 10 : 0) + 8;
+  let mood = sc * .7 + mv + (hasTrait(s, 'glad') ? 8 : 0) + (hasRew(s, 'r_sol') ? 10 : 0) + 12;
   s.mood = clamp(Math.round(mood), -100, 100);
   // känsla
   let emo = null, low = 101, lowK = null;
@@ -792,6 +792,7 @@ function returnHome(s) {
   s.needs.hunger = clamp(s.needs.hunger - hrs * 3, 5, 100); s.needs.energi = clamp(s.needs.energi - hrs * 4, 5, 100);
   s.needs.hygien = clamp(s.needs.hygien - hrs * 3, 5, 100); s.needs.noje = clamp(s.needs.noje - hrs * 3, 5, 100);
   s.needs.socialt = clamp(s.needs.socialt + 15, 0, 100); s.needs.blasa = clamp(s.needs.blasa - 10, 35, 100);
+  if ((s.awayKind === 'school' || s.awayKind === 'work') && hrs >= 4) { s.needs.hunger = clamp(s.needs.hunger + 30, 0, 100); if (typeof healthEat === 'function') healthEat(s, s.awayKind === 'school' ? 60 : 50); }   // lunch i skolan eller på jobbet
   }
   s.awayKind = null; s.awayUntil = null;
   const door = frontDoor(); queue(s, A.go(door[0], door[1]));
@@ -802,6 +803,7 @@ function frontDoor() {
   return [9, 10];
 }
 // pension per dag: halva den genomsnittliga dagslönen (lönen per arbetsvecka delad på sju dagar)
+const PEN_GARANTI = 270;   // garantipension per dag för äldre som aldrig fått tjänstepension
 const penOf = (C, lvl) => Math.round(C.pay[lvl] * C.hrs * (C.days || [1, 2, 3, 4, 5]).length / 7 * .5);
 function takeJob(s, c) {
   s.job = { c, lvl: 0, perf: 30, effort: 'normal' };
@@ -936,12 +938,15 @@ function autoChoose(s) {
     }
   }
   // laga mat om hungrig (bara familjen)
-  if (!isGuest && s.needs.hunger < 55 && stageIdx(s) >= 2) {
+  // vuxna lagar också mat när ett barn hemma är hungrigt (och då till alla)
+  const kidH = !isGuest && isAdult(s) ? Math.min(100, ...hh().filter(k => k.stage === 'barn' && present(k)).map(k => k.needs.hunger + 10)) : 100;
+  if (!isGuest && (s.needs.hunger < 55 || kidH < 55) && stageIdx(s) >= 2) {
     const f = nearestObj(s, 'laga');
     const food = G.food.find(x => !x.spoiled && x.n > 0);
-    if (food) opts.push({ sc: wN(s.needs.hunger) * 110, a: A.serving(food) });
-    else if (f && G.objs.some(o => OBJ[o.t].stove) && G.power) opts.push({ sc: wN(s.needs.hunger) * 85 * (hasTrait(s, 'matalskare') ? 1.4 : 1), a: A.use(f, chance(.35) && hh().filter(present).length > 1 ? 'grupp' : 'laga') });
+    if (food && s.needs.hunger < 55) opts.push({ sc: wN(s.needs.hunger) * 110, a: A.serving(food) });
+    else if (!food && f && G.objs.some(o => OBJ[o.t].stove) && G.power) { const hu = Math.min(s.needs.hunger, kidH); opts.push({ sc: wN(hu) * 85 * (hasTrait(s, 'matalskare') ? 1.4 : 1), a: A.use(f, (kidH < 55 || chance(.35)) && hh().filter(present).length > 1 ? 'grupp' : 'laga') }); }
   }
+  if (!isGuest && s.needs.hunger < 50 && stageIdx(s) === 1) { const food = G.food.find(x => !x.spoiled && x.n > 0); if (food) opts.push({ sc: wN(s.needs.hunger) * 110, a: A.serving(food) }); }   // barn lagar inte mat men tar av det som finns
   if (isGuest && s.needs.hunger < 50) { const food = G.food.find(x => !x.spoiled && x.n > 0); if (food) opts.push({ sc: wN(s.needs.hunger) * 110, a: A.serving(food) }); }
   // bebisar
   if (!isGuest && stageIdx(s) >= 2) for (const o of G.objs) if (o.baby) { const b = simById(o.baby); if (!b) continue; for (const [k, id] of [['hunger', 'b_mata'], ['hygien', 'b_blojor'], ['socialt', 'b_gosa'], ['energi', 'b_vagga']]) if (b.needs[k] < 45) opts.push({ sc: (60 - b.needs[k]) * 3, a: A.use(o, id) }); }
@@ -1125,7 +1130,7 @@ function minuteTick() {
       }
     }
     // varningar
-    if (s.role === 'hh' && s.stage !== 'bebis') for (const [k, n] of NEEDS) if (s.needs[k] < 12 && (lastNotify[s.id + k] || -1e9) < t - 240) { lastNotify[s.id + k] = t; notify(`${s.name}: ${n.toLowerCase()} är på väg att ta slut!`); }
+    if (s.role === 'hh' && s.stage !== 'bebis') for (const [k, n] of NEEDS) if (s.needs[k] < 10 && (lastNotify[s.id + k] || -1e9) < t - 720 && !(s.cur && s.cur.it && IT[s.cur.it] && IT[s.cur.it].eff && IT[s.cur.it].eff[k] > 0)) { lastNotify[s.id + k] = t; notify(`${s.name}: ${n.toLowerCase()} är på väg att ta slut!`); }   // inte när det redan ordnas
     if (s.stage === 'bebis' && s.crying && (lastNotify[s.id + 'cry'] || -1e9) < t - 120) { lastNotify[s.id + 'cry'] = t; bubble(s, '😭', 3); notify(`${s.name} gråter!`); }
     // jobb/skola: åk iväg
     if (s.role === 'hh') {
@@ -1135,7 +1140,7 @@ function minuteTick() {
         const went = k === 'work' ? s.job?.went : s.school?.went;
         if (mod >= leaveM - 60 && mod < leaveM - 59 && went !== dayOf()) toast(`${s.name} ska ${k === 'work' ? 'jobba' : 'till skolan'} om en timme.`, '⏰', s);
         if (mod >= leaveM && mod < startM + 60 && went !== dayOf() && !(s.cur && (s.cur.k === 'work' || s.cur.k === 'school'))) {
-          if (s.state === 'here' && !s.q.some(a => a.k === k)) { clearQueue(s); queue(s, k === 'work' ? A.work() : A.school(), true); bubble(s, k === 'work' ? '💼' : '🎒', 3); notify(`${s.name} åker till ${k === 'work' ? 'jobbet' : 'skolan'}.`); }
+          if (s.state === 'here' && !s.q.some(a => a.k === k)) { clearQueue(s); queue(s, k === 'work' ? A.work() : A.school(), true); bubble(s, k === 'work' ? '💼' : '🎒', 3); if (lastNotify['ga' + k] !== dayOf()) { lastNotify['ga' + k] = dayOf(); notify(`${s.name} åker till ${k === 'work' ? 'jobbet' : 'skolan'}.`); } }   // en gång om dagen
         }
         if (mod >= startM + 60 && mod < startM + 61 && went !== dayOf()) {
           if (k === 'work') { s.job.perf = clamp(s.job.perf - 15, 0, 100); addMood(s, 'missade_jobb'); s.job.went = dayOf(); toast(`${s.name} missade jobbet idag. Prestationen sjönk.`, '😬', s); }
@@ -1194,6 +1199,7 @@ function newDay() {
       s.pen2 = 1; const C = Object.values(CAREERS).find(C => C.t.includes(s.topJob));
       if (C) s.pension = Math.max(s.pension, penOf(C, C.t.indexOf(s.topJob)));
     }
+    if (s.stage === 'aldre' && !s.job && !s.pension) { s.pension = PEN_GARANTI; s.pen2 = 1; notify(`${s.name} får garantipension, ${kr(PEN_GARANTI)} om dagen.`); }   // äldre utan jobb (t.ex. nytt spel som pensionär)
     if (s.pension) { earn(s.pension); }
   }
   if (typeof petNewDay === 'function') petNewDay();

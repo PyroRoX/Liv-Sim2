@@ -348,7 +348,7 @@ function crimeHour() {
   if (C.scene && G.t >= C.scene.until) sceneEnd();
   if (!C.scene && G.t - (C.lastScene || -9999) > 720 && chance(.025 * crimeRate())) { if (sceneStart()) C.lastScene = G.t; }
   // inbrott: på natten när alla sover eller på dagen när huset är tomt
-  if (HB || dayOf() < 2 || G.t - C.lastHome < 3 * 1440) return;
+  if (HB || dayOf() < 2 || G.t - C.lastHome < 12 * 1440) return;
   const home = hh().filter(s => s.state !== 'away' && s.stage !== 'bebis');
   const fp = famPolice(), fpLvl = fp ? 1 - Math.min(.4, fp.job.lvl * .06) : 1;
   const mult = crimeRate() * (hasAlarm() ? .35 : 1) * fpLvl;

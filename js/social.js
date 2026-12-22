@@ -204,7 +204,7 @@ Object.assign(EVENTS, {
 
 // ---- grannskapets eget liv ----------------------------------------------------------------------------
 function knockMinute() {
-  const h = hourOf(); if (h < 10 || h > 19 || !chance(1 / 1200)) return;
+  const h = hourOf(); if (h < 10 || h > 19 || !chance(1 / 2400)) return;
   if (G.sims.some(s => s.role === 'guest') || hood().party) return;
   const s = hh().find(m => present(m) && isAdult(m)); if (!s) return;
   const pool = G.npcs.filter(n => visible(n) && stageIdx(n) >= 2 && !atHouse(n));

@@ -428,7 +428,7 @@ function sxGossipTarget(s, o) { return sxThirds(o, s).find(y => y.id !== s.id &&
 function sxInitiative() {
   const h = hourOf(); if (h < 9 || h >= 21) return;
   const S = sxPend(); if (S.iniNext && G.t < S.iniNext) return;
-  S.iniNext = G.t + 240 + rnd(300);
+  S.iniNext = G.t + 480 + rnd(480);
   const st = evState(); if (st.q.length >= 2) return;
   const me = pick(hh().filter(s => s.state === 'here' && present(s) && !asleep(s) && stageIdx(s) >= 2)); if (!me) return;
   const cands = [];

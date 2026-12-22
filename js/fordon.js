@@ -113,7 +113,7 @@ function jingle() {
 function icePlan() {
   const F = ford(), se = seasonOf()[0], hot = typeof wxNow === 'function' && G.nat && G.nat.plan.some(p => p.k === 'hetta');
   F.ice = null;
-  if (G.weather === 'sol' && (se === 'sommar' ? chance(hot ? 1 : .45) : se === 'var' ? chance(.15) : false)) F.ice = { at: dayOf() * 1440 + (13 + rnd(5)) * 60 + rnd(50) };
+  if (G.weather === 'sol' && (se === 'sommar' ? chance(hot ? .6 : .25) : se === 'var' ? chance(.1) : false)) F.ice = { at: dayOf() * 1440 + (13 + rnd(5)) * 60 + rnd(50) };
 }
 function iceMinute() {
   const F = ford(), I = F.ice; if (!I) return;
