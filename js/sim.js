@@ -68,7 +68,11 @@ function newSim(o = {}) {
   return s;
 }
 function relKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
-function rel(a, b) { const k = relKey(a.id ?? a, b.id ?? b); return G.rels[k] || (G.rels[k] = { met: 0, f: 0, r: 0, st: null }); }
+function rel(a, b) { const k = relKey(a.id ?? a, b.id ?? b); if (G.rels[k]) return G.rels[k]; G.rels[k] = { met: 0, f: 0, r: 0, st: null }; if (RELIX.rels === G.rels) relIxAdd(k); return G.rels[k]; }
+// index: person-id (text) → nycklarna i G.rels där personen ingår, i samma ordning som G.rels (nya nycklar läggs bara till i rel())
+const RELIX = { rels: null, by: new Map() };
+function relIxAdd(k) { const i = k.indexOf('|'), a = k.slice(0, i), b = k.slice(i + 1); for (const id of a === b ? [a] : [a, b]) { const L = RELIX.by.get(id); if (L) L.push(k); else RELIX.by.set(id, [k]); } }
+function relKeysOf(id) { if (RELIX.rels !== G.rels) { RELIX.rels = G.rels; RELIX.by = new Map(); for (const k in G.rels) relIxAdd(k); } return RELIX.by.get(String(id)) || []; }
 function relLabel(r) {
   if (!r) return 'Främling';
   if (r.st === 'gift') return 'Gift'; if (r.st === 'forlovad') return 'Förlovad'; if (r.st === 'partner') return 'Partner';
@@ -678,7 +682,7 @@ function socialSuccess(a, b, D, r) {
   if (D.id === 'ihop' || D.id === 'fria') p += r.r / 250;
   return Math.random() < clamp(p, .05, .98);
 }
-function partnersOf(s) { return Object.entries(G.rels).filter(([k, r]) => ['partner', 'forlovad', 'gift'].includes(r.st) && k.split('|').includes(String(s.id))).map(([k]) => +k.split('|').find(x => x !== String(s.id))); }
+function partnersOf(s) { const id = String(s.id); return relKeysOf(id).filter(k => { const st = G.rels[k].st; return st === 'partner' || st === 'forlovad' || st === 'gift'; }).map(k => +k.split('|').find(x => x !== id)); }
 function doSocial(a, b, D) {
   const r = rel(a, b), ok = socialSuccess(a, b, D, r);
   const mul = (hasTrait(a, 'social') ? 1.2 : 1) * (hasTrait(a, 'enstoring') ? .8 : 1);

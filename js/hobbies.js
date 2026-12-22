@@ -101,7 +101,7 @@ function compete(s) {
 }
 
 // ---- prestationer ---------------------------------------------------------------------------------------
-const anyRel = fn => Object.entries(G.rels).some(([k, r]) => { const [a, b] = k.split('|').map(Number); return (hh().some(s => s.id === a) || hh().some(s => s.id === b)) && fn(r, a, b); });
+const anyRel = fn => hh().some(s => relKeysOf(s.id).some(k => { const [a, b] = k.split('|').map(Number); return fn(G.rels[k], a, b); }));
 const friendsN = () => { const fr = new Set(); for (const s of hh()) for (const n of G.npcs) if ((G.rels[relKey(s.id, n.id)] || {}).f >= 35) fr.add(n.id); return fr.size; };
 const ACH = [
   ['forsta_jobb', '💼', 'Första jobbet', 'Någon i familjen får ett jobb.', () => hh().some(s => s.job)],

@@ -612,6 +612,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Snabbare simulering i långa spel (v275): relationerna har ett index per person, så ett spelddygn på dag 300 tar ca 0,5 s i stället för 3,3 s (ikappkörning och fart 3 blir inte segare med tiden på samma sätt). Spelet fungerar som förut. Nytt mätverktyg: `tools/test/prestanda.js`.
 - **2026-12-22** – Kyrkan är omgjord i det nya formspråket i 2D och 3D (v274, `mobkyrka.js`): kyrktorn, gravstenar, mur, grindstolpe, kyrkbänk, altare, altartavla, predikstol, orgel, dopfunt, ljusbärare och minneslund. Tornurets visare är nu riktiga delar. Därmed är alla möbler i spelet omgjorda. De gamla ritfunktionerna är borttagna.
 - **2026-12-22** – Företagens 39 möbler är omgjorda i det nya formspråket i 2D och 3D (v273, `mobforetag.js`), med samma sitt- och liggytor som förut. De gamla ritfunktionerna är borttagna. Prestandatestet `mobperf.js` ställer nu föremålen så att stora föremål inte överlappar.
 - **2026-12-22** – Fasad, gård och trapphus är omgjorda i det nya formspråket i 2D och 3D (v272, `mobfasad.js`): balkong, entrétak, husnummer, vägglampa, miljöhus, cykelställ, trapplopp, trappräcke, lägenhetsdörr, postboxar, namntavla och anslagstavla. Trapploppet har samma steghöjder som förut. De gamla ritfunktionerna är borttagna.

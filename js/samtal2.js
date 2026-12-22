@@ -331,8 +331,8 @@ function sxSmsReply(p) {
 }
 function sxContacts(s) {
   const out = [];
-  for (const k in G.rels) {
-    const ids = k.split('|'); if (!ids.includes(String(s.id))) continue;
+  for (const k of relKeysOf(s.id)) {
+    const ids = k.split('|');
     const r = G.rels[k]; if (!r.met && !r.st) continue;
     const o = sxP(+ids.find(x => x !== String(s.id))); if (!o || o.stage === 'bebis' || o.stage === 'barn' && stageIdx(s) < 2 || o.role === 'service') continue;
     if (stageIdx(o) < 2) continue;

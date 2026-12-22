@@ -92,7 +92,7 @@ async function minne(S) {
   return Math.round(h.usedSize / 1048576 * 10) / 10;
 }
 // ett spelddygn i bakgrunden (som ikappkörningen), utan broms: ms per dygn
-const simDygn = p => p.evaluate(() => { const g = JSON.stringify(packState()); const t = performance.now(); runGameMinutes(1440); const ms = performance.now() - t; G.ev.q = []; closeModal(); return { ms: Math.round(ms), spar: Math.round(g.length / 1024) }; });
+const simDygn = p => p.evaluate(() => { const g = JSON.stringify(packState()), L = []; for (let i = 0; i < 3; i++) { const t = performance.now(); runGameMinutes(1440); L.push(performance.now() - t); G.ev.q = []; closeModal(); } L.sort((a, b) => a - b); return { ms: Math.round(L[1]), spar: Math.round(g.length / 1024) }; });   // median av tre dygn
 
 async function spel(b, typ) {
   let spar = null;
@@ -171,6 +171,32 @@ function tabell(R) {
       return Object.entries(cnt).map(([k, v]) => [k, Math.round(v / 30)]).sort((a, b) => b[1] - a[1]).slice(0, 25);
     });
     console.log(`Canvasanrop per bildruta i "${nm}":`); for (const [k, v] of r) console.log('  ' + k.padEnd(24) + v);
+    await b.close(); return;
+  }
+  if (flag('--dygn')) {   // bara simuleringens fart: nytt spel och dag 300, utan broms
+    for (const typ of ['ny', '300']) { const S = await oppna(b, typ === '300' ? fs.readFileSync(FIL300, 'utf8') : null); const d = await simDygn(S.p); console.log(`${typ === 'ny' ? 'nytt spel' : 'dag 300'}: ${d.ms} ms per spelddygn, sparfil ${d.spar} kB`); await S.ctx.close(); }
+    await b.close(); return;
+  }
+  if (flag('--avtryck')) {   // samma frö ska ge samma spel: kör N dygn från ett nytt spel (eller dag 300) och skriv ett avtryck av sparfilen
+    const n = +opt('--avtryck', 30), S = await oppna(b, SPEL === '300' ? fs.readFileSync(FIL300, 'utf8') : null);
+    const r = await S.p.evaluate(n => { const t = performance.now(); for (let d = 0; d < n; d++) { runGameMinutes(1440); G.ev.q = []; closeModal(); }
+      const s = packState(); delete s.savedAt; const j = JSON.stringify(s); let h = 0; for (let i = 0; i < j.length; i++) h = (Math.imul(h, 31) + j.charCodeAt(i)) | 0;
+      return { ms: Math.round(performance.now() - t), dag: dayOf(), pengar: Math.round(G.money), npc: G.npcs.length, kb: Math.round(j.length / 1024), behov: hh().map(x => Object.values(x.needs).map(v => v.toFixed(2)).join(',')).join(' / '), logg: (G.log || []).slice(0, 3).map(l => l.t || l.txt || JSON.stringify(l)).join(' | ').slice(0, 160), avtryck: (h >>> 0).toString(16) }; }, n);
+    console.log(JSON.stringify(r, null, 1)); if (S.errs.length) console.log('FEL:', S.errs.slice(0, 5));
+    await b.close(); return;
+  }
+  if (flag('--profilsim')) {   // JS-profil av ett spelddygn i bakgrunden (utan broms), nytt spel eller dag 300
+    const S = await oppna(b, SPEL === 'ny' ? null : fs.readFileSync(FIL300, 'utf8'));
+    await S.cdp.send('Profiler.enable'); await S.cdp.send('Profiler.setSamplingInterval', { interval: 100 }); await S.cdp.send('Profiler.start');
+    const ms = await S.p.evaluate(() => { const t = performance.now(); runGameMinutes(1440); return performance.now() - t; });
+    const { profile: P } = await S.cdp.send('Profiler.stop');
+    const self = {}, tot = {}, dt = {}, par = new Map();
+    P.samples.forEach((id, i) => { dt[id] = (dt[id] || 0) + (P.timeDeltas[i] || 0); });
+    for (const n of P.nodes) for (const c of n.children || []) par.set(c, n.id);
+    const nm = n => { const f = n.callFrame; return `${f.functionName || '(anon)'} ${path.basename(f.url || '')}:${f.lineNumber + 1}`; }, byId = new Map(P.nodes.map(n => [n.id, n]));
+    for (const n of P.nodes) { const t = (dt[n.id] || 0) / 1000; if (!t) continue; self[nm(n)] = (self[nm(n)] || 0) + t; const seen = new Set(); for (let id = n.id; id != null; id = par.get(id)) { const k = nm(byId.get(id)); if (seen.has(k)) continue; seen.add(k); tot[k] = (tot[k] || 0) + t; } }
+    console.log(`Ett spelddygn: ${ms.toFixed(0)} ms. Egen tid:`); for (const [k, v] of Object.entries(self).sort((x, y) => y[1] - x[1]).slice(0, 25)) console.log('  ' + v.toFixed(0).padStart(6) + '  ' + k);
+    console.log('Total tid (med det som anropas):'); for (const [k, v] of Object.entries(tot).sort((x, y) => y[1] - x[1]).slice(0, 30)) console.log('  ' + v.toFixed(0).padStart(6) + '  ' + k);
     await b.close(); return;
   }
   if (flag('--profil')) {   // JS-profil av en scen: egen tid per funktion

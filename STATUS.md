@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v274 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v275 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -31,6 +31,12 @@ Version: livet2-v274 (cache-versionen i `sw.js`, syns i Inställningar)
 - Före och efter: `node tools/test/mobjamfor.js id,id [commit] [namn]` (`ROT=2` visar baksidan). Prestanda: `node tools/test/mobperf.js [id,id|alla] [commit] [omgångar]`. Provet: 2D −8 %, byggläget −7 %, 3D-bildrutan −12 % (gräns +10 %).
 - Djupordningen i 2D: delar i samma möbel kan gå i cirkel (51 gamla möbler hade det). `cycleBreak` i `render.js` ritar först den del i cirkeln som täcker minst av det den borde ligga bakom. Detaljer på en sida (vred, handtag) ska ändå börja precis vid sidan.
 - Sitt- och liggytor mäts med en stråle i 3D. De är oförändrade (säng 19/21, soffa 19/24, stol 16/18).
+
+**Prestanda (pågår, från v275):** uppdraget i sex steg: 1) mätverktyg (klart), 2) ritningen, 3) simuleringen, 4) sparfil och minne, 5) start och laddning, 6) kodkvalitet.
+- Mät: `node tools/test/prestanda.js [--snabb]` (snabb: ca 20 s, full: ca 6 min med 3 omgångar, nytt spel och dag 300). Mobil 390×844, processorn bromsad 4×, samma slumpfrö, ingen automatisk upplösningssänkning. Mer: `--dygn` (simuleringens fart), `--avtryck N` (samma frö ska ge samma sparfil efter N dygn, jämför före och efter med `git stash push js/`), `--profil <scen>`, `--profilsim`, `--anrop <scen>` (canvasanrop per bild), `--spar <scen>`, `--jamfor före efter`, `--ny300` (bygger om `tools/test/ut/prestanda-dag300.json`).
+- Utgångsläge v274 (broms 4×, median, ms): hem 100 (p95 133), fart 3 117, stan 100, stan natt + regn 117, inredning/bygg 2D/bygg 3D/telefon 67, förstaperson 400–650. render() 30–75 ms. Frysningar över 100 ms: 14–27 per 3 s i hem och stan. Ett spelddygn: 207 ms i ett nytt spel, 3 317 ms på dag 300. Sparfil dag 300: 1,5 MB (rels 936 kB, varav 6 000 av 9 400 par med personer som inte finns kvar), 103 NPC:er.
+- v275: `partnersOf`, `sxContacts`, `sxThirds` och `anyRel` gick igenom alla relationer varje gång. Nu finns ett index person → relationer (`relKeysOf` i sim.js). Ett spelddygn på dag 300: 3 317 → 470 ms, nytt spel 207 → 155 ms. Samma frö ger samma sparfil (avtryck efter 40 dygn oförändrat).
+- Fynd till steg 2: en bild i hemmet gör ca 330 save/restore, 1 250 beginPath och 980 fill. `restore` är den tyngsta enskilda posten i profilen. `neighborPrims` (city.js) bygger om rörliga delar varje bild.
 
 **Balans och levande värld (klart, v253–v258):** sex delar: 1) mätverktyget, 2) balans, 3) fri vilja i tre lägen, 4) grannar och bakgrundsvärld, 5) dirigent för händelserna (`dirigent.js`), 6) helhetsintrycket.
 - Mät familjen: `node tools/balans.js 60 1 alla spar|slos` (ca 90 s). `DIAG=1` visar humörets delar, behov, stämningar, notiser och aviseringar. `FW=behov|av` mäter ett annat fri vilja-läge. Mät grannarna: `node tools/test/grannar.js [dagar] [frö]`.

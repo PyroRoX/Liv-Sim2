@@ -67,8 +67,8 @@ function sxShorten(x, pred, f) { if (!x || !x.moodlets) return 0; let n = 0; for
 // personer som a känner (utom b), för skvaller
 function sxThirds(a, b) {
   const out = [];
-  for (const k in G.rels) {
-    const ids = k.split('|'); if (!ids.includes(String(a.id))) continue;
+  for (const k of relKeysOf(a.id)) {
+    const ids = k.split('|');
     const r = G.rels[k]; if (!r.met) continue;
     const oid = +ids.find(x => x !== String(a.id)); if (oid === b.id) continue;
     const x = sxP(oid); if (!x || x.stage === 'bebis' || x.role === 'service') continue;
