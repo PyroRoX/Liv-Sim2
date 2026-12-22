@@ -152,11 +152,14 @@ const MF_C = new Map();   // skala -> Map(nyckel -> { cv, ox, oy })
 let MF_CACHE = true;
 // vattnet sjunker hela tiden: bara torr eller inte (under 25) syns på växten
 function mfOKey(o) { let k = ''; for (const f in o) if (f !== 'id' && f !== 'x' && f !== 'y' && f !== 'lv') { const v = o[f]; if (v != null && typeof v !== 'object' && typeof v !== 'function') k += f + ':' + (f === 'water' ? v < 25 : v) + ','; } return k; }
+const MF_PX = { n: 0, max: 8e6 };   // bildpunkter i alla färdiga bilder (4 byte styck)
+function mfFree(e) { if (!e) return; MF_PX.n -= e.cv.width * e.cv.height; e.cv.width = 0; e.cv.height = 0; }   // nollställd duk frigörs direkt (Safari)
+function mfDrop(sk) { const M = MF_C.get(sk); if (!M) return; for (const e of M.values()) mfFree(e); MF_C.delete(sk); }
 function mfCached(c, key, x0, y0, x1, y1, ax, ay, f) {
   const T = c.getTransform();
   if (!MF_CACHE || T.b || T.c || Math.abs(T.a - T.d) > 1e-6 || T.a < .15) { f(c); return; }
   const sk = T.a.toFixed(4); let M = MF_C.get(sk);
-  if (!M) { M = new Map(); MF_C.set(sk, M); if (MF_C.size > 3) MF_C.delete(MF_C.keys().next().value); }
+  if (!M) { M = new Map(); MF_C.set(sk, M); if (MF_C.size > 3) mfDrop(MF_C.keys().next().value); }
   let e = M.get(key);
   if (!e) {
     const s = T.a, w = Math.ceil((x1 - x0) * s) + 2, h = Math.ceil((y1 - y0) * s) + 2;
@@ -164,8 +167,11 @@ function mfCached(c, key, x0, y0, x1, y1, ax, ay, f) {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
     g.setTransform(s, 0, 0, s, -x0 * s + 1, -y0 * s + 1); g.lineJoin = 'round'; g.lineCap = 'round';
     try { f(g); } catch (er) { }
-    e = { cv, ox: x0 - ax, oy: y0 - ay }; M.set(key, e);
-    if (M.size > 2500) M.delete(M.keys().next().value);
+    e = { cv, ox: x0 - ax, oy: y0 - ay }; M.set(key, e); MF_PX.n += w * h;
+    if (M.size > 2500) { const k0 = M.keys().next().value, e0 = M.get(k0); M.delete(k0); mfFree(e0); }
+    // tak på minnet (ca 32 MB): släpp först andra zoomnivåer, sedan de äldsta bilderna (de ritas om vid behov, likadana)
+    while (MF_PX.n > MF_PX.max && MF_C.size > 1 && MF_C.keys().next().value !== sk) mfDrop(MF_C.keys().next().value);
+    while (MF_PX.n > MF_PX.max && M.size > 1) { const k0 = M.keys().next().value, e0 = M.get(k0); M.delete(k0); mfFree(e0); }
   }
   c.setTransform(1, 0, 0, 1, 0, 0);   // bara transformen ändras: sätt tillbaka den i stället för save/restore (som kopierar hela läget)
   c.drawImage(e.cv, Math.round(T.a * (ax + e.ox) + T.e - 1), Math.round(T.d * (ay + e.oy) + T.f - 1)); c.setTransform(T.a, T.b, T.c, T.d, T.e, T.f);   // sex tal är 3–4× snabbare än att ge matrisen

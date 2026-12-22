@@ -232,10 +232,19 @@ function tabell(R) {
     await b.close(); return;
   }
   if (flag('--avtryck')) {   // samma frö ska ge samma spel: kör N dygn från ett nytt spel (eller dag 300) och skriv ett avtryck av sparfilen
-    const n = +opt('--avtryck', 30), S = await oppna(b, SPEL === '300' ? fs.readFileSync(FIL300, 'utf8') : null);
-    const r = await S.p.evaluate(n => { const t = performance.now(); for (let d = 0; d < n; d++) { runGameMinutes(1440); G.ev.q = []; closeModal(); }
+    // samma utgångsläge varje gång: en sparfil från disk (dag 300 eller ett sparat nytt spel), låst klocka och slump, ingen ikappkörning
+    const FILNY = path.join(UT, 'prestanda-ny.json');
+    if (SPEL !== '300' && !fs.existsSync(FILNY)) { const S0 = await oppna(b, null); fs.writeFileSync(FILNY, await S0.p.evaluate(() => { UI.paused = true; return JSON.stringify(packState()); })); await S0.p.context().close(); }
+    const spar = fs.readFileSync(SPEL === '300' ? FIL300 : FILNY, 'utf8');
+    const n = +opt('--avtryck', 30), S = await oppna(b, spar);
+    const r = await S.p.evaluate(([n, spar]) => {
+      const s0 = JSON.parse(spar), T = s0.savedAt; Date.now = () => T;
+      let a = 12345; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+      try { localStorage.setItem('livsim2-g2-slot', '1'); localStorage.setItem('livsim2-g2', JSON.stringify(s0)); } catch (e) { }
+      bootGame(); UI.paused = true; closeModal();
+      const t = performance.now(); for (let d = 0; d < n; d++) { runGameMinutes(1440); G.ev.q = []; closeModal(); }
       const s = packState(); delete s.savedAt; const j = JSON.stringify(s); window.__avj = j; let h = 0; for (let i = 0; i < j.length; i++) h = (Math.imul(h, 31) + j.charCodeAt(i)) | 0;
-      return { ms: Math.round(performance.now() - t), dag: dayOf(), pengar: Math.round(G.money), npc: G.npcs.length, kb: Math.round(j.length / 1024), behov: hh().map(x => Object.values(x.needs).map(v => v.toFixed(2)).join(',')).join(' / '), logg: (G.log || []).slice(0, 3).map(l => l.t || l.txt || JSON.stringify(l)).join(' | ').slice(0, 160), avtryck: (h >>> 0).toString(16) }; }, n);
+      return { ms: Math.round(performance.now() - t), dag: dayOf(), pengar: Math.round(G.money), npc: G.npcs.length, kb: Math.round(j.length / 1024), behov: hh().map(x => Object.values(x.needs).map(v => v.toFixed(2)).join(',')).join(' / '), logg: (G.log || []).slice(0, 3).map(l => l.t || l.txt || JSON.stringify(l)).join(' | ').slice(0, 160), avtryck: (h >>> 0).toString(16) }; }, [n, spar]);
     console.log(JSON.stringify(r, null, 1)); if (S.errs.length) console.log('FEL:', S.errs.slice(0, 5));
     if (opt('--dumpa')) fs.writeFileSync(opt('--dumpa'), await S.p.evaluate(() => window.__avj));   // hela sparfilen, för att se vad som skiljer
     await b.close(); return;

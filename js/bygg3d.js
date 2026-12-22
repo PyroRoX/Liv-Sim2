@@ -29,7 +29,7 @@ function b3Show(on) {
 }
 function b3Init(box) {
   const cv = document.createElement('canvas'); cv.className = 'b3'; box.insertBefore(cv, box.firstChild); B3.cv = cv;
-  if (B3.R) { try { B3.R.dispose(); } catch (e) { } }
+  if (B3.R) { b3Release(); try { B3.R.dispose(); } catch (e) { } }
   B3.R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); B3.R.outputEncoding = THREE.sRGBEncoding;
   B3.R.setClearColor(0xe9ecf3, 1);
   const sc = B3.scene = new THREE.Scene();
@@ -41,7 +41,15 @@ function b3Init(box) {
   new ResizeObserver(() => { B3.dirty = true; }).observe(cv);
 }
 // stäng: släpp WebGL-sammanhanget
-function b3Free() { cancelAnimationFrame(B3.raf); B3.raf = 0; if (B3.root) { b3Clear(); } if (B3.R) { try { B3.R.dispose(); B3.R.forceContextLoss(); } catch (e) { } } B3.R = null; B3.cv = null; B3.scene = null; }
+// delade material, geometrier och texturer (från fp3d) får en dispose-lyssnare av varje renderare, och den håller kvar
+// renderaren och hela byggrutan. Innan renderaren släpps skickas dispose till dem: alla renderare släpper sina kopior
+// (de laddas upp igen vid nästa användning) och lyssnarna försvinner.
+function b3Release() {
+  if (!B3.scene) return; const seen = new Set();
+  const rel = x => { if (!x || seen.has(x) || (x.userData && x.userData.own)) return; seen.add(x); try { x.dispatchEvent({ type: 'dispose' }); } catch (e) { } };
+  B3.scene.traverse(n => { for (const m of n.material ? (Array.isArray(n.material) ? n.material : [n.material]) : []) { rel(m); for (const k of ['map', 'normalMap', 'alphaMap', 'emissiveMap']) rel(m[k]); } rel(n.geometry); });
+}
+function b3Free() { cancelAnimationFrame(B3.raf); B3.raf = 0; b3Release(); if (B3.root) { b3Clear(); } if (B3.R) { try { B3.R.dispose(); B3.R.forceContextLoss(); } catch (e) { } } B3.R = null; B3.cv = null; B3.scene = null; }
 function b3Clear() { const R0 = B3.root; while (R0.children.length) { const n = R0.children.pop(); f3Dispose(n); } B3.walls = []; B3.objs = []; B3.ghost = null; B3.sel = null; }
 
 // ---- bygg scenen från G.lot -------------------------------------------------------------------------------

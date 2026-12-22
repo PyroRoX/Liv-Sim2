@@ -143,7 +143,7 @@ function blClose(keep, next = 'live') {
     if (keep === true) { if (!blSave()) { UI.paused = true; return; } } else blRevert();
   }
   $('#modal').style.zIndex = '';
-  BL.on = false; BL.ro && BL.ro.disconnect();
+  BL.on = false; BL.ro && BL.ro.disconnect(); BL.ro = null;
   $('#bygg') && $('#bygg').remove();
   UI.paused = !$('#modal').hidden;
   worldDirty = true; rebuildWorld();

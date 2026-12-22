@@ -682,6 +682,26 @@ function socialSuccess(a, b, D, r) {
   if (D.id === 'ihop' || D.id === 'fria') p += r.r / 250;
   return Math.random() < clamp(p, .05, .98);
 }
+// relationer till personer som är borta för gott (flyttat eller dött, och inte med i släktträdet) tas bort vid varje
+// nytt dygn, så att sparfilen inte växer med alla som någonsin bott i stan
+function relPrune() {
+  if (!G || !G.rels) return 0;
+  const alive = new Set(), add = id => { if (id != null) alive.add(String(id)); };
+  for (const x of G.sims) add(x.id); for (const x of G.npcs) add(x.id);
+  const T = G.legacy && G.legacy.tree; if (T) for (const k in T) { add(k); const e = T[k]; add(e.spouse); for (const q of e.parents || []) add(q); }
+  const H = G.hs; if (H) { for (const x of H.pool || []) add(x.id); for (const m of H.m || []) { add(m.sid); add(m.nid); } for (const w of H.wait || []) { add(w.sid); add(w.nid); } }
+  // familjen (nu och förr) behåller alla sina relationer; en granne glömmer den som är borta, utom en partner (partnersOf)
+  const fam = new Set(); for (const x of G.sims) if (x.role === 'hh') fam.add(String(x.id)); if (T) for (const k in T) fam.add(String(k));
+  let n = 0;
+  for (const k in G.rels) {
+    const i = k.indexOf('|'), a = k.slice(0, i), b = k.slice(i + 1), la = alive.has(a), lb = alive.has(b);
+    if (la && lb) continue;
+    if (la || lb) { const st = G.rels[k].st; if (fam.has(a) || fam.has(b) || st === 'partner' || st === 'forlovad' || st === 'gift') continue; }
+    delete G.rels[k]; n++;
+  }
+  if (n) RELIX.rels = null;   // indexet byggs om
+  return n;
+}
 function partnersOf(s) { const id = String(s.id); return relKeysOf(id).filter(k => { const st = G.rels[k].st; return st === 'partner' || st === 'forlovad' || st === 'gift'; }).map(k => +k.split('|').find(x => x !== id)); }
 function doSocial(a, b, D) {
   const r = rel(a, b), ok = socialSuccess(a, b, D, r);
@@ -1196,6 +1216,7 @@ function newDay() {
   const se = seasonOf()[0];
   G.weather = se === 'vinter' ? pick(['sno', 'sno', 'moln', 'sol']) : se === 'host' ? pick(['regn', 'moln', 'sol', 'regn']) : se === 'sommar' ? pick(['sol', 'sol', 'sol', 'moln', 'regn']) : pick(['sol', 'moln', 'regn', 'sol']);
   // relationer svalnar
+  relPrune();
   for (const k in G.rels) { const r = G.rels[k]; if (r.f > 30 && r.st !== 'familj') r.f -= .6; if (r.r > 20 && !['gift', 'forlovad'].includes(r.st)) r.r -= .6; }
   // royalty
   for (const r of G.royalty) { earn(r.v); r.days--; }
