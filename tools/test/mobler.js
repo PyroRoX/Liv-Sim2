@@ -11,14 +11,17 @@ const arg = process.argv.slice(2), KAT = arg.find(a => !a.startsWith('--')) || '
 const DEL = arg.find(a => a.startsWith('--del=')), HOJD = path.join(__dirname, 'mobhojd.json');
 // ritfunktioner som är omgjorda med mobelform.js (delar utanför rutorna räknas som fel för dem)
 const OMGJORD = ['bed', 'sofa', 'chair', 'stove', 'dresser', 'plant',
-  'armchair', 'tv', 'stereo', 'bookshelf', 'coffeetable', 'aquarium', 'pouf', 'beanbag', 'rocker', 'tvbench', 'vitrine', 'stove2', 'fireplace', 'recordplayer', 'smalltv'];
+  'armchair', 'tv', 'stereo', 'bookshelf', 'coffeetable', 'aquarium', 'pouf', 'beanbag', 'rocker', 'tvbench', 'vitrine', 'stove2', 'fireplace', 'recordplayer', 'smalltv',
+  'nightstand', 'wardrobe', 'vanity', 'mirror', 'trunk', 'hooks'];
+// möbler som med flit har en del utanför sina rutor (sminkbordets pall står där man sätter sig)
+const UTANFOR_OK = ['sminkbord'];
 // effekter som får vara platta bilder i 3D
 const EFFEKT = ['fireplace', 'firepit', 'fountain', 'cityfountain', 'pond', 'graffiti', 'stain', 'wallstain', 'dampstain', 'crackedtile', 'mess', 'smLitter'];
 
 async function kor(del, n) {
   const S = await starta({ root: process.env.MOB_ROOT, vp: { width: 900, height: 700 } }), p = S.p;   // MOB_ROOT: kör mot en annan kopia (baslinjen)
   await p.evaluate(() => f3Load()); await p.waitForFunction(() => F3.ready || F3.failed, null, { timeout: 30000 });
-  const r = await p.evaluate(([KAT, del, n, OMGJORD, EFFEKT, BILD]) => {
+  const r = await p.evaluate(([KAT, del, n, OMGJORD, EFFEKT, BILD, UTANFOR_OK]) => {
     const ids = Object.keys(OBJ).filter(t => KAT === 'alla' || OBJ[t].cat === KAT).filter((_, i) => i % n === del);
     const fel = [], var_ = [], hojd = {}, bilder = {};
     const rc = new THREE.Raycaster(); rc.camera = new THREE.PerspectiveCamera();
@@ -33,7 +36,7 @@ async function kor(del, n) {
         let B; try { B = Builder(o); fn(B, o, D, D.cols[ci]); } catch (e) { fel.push(`${tag}: 2D ${e.message}`); continue; }
         if (!B.prims.length) { fel.push(`${tag}: 2D tom`); continue; }
         const [ow, od] = r & 1 ? [d, w] : [w, d];
-        if (omg) for (const q of B.prims) if (q.x0 < -.06 || q.y0 < -.06 || q.x1 > ow + .06 || q.y1 > od + .06) { fel.push(`${tag}: del utanför rutorna [${[q.x0, q.y0, q.x1, q.y1].map(v => v.toFixed(2))}]`); break; }
+        if (omg && !UTANFOR_OK.includes(t)) for (const q of B.prims) if (q.x0 < -.06 || q.y0 < -.06 || q.x1 > ow + .06 || q.y1 > od + .06) { fel.push(`${tag}: del utanför rutorna [${[q.x0, q.y0, q.x1, q.y1].map(v => v.toFixed(2))}]`); break; }
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 260, 260); c.translate(130, 180); const [cx, cy] = iso(ow / 2, od / 2); c.translate(-cx, -cy);
         try { for (const q of sortPrims(B.prims)) q.draw(c); } catch (e) { fel.push(`${tag}: 2D rita ${e.message}`); }
         const px = c.getImageData(0, 0, 260, 260).data; let fylld = 0; for (let i = 3; i < px.length; i += 16) if (px[i] > 20) fylld++;
@@ -72,7 +75,7 @@ async function kor(del, n) {
       }
     }
     return { fel, var: var_, hojd, bilder, n: ids.length };
-  }, [KAT, del, n, OMGJORD, EFFEKT, BILD]);
+  }, [KAT, del, n, OMGJORD, EFFEKT, BILD, UTANFOR_OK]);
   // 3D-bilderna i spelets ljus (samma ljus som förstapersonsvyn på dagen)
   if (BILD) r.bilder3 = await p.evaluate(async ([ids]) => {
     const R3 = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R3.setSize(240, 200); R3.outputEncoding = THREE.sRGBEncoding; R3.setClearColor(0xdfe9f2);

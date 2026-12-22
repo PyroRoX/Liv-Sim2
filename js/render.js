@@ -96,18 +96,6 @@ const marble = (f, u0, v0, u1, v1, z) => ({ f, fn: (c, P) => { c.save(); c.strok
 const tufts = (f, u0, u1, v, z0, z1, n, col) => ({ f, fn: (c, P) => { c.fillStyle = col; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const [x, y] = P(u0 + (u1 - u0) * (i + .5 + (r ? .5 : 0)) / (n + (r ? 1 : 0)), v, z0 + (z1 - z0) * (r ? .3 : .7)); if (r && i === n - 1) continue; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } } });
 
 const DRAW = {
-  nightstand(B, o, D, col) {
-    const L = LX(D);
-    B.box(.15, .15, 0, .7, .7, 22, col, [B.rect('front', .22, .85, .78, .85, 9, 17, shade(col, -.15)), ...(L.lv >= 3 ? [B.rect('front', .45, .85, .55, .85, 12, 14, L.trim), goldLine('front', .15, .85, .85, .85, 20, 22, L.trim)] : [])]);
-    B.cyl(.5, .45, 22, .1, 4, L.lv >= 3 ? L.trim : '#f6d04d'); B.cyl(.5, .45, 26, .03, 8, L.metal); B.cyl(.5, .45, 34, .14, 9, '#fff2c4', { top: .08 });
-  },
-  wardrobe(B, o, D, col) {
-    const L = LX(D), lv = L.lv, h = lv >= 3 ? 68 : 72, k = lv >= 3 ? L.trim : '#f6d04d';
-    B.box(.05, .22, 0, .9, .72, h, col, [B.rect('front', .5, .94, .5, .94, 4, h - 4, OUT, { lw: 1 }),
-      ...(lv >= 3 ? [B.rect('front', .1, .94, .45, .94, 8, h - 8, shade(col, .12), { lw: .8 }), B.rect('front', .55, .94, .9, .94, 8, h - 8, shade(col, .12), { lw: .8 })] : []),
-      { f: 'front', pts: [[.43, .94, 34], [.46, .94, 34], [.46, .94, 44], [.43, .94, 44]], c: k }, { f: 'front', pts: [[.54, .94, 34], [.57, .94, 34], [.57, .94, 44], [.54, .94, 44]], c: k }]);
-    if (lv >= 3) B.box(0, .18, h, 1, .8, 6, shade(col, -.1), [goldLine('front', 0, .98, 1, .98, h + 2, h + 4, L.trim)]);
-  },
   fridge(B, o, D, col) {
     const L = LX(D);
     if (L.lv >= 3) {

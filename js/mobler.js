@@ -107,38 +107,6 @@ function mbFlame(c, x, y, s, t) {
 const mbFireOn = o => mbEvening() || using(o);
 
 Object.assign(DRAW, {
-  vanity(B, o, D, col) {
-    const L = LX(D);
-    legs4(B, 1, 1, 24, shade(col, -.15), .1, .06);
-    B.box(.08, .1, 24, .84, .55, 4, col, [B.rect('front', .3, .65, .7, .65, 25, 27, L.metal, { s: 0 })]);
-    B.box(.2, .12, 28, .6, .05, 34, shade(col, -.1), [{ f: 'front', fn: (c, P) => {
-      c.fillStyle = '#d4eaf6'; c.beginPath(); const [x, y] = P(.5, .17, 45); c.ellipse(x, y, 14, 15, 0, 0, 7); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(x - 4, y - 4, 3, 6, .4, 0, 7); c.fill();
-      for (let i = 0; i < 7; i++) { const a = Math.PI * (.05 + i * .15), [bx, by] = P(.5 + Math.cos(a) * .27, .17, 45 + Math.sin(a) * 16); c.fillStyle = '#fff6c8'; c.beginPath(); c.arc(bx, by, 1.8, 0, 7); c.fill(); }
-    } }]);
-    B.box(.18, .35, 28, .07, .07, 6, '#e2553f'); B.box(.28, .38, 28, .06, .06, 4, '#ff7eb6'); B.box(.7, .32, 28, .1, .1, 5, '#a05bd6');
-    B.cyl(.5, 1.05, 0, .16, 14, shade(col, -.1), { cap: '#ff7eb6' });
-  },
-  mirror(B, o, D, col) {
-    B.box(.25, .3, 0, .5, .25, 3, shade(col, -.2));
-    B.box(.28, .38, 3, .44, .06, 66, col, [{ f: 'front', fn: (c, P) => {
-      poly(c, [P(.31, .44, 6), P(.69, .44, 6), P(.69, .44, 66), P(.31, .44, 66)], '#cfe6f3', null);
-      c.fillStyle = 'rgba(255,255,255,.55)'; poly(c, [P(.36, .44, 30), P(.44, .44, 30), P(.6, .44, 62), P(.52, .44, 62)], c.fillStyle, null);
-      c.fillStyle = 'rgba(255,255,255,.3)'; poly(c, [P(.34, .44, 12), P(.38, .44, 12), P(.48, .44, 32), P(.44, .44, 32)], c.fillStyle, null);
-    } }]);
-  },
-  trunk(B, o, D, col) {
-    B.box(.12, .22, 0, .76, .56, 13, col, [
-      B.rect('front', .12, .78, .88, .78, 6, 7.5, '#3b3b48', { s: 0 }),
-      B.rect('front', .25, .78, .3, .78, 0, 13, '#3b3b48', { s: 0 }), B.rect('front', .7, .78, .75, .78, 0, 13, '#3b3b48', { s: 0 }),
-      B.rect('front', .46, .78, .54, .78, 9, 13, '#d8b56a', { s: 1, lw: .6 })
-    ]);
-    B.custom(.12, .22, .76, .56, 13, 18, (c, P) => {
-      const pts = []; for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI; pts.push(P(.12, .5 - Math.cos(a) * .28, 13 + Math.sin(a) * 4)); }
-      for (let i = 6; i >= 0; i--) { const a = i / 6 * Math.PI; pts.push(P(.88, .5 - Math.cos(a) * .28, 13 + Math.sin(a) * 4)); }
-      poly(c, pts, shade(col, .12), OUT, 1);
-    });
-  },
   barstool(B, o, D, col) {
     const L = LX(D);
     B.cyl(.5, .5, 0, .2, 2, L.metal); B.cyl(.5, .5, 2, .035, 24, L.metal);
@@ -250,13 +218,6 @@ Object.assign(DRAW, {
     } }]);
     B.custom(.22, .3, .56, .45, 74, 84, (c, P) => { poly(c, [P(.22, .75, 74), P(.78, .75, 74), P(.5, .75, 84)], shade(wood, .1), OUT, 1); });
     B.ball(.5, .55, 83, .04, GOLD);
-  },
-  hooks(B, o, D, col) {
-    B.box(.1, 0, 50, .8, .05, 5, col);
-    for (const u of [.22, .5, .78]) B.box(u - .025, .05, 49, .05, .06, 3, '#3b3b48');
-    // en jacka och en halsduk på krokarna
-    B.box(.14, .06, 26, .2, .07, 24, '#4a6a8a', [B.rect('front', .24, .13, .24, .13, 28, 48, shade('#4a6a8a', -.25), { s: 0 })]);
-    B.box(.46, .06, 36, .08, .05, 14, '#e2553f');
   },
   wallmirror(B, o, D, col) {
     B.box(.24, 0, 38, .52, .05, 26, col, [{ f: 'front', fn: (c, P) => {
