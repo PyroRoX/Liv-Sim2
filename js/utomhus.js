@@ -51,17 +51,6 @@ Object.assign(OBJ, {
   luftpump: { n: 'Luftpump', cat: 'foretag', pr: 900, w: 1, d: 1, b: 1, draw: 'airpump', cols: ['#3fa7d6', '#e2553f'], d2: 'Pumpa däcken gratis.' },
   biltvatt: { n: 'Biltvätt', cat: 'foretag', pr: 9800, w: 3, d: 4, b: 3, draw: 'carwash', cols: ['#3fa7d6', '#5fbf6f'], walk: 1, d2: 'Biltvätt med stora borstar, man kör rakt igenom.' }
 });
-Object.assign(DRAW, {
-  airpump(B, o, D, col) {
-    B.box(.3, .35, 0, .4, .3, 30, col, [B.rect('front', .36, .65, .64, .65, 16, 25, '#2e3a32', { s: 0 }), B.rect('front', .38, .65, .62, .65, 19, 23, '#7fd0ff', { s: 0 })], { top: '#f4f1ea' });
-    B.custom(.6, .4, .4, .5, 2, 22, (c, P) => { const a = P(.7, .5, 18), b = P(.95, .85, 4), d2 = P(.8, .92, 2); c.strokeStyle = '#2e2e36'; c.lineWidth = 2; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...b, ...d2); c.stroke(); });
-  },
-  carwash(B, o, D, col) {
-    for (const u of [0, 2.85]) B.box(u, 0, 0, .15, 4, 62, '#e8e4dc', [B.rect(u ? 'left' : 'right', u ? u : .15, .3, u ? u : .15, 3.7, 40, 52, col, { s: 0 })]);
-    for (const v of [1.1, 2.9]) { B.cyl(.55, v, 2, .3, 54, col, { cap: shade(col, .2) }); B.cyl(2.45, v, 2, .3, 54, col, { cap: shade(col, .2) }); }
-    B.box(-.05, -.05, 62, 3.1, 4.1, 9, col, [{ f: 'front', fn: (c, P) => { const [x, y] = P(1.5, 4.05, 66); c.fillStyle = '#fff'; c.font = '800 9px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('BILTVÄTT', x, y + 3); } }], { top: '#e8e4dc' });
-  }
-});
 OBJ.gatlykta.fast = (c, o) => lamp(c, o.x + .5, o.y + .5);
 OBJ.gatlykta.glow = [58, 110, '255,225,150', 'lamp'];
 

@@ -8,7 +8,9 @@ async function forbered(root) {
   await S.p.evaluate(async ARG => {
     const ids = ARG === 'alla' ? Object.keys(OBJ).filter(t => !OBJ[t].wall && OBJ[t].draw !== 'rug' && (OBJ[t].w || 1) <= 2 && (OBJ[t].d || 1) <= 2) : ARG.split(',');
     G.objs = G.objs.filter(o => OBJ[o.t].wall); let k = 0;
-    for (let y = 0; y + 2 <= 12; y += 2) for (let x = 0; x + 2 <= 18; x += 2) { const t = ids[k++ % ids.length]; G.objs.push({ id: 5000 + k, t, x, y, r: k & 3, c: k % OBJ[t].cols.length, water: 100 }); }
+    // avståndet följer det största föremålet (vridna föremål byter bredd och djup), så att inga föremål överlappar
+    const st = Math.max(2, ...ids.map(t => Math.ceil(Math.max(OBJ[t].w || 1, OBJ[t].d || 1))));
+    for (let y = 0; y + st <= 12; y += st) for (let x = 0; x + st <= 18; x += st) { const t = ids[k++ % ids.length]; G.objs.push({ id: 5000 + k, t, x, y, r: k & 3, c: k % OBJ[t].cols.length, water: 100 }); }
     worldDirty = true; R.cam.z = 1.25;
     f3Load(); await new Promise(res => { const w = () => F3.ready || F3.failed ? res() : setTimeout(w, 100); w(); });
     window._tid = (fn, n) => { for (let i = 0; i < 3; i++) fn(); const t0 = performance.now(); for (let i = 0; i < n; i++) fn(); return (performance.now() - t0) / n; };
