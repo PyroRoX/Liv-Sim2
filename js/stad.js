@@ -122,7 +122,8 @@ function buildDay() {
   const C = city(), d = dayOf();
   if (C.build && d - C.build.day >= BUILD_DAYS) {
     const slot = C.build.slot; C.build = null;
-    const sur = pick(SURNAMES.filter(x => !G.npcs.some(n => n.sur === x))) || pick(SURNAMES), st = pick(['ung', 'vuxen', 'vuxen']);
+    const sur = ledigtEfternamn(); if (!sur) { stadDirty(); return; }   // inget ledigt namn: tomten blir tom igen
+    const st = pick(['ung', 'vuxen', 'vuxen']);
     const a = newSim({ stage: st, role: 'npc', sur }); delete a.x; a.age = rnd(STAGES[st].days); G.npcs.push(a); const fam = [a];
     const b = newSim({ stage: pick(['ung', 'vuxen']), role: 'npc', sur, g: a.g === 'k' ? 'm' : 'k' }); delete b.x; G.npcs.push(b); const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 70; r.met = 1; fam.push(b);
     const fewKids = G.npcs.filter(n => ['bebis', 'barn', 'tonaring'].includes(n.stage)).length < 4;
@@ -130,7 +131,7 @@ function buildDay() {
     C.homes[sur] = slot; moveTruck(slot, 'in');
     news('🏡', nvar('husklart', [`Det nya huset är färdigbyggt! Familjen ${sur} flyttar in idag: ${fam.map(n => n.name).join(', ')}.`, `Byggställningarna är borta och familjen ${sur} har fått nycklarna till sitt nya hus.`, `Inflyttningsfest i det nybyggda huset – familjen ${sur} (${fam.map(n => n.name).join(', ')}) är på plats.`]), 'stad');
     stadDirty();
-  } else if (!C.build && d - (C.lastBuild || -9) >= 4 && chance(.3)) {
+  } else if (!C.build && d - (C.lastBuild || -9) >= 4 && chance(.3) && stanHarPlats() && ledigtEfternamn()) {
     const free = freeSlots(); if (!free.length) return;
     C.build = { slot: pick(free), day: d }; C.lastBuild = d;
     news('🏗️', nvar('bygge', [`Nu byggs det! Ett nytt hus ska stå klart på en av de tomma tomterna om ${BUILD_DAYS} dagar.`, `Grävskopor på en tom tomt: ett nytt hus ska vara klart om ${BUILD_DAYS} dagar.`, `Bygget har startat – om ${BUILD_DAYS} dagar flyttar en ny familj in i kvarteret.`, `Hammarslag och betongbilar: ännu ett hus växer fram och står klart om ${BUILD_DAYS} dagar.`]), 'stad');

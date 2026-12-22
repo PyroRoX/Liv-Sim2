@@ -79,6 +79,14 @@ function households() {
   return Object.entries(C.homes).map(([sur, i]) => ({ sur, slot: i, members: fams[sur] || [] })).filter(h => h.members.length);
 }
 const famOf = sur => households().find(h => h.sur === sur);
+// ett efternamn som ingen i stan har (eller null): en ny familj med samma namn som en annan skulle räknas som samma hushåll
+function ledigtEfternamn(pref) {
+  const used = new Set(G.npcs.map(n => n.sur)); for (const s of G.sims || []) used.add(s.sur); if (G.name) used.add(G.name);
+  if (pref && !used.has(pref)) return pref;
+  const free = SURNAMES.filter(x => !used.has(x)); return free.length ? pick(free) : null;
+}
+// får en ny familj flytta in? (ledigt efternamn och under taket)
+const stanHarPlats = () => G.npcs.length < NPC_TAK;
 // stil efter personligheterna i familjen
 function homeStyle(h) {
   const T = {}; for (const n of h.members) for (const t of n.traits || []) T[t] = (T[t] || 0) + 1;

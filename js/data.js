@@ -455,4 +455,7 @@ const REWARDS = [
 // ---- namn -----------------------------------------------------------------------
 const NAMES_A = ['Alva', 'Elsa', 'Maja', 'Saga', 'Wilma', 'Ebba', 'Freja', 'Signe', 'Astrid', 'Nora', 'Ines', 'Vera', 'Tyra', 'Siri', 'Juni', 'Märta', 'Ella', 'Stina', 'Mio', 'Kim'];
 const NAMES_B = ['Elias', 'Liam', 'Hugo', 'Noah', 'Alfred', 'Ludvig', 'Sixten', 'Malte', 'Frans', 'Otto', 'Vidar', 'Theo', 'Isak', 'Erik', 'Arvid', 'Melker', 'Juno', 'Sam', 'Love', 'Charlie'];
-const SURNAMES = ['Lingonberg', 'Snickare', 'Sockerbit', 'Klöverhult', 'Bullström', 'Granlund', 'Myrberg', 'Pepparkvist', 'Fjällrot', 'Solberg', 'Ekorrsson', 'Kanelius', 'Hallonqvist', 'Mossberg', 'Vindfjäll'];
+const SURNAMES = ['Lingonberg', 'Snickare', 'Sockerbit', 'Klöverhult', 'Bullström', 'Granlund', 'Myrberg', 'Pepparkvist', 'Fjällrot', 'Solberg', 'Ekorrsson', 'Kanelius', 'Hallonqvist', 'Mossberg', 'Vindfjäll',
+  'Blåbärsson', 'Rönnqvist', 'Hasselgren', 'Smultronlund', 'Tallbacka', 'Vassbo', 'Lönnberg', 'Kaprifol', 'Ängström', 'Björklöv', 'Mandelholm', 'Ljungdahl', 'Strandvik', 'Kardemumma', 'Ekelund'];
+// taket för personer i stan: inga nya familjer flyttar in eller bygger hus när stan har så här många (födda bebisar har ett eget, lägre tak)
+const NPC_TAK = 60;

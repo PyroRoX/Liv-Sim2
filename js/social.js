@@ -262,9 +262,9 @@ function hoodDay() {
   }
   // inflytt och utflytt
   const vis = G.npcs.filter(visible);
-  const wantKids = kidsN < 5 && G.npcs.length < 30 && chance(.5);
-  if (vis.length < 9 || (vis.length < 28 && chance(vis.length < 22 ? .06 : .02)) || wantKids) {   // inflyttningen avtar när stan är stor
-    const sur = pick(SURNAMES.filter(x => !G.npcs.some(n => n.sur === x))) || pick(SURNAMES), st = wantKids ? pick(['ung', 'vuxen', 'vuxen']) : pick(['ung', 'vuxen', 'vuxen', 'aldre']), a = newSim({ stage: st, role: 'npc', sur }); delete a.x; a.age = rnd(STAGES[st].days); G.npcs.push(a);
+  const wantKids = kidsN < 5 && G.npcs.length < 30 && chance(.5), sur0 = stanHarPlats() && ledigtEfternamn();
+  if (sur0 && (vis.length < 9 || (vis.length < 28 && chance(vis.length < 22 ? .06 : .02)) || wantKids)) {   // inflyttningen avtar när stan är stor
+    const sur = sur0, st = wantKids ? pick(['ung', 'vuxen', 'vuxen']) : pick(['ung', 'vuxen', 'vuxen', 'aldre']), a = newSim({ stage: st, role: 'npc', sur }); delete a.x; a.age = rnd(STAGES[st].days); G.npcs.push(a);
     const fam = [a];
     if (wantKids || chance(.6)) { const b = newSim({ stage: st === 'aldre' ? 'aldre' : pick(['ung', 'vuxen']), role: 'npc', sur, g: a.g === 'k' ? 'm' : 'k' }); delete b.x; G.npcs.push(b); const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 70; r.met = 1; fam.push(b);
       if (st !== 'aldre' && (wantKids || chance(.6))) for (let k = 0; k < (wantKids ? 1 + rnd(2) : 1); k++) { const c = newSim({ stage: pick(['barn', 'barn', 'tonaring']), role: 'npc', sur, parents: [a.id, b.id] }); delete c.x; c.age = rnd(STAGES[c.stage].days); G.npcs.push(c); fam.push(c); } }

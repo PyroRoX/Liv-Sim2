@@ -341,6 +341,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
 ## 8. Folkliv och grannar
+- **Befolkningen i stan:** varje familj har ett eget efternamn (30 efternamn till 21 tomter), och en ny familj flyttar bara in eller bygger hus när det finns ett ledigt efternamn och stan har färre än 60 personer (`NPC_TAK` i `data.js`). Över ett helt liv ligger stan på ca 35–55 personer i hushåll på högst 4–7 personer. Förut smälte nya familjer ihop med gamla när efternamnen tog slut, och stan växte till över 100 personer.
 - **Grannarnas balans (bakgrundsvärlden):** varje granne har en egen livslängd på 72–96 år (`n.lifeY`). Samtalshumöret (`n.mood`) följer bakgrundshumöret (`nb.humor`) en gång om dagen, så att en granne som mår dåligt syns i samtalen och går att trösta. Osams grannar kan försonas (`nlForsona` i `npcliv.js`), oftare om båda mår bra och har lugnt temperament, och rykten ger mindre ovänskap. Stan håller sig kring 20–34 invånare: inflyttningen avtar över 22, folk med skäl flyttar först över 28 (`NL_FULL`), och grannpar får barn upp till 34 invånare. Mät med `node tools/test/grannar.js [dagar] [frö]`.
 - **Eget företag** (`foretag.js`): familjen kan öppna en butik i en ledig lokal på Butiksgatan (telefonen: Jobb → Eget företag).
   - Välj bland branscherna som inte redan finns på gatan. Startkostnad 50 000 kr. Rutan visar kunder och pris per kund och om det är hög- eller lågsäsong.
@@ -612,6 +613,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Tak för personerna i stan (v282): 15 nya efternamn (30 i stället för 15), och nya familjer flyttar bara in med ett eget efternamn och när stan har färre än 60 personer. Stan planar ut på ca 35–55 personer över ett helt liv i stället för att växa förbi 100, och hushållen blir inte längre 14–17 personer stora. Lagat: händelsen Dejtkväll kunde krascha om partnern hunnit flytta.
 - **2026-12-22** – Städad kod (v281): 24 oanvända funktioner och en oanvänd stilregel är borttagna. Barnens namn i grannlivets betygsrad visas säkert, och gamla sparfiler med trasiga pengar eller behov lagas när de laddas. I övrigt ser spelet ut och fungerar som förut.
 - **2026-12-22** – Snabbare start och säkra uppdateringar (v280): det installerade spelet startar direkt från telefonens minne utan att vänta på nätet. En ny version laddas ner i bakgrunden, och då visas en liten knapp, ✨ Ny version – tryck för att starta om. Annars används den nya versionen nästa gång spelet startas. Ny fil: `js/nyversion.js`.
 - **2026-12-22** – Mindre sparfil och minne (v279): relationer till personer som flyttat eller dött rensas bort (familjens egna och släktträdet sparas), så sparfilen blir ca 35 % mindre i långa spel. Möblernas bildminne har fått ett tak, och byggläget i 3D läcker inte längre minne när det öppnas och stängs. Spelet fungerar som förut.

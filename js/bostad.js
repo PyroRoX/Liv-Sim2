@@ -186,7 +186,7 @@ function boBuyNpc(A, win) {
 }
 // en köpande familj flyttar in i huset
 function boFamilyIn(slot, sur0, amt) {
-  const C = city(), sur = sur0 && !G.npcs.some(n => n.sur === sur0) ? sur0 : (pick(SURNAMES.filter(x => !G.npcs.some(n => n.sur === x))) || pick(SURNAMES));
+  const C = city(), sur = ledigtEfternamn(sur0) || pick(SURNAMES);
   const st = pick(['ung', 'vuxen', 'vuxen', 'aldre']), a = newSim({ stage: st, role: 'npc', sur }); delete a.x; a.age = rnd(STAGES[st].days); G.npcs.push(a); const fam = [a];
   if (chance(.7)) {
     const b = newSim({ stage: st === 'aldre' ? 'aldre' : pick(['ung', 'vuxen']), role: 'npc', sur, g: a.g === 'k' ? 'm' : 'k' }); delete b.x; G.npcs.push(b); const r = rel(a, b); r.st = 'gift'; r.f = 70; r.r = 70; r.met = 1; fam.push(b);

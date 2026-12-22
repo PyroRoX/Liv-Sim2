@@ -156,8 +156,8 @@ const EVENTS = {
     t: 'Dejtkväll?', w: 2, cd: 5, who: s => isAdult(s) && partnerOf(s) && present(partnerOf(s)),
     text: s => `${s.name} vill överraska ${partnerOf(s).name} med något extra ikväll.`,
     opts: [
-      { n: 'Restaurangbesök', hint: '600 kr', ok: () => G.money >= 600, w: s => 2 + T(s, 'romantisk') * 2, fn: s => { const p = partnerOf(s); spend(600, false); const r = rel(s, p); r.r = clamp(r.r + 12, -100, 100); r.f = clamp(r.f + 6, -100, 100); for (const x of [s, p]) { addMood(x, 'forlskad'); needAdd(x, 'hunger', 50); needAdd(x, 'socialt', 30); } return `Levande ljus och efterrätt. ${s.name} och ${p.name} blev ännu mer kära.`; } },
-      { n: 'Mysig filmkväll hemma', w: s => 2 + T(s, 'lat') * 2, fn: s => { const p = partnerOf(s); const r = rel(s, p); r.r = clamp(r.r + 6, -100, 100); for (const x of [s, p]) { addMood(x, 'avslappnad'); needAdd(x, 'noje', 25); } return 'Popcorn, filt och en romantisk komedi. Perfekt.'; } },
+      { n: 'Restaurangbesök', hint: '600 kr', ok: () => G.money >= 600, w: s => 2 + T(s, 'romantisk') * 2, fn: s => { const p = partnerOf(s); if (!p) return 'Det får bli en annan kväll.'; spend(600, false); const r = rel(s, p); r.r = clamp(r.r + 12, -100, 100); r.f = clamp(r.f + 6, -100, 100); for (const x of [s, p]) { addMood(x, 'forlskad'); needAdd(x, 'hunger', 50); needAdd(x, 'socialt', 30); } return `Levande ljus och efterrätt. ${s.name} och ${p.name} blev ännu mer kära.`; } },
+      { n: 'Mysig filmkväll hemma', w: s => 2 + T(s, 'lat') * 2, fn: s => { const p = partnerOf(s); if (!p) return 'Det får bli en annan kväll.'; const r = rel(s, p); r.r = clamp(r.r + 6, -100, 100); for (const x of [s, p]) { addMood(x, 'avslappnad'); needAdd(x, 'noje', 25); } return 'Popcorn, filt och en romantisk komedi. Perfekt.'; } },
       { n: 'Inte ikväll', w: s => 1, fn: s => 'Det får bli en annan kväll.' }
     ]
   },
