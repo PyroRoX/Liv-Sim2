@@ -50,6 +50,9 @@ public class MainActivity extends Activity {
     String notisSvar;           // id som väntar på svar om notiser
 
     WebView web;
+    static MainActivity aktiv;   // för beskedet från Installation
+    AppUppdatering app = new AppUppdatering();
+    volatile boolean installerar;
     Uppdaterare upd;
     File spel;                  // den aktiva nedladdade versionen, eller null (assets/spel)
     ValueCallback<Uri[]> filSvar;
@@ -66,6 +69,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
+        aktiv = this;
         upd = new Uppdaterare(getFilesDir());
         spel = upd.aktiv();
         web = new WebView(this);
@@ -222,6 +226,40 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean helskarm() { return prefs().getBoolean("helskarm", true); }
         @JavascriptInterface public void sattHelskarm(boolean pa) { prefs().edit().putBoolean("helskarm", pa).apply(); runOnUiThread(MainActivity.this::skarm); }
 
+        /** Finns en nyare app (APK) på GitHub? Svarar med { ok, ny, kod, namn, mb }. */
+        @JavascriptInterface public void sokApp(final String id) {
+            new Thread(() -> {
+                try {
+                    AppUppdatering.Info i = app.sok(); int nu = versionKod();
+                    svara(id, obj("ok", true, "ny", i.kod > nu, "kod", i.kod, "namn", i.namn, "mb", Math.round(i.storlek / 104857.6) / 10.0));
+                } catch (Exception e) { svara(id, obj("ok", false, "fel", String.valueOf(e.getMessage()))); }
+            }).start();
+        }
+
+        /** Laddar ner den nya appen och lämnar den till Android. Svarar med steg (procent) och till sist { ok } eller { ok: false, fel, tillstand }. */
+        @JavascriptInterface public void installeraApp(final String id) {
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                // första gången: Liv Sim 2 måste få installera appar (Android visar inställningen)
+                runOnUiThread(() -> { try { startActivity(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName()))); } catch (Exception e) { /* finns inte */ } });
+                svara(id, obj("ok", false, "tillstand", true, "fel", "Tillåt Liv Sim 2 att installera appar och tryck igen."));
+                return;
+            }
+            if (installerar) { svara(id, obj("ok", false, "fel", "Appen laddas redan ner.")); return; }
+            installerar = true;
+            new Thread(() -> {
+                try {
+                    AppUppdatering.Info i = app.sok();
+                    if (i.kod <= versionKod()) { svara(id, obj("ok", false, "fel", "Du har redan den senaste appen.")); return; }
+                    final long[] sist = { -1 };
+                    byte[] b = app.hamta(i, (klart, av) -> { long p = klart * 100 / Math.max(1, av); if (p != sist[0]) { sist[0] = p; svara(id, obj("steg", true, "procent", p)); } });
+                    try { save(); } catch (Exception e) { /* sparas ändå i onPause */ }
+                    Installation.installera(MainActivity.this, b);
+                    svara(id, obj("ok", true));
+                } catch (Exception e) { svara(id, obj("ok", false, "fel", String.valueOf(e.getMessage()))); }
+                finally { installerar = false; }
+            }).start();
+        }
+
         /** Sparar en sparfil i Hämtade filer. Svarar med var den hamnade, eller ett tomt svar. */
         @JavascriptInterface public String sparaFil(String namn, String text) {
             namn = namn.replaceAll("[^A-Za-z0-9åäöÅÄÖ._-]", "-");
@@ -243,6 +281,13 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return ""; }
         }
     }
+
+    int versionKod() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+    }
+    void save() { runOnUiThread(() -> web.evaluateJavascript("try{if(typeof G!=='undefined'&&G&&typeof save==='function')save()}catch(e){}", null)); }
+    /** Installationen gick inte: spelet visar varför (js/apk.js). */
+    void appFel(String fel) { runOnUiThread(() -> web.evaluateJavascript("window.apkAppFel&&apkAppFel(" + JSONObject.quote(fel) + ")", null)); }
 
     SharedPreferences prefs() { return getSharedPreferences("app", MODE_PRIVATE); }
 
@@ -287,6 +332,7 @@ public class MainActivity extends Activity {
         Notiser.planera(this, "[]");   // appen är öppen: inga påminnelser
         web.evaluateJavascript("try{window.apkFortsatt&&apkFortsatt()}catch(e){}", null);
     }
+    @Override protected void onDestroy() { if (aktiv == this) aktiv = null; super.onDestroy(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
 
     @Override public void onWindowFocusChanged(boolean f) {

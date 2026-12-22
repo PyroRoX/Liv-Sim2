@@ -50,6 +50,28 @@ function apkFortsatt() {
   try { if (APK.ljud && typeof ACX !== 'undefined' && ACX) ACX.resume(); } catch (e) { tyst(e); }
   APK.ljud = false;
 }
+// en ny version av själva appen (APK:n) på GitHub
+function apkSokApp() { return apkAnrop('sokApp'); }
+async function apkInstalleraApp(b, v) {
+  b.disabled = true; b.textContent = '⏳ Laddar ner…';
+  try { save(); } catch (e) { tyst(e); }
+  const o = await apkAnrop('installeraApp', s => { if (b.isConnected) b.textContent = `⏳ Laddar ner ${s.procent} %`; });
+  if (!b.isConnected) return;
+  b.disabled = false;
+  if (o.ok) { b.textContent = '📦 Installera ny app'; v.textContent = 'Godkänn installationen i Androids ruta. Appen startar om med samma sparning.'; }
+  else { b.textContent = o.tillstand ? '📦 Tryck igen när du har tillåtit' : '📦 Försök igen'; v.textContent = o.fel || 'Det gick inte att hämta appen.'; }
+}
+function apkAppFel(t) { toast(t, '📦'); const v = document.getElementById('s-appv'); if (v) v.textContent = t; }
+// en gång om dagen: säg till i spelet om en ny app finns
+function apkAppKoll() {
+  let sist = 0; try { sist = +localStorage.getItem('livsim2-appkoll') || 0; } catch (e) { }
+  if (Date.now() - sist < 20 * 3600 * 1000) return;
+  apkSokApp().then(o => {
+    if (!o.ok) return;
+    try { localStorage.setItem('livsim2-appkoll', String(Date.now())); } catch (e) { }
+    if (o.ny) toast(`📦 En ny version av appen finns (${o.namn}). Installera den under ☰ → Inställningar.`, '📦');
+  });
+}
 // tillbakaknappen: stäng det översta som är öppet, annars får appen läggas i bakgrunden
 function apkTillbaka() {
   const vis = id => { const e = document.getElementById(id); return e && !e.hidden; };
@@ -81,7 +103,17 @@ if (window.LivApk) {
     let pa = true; try { pa = LivApk.helskarm(); } catch (e) { tyst(e); }
     at.insertAdjacentHTML('beforebegin', `<div><span>Helskärm</span><button id="s-hel" class="tog ${pa ? 'on' : ''}">${pa ? 'På' : 'Av'}</button></div>`);
     $('#s-hel').onclick = () => { try { LivApk.sattHelskarm(!pa); } catch (e) { tyst(e); } mainMenu(); };
+    // själva appen: knappen syns när det finns en nyare APK på GitHub
+    let app = '?'; try { app = LivApk.appVersion(); } catch (e) { tyst(e); }
+    ($('#s-ver') || at).insertAdjacentHTML('afterend', `<div><span>Appen</span><button id="s-app" class="tog" hidden>📦 Installera ny app</button></div><p class="sub" id="s-appv">Appen version ${esc(app)}. Kollar efter en ny app…</p>`);
+    apkSokApp().then(o => { const v = $('#s-appv'), b = $('#s-app'); if (!v || !b) return;
+      if (!o.ok) { v.textContent = `Appen version ${app}. Kunde inte kolla efter en ny app just nu.`; return; }
+      if (!o.ny) { v.textContent = `Appen version ${app} är den senaste.`; return; }
+      v.textContent = `Ny app (version ${o.namn}, ${String(o.mb).replace('.', ',')} MB) finns. Du har ${app}. Sparningen ligger kvar.`;
+      b.hidden = false; b.classList.add('new', 'on'); b.onclick = () => apkInstalleraApp(b, v);
+    });
   }; }
+  setTimeout(apkAppKoll, 8000);   // när spelet har startat
   // Inställningar: versionen som körs och den senaste på GitHub
   appVersions = async function () {
     let cur = null, latest = null;

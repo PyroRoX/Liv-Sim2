@@ -58,4 +58,10 @@ mkdir -p apk
 "$BT/zipalign" -f -p 4 "$UT/base.apk" "$UT/aligned.apk"
 "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KP" --key-pass "pass:$KP" --out apk/LivSim2.apk "$UT/aligned.apk" 2>&1 | grep -v "Picked up" || true
 rm -f apk/LivSim2.apk.idsig
+# 6. apk/version.json: appen letar efter en ny APK här (AppUppdatering.java)
+python3 - "$NUM" <<'PY'
+import sys, json, hashlib, os
+b = open('apk/LivSim2.apk', 'rb').read()
+json.dump({'kod': int(sys.argv[1]), 'namn': sys.argv[1], 'storlek': len(b), 'sha256': hashlib.sha256(b).hexdigest()}, open('apk/version.json', 'w'))
+PY
 "$BT/apksigner" verify apk/LivSim2.apk >/dev/null 2>&1 && echo "Klar: apk/LivSim2.apk ($(du -h apk/LivSim2.apk | cut -f1), spelet $VER)"
