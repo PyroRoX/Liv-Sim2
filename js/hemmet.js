@@ -232,7 +232,8 @@ function errandRing(g, kind) {
 function errandSpawn(force) {
   const H = home2(); if (!force && (H.errDay === dayOf() || hood().party && hourOf() < 21)) return null;
   if (G.sims.some(x => x.errand) || !doorHost()) return null;
-  const kinds = Object.entries(ERRANDS).filter(([k, E]) => (!E.ok || E.ok()) && (force !== true || true));
+  const K = H.errK || (H.errK = {}), kinds = Object.entries(ERRANDS).filter(([k, E]) => (!E.ok || E.ok()) && (force || K[k] == null || dayOf() - K[k] >= 7));   // samma ärende högst en gång i veckan
+  if (!kinds.length) return null;
   let kind = typeof force === 'string' ? force : null;
   if (!kind) { let r = Math.random() * kinds.reduce((a, [, E]) => a + E.w, 0); for (const [k, E] of kinds) { r -= E.w; if (r <= 0) { kind = k; break; } } kind = kind || kinds[0][0]; }
   const pool = G.npcs.filter(n => visible(n) && !atHouse(n) && ERRANDS[kind].stage(n) && !G.sims.some(x => x.id === n.id));
@@ -240,7 +241,7 @@ function errandSpawn(force) {
   const n = pool.map(n => [n, sc(n)]).sort((a, b) => b[1] - a[1]).map(a => a[0])[0];
   if (!n) return null;
   const g = npcSpawn(n, 'service'); if (!g) return null;
-  g.errand = kind; H.errDay = dayOf(); H.lastErr = n.id;
+  g.errand = kind; H.errDay = dayOf(); H.lastErr = n.id; K[kind] = dayOf();
   queue(g, A.errand(kind)); queue(g, A.leave());
   return g;
 }

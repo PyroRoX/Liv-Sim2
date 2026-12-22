@@ -108,7 +108,7 @@ const SX3_NEW = [
       const ids = Object.keys(SX3_SC).filter(id => { try { return SX3_SC[id].can(a, b, r); } catch (e) { return false; } });
       if (!ids.length) { sxToast(`${b.name} berättade lite om sin vecka. Inget särskilt, men skönt att prata.`, '💬', a, b); return; }
       const id = pick(ids), I = SX3_SC[id];
-      evFire('sx_ini_' + id, a, { nid: b.id, ...(I.mk ? I.mk(a, b) : {}) });
+      evFire('sx_ini_' + id, a, { nid: b.id, ...(I.mk ? I.mk(a, b) : {}), tvinga: 1 });   // spelaren frågade: alltid ett kort
       if (typeof evPump === 'function') setTimeout(() => { try { evPump(); } catch (e) { } }, 50);
     } }
 ];

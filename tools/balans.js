@@ -34,7 +34,7 @@ if (TYP === 'alla') {
 
 function tabell(rader) {
   const kol = [['typ', r => r[0]], ['kr start→slut (lägst)', r => `${r[1].kr0}→${r[1].kr} (${r[1].krMin})`], ['humör snitt (dag min–max)', r => `${r[1].humor} (${r[1].humorMin}–${r[1].humorMax})`],
-    ['jobbnivå (nivå 5 dag)', r => `${r[1].niva} (${r[1].niva5 ?? '–'})`], ['sjuk/person', r => r[1].sjuk], ['val/dag', r => r[1].valDag], ['händelser/dag', r => r[1].evDag],
+    ['jobbnivå (nivå 5 dag)', r => `${r[1].niva} (${r[1].niva5 ?? '–'})`], ['sjuk/person', r => r[1].sjuk], ['val/dag (själv, nej)', r => `${r[1].valDag} (${r[1].sjalvDag}, ${r[1].nejDag})`], ['händelser/dag', r => r[1].evDag],
     ['avis/dag', r => r[1].avisDag], ['notiser/dag', r => r[1].toastDag], ['upprepn. <7 d', r => r[1].upp], ['fel', r => r[1].fel || 0]];
   const rows = rader.map(r => r[1] && !r[1].fel?.length ? kol.map(([, f]) => String(f(r))) : [r[0], 'FEL: ' + JSON.stringify(r[1] && r[1].fel).slice(0, 80)]);
   const w = kol.map((k, i) => Math.max(k[0].length, ...rows.map(r => (r[i] || '').length)));
@@ -61,7 +61,8 @@ function tabell(rader) {
     const C = Object.keys(CAREERS); hh().filter(s => s.stage === 'vuxen' || s.stage === 'ung').forEach((s, i) => takeJob(s, typ === 'fattig' ? 'kock' : C[(seed + i) % C.length]));
     const L = window.BAL = { ev: {}, evDag: {}, sista: {}, upp: {}, val: 0, avis: 0, toast: 0, sjuk: {}, days: [], kop: 0, kopKr: 0, kr0: Math.round(G.money), niva5: null };
     const wrap = (name, body) => (0, eval)(`{ const _o = ${name}; ${name} = function () { try { ${body} } catch (e) {} return _o.apply(this, arguments); }; }`);
-    wrap('evFire', `const id = arguments[0], d = dayOf(); BAL.ev[id] = (BAL.ev[id] || 0) + 1; if (BAL.sista[id] != null && d - BAL.sista[id] < 7) BAL.upp[id] = (BAL.upp[id] || 0) + 1; BAL.sista[id] = d; const E = EVENTS[id]; if (E && E.opts && E.opts.length > 1) BAL.val++;`);
+    { const _f = evFire; evFire = function (id) { const r = _f.apply(this, arguments); try { if (r) { const d = dayOf(); BAL.ev[id] = (BAL.ev[id] || 0) + 1; if (r === 'kort') { if (BAL.sista[id] != null && d - BAL.sista[id] < 7) BAL.upp[id] = (BAL.upp[id] || 0) + 1; BAL.sista[id] = d; }   // upprepning: kort som spelaren ser
+      const E = EVENTS[id]; if (r === 'kort' && E && E.opts && E.opts.length > 1) BAL.val++; if (r === 'sjalv') BAL.sjalv = (BAL.sjalv || 0) + 1; } else BAL.nej = (BAL.nej || 0) + 1; } catch (e) {} return r; }; }   // r: kort, sjalv eller false (dirigent.js)
     wrap('notify', `BAL.avis++; const k = String(arguments[0]).replace(/[A-ZÅÄÖ][a-zåäö]+/g, 'X').replace(/[0-9 ]+/g, ' ').slice(0, 40); BAL.avisK = BAL.avisK || {}; BAL.avisK[k] = (BAL.avisK[k] || 0) + 1;`);
     wrap('toast', `BAL.toast++;`);
     { const _c = catchIll; catchIll = function (s) { const r = _c.apply(this, arguments); if (r !== false && s && s.ill) BAL.sjuk[s.id] = (BAL.sjuk[s.id] || 0) + 1; return r; }; }
@@ -118,7 +119,7 @@ function tabell(rader) {
       kr0: B.kr0, kr: D.length ? D.at(-1).kr : B.kr0, krMin: Math.min(...D.map(d => d.kr)),
       humor: hum.length ? Math.round(hum.reduce((a, b) => a + b, 0) / hum.length) : '–', humorMin: hum.length ? Math.min(...hum) : '–', humorMax: hum.length ? Math.max(...hum) : '–',
       niva: D.length ? D.at(-1).niva : 0, niva5: B.niva5, sjuk: (sjuk.reduce((a, b) => a + b, 0) / per).toFixed(1) + ' (max ' + Math.max(0, ...sjuk) + ')',
-      valDag: (B.val / n).toFixed(1), evDag: (Object.values(B.ev).reduce((a, b) => a + b, 0) / n).toFixed(1), avisDag: (B.avis / n).toFixed(1), toastDag: (B.toast / n).toFixed(1),
+      valDag: (B.val / n).toFixed(1), sjalvDag: ((B.sjalv || 0) / n).toFixed(1), nejDag: ((B.nej || 0) / n).toFixed(1), evDag: (Object.values(B.ev).reduce((a, b) => a + b, 0) / n).toFixed(1), avisDag: (B.avis / n).toFixed(1), toastDag: (B.toast / n).toFixed(1),
       upp: uppL.reduce((a, [, v]) => a + v, 0), uppLista: uppL.slice(0, 5).map(([k, v]) => k + ' ' + v).join(', '),
       topp: Object.entries(B.ev).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(', '), kop: B.kop + ' köp för ' + B.kopKr + ' kr', fam: hh().length,
       diag: B.diag ? `aviseringar: ${Object.entries(B.avisK || {}).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => k.trim() + ' ' + v).join(' | ')}\n  humör = behov ${(B.diag.nd / B.diag.n).toFixed(1)} + stämningar ${(B.diag.ms / B.diag.n).toFixed(1)} · per fas ${Object.entries(B.diag.st).map(([k, v]) => `${k} ${Math.round(v[0] / v[1])} (hälsa ${Math.round(v[2] / v[1])}, hunger ${Math.round(v[3] / v[1])}, energi ${Math.round(v[4] / v[1])}, stämn. ${Math.round(v[5] / v[1])})`).join(', ')}\n  ` + 'behov ' + Object.entries(B.diag.need).map(([k, v]) => k + ' ' + Math.round(v / B.diag.n)).join(', ') + '\n  stämningar (snittbidrag/timme): ' + Object.entries(B.diag.ml).map(([k, v]) => [k, v / B.diag.n]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 14).map(([k, v]) => k + ' ' + v.toFixed(1)).join(', ') : ''

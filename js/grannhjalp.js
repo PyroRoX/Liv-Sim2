@@ -60,7 +60,9 @@ const gqCan = (s, q) => !!s && s.role === 'hh' && stageIdx(s) >= GQ[q.k].min;
 // ---- grannen ringer ----------------------------------------------------------------------------------------
 function gqAsk(force) {
   const S = gqState(), se = seasonOf()[0];
-  const fams = households().filter(f => f.members.some(n => isAdult(n)));
+  // orsak: man frågar helst grannar man känner; en familj ingen i familjen träffat frågar bara ibland
+  const kand = f => f.members.some(n => hh().some(s => (G.rels[relKey(s.id, n.id)] || {}).met && ((G.rels[relKey(s.id, n.id)] || {}).f || 0) >= 0));
+  const fams = households().filter(f => f.members.some(n => isAdult(n)) && (force || kand(f) || chance(.15)));
   if (!fams.length) return null;
   const me = hh().find(s => present(s) && stageIdx(s) >= 2 && s.state !== 'away') || hh().find(s => present(s) && stageIdx(s) >= 2);
   if (!me) return null;

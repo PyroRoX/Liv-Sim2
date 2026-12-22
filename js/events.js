@@ -219,11 +219,15 @@ function evState() { if (!G.ev) G.ev = { q: [], last: {} }; return G.ev; }
 function evFire(id, s, x = {}) {
   const E = EVENTS[id]; if (!E || !s) return;
   const st = evState();
-  if (st.q.some(e => e.id === id && e.sid === s.id)) return;
-  st.q.push({ id, sid: s.id, at: G.t, exp: G.t + (E.big ? 720 : 360), x });
+  if (st.q.some(e => e.id === id && e.sid === s.id)) return false;
+  const v = typeof evDirigent === 'function' ? evDirigent(id, E, s, x) : 'kort';   // dirigent.js: kort, sjalv eller nej
+  if (v === 'nej') return false;
   st.last[id] = G.t;
+  if (v === 'sjalv') { evSjalv(id, s, x); return 'sjalv'; }
+  st.q.push({ id, sid: s.id, at: G.t, exp: G.t + (E.big ? 720 : 360), x });
   notify(`${evVal(E.t, s, x)} – ${s.name} behöver bestämma sig.`);
   if (G.set.evAuto === 'alltid') evAuto(st.q[st.q.length - 1]);
+  return 'kort';
 }
 function evRandom() {
   const st = evState(); if (st.q.length >= 3) return;
