@@ -111,6 +111,7 @@ function blOpen() {
   blSnap();
   BL.chain = null; BL.sel = null; BL.ruler = null; BL.pv = null; BL.ptr.clear(); BL.pinch = null; BL.down = null; BL.cam = null;
   if (blLocked()) { BL.tab = 'mobler'; BL.tool = 'mobel'; }
+  else if (BL.tab !== 'mobler') BL.tool = null;   // inget verktyg valt: ett finger flyttar bara ritningen tills man väljer ett
   document.body.insertAdjacentHTML('beforeend', `<div id="bygg"><canvas class="b2"></canvas><div class="bl-top"></div><div class="bl-bot"></div></div>`);
   const cv = $('#bygg canvas.b2'); blWire(cv);
   // vrids mobilen: zooma om så att huset hamnar mitt i den nya ytan
@@ -168,12 +169,12 @@ function blUi() {
   if (BL.view === '3d' && (BL.tab === 'bygg' || BL.tab === 'matt' || BL.tab === 'ytor')) mid = `<div class="bl-tools">${BL.tab === 'bygg' || BL.tab === 'ytor' ? tools.filter(([k]) => typeof B3B_TOOLS === 'undefined' || B3B_TOOLS.includes(k) || k === 'val').map(([k, n, e]) => `<button data-t="${k}" class="${BL.tool === k ? 'on' : ''} ${lock && BL.tab === 'bygg' ? 'lock' : ''}">${e}<small>${n}</small></button>`).join('') + (BL.tool === 'vagg' && BL.chain ? '<button id="bl-chain" class="primary">✔<small>Klar</small></button>' : '') : ''}${typeof B3_CUT !== 'undefined' ? B3_CUT.map(([k, n]) => `<button data-cut="${k}" class="${B3.cut === k ? 'on' : ''}">${k === 'auto' ? '✂️' : k === 'low' ? '⬇️' : '⬆️'}<small>${n.replace('Väggar: ', '')}</small></button>`).join('') : ''}<button data-v2="2d">✏️<small>2D</small></button></div>`;
   else if (BL.tab === 'bygg' || BL.tab === 'matt' || (BL.tab === 'ytor' && tools.length)) mid = `<div class="bl-tools">${tools.map(([k, n, e]) => `<button data-t="${k}" class="${BL.tool === k ? 'on' : ''} ${lock && BL.tab === 'bygg' ? 'lock' : ''}">${e}<small>${n}</small></button>`).join('')}${BL.tab === 'matt' ? `<button id="bl-mat" class="${BL.mat ? 'on' : ''}">📐<small>Mått ${BL.mat ? 'på' : 'av'}</small></button>` : ''}${BL.tool === 'vagg' && BL.chain ? '<button id="bl-chain" class="primary">✔<small>Klar</small></button>' : ''}</div>`;
   else mid = BL.sel ? '' : typeof bmMid === 'function' ? bmMid() : '';
-  const hint = BL.sel || (typeof bmArmed === 'function' && BL.tab === 'mobler' && bmArmed()) ? '' : BL.view === '3d' && ((BL.tab === 'bygg' && !lock && BL.tool !== 'val') || BL.tab === 'ytor') ? (BL_HINT[BL.tool] || '') + ' Två fingrar zoomar och flyttar, Markera snurrar.' : BL.view === '3d' && BL.tab === 'bygg' && !lock ? 'Tryck på en vägg, dörr eller trappa för att välja den och dra den sedan. Dra annars för att snurra runt huset.' : BL.view === '3d' ? 'Dra för att snurra runt huset, nyp för att zooma och dra med två fingrar för att flytta.' : lock && BL.tab === 'bygg' ? '🔒 Hyresrätt: väggar och planlösning är låsta. Möbler går bra.' : BL_HINT[BL.tool] || '';
+  const hint = BL.sel || (typeof bmArmed === 'function' && BL.tab === 'mobler' && bmArmed()) ? '' : BL.view === '3d' && ((BL.tab === 'bygg' && !lock && BL.tool && BL.tool !== 'val') || (BL.tab === 'ytor' && BL.tool)) ? (BL_HINT[BL.tool] || '') + ' Två fingrar zoomar och flyttar, Markera snurrar.' : BL.view === '3d' && BL.tab === 'bygg' && !lock ? 'Tryck på en vägg, dörr eller trappa för att välja den och dra den sedan. Dra annars för att snurra runt huset.' : BL.view === '3d' ? 'Dra för att snurra runt huset, nyp för att zooma och dra med två fingrar för att flytta.' : lock && BL.tab === 'bygg' ? '🔒 Hyresrätt: väggar och planlösning är låsta. Möbler går bra.' : BL_HINT[BL.tool] || (BL.tool ? '' : 'Välj ett verktyg för att bygga. Ett finger flyttar ritningen, två fingrar zoomar.');
   const P = blTotal();
   const cost = P.n ? `<span>${typeof ikonSvg === 'function' ? ikonSvg('hammare', 'ikn ikn-t') : '🏗️'} ${P.plan.n || 1} ändring${(P.plan.n || 1) === 1 ? '' : 'ar'} · ${P.net > 0 ? `kostar <b>${kr(P.net)}</b>` : P.net < 0 ? `ger tillbaka <b>${kr(-P.net)}</b>` : 'gratis'}</span><button id="bl-undoall">Avbryt</button><button id="bl-ok" class="primary">✔ Spara & bygg</button>` : `<span>${typeof ikonSvg === 'function' ? ikonSvg('pengar', 'ikn ikn-t') : '💰'} ${kr(G.money)} · huset är värt ${kr(lotValue())}</span>`;
   box.querySelector('.bl-bot').innerHTML = `${hint ? `<div class="bl-hint">${hint}</div>` : ''}${mid}<div class="bl-cost${P.n ? ' has' : ''}">${cost}</div><button id="bl-show" class="bl-show">▴ Visa menyn</button><div class="bl-tabs">${BL_TABS.map(([k, n, e]) => `<button data-tab="${k}" class="${BL.tab === k ? 'on' : ''}">${e}<small>${n}</small></button>`).join('')}</div>`;
-  $$('#bygg [data-tab]').forEach(b => b.onclick = () => { BL.tab = b.dataset.tab; const T = BL_TOOLS[BL.tab]; if (T) BL.tool = T[0][0]; BL.chain = null; BL.sel = null; blUi(); });
-  $$('#bygg [data-t]').forEach(b => b.onclick = () => { if (lock && BL.tab === 'bygg') { toast('Väggarna är låsta i en hyresrätt.', '🔒'); return; } BL.tool = b.dataset.t; BL.chain = null; BL.sel = null; blUi(); });
+  $$('#bygg [data-tab]').forEach(b => b.onclick = () => { BL.tab = b.dataset.tab; const T = BL_TOOLS[BL.tab]; if (T) BL.tool = BL.tab === 'mobler' ? 'mobel' : null; BL.chain = null; BL.sel = null; blUi(); });
+  $$('#bygg [data-t]').forEach(b => b.onclick = () => { if (lock && BL.tab === 'bygg') { toast('Väggarna är låsta i en hyresrätt.', '🔒'); return; } BL.tool = BL.tool === b.dataset.t ? null : b.dataset.t; BL.chain = null; BL.sel = null; blUi(); });   // ett tryck till på det valda verktyget väljer bort det
   $$('#bygg [data-cut]').forEach(b => b.onclick = () => { B3.cut = b.dataset.cut; B3.dirty = true; blUi(); });
   $$('#bygg [data-v2]').forEach(b => b.onclick = () => blView('2d'));
   $('#bl-mat') && ($('#bl-mat').onclick = () => { BL.mat = !BL.mat; blUi(); });
@@ -513,7 +514,7 @@ function blWire(cv) {
     BL.down = { p, w, moved: false, pan: e.button === 1 || e.button === 2, cam: { ...BL.cam } };
     const ra = !lock && BL.tool === 'val' && BL.sel && BL.sel.k === 'wall' ? blRunAt(...w) : null;
     if (ra && ra.k === BL.sel.run.k && ra.c === BL.sel.run.c) BL.down.drag = BL.sel.run;
-    else if (lock || BL.tool === 'val' || BL.tool === 'mobel') BL.down.pan = true;
+    else if (lock || !BL.tool || BL.tool === 'val' || BL.tool === 'mobel') BL.down.pan = true;
     const hk = typeof blHookDown === 'function' && withLv(viewLv(), () => blHookDown(w, lock));
     if (hk) { BL.down.hook = hk; BL.down.pan = e.button === 1 || e.button === 2; BL.down.drag = null; }
   };

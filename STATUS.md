@@ -53,6 +53,7 @@ Version: livet2-v276 (cache-versionen i `sw.js`, syns i Inställningar)
   3. Bildtiden i hemmet och staden ligger kvar på ca 100 ms med 4× broms på testmaskinen, som ritar canvas i mjukvara. På en riktig telefon med GPU blir det betydligt mindre, men det behöver mätas där.
   4. `modal()` sätter innerHTML direkt, så varje anrop med ett namn måste använda `esc()` själv. Granskningen hittade bara ett fel, men flerradsmallar är inte helt genomsökta.
   5. 252 funktioner byts ut i andra filer. Det fungerar, men laddningsordningen avgör resultatet. Använd `inkapslingar.js` innan du ändrar en sådan funktion.
+- v284: byggläget öppnas utan valt verktyg (`BL.tool = null` i `blOpen` och vid flikbyte, utom Möbler). Utan verktyg flyttar ett finger ritningen, och verktygsknapparna växlar av och på.
 - Mätfakta: utan bromsen tar en bild i hemmet ca 21 ms huvudtråd, varav render ca 90 %. Den här testmaskinen ritar canvas i mjukvara och bildtiderna svänger ±30 % mellan körningar, så jämför hellre JS-tid per funktion (`--kor`-skript) eller `--ab <scen> --cpu --broms 1 --uttryck "…X…"` (växlar ett uttryck av/på i samma sida). På en telefon ritas canvas oftast av grafikkretsen, så verkliga bildtider behöver provas där.
 
 **Balans och levande värld (klart, v253–v258):** sex delar: 1) mätverktyget, 2) balans, 3) fri vilja i tre lägen, 4) grannar och bakgrundsvärld, 5) dirigent för händelserna (`dirigent.js`), 6) helhetsintrycket.
