@@ -414,7 +414,7 @@ const DRAW = {
       for (let i = 0; i < 3; i++) { const w = 26 - i * 6, by = y - i * 22, ty = by - 34; c.beginPath(); c.moveTo(x - w, by); c.lineTo(x, ty); c.lineTo(x + w, by); c.quadraticCurveTo(x, by + 8, x - w, by); c.fillStyle = shade(col, i * .07); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke(); if (snow) { c.beginPath(); c.moveTo(x - w * .4, ty + 14); c.lineTo(x, ty); c.lineTo(x + w * .4, ty + 14); c.fillStyle = '#fff'; c.fill(); } }
     });
   },
-  bush(B, o, D, col) { const g = '#4fae5c'; B.ball(.5, .5, 0, .26, g); if (o.c > 0) for (let i = 0; i < 4; i++) B.ball(.32 + (i % 2) * .36, .38 + Math.floor(i / 2) * .3, 14 + i * 3, .05, col); },
+  bush(B, o, D, col) { const g = '#4fae5c'; B.ball(.34, .56, 0, .2, shade(g, -.1)); B.ball(.64, .5, 0, .2, shade(g, -.04)); B.ball(.48, .4, 7, .24, g); if (o.c > 0) for (let i = 0; i < 4; i++) B.ball(.32 + (i % 2) * .36, .38 + Math.floor(i / 2) * .3, 14 + i * 3, .05, col); },
   flowers(B, o, D, col) {
     B.box(.08, .08, 0, .84, .84, 4, '#8a5a3b');
     B.custom(.1, .1, .8, .8, 4, 18, (c, P) => { for (let i = 0; i < 9; i++) { const u = .2 + (i % 3) * .3, v = .2 + Math.floor(i / 3) * .3; const [x, y] = P(u, v, 4); c.strokeStyle = '#3f9f5f'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 9); c.stroke(); c.fillStyle = i % 2 ? col : shade(col, .4); c.beginPath(); c.arc(x, y - 11, 3.4, 0, 7); c.fill(); c.strokeStyle = OUT; c.lineWidth = .8; c.stroke(); } });
@@ -526,10 +526,11 @@ function paintRug(c, o, w, d, col, lv) {
     c.strokeStyle = '#efe6d6'; c.lineWidth = 1; for (let i = 0; i <= 10; i++) { const a = P(.08 + (w - .16) * i / 10, d - .08), b = P(.08 + (w - .16) * i / 10, d + .02); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); }
     return;
   }
-  const [sx, sy] = P(w / 2, d / 2);
-  c.beginPath(); c.ellipse(sx, sy, (w + d) * 16 * .92, (w + d) * 8 * .92, 0, 0, 7); c.fillStyle = col; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke();
-  c.beginPath(); c.ellipse(sx, sy, (w + d) * 11, (w + d) * 5.5, 0, 0, 7); c.strokeStyle = shade(col, .45); c.lineWidth = 3; c.stroke();
-  c.beginPath(); c.ellipse(sx, sy, (w + d) * 5, (w + d) * 2.5, 0, 0, 7); c.fillStyle = shade(col, .25); c.fill();
+  // rund matta: ellipsen läggs i världens rutor, så att den alltid ryms inom mattans yta (och inte går ut genom väggen)
+  const el = k => { c.beginPath(); for (let i = 0; i <= 32; i++) { const t = i / 32 * Math.PI * 2, [px, py] = P(w / 2 + Math.cos(t) * w / 2 * k, d / 2 + Math.sin(t) * d / 2 * k); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); };
+  el(.96); c.fillStyle = col; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke();
+  el(.68); c.strokeStyle = shade(col, .45); c.lineWidth = 3; c.stroke();
+  el(.32); c.fillStyle = shade(col, .25); c.fill();
 }
 function drawRugs(c) {
   for (const o of G.objs) {

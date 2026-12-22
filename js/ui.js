@@ -35,7 +35,7 @@ function hud() {
 }
 function simsBar() {
   const list = hh();
-  const key = list.map(s => s.id + s.stage + JSON.stringify(s.look)).join('|') + G.sel + '#' + (G.pets || []).map(p => p.id + p.name + p.stage + p.col + p.pat).join('|');
+  const key = list.map(s => s.id + s.name + s.stage + JSON.stringify(s.look)).join('|') + G.sel + '#' + (G.pets || []).map(p => p.id + p.name + p.stage + p.col + p.pat).join('|');
   if (key !== UI.simsKey) {
     UI.simsKey = key; const bar = $('#simbar'); bar.innerHTML = '';
     for (const s of list) {

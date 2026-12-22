@@ -4,6 +4,7 @@ Prioritet: **1** = trasigt, **2** = stör, **3** = finputs. Status: ☐ kvar, �
 
 ## Verktyg
 - `node tools/test/galleri.js <hem|stad|tel|ui|bygg|alla> [mobil|liggande|dator] [namn]` ger ett rutnät i `tools/test/ut/` och listar text som klipps, hamnar utanför skärmen eller är mindre än 11 px.
+- `node tools/test/mobler.js` ritar alla möbler en och en i `tools/test/ut/mobler.png` och listar dem som ger fel.
 - `node tools/test/ritning.js` mäter ritningstiden per bildruta (390×844, DPR 2, med tvingad utritning).
 
 ## Ritningstid (ms per bildruta, median / p90, headless utan GPU)
@@ -58,6 +59,15 @@ Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillna
 | Tomma markytor | Kala | 3 | ☑ v244: `groundDetail` i markens cache (ingen kostnad per bild) |
 | Stadsbussen | Dörrarna öppnas inte vid hållplatserna | 2 | ☑ v244: lampsort `door` i modellen, mörk öppning när `dwell > 0`, 2D och 3D. `fordon.js` har läget natt_hallplats |
 | Stadsbussen | Destinationsskylten är släckt på natten | 2 | ☑ v244: lampsort `sign` bakom skylttexten, lyser alltid |
+
+### Hemmet
+| Plats | Problem | Prio | Status |
+|---|---|---|---|
+| Runda mattor | Ellipsen var större än mattans yta och syntes utanför ytterväggen, ute på gräset | 2 | ☑ v245: ellipsen läggs i världens rutor (`paintRug`) |
+| Figurlistan | Visade fel namn (samma namn två gånger) eftersom listan bara byggdes om när id, ålder eller utseende ändrades | 2 | ☑ v245: namnet ingår i nyckeln (`simsBar`) |
+| Busken | En enda liten platt boll | 3 | ☑ v245: klunga av tre bollar |
+| Golvlampan vid ytterväggen | Foten syns ovanför den kapade väggen | ➖ | Inget fel: lampan står precis vid väggen och syns rätt i den vinkeln (sorteringen kontrollerad) |
+| Alla 275 möbler | Ritade en och en i ett ark | – | Inga fel eller tomma ritningar |
 
 ### 3D och byggläget
 | Plats | Problem | Prio | Status |
