@@ -25,7 +25,8 @@ const OMGJORD = ['bed', 'sofa', 'chair', 'stove', 'dresser', 'plant',
   'streetlamp', 'stall', 'pavilion', 'slide', 'sandbox', 'rope', 'clocktower', 'kiosk', 'icecart', 'cityfountain', 'fountain', 'pond', 'bin', 'hydrant',
   'utility', 'citymail', 'smLitter', 'smCabinet', 'smPlanter', 'signpost', 'wallsign', 'asign',
   'balcony', 'porch', 'housenr', 'walllamp', 'binshed', 'bikerack', 'stairwell', 'stairtop', 'aptdoor', 'mailboxes', 'nameboard', 'noticeboard',
-  'barcounter', 'djbooth', 'speaker', 'dancefloor', 'stage', 'photobooth', 'pastrycase', 'checkout', 'cafetable', 'menuboard', 'lockers', 'sauna', 'libshelf', 'reception', 'globe', 'schooldesk', 'teacherdesk', 'blackboard', 'filecab', 'officedesk', 'cell', 'hospbed', 'examtable', 'waitbench', 'ivstand', 'screen', 'vending', 'shopshelf', 'fridgecase', 'clothesrack', 'icecase', 'flowerstand', 'salonchair', 'workbench', 'fuelpump', 'canopy', 'tires', 'airpump', 'carwash'];
+  'barcounter', 'djbooth', 'speaker', 'dancefloor', 'stage', 'photobooth', 'pastrycase', 'checkout', 'cafetable', 'menuboard', 'lockers', 'sauna', 'libshelf', 'reception', 'globe', 'schooldesk', 'teacherdesk', 'blackboard', 'filecab', 'officedesk', 'cell', 'hospbed', 'examtable', 'waitbench', 'ivstand', 'screen', 'vending', 'shopshelf', 'fridgecase', 'clothesrack', 'icecase', 'flowerstand', 'salonchair', 'workbench', 'fuelpump', 'canopy', 'tires', 'airpump', 'carwash',
+  'churchtower', 'gravestone', 'churchwall', 'gatepost', 'pew', 'altar', 'altarpiece', 'pulpit', 'organ', 'font', 'candlestand', 'memorialgrove'];
 // möbler som med flit har en del utanför sina rutor (pallar och bänkar står där man sätter sig)
 const UTANFOR_OK = ['sminkbord', 'dator', 'dator2', 'piano', 'flygel', 'schack', 'symaskin', 'ritbord', 'parasoll', 'macktak', 'biltvatt'];
 // effekter som får vara platta bilder i 3D
