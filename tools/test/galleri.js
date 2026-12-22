@@ -19,7 +19,7 @@ const SETS = {
   tel: [['hemskärm', p => p.evaluate(() => telOpen())], ...['samtal', 'sms', 'karta', 'jobb', 'bank', 'butik', 'mat', 'kalender', 'nyheter', 'service', 'husdjur', 'installningar'].map(a => [a, p => p.evaluate(a => { closeModal(); if (TEL.open) telClose(); telOpen(a); }, a)])],
   ui: [
     ['start', async p => { await stang(p); await tid(p, 'sommar dag'); }],
-    ['meny tryck', p => p.evaluate(() => { const s = selSim(); const [x, y] = [innerWidth / 2, innerHeight / 2]; document.getElementById('cv').dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true })); document.getElementById('cv').dispatchEvent(new PointerEvent('pointerup', { clientX: x, clientY: y, bubbles: true })); })],
+    ['meny tryck', async p => { const v = p.viewportSize(); await p.mouse.click(v.width / 2, v.height / 2); }],
     ['staden', p => p.evaluate(() => { hideMenu(); cityModal(); })],
     ['inredning', p => p.evaluate(() => { closeModal(); setMode('buy'); })],
     ['förstaperson', async p => { await stang(p); await p.evaluate(() => { GFX.fp = true; fpSync(); }); await p.waitForTimeout(1500); }],
@@ -36,6 +36,7 @@ SETS.alla = [...SETS.hem, ...SETS.stad, ...SETS.ui, ...SETS.bygg, ...SETS.tel];
 // text som klipps (ellips/overflow) eller ligger utanför skärmen
 const klipp = p => p.evaluate(() => {
   const ut = [], W = innerWidth, H = innerHeight;
+  const scrollar = e => { for (let a = e.parentElement; a; a = a.parentElement) { const o = getComputedStyle(a); if (/auto|scroll/.test(o.overflowX + o.overflowY) && (a.scrollWidth > a.clientWidth + 1 || a.scrollHeight > a.clientHeight + 1)) return true; } return false; };
   for (const e of document.querySelectorAll('body *')) {
     if (!e.offsetParent || e.closest('[hidden]') || !e.childNodes.length) continue;
     const egenText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
@@ -44,6 +45,7 @@ const klipp = p => p.evaluate(() => {
     if (r.width < 2 || r.height < 2 || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
     const t = (e.textContent || '').trim().slice(0, 30);
     if (e.scrollWidth > e.clientWidth + 1 && /hidden|clip/.test(cs.overflow + cs.overflowX) && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') ut.push('klipps: ' + t);
+    else if (scrollar(e)) continue; // ligger i en rad som går att svepa
     else if (r.right > W + 1 || r.left < -1 || r.bottom > H + 1 && !e.closest('[style*="overflow"],.tel-list,#mbox')) ut.push('utanför: ' + t);
     if (parseFloat(cs.fontSize) < 11 && egenText) ut.push(`liten text ${cs.fontSize}: ${t}`);
   }

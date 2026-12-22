@@ -85,7 +85,7 @@ const blLocked = () => typeof gvLocked === 'function' && gvLocked();
 #bygg .bl-cost span{padding:4px 10px;font-size:12px}
 #bygg .bl-cost button{min-height:32px;padding:4px 10px}
 #bygg .bm-cats button{min-height:30px;padding:2px 8px;font-size:12px}
-#bygg .bm-items button{width:76px;font-size:10px}
+#bygg .bm-items button{width:76px;font-size:11px}
 #bygg .bm-items canvas{width:36px!important;height:36px!important}
 #bygg .bm-items small:last-child{display:none}
 #bygg .bl-pop{padding:4px 6px;gap:4px}

@@ -4,6 +4,13 @@
 (function () {
   const WD3 = ['Sön', 'Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör'];
   const WXI = { sol: '☀️', moln: '⛅', regn: '🌧️', sno: '🌨️' };
+  // väderikonen: linjeikon, och måne i stället för sol när solen har gått ned
+  function wxIc() {
+    const h = hourOf(), dl = typeof daylight === 'function' ? daylight() : { rise: 6, set: 21 }, natt = h < dl.rise - .25 || h > dl.set + .25;
+    const e = G.weather === 'sol' ? (natt ? '🌙' : '☀️') : G.weather === 'moln' ? (natt ? null : '⛅') : WXI[G.weather];
+    const namn = e ? (typeof ikonFor === 'function' && ikonFor(e)) : 'molnmane';
+    return namn && typeof ikonSvg === 'function' && IKON[namn] ? ikonSvg(namn, 'ikn wx') : (e || '☁️');
+  }
   const _hud = hud;
   hud = function () {
     _hud.apply(this, arguments);
@@ -36,8 +43,8 @@
     const hp = $('#hport'); if (hp.dataset.k !== nk) { hp.dataset.k = nk; hp.innerHTML = ''; if (s) hp.appendChild(portrait(s, 32)); }
     // kompakt tid: "08:00 · Lör d6 · ☀️", hela texten vid tryck
     const c = $('#clock'), hd = holidayOf(), sky = typeof skyTag === 'function' ? skyTag() : '';
-    const full = `${WEEKDAYS[weekday()]} ${dateStr()} · ${seasonOf()[2]} ${WXI[G.weather] || ''}${sky}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}`;
-    const short = `${WD3[weekday()]} d${dayOf() + 1} · ${WXI[G.weather] || ''}${hd ? ' ' + hd.e : ''}`;
+    const wx = wxIc(), full = `${WEEKDAYS[weekday()]} ${dateStr()} · ${seasonOf()[2]} ${wx}${sky}${hd ? ' · ' + hd.e + ' ' + hd.n : ''}`;
+    const short = `${WD3[weekday()]} d${dayOf() + 1} · ${wx}${hd ? ' ' + hd.e : ''}`;
     c.innerHTML = `<b>${clockStr()}</b><span class="cs">${short}</span><span class="cf">${full}</span>`;
     c.title = full + '\nTryck för hela texten, tryck igen för kalendern';
     fitMaybe();

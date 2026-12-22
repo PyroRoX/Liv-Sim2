@@ -1,6 +1,6 @@
 # Grafikpolish – genomgång och åtgärder
 
-Prioritet: **1** = trasigt, **2** = stör, **3** = finputs. Status: ☐ kvar, ☑ lagad, ➖ medvetet kvar (med förklaring).
+Prioritet: **1** = trasigt, **2** = stör, **3** = finputs. Status: ☐ kvar, ◐ delvis, ☑ lagad, ➖ medvetet kvar (med förklaring).
 
 ## Verktyg
 - `node tools/test/galleri.js <hem|stad|tel|ui|bygg|alla> [mobil|liggande|dator] [namn]` ger ett rutnät i `tools/test/ut/` och listar text som klipps, hamnar utanför skärmen eller är mindre än 11 px.
@@ -9,9 +9,9 @@ Prioritet: **1** = trasigt, **2** = stör, **3** = finputs. Status: ☐ kvar, �
 ## Ritningstid (ms per bildruta, median / p90, headless utan GPU)
 | Vy | Före (v240) | Efter |
 |---|---|---|
-| Stad sommar dag | 48–52 / 54–56 | |
-| Stad vinter natt snö | 65–66 / 67–72 | |
-| Hemmet dag | 52–60 / 63–64 | |
+| Stad sommar dag | 48–52 / 54–56 | v242: 41 / 57 |
+| Stad vinter natt snö | 65–66 / 67–72 | v242: 50 / 72 |
+| Hemmet dag | 52–60 / 63–64 | v242: 45 / 51 |
 
 Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillnaden före och efter som räknas (brus ca ±10 %).
 
@@ -20,28 +20,28 @@ Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillna
 ### Gränssnitt
 | Plats | Problem | Prio | Status |
 |---|---|---|---|
-| Toppfältet (mobil) | Knapparna är 29–34 px, tryckytan ska vara minst 40×40 | 2 | ☐ |
-| Toppfältet, klockan | Väderikonen visar sol kl 23, ska visa måne på natten | 2 | ☐ |
-| Välkomstrutan vid start | Täcker huset (stående och liggande) och byggverktygen i byggläget | 2 | ☐ |
-| Porträtten till vänster | Namnen under porträtten är 10 px | 2 | ☐ |
-| Stadsfönstret (`cityModal`) | Undertexterna är 10,5 px; emojier som ikoner; i liggande läge syns bara en rad platser | 2 | ☐ |
-| Telefonens hemskärm | "Mina fastig…" klipps | 2 | ☐ |
-| Möbelkatalogen | Namnen klipps ("Klädkroka…", "Nattduksb…"), priserna är 10,5 px | 2 | ☐ |
+| Toppfältet (mobil) | Knapparna är 29–34 px, tryckytan ska vara minst 40×40 | 2 | ☑ v242: tryckytan är 42×42 px (`::after`), ikonerna är lika stora som förut |
+| Toppfältet, klockan | Väderikonen visar sol kl 23, ska visa måne på natten | 2 | ☑ v242: linjeikon, måne efter solnedgången (`wxIc` i glasui.js) |
+| Välkomstrutan vid start | Täcker huset (stående och liggande) och byggverktygen i byggläget | 2 | ☑ v242: i liggande läge ligger notiserna längst ned i mitten (uppe till vänster när man inreder). I stående läge täcker rutan gatan ovanför huset, inte huset |
+| Porträtten till vänster | Namnen under porträtten är 10 px | 2 | ☑ v242: 11 px |
+| Stadsfönstret (`cityModal`) | Undertexterna är 10,5 px; emojier som ikoner; i liggande läge syns bara en rad platser | 2 | ☑ v242: 11 px, linjeikoner, tätare kort i liggande läge (4 per rad) |
+| Telefonens hemskärm | "Mina fastig…" klipps | 2 | ☑ v242: appnamnen bryts på två rader |
+| Möbelkatalogen | Namnen klipps ("Klädkroka…", "Nattduksb…"), priserna är 10,5 px | 2 | ☑ v242: namnen på två rader, priserna 11 px. Raden "pris · ✨✨✨" kan fortfarande kortas för de dyraste möblerna |
 | Inredning | Hjälprutan "Välj en möbel…" ligger över katalogen | 3 | ☐ |
-| Byggläget | "Botten" (våningsväljaren) är 10 px | 3 | ☐ |
-| Kalendern | Veckodagarna är 10 px | 3 | ☐ |
+| Byggläget | "Botten" (våningsväljaren) är 10 px | 3 | ☑ v242: 11 px |
+| Kalendern | Veckodagarna är 10 px | 3 | ☑ v242: 11 px |
 | Banken | Flikraden klipps utan synlig ledtråd om att den går att svepa | 3 | ☐ |
-| CSS | 29 ställen med text på 8–10,5 px | 2 | ☐ |
-| CSS | 41 olika hörnradier och ca 290 färgkoder | 3 | ☐ |
+| CSS | 29 ställen med text på 8–10,5 px | 2 | ☑ v242: alla är minst 11 px |
+| CSS | 41 olika hörnradier och ca 290 färgkoder | 3 | ☑ v242: 5 radievariabler (142 ställen), 9 färgvariabler (88 ställen). Kvar: ca 165 färgkoder som används en eller två gånger |
 
 ### Ikoner
 | Plats | Problem | Prio | Status |
 |---|---|---|---|
-| Inställningar (menyn) | Emojier i stället för linjeikoner | 2 | ☐ |
-| Stadsfönstret och kartnålarna | Emojier | 2 | ☐ |
-| Katalogens flikar, byggverktygen och verktygsraden i byggläget | Emojier | 2 | ☐ |
-| Telefonens listrader (Samtal, Nyheter, Butik, Hemservice m.fl.) | Emojier bredvid apparnas linjeikoner | 2 | ☐ |
-| Toppfältet | 💰 och väderemoji bland linjeikonerna | 3 | ☐ |
+| Inställningar (menyn) | Emojier i stället för linjeikoner | 2 | ☑ v242 (`ikoner.js`) |
+| Stadsfönstret och kartnålarna | Emojier | 2 | ◐ v242: stadsfönstret klart. Kartnålarna ritas på canvas och görs i område 4 (staden) |
+| Katalogens flikar, byggverktygen och verktygsraden i byggläget | Emojier | 2 | ☑ v242 |
+| Telefonens listrader (Samtal, Nyheter, Butik, Hemservice m.fl.) | Emojier bredvid apparnas linjeikoner | 2 | ☑ v242 |
+| Toppfältet | 💰 och väderemoji bland linjeikonerna | 3 | ☑ v242 |
 
 ### Ljus, natt och väder
 | Plats | Problem | Prio | Status |
