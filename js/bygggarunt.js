@@ -14,13 +14,18 @@ function bgrStart() {
   if (typeof F3 === 'undefined' || !F3.ready || !B3.cam) { toast('Vänta tills 3D har laddat.', '🧱'); return; }
   const O = B3.orb;
   // börja mitt i ett rum på våningen (det som ligger närmast mitten av vyn), annars mitt i vyn
-  const p = withLv(viewLv(), () => { if (worldDirty) rebuildWorld(); let best = null, bd = 1e9; for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (roomAt(x + .5, y + .5) > 0) { const d = Math.hypot(x + .5 - O.tx, y + .5 - O.tz); if (d < bd) { bd = d; best = [x + .5, y + .5]; } } return best; }) || [O.tx, O.tz];
+  // fri sikt åt ett håll: väggar och möbler stoppar (möbler bara i andra rutor än den man står i)
+  const occ = (x, y) => { const X = Math.floor(x), Y = Math.floor(y); return typeof OCC !== 'undefined' && OCC[Y] && OCC[Y][X]; };
+  const ray = (x, y, th, max) => { const fx = -Math.sin(th), fz = -Math.cos(th), X0 = Math.floor(x), Y0 = Math.floor(y); let d = 0; while (d < max && !bgrBlocked(x + fx * d, y + fz * d, x + fx * (d + .25), y + fz * (d + .25))) { d += .25; const X = Math.floor(x + fx * d), Y = Math.floor(y + fz * d); if ((X !== X0 || Y !== Y0) && occ(x + fx * d, y + fz * d)) break; } return d; };
+  const cone = (x, y, th, max) => Math.min(ray(x, y, th - .3, max), ray(x, y, th, max), ray(x, y, th + .3, max)); // en kon, så att blicken inte smiter förbi ett hörn
+  // börja i en ledig ruta med fritt omkring sig, i rummet närmast mitten av vyn (annars mitt i vyn)
+  const p = withLv(viewLv(), () => { if (worldDirty) rebuildWorld(); let best = null, bs = -1e9; for (let y = 0; y < LOT_H; y++) for (let x = 0; x < W; x++) if (roomAt(x + .5, y + .5) > 0 && !occ(x + .5, y + .5)) { let fri = 9; for (let i = 0; i < 4; i++) fri = Math.min(fri, ray(x + .5, y + .5, i * Math.PI / 2, 2)); const sc = Math.min(fri, 1.5) * 3 - Math.hypot(x + .5 - O.tx, y + .5 - O.tz) * .5; if (sc > bs) { bs = sc; best = [x + .5, y + .5]; } } return best; }) || [O.tx, O.tz];
   B3.walk = { x: p[0], z: p[1], mv: [0, 0, 0], orb: { ...O }, t: performance.now() };
   // ett drag ska titta runt: börja i Möbler (byggverktygen kan väljas igen)
   if (BL.tab === 'bygg' || BL.tab === 'matt') { BL.tab = 'mobler'; BL.tool = 'mobel'; BL.sel = null; }
-  // vänd mot det håll där det är längst fritt (inte rakt in i en vägg)
+  // vänd mot det håll där det är längst fritt (inte rakt in i en vägg eller en möbel)
   let bt = O.th, bl = -1;
-  for (let i = 0; i < 16; i++) { const th = i * Math.PI / 8, fx = -Math.sin(th), fz = -Math.cos(th); let d = 0; while (d < 12 && !bgrBlocked(p[0] + fx * d, p[1] + fz * d, p[0] + fx * (d + .25), p[1] + fz * (d + .25))) d += .25; if (d > bl) { bl = d; bt = th; } }
+  withLv(viewLv(), () => { for (let i = 0; i < 16; i++) { const th = i * Math.PI / 8, d = cone(p[0], p[1], th, 8); if (d > bl) { bl = d; bt = th; } } });
   O.th = bt; O.ph = .08; B3.cam.fov = 70; B3.dirty = true; sfx('click'); blUi();
 }
 function bgrStop() {
@@ -68,7 +73,7 @@ function b3WalkStep() {
 { const st = document.createElement('style'); st.textContent = `#bygg .bgr-pad{position:absolute;right:10px;top:38%;z-index:3;display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:4px;touch-action:none}
 #bygg .bgr-pad button{min-height:0;padding:0;font-size:18px;background:rgba(255,255,255,.8);border-radius:14px}
 #bygg.drag .bgr-pad{opacity:.3}
-@media (orientation:landscape) and (max-height:520px){#bygg .bgr-pad{top:auto;bottom:90px;left:10px;right:auto;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px)}}`; document.head.appendChild(st); }
+@media (orientation:landscape) and (max-height:520px){#bygg .bgr-pad{top:50px;bottom:auto;left:10px;right:auto;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px)}}`; document.head.appendChild(st); }
 const BGR_KEYS = [['↶', 0, 0, 1, '1 / 1'], ['▲', 1, 0, 0, '1 / 2'], ['↷', 0, 0, -1, '1 / 3'], ['◀', 0, -1, 0, '2 / 1'], ['▶', 0, 1, 0, '2 / 3'], ['▼', -1, 0, 0, '3 / 2']];
 function bgrPad() {
   const box = $('#bygg'); if (!box) return; let pad = box.querySelector('.bgr-pad');

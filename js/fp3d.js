@@ -283,9 +283,10 @@ function f3Render(rdt) {
   const d = darkness(), n = d / .55, inRoom = F3.inne ? F3.inne.inRoom : roomAt(px, py) > 0, lit = F3.inne ? 1 : typeof homeLit === 'function' ? homeLit() : 1, sun = typeof sunInfo === 'function' ? sunInfo() : null;
   const sky = new THREE.Color(skyColor()).convertSRGBToLinear();
   F3.scene.background = sky; F3.scene.fog.color.set(n > .3 ? 0x1d2440 : sky.getHex()); F3.scene.fog.near = inRoom ? 12 : 9;
-  F3.hemi.intensity = .95 - .7 * n; F3.hemi.color.set(n > .3 ? 0x9aa4d8 : 0xffffff);
+  F3.hemi.intensity = .95 - .75 * n; F3.hemi.color.set(n > .3 ? 0x9aa4d8 : 0xffffff);
   F3.sun.intensity = sun ? .5 * sun.k : 0; if (sun) { F3.sun.position.set(px - sun.dx * 8, 10, py - sun.dy * 8); F3.sun.target.position.set(px, 0, py); }
-  F3.amb.intensity = n * (lit ? .55 : .12);
+  // inne med tänt: varmt lampsken; ute eller släckt: bara lite ljus, så att natten syns
+  F3.amb.intensity = n * (inRoom && lit ? .42 : .1); F3.amb.color.set(inRoom && lit ? 0xffd9a6 : 0xc8d0ff);
   // lampor tänds när det mörknar (de sex närmaste)
   const lamps = F3.inne ? (n > .05 ? F3.inne.lamps : []) : n > .05 && G.power ? G.objs.filter(o => OBJ[o.t] && (OBJ[o.t].light || (OBJ[o.t].draw === 'tv' && o.on))).map(o => { const [w, dd] = objDims(o); return { o, x: o.x + w / 2, y: o.y + dd / 2, dist: Math.hypot(o.x - px, o.y - py) }; }).sort((a, b) => a.dist - b.dist).slice(0, 6) : [];
   (F3.bulbs || []).forEach(m => m.color.set(n > .05 && lit && G.power ? 0xfff0b8 : 0xd8d2c4));

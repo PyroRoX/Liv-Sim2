@@ -203,3 +203,14 @@
   const cat = document.getElementById('catalog');
   if (cat) cat.addEventListener('animationend', () => { if (typeof placeTbar === 'function') placeTbar(); });
 })();
+
+// ---- svepbara rader: en tonad kant visar att det finns mer att svepa fram åt det hållet -----------------------------
+const SVEP_SEL = '#bygg .bl-tools, #bygg .bm-cats, #bygg .bm-items, .ctabs, #catalog .citems, #ptabs, .lan-tabs';
+function svepMark(el) { const m = el.scrollWidth - el.clientWidth; el.classList.toggle('svep-h', m > 2 && el.scrollLeft < m - 2); el.classList.toggle('svep-v', m > 2 && el.scrollLeft > 2); }
+(function () {
+  let raf = 0; const alla = () => { raf = 0; document.querySelectorAll(SVEP_SEL).forEach(svepMark); };
+  const snart = () => { if (!raf) raf = requestAnimationFrame(alla); };
+  addEventListener('scroll', e => { const t = e.target; if (t && t.matches && t.matches(SVEP_SEL)) svepMark(t); }, true);
+  addEventListener('resize', snart);
+  addEventListener('DOMContentLoaded', () => new MutationObserver(snart).observe(document.body, { childList: true, subtree: true }));
+})();

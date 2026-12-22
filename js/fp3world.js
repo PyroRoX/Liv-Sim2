@@ -28,10 +28,10 @@ function f3WRecord(prims, names, near) {
 function f3WOlMat() {
   if (F3W.olMat) return F3W.olMat;
   F3W.olMat = new THREE.ShaderMaterial({
-    uniforms: { th: { value: .016 }, col: { value: new THREE.Color(OUT).convertSRGBToLinear() } },
-    vertexShader: 'uniform float th; void main(){ vec4 p = vec4(position, 1.0); vec3 n = normal;\n#ifdef USE_INSTANCING\n p = instanceMatrix * p; n = mat3(instanceMatrix) * n;\n#endif\n vec4 mv = modelViewMatrix * p; vec3 vn = normalize(mat3(modelViewMatrix) * n); mv.xyz += vn * th; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 col; void main(){ gl_FragColor = vec4(col, 1.0); }',
-    side: THREE.BackSide
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { th: { value: .016 }, col: { value: new THREE.Color(OUT).convertSRGBToLinear() } }]),
+    vertexShader: 'uniform float th;\n#include <fog_pars_vertex>\nvoid main(){ vec4 p = vec4(position, 1.0); vec3 n = normal;\n#ifdef USE_INSTANCING\n p = instanceMatrix * p; n = mat3(instanceMatrix) * n;\n#endif\n vec4 mvPosition = modelViewMatrix * p; vec3 vn = normalize(mat3(modelViewMatrix) * n); mvPosition.xyz += vn * th; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+    fragmentShader: 'uniform vec3 col;\n#include <fog_pars_fragment>\nvoid main(){ gl_FragColor = vec4(col, 1.0);\n#include <fog_fragment>\n}',
+    side: THREE.BackSide, fog: true
   });
   return F3W.olMat;
 }

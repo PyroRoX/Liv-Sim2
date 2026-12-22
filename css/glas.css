@@ -357,3 +357,6 @@ button.gsw::after{content:'';position:absolute;inset:-8px -4px}
   /* stadsfönstret: tätare kort så att fler platser syns */
   .cplaces{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:5px}.cplace{padding:5px 8px}
 }
+/* svepbara rader (svepMark i glasui.js): tonad kant där det finns mer */
+.svep-h,.svep-v{--sv-l:0px;--sv-r:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--sv-l),#000 calc(100% - var(--sv-r)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--sv-l),#000 calc(100% - var(--sv-r)),transparent 100%)}
+.svep-h{--sv-r:34px}.svep-v{--sv-l:34px}

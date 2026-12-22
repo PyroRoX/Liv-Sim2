@@ -107,7 +107,7 @@ const EMOJI_IKON = {
   '🎨': 'konst', '🛋': 'soffa', '🔨': 'hammare', '📦': 'lada', '🛏': 'sang', '🍳': 'kok',
   '🚿': 'dusch', '🪴': 'krukvaxt', '🔧': 'skiftnyckel', '🪧': 'skylt', '🛗': 'hiss', '🚪': 'dorr',
   '🪟': 'fonster', '🟫': 'golv', '🖌': 'pensel', '🏠': 'hem', '🚶': 'gaende', '⬛': 'ritarum',
-  '✏': 'penna', '🪜': 'trappa', '👆': 'markera', '🧽': 'radera', '📏': 'linjal', '✂': 'sax',
+  '✏': 'penna', '🪜': 'trappa', '👆': 'markera', '🧽': 'radera', '📏': 'linjal', '📐': 'visa', '✂': 'sax',
   '⬇': 'pilned', '⬆': 'pilupp', '💧': 'droppe', '🛖': 'tak', '🌲': 'grantrad', '☀': 'sol',
   '🌙': 'mane', '⛅': 'solmoln', '🌧': 'regnmoln', '🌨': 'snomoln', '🎮': 'spel', '👗': 'klader'
 };

@@ -17,7 +17,7 @@ BL_HINT.mobel = 'Välj en möbel i katalogen och tryck på golvet. Tryck på en 
 #bygg .bm-items button{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;padding:4px;min-height:0;font-size:11px;line-height:1.2}
 #bygg .bm-items canvas{width:52px!important;height:52px!important;display:block;flex:none}
 #bygg .bl-bot>*{flex:none}
-#bygg .bm-items b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:84px}
+#bygg .bm-items b{font-size:11px;line-height:1.15;max-width:84px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.3em;overflow-wrap:anywhere;hyphens:auto;text-align:center}
 #bygg .bm-items small{opacity:.75}
 #bygg .bm-sw{display:inline-flex;gap:4px}
 #bygg .bm-sw i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);display:inline-block}

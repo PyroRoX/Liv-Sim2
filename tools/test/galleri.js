@@ -25,10 +25,16 @@ const SETS = {
     ['förstaperson', async p => { await stang(p); await p.evaluate(() => { GFX.fp = true; fpSync(); }); await p.waitForTimeout(1500); }],
     ['plats inne', async p => { await stang(p); await p.evaluate(() => venueOpen(Object.keys(PLACES)[0])); }],
   ],
-  fp: [0, 1, 2, 3].map(i => ['förstaperson ' + i, async p => { await stang(p); await p.evaluate(i => { const s = G.sims[i % G.sims.length]; selectSim(s.id); const [x, y] = [[2.5, 2.5], [6.5, 4.5], [10.5, 3.5], [4.5, 7.5]][i]; s.x = x; s.y = y; s.dir = [[0, -1], [1, 0], [0, 1], [-1, 0]][i]; s.q = []; s.cur = null; GFX.fp = true; FPV.yaw = null; fpSync(); }, i); await p.waitForTimeout(2500); }]),
+  fp: [0, 1, 2, 3].map(i => ['förstaperson ' + i, async p => { await stang(p); await p.evaluate(i => { const s = G.sims[i % G.sims.length]; selectSim(s.id); const [x, y] = [[2.5, 2.5], [6.5, 4.5], [10.5, 3.5], [4.5, 7.5]][i]; s.x = x; s.y = y; s.dir = [[0, -1], [1, 0], [0, 1], [-1, 0]][i]; s.q = []; s.cur = null; GFX.fp = true; FPV.yaw = null; fpSync(); }, i); await p.waitForTimeout(2500); }]).concat(['vinter 23', 'sommar 23', 'höst regn'].map(k => [k, async p => { await tid(p, k); await p.waitForTimeout(1500); }])),
   bygg: [
     ['bygg 2d', async p => { await stang(p); await p.evaluate(() => setMode('build')); }],
     ['bygg 3d', async p => { await p.evaluate(() => { const b = document.querySelector('#bygg [data-v="3d"]'); if (b) b.click(); }); await p.waitForTimeout(2500); }],
+    ['möbler 3d', p => p.evaluate(() => document.querySelector('#bygg [data-tab="mobler"]').click())],
+    ['ytor 3d', p => p.evaluate(() => document.querySelector('#bygg [data-tab="ytor"]').click())],
+    ['ytor 2d', p => p.evaluate(() => document.querySelector('#bygg [data-v="2d"]').click())],
+    ['mått 2d', p => p.evaluate(() => document.querySelector('#bygg [data-tab="matt"]').click())],
+    ['dörr 2d', p => p.evaluate(() => { document.querySelector('#bygg [data-tab="bygg"]').click(); document.querySelector('#bygg [data-t="dorr"]')?.click(); })],
+    ['gå runt', async p => { await p.evaluate(() => document.querySelector('#bygg [data-v="fp"]').click()); await p.waitForTimeout(2500); }],
   ],
 };
 SETS.alla = [...SETS.hem, ...SETS.stad, ...SETS.ui, ...SETS.bygg, ...SETS.tel];

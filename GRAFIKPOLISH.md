@@ -32,7 +32,7 @@ Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillna
 | Inredning | Hjälprutan "Välj en möbel…" ligger över katalogen | 3 | ☐ |
 | Byggläget | "Botten" (våningsväljaren) är 10 px | 3 | ☑ v242: 11 px |
 | Kalendern | Veckodagarna är 10 px | 3 | ☑ v242: 11 px |
-| Banken | Flikraden klipps utan synlig ledtråd om att den går att svepa | 3 | ☐ |
+| Banken | Flikraden klipps utan synlig ledtråd om att den går att svepa | 3 | ☑ v247: svepbara rader tonar ut i kanten där det finns mer (`svepMark` i glasui.js) |
 | CSS | 29 ställen med text på 8–10,5 px | 2 | ☑ v242: alla är minst 11 px |
 | CSS | 41 olika hörnradier och ca 290 färgkoder | 3 | ☑ v242: 5 radievariabler (142 ställen), 9 färgvariabler (88 ställen). Kvar: ca 165 färgkoder som används en eller två gånger |
 
@@ -81,6 +81,16 @@ Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillna
 |---|---|---|---|
 | Förstapersonsvyn | Startar rakt mot en vägg | 1 | ☑ v241: `fpRoomYaw` i `fp.js` vänder kameran mot den öppnaste riktningen (väggar, dörrar, möbler och figurer räknas) |
 | Förstapersonsvyn | Springa vid dörrkarmen | 2 | ➖ Ingen springa syns i 390×844 vid ytterdörren eller innerdörrarna (v241) |
+| Förstapersonsvyn | Konturerna på träd och hus långt bort syntes som tomma streckteckningar mot himlen: fyllningen tonade bort i diset men inte konturen | 2 | ☑ v247: konturskalen (`f3WOlMat`, `f3SOlMat`) har dimma |
+| Förstapersonsvyn, natt | Ute var marken lika ljus som på dagen, och inne såg det ut som dagsljus | 2 | ☑ v247: det omgivande ljuset är svagt och blått ute, varmt och dämpat inne när det är tänt |
+| Förstapersonsvyn | Testpositionerna i galleriet tittar mot en vägg | ➖ | Inget fel: `fpRoomYaw` väljer det öppnaste hållet, men positionerna står trångt. En vägg 3–4 rutor bort fyller skärmen med det smala synfältet i stående läge |
+| Byggläget, Gå runt | Startade med näsan i en väggände | 2 | ☑ v247: startar i en ledig ruta med fritt omkring sig och tittar dit det är längst fritt i en kon, möbler räknas |
+| Byggläget, Gå runt (liggande) | Pilkorset låg över möbelkatalogen | 2 | ☑ v247: uppe till vänster |
+| Byggläget, Möbler | Möbelnamnen klipptes ("Saccosäck Plo…") | 2 | ☑ v247: två rader |
+| Byggläget | 💰 i kostnadsraden och 📐 på Mått på/av var emojier | 3 | ☑ v247: linjeikoner (pengar, hammare, öga) |
+| Byggläget | Verktygsraden under Ytor och möbelkatalogen klipps utan ledtråd | 3 | ☑ v247: tonad kant där det finns mer att svepa |
+| Byggläget, 2D (liggande) | Ritningen ligger till vänster, eftersom 236 px till höger hålls fria för sidopanelen | ➖ | Medvetet (v203): annars hamnar ritningen under panelen när något väljs |
+| Byggläget, 3D | Dockskåpet, Ytor, Mått och Dörr i 2D och 3D, stående och liggande | – | Inga fel. `galleri.js bygg` har nu 8 lägen och `galleri.js fp` har natt och regn |
 
 ## Händelsebilder som behöver göras om (ComfyUI)
 - `ev-hol-lucia.webp`: bullen är en vriden vetebulle. Lussekatter är gula av saffran och S-formade med russin.
