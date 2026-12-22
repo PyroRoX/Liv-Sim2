@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v260 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v261 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -10,6 +10,11 @@ Version: livet2-v260 (cache-versionen i `sw.js`, syns i Inställningar)
 **Arbetsflöde:** två hjälpagenter i `.claude/agents/`: `kollaren` (Haiku, effort low, bara läsa och köra: tester, rutinkollar och sökningar) och `assistenten` (Sonnet, effort medium: data, mekaniska ändringar, diffgranskning och `SPELINNEHALL.md`/`STATUS.md`). De används bara när jobbet tar minst 3–4 verktygsanrop. Ingen av dem committar, utan Opus kontrollerar och committar.
 
 **Grafikpolish (pågår):** genomgången och listan finns i `GRAFIKPOLISH.md`. Steg 2 görs ett område i taget: 1) fel med prioritet 1 (klart, v241), 2) gränssnittet (klart, v242), 3) ljus (klart, v243), 4) staden (klart, v244), 5) hemmet (klart, v245), 6) figurer och husdjur (klart, v246), 7) 3D och byggläget (klart, v247), 8) finputs (klart, v248). Hela genomgången är klar. Kvar för användaren: göra om händelsebilderna `ev-hol-lucia.webp` och `intro.webp` i ComfyUI. Verktyg: `tools/test/galleri.js` och `tools/test/ritning.js`.
+
+**Snyggare möbler (pågår):** uppdraget i tre steg. 1) byggklossar och material (`mobelform.js`): klart. 2) prov på sex möbler (`mobelny.js`: alla sängar, soffor, stolar och spisar samt byrån och krukväxten): klart, **väntar på godkännande** innan steg 3. 3) alla kategorier i tur och ordning: vardagsrum, sovrum, kök, badrum, dekor, hobby och barn, husdjur/garage/våningar, utomhus/natur/skyltar, företag/kyrka.
+- Nya ritfunktioner läggs i `mobelny.js` (eller en fil per kategori) med `Object.assign(DRAW, ...)`, och den gamla funktionen i `render.js`/`mobler.js` tas bort när kategorin är klar.
+- Före och efter: `node tools/test/mobjamfor.js id,id [commit] [namn]` (`ROT=2` visar baksidan). Prestanda: `node tools/test/mobperf.js [id,id|alla] [commit] [omgångar]`. Provet: 2D −8 %, byggläget −7 %, 3D-bildrutan −12 % (gräns +10 %).
+- Sitt- och liggytor mäts med en stråle i 3D. De är oförändrade (säng 19/21, soffa 19/24, stol 16/18).
 
 **Balans och levande värld (klart, v253–v258):** sex delar: 1) mätverktyget, 2) balans, 3) fri vilja i tre lägen, 4) grannar och bakgrundsvärld, 5) dirigent för händelserna (`dirigent.js`), 6) helhetsintrycket.
 - Mät familjen: `node tools/balans.js 60 1 alla spar|slos` (ca 90 s). `DIAG=1` visar humörets delar, behov, stämningar, notiser och aviseringar. `FW=behov|av` mäter ett annat fri vilja-läge. Mät grannarna: `node tools/test/grannar.js [dagar] [frö]`.

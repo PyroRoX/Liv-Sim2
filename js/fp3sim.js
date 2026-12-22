@@ -279,7 +279,7 @@ function f3SeatZ(s) {
     const rc = F3.ray || (F3.ray = new THREE.Raycaster()); rc.camera = F3.cam;
     const top = (s.pose === 'lie' ? 40 : 50) / TZ; rc.set(new THREE.Vector3(x, top, y), new THREE.Vector3(0, -1, 0)); rc.far = top + .1;
     targets.forEach(g => g.updateMatrixWorld(true));
-    const hit = rc.intersectObjects(targets, true).find(h => !h.object.isSprite && !h.object.isLineSegments);
+    const hit = rc.intersectObjects(targets, true).find(h => !h.object.isSprite && !h.object.isLine);
     if (hit) z = hit.point.y * TZ; else if (oe) z = def;
   }
   F3.seatZ.set(s.id, { k: key, z }); return z;

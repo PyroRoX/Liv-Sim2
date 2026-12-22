@@ -151,6 +151,8 @@ Senast uppdaterad: 2026-12-22
 ## 5. Möbler (274 totalt)
 Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
+**Formspråket (`mobelform.js`, `mobelny.js`, pågår):** mjuka byggklossar som ritar samma möbel i 2D, 3D och katalogen: rundad låda (`rbox`), kudde med buktning och söm (`cushion`), smalnande och snedställda ben (`leg`), liggande cylinder (`rod`), skiva med kantlist (`slab`), tyg med veck (`drape`) och blad (`leaf`). Materialen ligger som data i `MAT`: ljust, vanligt och mörkt trä med ådring, tyg, sammet, läder, metall, mässing, marmor, keramik, glas och plast, med mönster, glans och kantlinje. I 2D sparas varje del som en färdigritad bild per zoom, så ritningen inte blir långsammare. Nivåerna skiljer sig i form och material, och guld finns bara på nivå 4. Omgjorda hittills: sängarna (8), sofforna (3), stolarna (2), spisarna (3), byrån och krukväxten.
+
 | Kategori | Antal | Fil |
 |---|---|---|
 | 🛏️ Sovrum | 15 | `data.js`, `mobler.js`. Bland annat säng 90 cm Kompis (går att bädda från båda sidor) och klädkrokar för hallen |
@@ -610,6 +612,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Snyggare möbler, steg 1–2 (v261): nya byggklossar och material i `mobelform.js` för både 2D och 3D, och provet i `mobelny.js`: alla sängar, soffor, matstolar och spisar samt byrån och krukväxten är omgjorda (mjukare former, trä med ådring, sammet, läder, sömmar, knappar, handtag och vred, riktiga blad i 3D). Sitt- och liggytorna har samma höjd som förut. Nya verktyg: `tools/test/mobjamfor.js` (före och efter i 2D och 3D) och `tools/test/mobperf.js` (ritningstid före och efter).
 - **2026-12-22** – Ekonomi, dyrare stora köp (v260): `PRIS` i `data.js` ger prisnivån för de stora köpen. Bygge (väggar, golv, fasad, tak och husets grund) och tomter kostar 4 gånger mer, bilar 3 gånger och eget företag 2 gånger (50 000 kr). Ett färdigt hus kostar nu ca 45 000–124 000 kr och en tomt ca 26 000–40 000 kr, så ett eget hus tar några månader att spara ihop till. Möbler, löner, hyror och räkningar är som förut (räkningarna räknas på hemmets värde utan den nya prisnivån). Hus som familjen redan äger är nu värda mer.
 - **2026-12-22** – Rykten (v259): fler formuleringar för lögner, gräl och fiendskap (varje rykte får en av dem när det startar), och samma sorts rykte hamnar i grannarnas logg högst var femte dag. Upprepade ryktestexter inom 14 dagar gick från 27 till 5 på 120 dagar.
 - **2026-12-22** – Balans del 6, helhetsintrycket (v258): figurerna väljer bara platser de kan nå (en dubbelsäng med ena sidan blockerad gav förut samma misslyckade försök varje minut), och fri vilja hoppar över möbler som inte går att nå. Befordringarna tar längre tid på högre nivåer (nivå 5 efter ca 60 dagar i stället för 31–44). "Behöver bli bättre på …" visas en gång per nivå, och den klantiga bränner maten mer sällan. Balansuppdragets sex delar är klara.
