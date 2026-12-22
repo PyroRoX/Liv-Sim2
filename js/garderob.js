@@ -54,18 +54,6 @@ Object.assign(IT, {
     ok: () => seasonOf()[0] === 'sommar' && !['regn', 'storm', 'sno'].includes(G.weather) && hourOf() >= 9 && hourOf() < 20,
     bonus: s => (s.stage === 'barn' ? 18 : 0) + (typeof wxNow === 'function' && wxNow('hetta') ? 30 : 0) + (G.weather === 'sol' ? 8 : 0) }
 });
-Object.assign(DRAW, {
-  kiddiepool(B, o, D, col) {
-    const busy = G.sims.some(s => s.cur && s.cur.obj === o.id && present(s) && s.anim === 'splash');
-    B.cyl(1, 1, 0, .86, 9, col, { cap: '#9fdcf5', deco: (c, x, y, rx, ry) => {
-      c.beginPath(); c.ellipse(x, y, rx * .86, ry * .86, 0, 0, 7); c.fillStyle = '#7fd3f7'; c.fill();
-      const tt = R.time * (busy ? 3 : 1); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.2;
-      for (let i = 0; i < 3; i++) { const k = (tt * .4 + i / 3) % 1; c.globalAlpha = 1 - k; c.beginPath(); c.ellipse(x + (i - 1) * rx * .25, y + (i % 2 ? -1 : 1) * ry * .15, rx * .2 * (1 + k * 1.5), ry * .2 * (1 + k * 1.5), 0, 0, 7); c.stroke(); } c.globalAlpha = 1;
-      c.fillStyle = '#f6d04d'; c.beginPath(); c.ellipse(x + rx * .45, y - ry * .2 + Math.sin(tt * 2) * 1.2, 5, 3, 0, 0, 7); c.fill(); c.fillStyle = '#e2553f'; c.beginPath(); c.ellipse(x + rx * .45, y - ry * .2 + Math.sin(tt * 2) * 1.2, 2.5, 1.4, 0, 0, 7); c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, rx * .97, ry * .97, 0, Math.PI * 1.1, Math.PI * 1.5); c.stroke();
-    } });
-  }
-});
 { // stänk när någon plaskar
   const _df = drawFx;
   drawFx = function (c, rdt) {

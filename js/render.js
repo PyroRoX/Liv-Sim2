@@ -96,53 +96,6 @@ const marble = (f, u0, v0, u1, v1, z) => ({ f, fn: (c, P) => { c.save(); c.strok
 const tufts = (f, u0, u1, v, z0, z1, n, col) => ({ f, fn: (c, P) => { c.fillStyle = col; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const [x, y] = P(u0 + (u1 - u0) * (i + .5 + (r ? .5 : 0)) / (n + (r ? 1 : 0)), v, z0 + (z1 - z0) * (r ? .3 : .7)); if (r && i === n - 1) continue; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } } });
 
 const DRAW = {
-  bench(B, o, D, col) {
-    const w = D.w; legs4(B, w, 1, 12, DARK, .1, .07);
-    B.box(.05, .3, 12, w - .1, .6, 4, col, [B.rect('top', .05, .5, w - .05, .5, 16, 16, OUT, { lw: 1 }), B.rect('top', .05, .7, w - .05, .7, 16, 16, OUT, { lw: 1 })]);
-    B.box(.05, .18, 16, w - .1, .08, 18, col);
-  },
-  mailbox(B, o, D, col) {
-    B.box(.45, .45, 0, .1, .1, 26, WOOD);
-    B.box(.3, .3, 26, .4, .4, 14, col);
-    if (G.bills.length) B.box(.7, .4, 32, .04, .06, 16, '#e2553f', [B.rect('right', .74, .4, .74, .55, 42, 48, '#e2553f')]);
-  },
-  tree(B, o, D, col) {
-    const se = seasonOf()[0]; const leaf = se === 'host' ? '#e98a3f' : se === 'vinter' ? '#cfd8d6' : col;
-    B.box(.42, .42, 0, .16, .16, 40, '#8a5a3b');
-    if (se === 'vinter') { B.ball(.5, .5, 34, .3, '#9bb5a8'); B.ball(.5, .5, 52, .22, '#f4f8fa'); }
-    else { B.ball(.5, .5, 30, .36, leaf); B.ball(.36, .42, 56, .22, shade(leaf, .12)); B.ball(.62, .58, 52, .2, shade(leaf, -.08)); }
-  },
-  pine(B, o, D, col) {
-    B.box(.44, .44, 0, .12, .12, 12, '#8a5a3b');
-    B.custom(.1, .1, .8, .8, 10, 100, (c, P) => {
-      const [x, y] = P(.5, .5, 10); const snow = seasonOf()[0] === 'vinter';
-      for (let i = 0; i < 3; i++) { const w = 26 - i * 6, by = y - i * 22, ty = by - 34; c.beginPath(); c.moveTo(x - w, by); c.lineTo(x, ty); c.lineTo(x + w, by); c.quadraticCurveTo(x, by + 8, x - w, by); c.fillStyle = shade(col, i * .07); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke(); if (snow) { c.beginPath(); c.moveTo(x - w * .4, ty + 14); c.lineTo(x, ty); c.lineTo(x + w * .4, ty + 14); c.fillStyle = '#fff'; c.fill(); } }
-    });
-  },
-  bush(B, o, D, col) { const g = '#4fae5c'; B.ball(.34, .56, 0, .2, shade(g, -.1)); B.ball(.64, .5, 0, .2, shade(g, -.04)); B.ball(.48, .4, 7, .24, g); if (o.c > 0) for (let i = 0; i < 4; i++) B.ball(.32 + (i % 2) * .36, .38 + Math.floor(i / 2) * .3, 14 + i * 3, .05, col); },
-  flowers(B, o, D, col) {
-    B.box(.08, .08, 0, .84, .84, 4, '#8a5a3b');
-    B.custom(.1, .1, .8, .8, 4, 18, (c, P) => { for (let i = 0; i < 9; i++) { const u = .2 + (i % 3) * .3, v = .2 + Math.floor(i / 3) * .3; const [x, y] = P(u, v, 4); c.strokeStyle = '#3f9f5f'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 9); c.stroke(); c.fillStyle = i % 2 ? col : shade(col, .4); c.beginPath(); c.arc(x, y - 11, 3.4, 0, 7); c.fill(); c.strokeStyle = OUT; c.lineWidth = .8; c.stroke(); } });
-  },
-  grill(B, o, D, col) {
-    const L = LX(D);
-    if (L.lv >= 3) {
-      B.box(.04, .1, 0, .92, .8, 22, '#8a8a96', [B.rect('front', .1, .9, .9, .9, 4, 18, '#6f6f7c'), B.rect('front', .46, .9, .54, .9, 9, 12, L.metal)]);
-      B.box(.02, .08, 22, .96, .84, 3, col, [{ f: 'top', fn: (c, P) => { c.strokeStyle = o.on ? '#ff7a3a' : '#555'; c.lineWidth = 1; for (let u = .2; u < .85; u += .1) { c.beginPath(); c.moveTo(...P(u, .2, 25)); c.lineTo(...P(u, .8, 25)); c.stroke(); } } }]);
-      B.box(.06, .08, 25, .88, .1, 14, L.metal);
-    } else {
-      B.box(.3, .3, 0, .05, .05, 22, DARK); B.box(.65, .3, 0, .05, .05, 22, DARK); B.box(.47, .65, 0, .05, .05, 22, DARK);
-      B.cyl(.5, .45, 20, .26, 8, col, { cap: '#333' });
-    }
-    if (o.on) B.custom(.4, .4, .2, .2, 30, 50, (c, P) => { const [x, y] = P(.5, .45, 30); c.fillStyle = 'rgba(200,200,200,.6)'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x + Math.sin(R.time * 3 + i) * 4, y - ((R.time * 20 + i * 8) % 24), 4, 0, 7); c.fill(); } });
-  },
-  swing(B, o, D, col) {
-    B.box(.05, .45, 0, .06, .1, 62, col); B.box(1.89, .45, 0, .06, .1, 62, col);
-    B.box(.05, .45, 62, 1.9, .1, 5, col);
-    const busy = G.sims.some(s => s.cur && s.cur.obj === o.id && s.anim === 'swing');
-    if (!busy) { B.box(.8, .42, 18, .4, .16, 3, '#3fa7d6'); B.box(.82, .48, 21, .02, .02, 41, DARK); B.box(1.16, .48, 21, .02, .02, 41, DARK); }
-  },
-  hedge(B, o, D, col) { B.box(.04, .2, 0, .92, .6, 24, col); B.ball(.25, .5, 18, .14, shade(col, .1)); B.ball(.7, .5, 18, .14, shade(col, .05)); },
   fountain(B, o, D, col) {
     B.cyl(.5, .5, 0, .44, 10, col, { cap: '#7fc6e8', deco: (c, x, y, rx, ry) => { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1; const t = R.time * 2; for (let i = 0; i < 2; i++) { const k = ((t + i * .5) % 1); c.beginPath(); c.ellipse(x, y, rx * (.3 + k * .6), ry * (.3 + k * .6), 0, 0, 7); c.stroke(); } } });
     B.cyl(.5, .5, 10, .08, 22, col); B.cyl(.5, .5, 32, .2, 5, col, { cap: '#7fc6e8' }); B.cyl(.5, .5, 37, .05, 10, col); B.ball(.5, .5, 47, .06, GOLD);

@@ -10,21 +10,8 @@ CAT.push(['natur', 'Natur', '🌲'], ['skylt', 'Skyltar', '🪧']);
 for (const k of ['trad', 'gran', 'buske', 'blommor', 'hack']) if (OBJ[k]) OBJ[k].cat = 'natur';
 const leafNow = col => { const se = seasonOf()[0]; return se === 'host' ? '#e2a43a' : se === 'vinter' ? '#e9f1f4' : col; };
 Object.assign(DRAW, {
-  birch(B, o, D, col) {
-    B.box(.45, .45, 0, .1, .1, 44, '#f4f1ea', [{ f: 'front', fn: (c, P) => { c.strokeStyle = '#2e2e36'; c.lineWidth = 1.4; for (const z of [8, 17, 27, 36]) { c.beginPath(); c.moveTo(...P(.46, .55, z)); c.lineTo(...P(.52, .55, z + 1)); c.stroke(); } } }]);
-    const lf = leafNow(col);
-    if (seasonOf()[0] === 'vinter') { B.ball(.5, .5, 40, .16, '#c9d3d1'); return; }
-    B.ball(.5, .5, 36, .26, lf, { squash: 1.3 }); B.ball(.38, .45, 56, .16, shade(lf, .12)); B.ball(.62, .56, 52, .15, shade(lf, -.08));
-  },
-  oak(B, o, D, col) {
-    B.box(.85, .85, 0, .3, .3, 46, '#7a4f33');
-    const lf = leafNow(col);
-    if (seasonOf()[0] === 'vinter') { B.ball(1, 1, 40, .5, '#9bb5a8'); B.ball(1, 1, 66, .34, '#f4f8fa'); return; }
-    B.ball(1, 1, 36, .7, lf); B.ball(.6, .8, 64, .42, shade(lf, .1)); B.ball(1.35, 1.2, 58, .4, shade(lf, -.08)); B.ball(1.05, .6, 76, .34, shade(lf, .05));
-  },
   stone(B, o, D, col) { B.ball(.5, .5, 0, .24, col, { squash: .62 }); B.ball(.62, .62, 0, .12, shade(col, -.08), { squash: .7 }); },
   boulder(B, o, D, col) { B.ball(.7, .5, 0, .42, col, { squash: .7 }); B.ball(1.35, .55, 0, .3, shade(col, .06), { squash: .75 }); B.ball(.4, .7, 0, .14, '#6fb05f', { squash: .5 }); },
-  stump(B, o, D, col) { B.cyl(.5, .5, 0, .22, 9, '#7a4f33', { cap: '#e0b27a' }); B.ball(.72, .62, 0, .07, '#e2553f', { squash: .6 }); },
   pond(B, o, D, col) {
     const ice = seasonOf()[0] === 'vinter';
     B.cyl(1.5, 1.5, 0, 1.42, .5, '#c9b98a', { cap: '#c9b98a' });
@@ -32,8 +19,6 @@ Object.assign(DRAW, {
     if (!ice) for (const [u, v, c2] of [[1.1, 1.3, '#4f9f4f'], [1.9, 1.8, '#4f9f4f'], [1.5, 1.1, '#fff'], [2, 1.3, '#f6d04d']]) B.ball(u, v, .9, .07, c2, { squash: .5 });
     for (const [u, v] of [[.35, 1.9], [2.55, .9]]) for (let i = 0; i < 4; i++) B.box(u + i * .06, v, 0, .03, .03, 12 + i * 3, '#4f8f3f', [], { noStroke: 1 });
   },
-  fern(B, o, D, col) { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; B.ball(.5 + Math.cos(a) * .18, .5 + Math.sin(a) * .18, 2, .14, shade(col, (i % 2) * .08), { squash: .45 }); } B.ball(.5, .5, 6, .13, shade(col, .1), { squash: .6 }); },
-  reed(B, o, D, col) { for (let i = 0; i < 9; i++) { const u = .2 + hash(i, 3) * .6, v = .2 + hash(3, i) * .6, h = 24 + hash(i, 9) * 16; B.box(u, v, 0, .03, .03, h, col, [], { noStroke: 1 }); if (i % 3 === 0) B.box(u - .01, v - .01, h - 6, .05, .05, 7, '#7a4f33', [], { noStroke: 1 }); } }
 });
 Object.assign(OBJ, {
   bjork: { n: 'Björk', cat: 'natur', pr: 260, w: 1, d: 1, b: 2, draw: 'birch', cols: ['#8fd36f', '#6fbf5f'], d2: 'Vit stam och ljusa löv.' },

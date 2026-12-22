@@ -172,7 +172,7 @@ function mfCached(c, key, x0, y0, x1, y1, ax, ay, f) {
 }
 
 function mfAdd2(B, o) {
-  const P = B.P, okey = o.t + '|' + mfOKey(o); let pi = 0;
+  const P = B.P, okey = o.t + '|' + mfOKey(o) + (OBJ[o.t] && OBJ[o.t].sz ? seasonOf()[0] : ''); let pi = 0;   // sz: ser olika ut per årstid
   const push = (x0, y0, x1, y1, z0, z1, draw, live) => {
     const k = okey + '|' + (pi++);
     B.prims.push({ x0, y0, x1, y1, z0, z1, ref: { k: 'obj', id: o.id }, draw: live ? draw : c => {
@@ -208,6 +208,8 @@ function mfAdd2(B, o) {
       if (opt.seam !== false) { c.save(); c.setLineDash([2.2, 2]); c.strokeStyle = shade(col, -.35); c.lineWidth = .8; c.globalAlpha = .75; const S = sL.map(([a, b]) => P(a, b, z + h - bev * .55)); mfFill(c, S, null, shade(col, -.35), .8); c.restore(); }
     });
   };
+  // B.orb: samma kula som B.ball men cachad (B.ball cachas inte, för sådant som rör sig)
+  B.orb = function (u, v, z, r, col, opt = {}) { B.ball(u, v, z, r, col, opt); const p = B.prims.pop(); push(p.x0, p.y0, p.x1, p.y1, p.z0, p.z1, p.draw, opt.live); };
   B.leg = function (u, v, z, h, r, col, opt = {}) {
     const m = mfM(opt.mat); col = mfCol(col, m);
     const rt = opt.top ?? r, du = opt.du || 0, dv = opt.dv || 0;
@@ -377,6 +379,7 @@ function mfLeafGeo(len, wid, droop) {
 
 function mfAdd3(B, o) {
   const grp = B.group, add = (geo, mat, x, y, zz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, zz); grp.add(m); return m; };
+  B.orb = B.ball;
   B.rbox = function (u, v, z, w, d, h, col, opt = {}) {
     const m = mfM(opt.mat); col = mfCol(col, m);
     const r = opt.r ?? .08, bev = Math.min(opt.bev ?? Math.min(h * .25, 3), h * .6), ins = Math.min(opt.ins ?? bev / 30, w / 3, d / 3), hz = Math.max(h / TZ, .004);

@@ -110,29 +110,3 @@ HOBBIES.natur.its.push('odla', 'skorda', 'faglar_hem');
 
 // ---- utseende -----------------------------------------------------------------------------------------
 const using = (o, anim) => G.sims.some(s => s.cur && s.cur.obj === o.id && present(s) && (!anim || s.anim === anim));
-Object.assign(DRAW, {
-  trampoline(B, o, D, col) {
-    for (const [u, v] of [[.35, .35], [1.65, .35], [.35, 1.65], [1.65, 1.65]]) B.box(u - .04, v - .04, 0, .08, .08, 11, DARK);
-    const sag = using(o, 'jump') ? Math.max(0, -Math.sin(R.time * 5)) * 3 : 0;
-    B.cyl(1, 1, 8, .82, 4, col, { cap: '#2e2e36', deco: (c, x, y, rx, ry) => { c.beginPath(); c.ellipse(x, y + sag, rx * .78, ry * .78, 0, 0, 7); c.fillStyle = '#3b3b48'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.15)'; c.lineWidth = 1; for (let i = 1; i < 4; i++) { c.beginPath(); c.ellipse(x, y + sag, rx * .2 * i, ry * .2 * i, 0, 0, 7); c.stroke(); } } });
-  },
-  planter(B, o, D, col) {
-    const g = clamp((o.grow || 0) / 100, 0, 1);
-    B.box(.08, .08, 0, .84, .84, 12, col, [B.rect('top', .14, .14, .86, .86, 12, 12, '#5a3a20', { s: 0 }), B.rect('front', .08, .92, .92, .92, 4, 5, shade(col, -.15), { s: 0 })]);
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
-      const u = .25 + i * .25, v = .32 + j * .36;
-      if (g <= .02) { B.ball(u, v, 12, .02, '#7a5a3a'); continue; }
-      const h = 2 + g * 12;
-      B.cyl(u, v, 12, .02, h, '#4f9a4f', { cap: '#4f9a4f' });
-      B.ball(u, v, 11 + h, .04 + g * .06, (i + j) % 2 ? '#5fbf6f' : '#6fcf6a');
-      if (g >= 1) B.ball(u + .05, v + .05, 12, .04, (i + j) % 2 ? '#f2a541' : '#e2553f');
-    }
-  },
-  birdtable(B, o, D, col) {
-    B.box(.45, .45, 0, .1, .1, 34, '#8a5a3a');
-    B.box(.22, .22, 34, .56, .56, 3, '#c98d5a', [B.rect('top', .3, .3, .7, .7, 37, 37, '#e8c48a', { s: 0 })]);
-    B.box(.25, .25, 37, .05, .05, 12, '#8a5a3a'); B.box(.7, .7, 37, .05, .05, 12, '#8a5a3a'); B.box(.25, .7, 37, .05, .05, 12, '#8a5a3a'); B.box(.7, .25, 37, .05, .05, 12, '#8a5a3a');
-    B.box(.18, .18, 49, .64, .64, 4, col);
-    if (dayHours() && !['regn', 'sno'].includes(G.weather)) for (let i = 0; i < 2; i++) { const hop = Math.abs(Math.sin(R.time * 3 + i * 2)) * 2; B.ball(.38 + i * .25, .45 + i * .1, 37 + hop, .04, ['#f2a541', '#3fa7d6'][i]); }
-  },
-});
