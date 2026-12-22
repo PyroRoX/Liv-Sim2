@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v248 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v249 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -12,6 +12,10 @@ Version: livet2-v248 (cache-versionen i `sw.js`, syns i Inställningar)
 **Grafikpolish (pågår):** genomgången och listan finns i `GRAFIKPOLISH.md`. Steg 2 görs ett område i taget: 1) fel med prioritet 1 (klart, v241), 2) gränssnittet (klart, v242), 3) ljus (klart, v243), 4) staden (klart, v244), 5) hemmet (klart, v245), 6) figurer och husdjur (klart, v246), 7) 3D och byggläget (klart, v247), 8) finputs (klart, v248). Hela genomgången är klar. Kvar för användaren: göra om händelsebilderna `ev-hol-lucia.webp` och `intro.webp` i ComfyUI. Verktyg: `tools/test/galleri.js` och `tools/test/ritning.js`.
 
 **Kända brister:**
+- Provspelad vecka (v249, `node tools/test/provspel.js`): inga fel. Att se över:
+  - Färdigheterna går för fort. Saga nådde nivå 10 (max) i matlagning på en vecka, alltså ett levnadsår (`skillXp` = 60 + 45 × nivå i data.js).
+  - Notiserna kommer tätt. Tre rutor syns nästan hela tiden överst i stående läge, mest "nådde nivå N".
+  - Humöret ligger lågt (8–25, Okej) hela veckan med bara fri vilja.
 - Bussens dörrar öppnas inte vid hållplatserna.
 - Bussens destinationsskylt lyser inte på natten.
 - Bebisfasen är nu 21 dagar (förut 2). Det behöver provspelas så att den inte blir långtråkig.

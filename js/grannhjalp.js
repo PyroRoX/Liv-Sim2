@@ -145,6 +145,17 @@ function gqMinute() {
     if (typeof repAdd === 'function') repAdd(-1, `Glömde att hjälpa familjen ${q.sur}`);
     toast(`Familjen ${q.sur} väntade förgäves: ingen kom och hjälpte till (${GQ[q.k].n.toLowerCase()}). ${n ? n.name : 'Grannen'} är besviken.`, '😞');
   }
+  // fri vilja: den som lovade (annars någon som kan) går själv när det är högst fyra timmar kvar,
+  // om hen är hemma, ledig, inte ska till jobbet eller skolan snart och inte har något akut behov
+  if (G.set.fw) for (const q of gqOpen()) {
+    const left = q.until - G.t; if (left > 240 || left < 30 || (q.auto && G.t - q.auto < 120)) continue;
+    const ok = s => s && gqCan(s, q) && present(s) && s.state !== 'away' && !s.q.length && !(s.cur && s.cur.k === 'trip') && !Object.values(s.needs).some(v => v < 20)
+      && !canGo(s, gqPlace(q)) && !(() => { const j = jobToday(s); return j && h >= j.start - 2 && h < j.start + j.hrs; })();
+    const s = ok(simById(q.sid)) ? simById(q.sid) : hh().find(ok); if (!s) continue;
+    q.auto = G.t; if (!q.sid) q.sid = s.id;
+    queue(s, A.city(gqPlace(q)), true);
+    toast(`${s.name} minns löftet och går till ${placeName(gqPlace(q))} för att ${GQ[q.k].n.toLowerCase()}.`, GQ[q.k].e, s);
+  }
   for (const g of [...S.gifts]) if (G.t >= g.at && h >= 9 && h < 20) {
     const home = hh().filter(s => present(s) && s.state !== 'away' && s.stage !== 'bebis'); if (!home.length) continue;
     S.gifts.splice(S.gifts.indexOf(g), 1);
