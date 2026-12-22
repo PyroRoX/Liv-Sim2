@@ -612,6 +612,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Snabbare start och säkra uppdateringar (v280): det installerade spelet startar direkt från telefonens minne utan att vänta på nätet. En ny version laddas ner i bakgrunden, och då visas en liten knapp, ✨ Ny version – tryck för att starta om. Annars används den nya versionen nästa gång spelet startas. Ny fil: `js/nyversion.js`.
 - **2026-12-22** – Mindre sparfil och minne (v279): relationer till personer som flyttat eller dött rensas bort (familjens egna och släktträdet sparas), så sparfilen blir ca 35 % mindre i långa spel. Möblernas bildminne har fått ett tak, och byggläget i 3D läcker inte längre minne när det öppnas och stängs. Spelet fungerar som förut.
 - **2026-12-22** – Mindre frysningar (v278): staden byggs om ungefär dubbelt så fort när Mäklaren får en ny annons (det gav ett ryck på fart 3), och när spelet har varit stängt länge körs livet ikapp i bitar med en liten förloppsruta (⏰ Livet har fortsatt…) i stället för att sidan står still. Samma resultat som förut.
 - **2026-12-22** – Snabbare ritning (v277): delarna sorteras med en hög, färgerna hämtas ur ett snabbare minne, och toppfältets klocka och namn skrivs bara om när de ändrats. Spelet ser ut och fungerar som förut (pixelidentiskt i 9 testscener). Nytt test: `tools/test/bildlika.js`.

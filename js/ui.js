@@ -1015,7 +1015,8 @@ R.overlayWorld = c => {
 // ---- uppdatering ----------------------------------------------------------------------------------
 async function appVersions() {
   let cur = null, latest = null;
-  try { cur = (await caches.keys()).filter(k => k.startsWith('livet2-')).sort((a, b) => parseInt(b.split('-v')[1]) - parseInt(a.split('-v')[1]))[0] || null; } catch (e) { }
+  try { if (typeof swVersion === 'function') cur = await swVersion(); } catch (e) { }   // versionen som faktiskt körs
+  if (!cur) try { cur = (await caches.keys()).filter(k => k.startsWith('livet2-')).sort((a, b) => parseInt(b.split('-v')[1]) - parseInt(a.split('-v')[1]))[0] || null; } catch (e) { }
   try { const t = await (await fetch('sw.js?' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const C='([^']+)'/); latest = m && m[1]; } catch (e) { }
   return { cur, latest };
 }
