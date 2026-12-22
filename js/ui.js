@@ -626,7 +626,9 @@ function inredaTip(force) {
   t = document.createElement('div'); t.id = 'itip'; t.className = 'glass strong'; t.setAttribute('role', 'status');
   t.textContent = 'Välj en möbel i katalogen, eller tryck på en möbel i huset för att flytta eller sälja den.';
   document.body.appendChild(t);
-  const c = $('#catalog'); if (catSide()) t.style.bottom = '16px'; else if (c && !c.hidden) t.style.bottom = (innerHeight - c.getBoundingClientRect().top + 8) + 'px';
+  // ovanför katalogen; mät igen när katalogen har glidit upp klart (annars hamnar rutan över dess överkant)
+  const c = $('#catalog'), place = () => { if (catSide()) t.style.bottom = '16px'; else if (c && !c.hidden) t.style.bottom = (innerHeight - c.getBoundingClientRect().top + 8) + 'px'; };
+  place(); if (c) c.addEventListener('animationend', place, { once: true }); setTimeout(place, 400);
   const bye = () => { clearTimeout(t._tm); t.classList.add('out'); setTimeout(() => t.remove(), 200); };
   t.onclick = bye; t._tm = setTimeout(bye, 6000);
 }
@@ -640,7 +642,7 @@ function buildCatalog() {
   for (const [k, D] of Object.entries(OBJ).filter(([, D]) => D.cat === UI.cat && !D.nobuy).sort((a, b) => a[1].pr - b[1].pr)) {
     const b = document.createElement('button'); b.className = 'citem' + (UI.buy.item === k ? ' on' : ''); b.title = D.n + (D.d2 ? ' – ' + D.d2 : '');
     b.appendChild(thumb(k, UI.buy.item === k ? UI.buy.col : 0));
-    b.insertAdjacentHTML('beforeend', `${lvBadge(k)}<b>${esc(D.n)}</b><small>${kr(D.pr)}${D.b ? ' · ' + '✨'.repeat(Math.min(3, Math.ceil(D.b / 2))) : ''}</small>`);
+    b.insertAdjacentHTML('beforeend', `${lvBadge(k)}<b>${esc(D.n)}</b><small>${kr(D.pr)}${D.b ? `<i class="cbon" title="Ger trivsel">${'✦'.repeat(Math.min(3, Math.ceil(D.b / 2)))}</i>` : ''}</small>`);
     b.onclick = () => { dropMove(); UI.buy.inv = null; const same = UI.buy.item === k; UI.buy.item = k; UI.buy.move = null; UI.buy.col = same ? UI.buy.col : 0; if (!same) { UI.buy.rot = 0; UI.buy.autoRot = true; } const at = UI.buy.at || viewCenterWorld(); UI.buy.at = null; updateGhost(at[0], at[1], true); buildCatalog(); buyToolbar(); ensureGhostVisible(); sfx('click'); };
     box.appendChild(b);
   }

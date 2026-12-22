@@ -103,7 +103,7 @@ const EMOJI_IKON = {
   '🏫': 'skola', '🍽': 'restaurang', '⛽': 'macken', '🏢': 'foretag', '⛪': 'kyrka', '🏡': 'hus',
   '🔭': 'titta', '👋': 'halsa', '🎉': 'fest', '💬': 'meddelande', '🧳': 'resa', '💼': 'jobb',
   '🐷': 'spargris', '🧾': 'kvitto', '🎟': 'lott', '📞': 'telefonlur', '🛒': 'kundvagn', '🚗': 'bil',
-  '📊': 'statistik', '📰': 'tidning', '📜': 'arkiv', '🧹': 'stadning', '🤝': 'handslag', '🐾': 'tassavtryck',
+  '📊': 'statistik', '📈': 'statistik', '📰': 'tidning', '📜': 'arkiv', '🧹': 'stadning', '🤝': 'handslag', '🐾': 'tassavtryck',
   '🎨': 'konst', '🛋': 'soffa', '🔨': 'hammare', '📦': 'lada', '🛏': 'sang', '🍳': 'kok',
   '🚿': 'dusch', '🪴': 'krukvaxt', '🔧': 'skiftnyckel', '🪧': 'skylt', '🛗': 'hiss', '🚪': 'dorr',
   '🪟': 'fonster', '🟫': 'golv', '🖌': 'pensel', '🏠': 'hem', '🚶': 'gaende', '⬛': 'ritarum',

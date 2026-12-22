@@ -421,7 +421,7 @@ function homeOverlay() {
   phoneMenu = function () {
     _pm.apply(this, arguments);
     const ph = $('.phone'); if (!ph || $('#ph-shop')) return;
-    ph.insertAdjacentHTML('beforeend', '<button id="ph-shop"><span>🛒</span>Nätbutiken<small>Dagens erbjudanden · kommer med posten</small></button>');
+    ph.insertAdjacentHTML('beforeend', '<button id="ph-shop"><span>🛒</span>Nätbutiken<small>Nya varor varje dag</small></button>');
     $('#ph-shop').onclick = () => shopModal();
     const broken = G.objs.filter(o => o.broken);
     if (broken.length) { ph.insertAdjacentHTML('beforeend', `<button id="ph-fix"><span>🔧</span>Ring reparatören<small>400 kr · ${broken.length} trasig${broken.length > 1 ? 'a' : ''} sak${broken.length > 1 ? 'er' : ''}</small></button>`); $('#ph-fix').onclick = () => { callRepair(broken[0]); closeModal(); }; }

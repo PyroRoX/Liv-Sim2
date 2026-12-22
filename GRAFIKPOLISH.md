@@ -28,17 +28,19 @@ Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillna
 | Porträtten till vänster | Namnen under porträtten är 10 px | 2 | ☑ v242: 11 px |
 | Stadsfönstret (`cityModal`) | Undertexterna är 10,5 px; emojier som ikoner; i liggande läge syns bara en rad platser | 2 | ☑ v242: 11 px, linjeikoner, tätare kort i liggande läge (4 per rad) |
 | Telefonens hemskärm | "Mina fastig…" klipps | 2 | ☑ v242: appnamnen bryts på två rader |
-| Möbelkatalogen | Namnen klipps ("Klädkroka…", "Nattduksb…"), priserna är 10,5 px | 2 | ☑ v242: namnen på två rader, priserna 11 px. Raden "pris · ✨✨✨" kan fortfarande kortas för de dyraste möblerna |
-| Inredning | Hjälprutan "Välj en möbel…" ligger över katalogen | 3 | ☐ |
+| Möbelkatalogen | Namnen klipps ("Klädkroka…", "Nattduksb…"), priserna är 10,5 px | 2 | ☑ v242: namnen på två rader, priserna 11 px. v248: trivseln visas som små guldstjärnor (✦) efter priset, så raden ryms även för de dyraste möblerna |
+| Inredning | Hjälprutan "Välj en möbel…" ligger över katalogen | 3 | ☑ v248: positionen mäts igen när katalogen har glidit upp klart |
 | Byggläget | "Botten" (våningsväljaren) är 10 px | 3 | ☑ v242: 11 px |
 | Kalendern | Veckodagarna är 10 px | 3 | ☑ v242: 11 px |
+| Telefonen, Butik och Nyheter | Undertexterna till Nätbutiken och Stadsarkivet klipptes | 3 | ☑ v248: kortare texter |
 | Banken | Flikraden klipps utan synlig ledtråd om att den går att svepa | 3 | ☑ v247: svepbara rader tonar ut i kanten där det finns mer (`svepMark` i glasui.js) |
 | CSS | 29 ställen med text på 8–10,5 px | 2 | ☑ v242: alla är minst 11 px |
-| CSS | 41 olika hörnradier och ca 290 färgkoder | 3 | ☑ v242: 5 radievariabler (142 ställen), 9 färgvariabler (88 ställen). Kvar: ca 165 färgkoder som används en eller två gånger |
+| CSS | 41 olika hörnradier och ca 290 färgkoder | 3 | ☑ v242: 5 radievariabler (142 ställen), 9 färgvariabler (88 ställen). Kvar: ca 165 färgkoder som används en eller två gånger. ➖ v248: lämnas, de är unika färger (möbler, skyltar) och en variabel per färg ger inget |
 
 ### Ikoner
 | Plats | Problem | Prio | Status |
 |---|---|---|---|
+| Banken, översikten | Emojier i kortens rubriker (💰 🧾 ⭐ 📅) | 3 | ☑ v248: linjeikoner (`.bcard>span` i `IKON_SEL`), även på ekonomins och räkningarnas kort |
 | Inställningar (menyn) | Emojier i stället för linjeikoner | 2 | ☑ v242 (`ikoner.js`) |
 | Stadsfönstret och kartnålarna | Emojier | 2 | ☑ v242 stadsfönstret, v244 kartnålarna (linjeikon via `ikonPath`, emojin bara som reserv) |
 | Katalogens flikar, byggverktygen och verktygsraden i byggläget | Emojier | 2 | ☑ v242 |

@@ -455,7 +455,7 @@ function lanModal(tab) {
     body = `<div class="bank">
       <div class="bcard"><span>💰 Saldo</span><b>${kr(G.money)}</b><small class="sub">Sparat ${kr((E.save || 0) + (E.fund || 0))}</small></div>
       <div class="bcard"><span>🧾 Total skuld</span><b>${kr(lanDebt())}</b><small class="sub">${loans.length} lån</small></div>
-      <div class="bcard"><span>⭐ Kreditbetyg</span><b style="color:${g.c}">${g.n} <small>${S.cs}</small></b>${lanBar(S.cs)}</div>
+      <div class="bcard"><span>📊 Kreditbetyg</span><b style="color:${g.c}">${g.n} <small>${S.cs}</small></b>${lanBar(S.cs)}</div>
       <div class="bcard"><span>📅 Nästa dragning</span><b>${kr(lanWeekAll())}</b><small class="sub">${WEEKDAYS[5]} ${np === dayOf() ? 'idag' : `om ${np - dayOf()} d`} · styrränta ${pct(L.base)}</small></div></div>
       ${L.miss ? `<p class="sub warn">⚠️ ${['', 'En betalning har missats (påminnelse).', 'Skulden ligger hos inkasso.', 'Ni har en betalningsanmärkning.'][Math.min(3, L.miss)]}</p>` : ''}
       ${Object.entries(L.lofte).map(([k, o]) => `<p class="sub lan-lofte">✅ Lånelöfte ${LT[k].n.toLowerCase()}: upp till <b>${kr(o.amt)}</b>, gäller till dag ${o.until + 1}. Använd det när ni bjuder i Mäklaren${k === 'bil' ? ' eller hos bilhandlaren' : ''}.</p>`).join('')}

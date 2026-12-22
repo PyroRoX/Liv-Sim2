@@ -293,7 +293,7 @@ function archiveModal(tab = 'tidning') {
   phoneMenu = function () {
     _pm.apply(this, arguments);
     const ph = $('.phone'); if (!ph || $('#ph-rep')) return; const L = repLv();
-    ph.insertAdjacentHTML('beforeend', `<button id="ph-rep"><span>${L[2]}</span>Rykte i stan<small>${esc(L[1])}</small></button><button id="ph-arch"><span>📜</span>Stadsarkivet<small>Gamla tidningar, kända invånare och släktkrönikan</small></button>`);
+    ph.insertAdjacentHTML('beforeend', `<button id="ph-rep"><span>${L[2]}</span>Rykte i stan<small>${esc(L[1])}</small></button><button id="ph-arch"><span>📜</span>Stadsarkivet<small>Tidningar, invånare och släkten</small></button>`);
     $('#ph-rep').onclick = () => repModal(); $('#ph-arch').onclick = () => archiveModal();
     const without = hh().filter(o => !spar().trees.some(q => q.sid === o.id)), s = selSim();
     if (without.length && s && isAdult(s) && present(s) && s.state !== 'away') {

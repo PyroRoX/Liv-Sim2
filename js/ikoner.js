@@ -2,7 +2,7 @@
 // stadsfönstret, katalogens flikar och byggverktygen. Ikonerna ligger som data i ikondata.js (IKON, EMOJI_IKON).
 // Bara en emoji som står först i en knapp, flik, rubrik eller ikonruta byts, och bara om den finns i EMOJI_IKON.
 // Löptext, notiser, pratbubblor och innehåll (t.ex. Hjärtsveps profilbilder) behåller sina emojier.
-const IKON_SEL = 'button, h2, h3, h4, .cplace>span, .tel-row>span, .pill';
+const IKON_SEL = 'button, h2, h3, h4, .cplace>span, .tel-row>span, .pill, .bcard>span';
 const IKON_RE = /^(\s*)(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*)\s*/u;
 function ikonSvg(namn, cls) { const d = IKON[namn]; return d ? `<svg class="${cls || 'ikn'}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>` : ''; }
 function ikonFor(e) { return EMOJI_IKON[String(e).replace(/\uFE0F/g, '')]; }
