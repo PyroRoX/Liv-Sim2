@@ -11,6 +11,8 @@ Senast uppdaterad: 2026-12-22
 - Tecknad isometrisk grafik på canvas, med zoom och panorering (`render.js`, `main.js`)
 - Installerbar mobilapp (PWA) som fungerar offline (`manifest.json`, `sw.js`)
 - **Android-app** (`tools/apk/`, `js/apk.js`): `apk/LivSim2.apk` laddas ner från https://pyrorox.github.io/Liv-Sim2/apk/LivSim2.apk. Spelet följer med i appen och fungerar offline från första start. **Uppdatera spelet** i Inställningar hämtar den senaste versionen direkt från GitHub (samma filer som `sw.js` listar), visar hur många filer som kommit och startar om när alla är klara. En halv nedladdning används aldrig. Sparningen ligger kvar, sparfiler hamnar i Hämtade filer/Liv Sim 2 och import fungerar med filväljaren. Tillbakaknappen stänger telefonen, rutor och byggläget. Byggs med `bash tools/apk/bygg.sh`.
+  - **Som en riktig app:** egen startskärm (grön med ikonen) i stället för en vit sida, helskärm utan statusrad och navigeringsfält (dra från kanten för att se dem, går att stänga av under Inställningar → Helskärm), Androids vibration och ljudet tystnar när appen går i bakgrunden. Ingen omstart när skärmen vrids.
+  - **Notiser och påminnelser** (Inställningar → Notiser, appen frågar om lov): när appen är stängd påminner den om det som säkert händer: födelsedagar, julafton, nyårsafton och midsommar, när bebisen är på väg, räkningar utan autogiro dagen före förfallodagen (en notis per dag) och efter två dagar en "titta in" (tre dagar med Bara när jag spelar). Inga notiser mellan 22 och 08. Påminnelserna tas bort när appen öppnas och räknas om när den stängs.
 - Sparning med sparplatser, sparfiler, flyttkod mellan enheter och molnsparning via Firebase (`core.js`)
 - Notiser när någon är hungrig, trött eller ensam, när ett barn gråter och när ett val väntar (`core.js`)
 - **Notisrutorna** (`toast` i `ui.js`): högst två åt gången i stående läge på mobil och tre annars, och samma besked syns aldrig två gånger samtidigt. Småprat och rutinbesked (nya nivåer, uppfyllda önskningar, "ska jobba om en timme" och repliker) visas bara när inget annat syns och kortare tid (`TOAST_LAG`)
@@ -615,6 +617,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Android-appen som en riktig app (v286): startskärm, helskärm (av och på under Inställningar), Androids notiser och vibration, tyst ljud i bakgrunden och påminnelser när appen är stängd (födelsedagar, högtider, bebisen, räkningar och en "titta in").
 - **2026-12-22** – Android-app (v285): `apk/LivSim2.apk` med spelet inbyggt, och Uppdatera spelet i Inställningar hämtar nya versioner direkt från GitHub. Händelsebilderna (`img/ev-*.webp`, 13 st) följer nu med offline även i webbversionen.
 - **2026-12-22** – Byggläget (v284): öppnas utan valt verktyg, så man kan flytta runt i ritningen utan att råka bygga rum eller väggar. Ett tryck på det valda verktyget väljer bort det igen.
 - **2026-12-22** – Mindre hack i stan (v283): när ett hus byter ägare, säljs eller byggs byggs staden om ungefär dubbelt så snabbt och i två steg, så att spelet inte fryser i en lång bildruta. Allt står på samma plats som förut.

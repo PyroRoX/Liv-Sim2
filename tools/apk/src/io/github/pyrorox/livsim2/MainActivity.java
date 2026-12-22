@@ -3,14 +3,19 @@ package io.github.pyrorox.livsim2;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.MediaStore;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -20,6 +25,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -40,7 +46,8 @@ import java.util.Map;
 public class MainActivity extends Activity {
     static final String VARD = "appassets.androidplatform.net";
     static final String START = "https://" + VARD + "/index.html";
-    static final int VALJ_FIL = 7;
+    static final int VALJ_FIL = 7, NOTISER = 8;
+    String notisSvar;           // id som väntar på svar om notiser
 
     WebView web;
     Uppdaterare upd;
@@ -71,7 +78,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);   // filerna kommer redan från telefonen
-        web.setBackgroundColor(0xFF1E1A2E);
+        web.setBackgroundColor(0xFFBFE6A8);   // samma som startskärmen tills spelet har ritat
         web.addJavascriptInterface(new Bro(), "LivApk");
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return fil(r.getUrl()); }
@@ -179,6 +186,42 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { upd.aterstall(); spel = null; web.clearCache(true); web.loadUrl(START); });
         }
 
+        /** Får appen visa notiser? */
+        @JavascriptInterface public boolean notiserTillatna() { return Notiser.tillaten(MainActivity.this); }
+
+        /** Ber om lov att visa notiser (Android 13+). Svarar med { ok }. */
+        @JavascriptInterface public void begarNotiser(final String id) {
+            runOnUiThread(() -> {
+                if (Notiser.tillaten(MainActivity.this)) { svara(id, obj("ok", true)); return; }
+                if (Build.VERSION.SDK_INT >= 33) { notisSvar = id; requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, NOTISER); return; }
+                // äldre Android: notiserna är avstängda i telefonens inställningar
+                try { startActivity(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName())); } catch (Exception e) { /* finns inte */ }
+                svara(id, obj("ok", false));
+            });
+        }
+
+        /** En notis direkt (spelet går i bakgrunden). */
+        @JavascriptInterface public void notis(String titel, String text) { Notiser.visa(MainActivity.this, Math.abs(text.hashCode() % 1000), titel, text); }
+
+        /** Påminnelser när appen är stängd: [{ om: minuter, titel, text }]. */
+        @JavascriptInterface public void planera(String json) { Notiser.planera(MainActivity.this, json); }
+
+        /** navigator.vibrate: ett tal (ms) eller en lista [på, av, på, …]. */
+        @JavascriptInterface public void vibrera(String m) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE); if (v == null || !v.hasVibrator()) return;
+                long[] l;
+                if (m.trim().startsWith("[")) { JSONArray a = new JSONArray(m); l = new long[a.length() + 1]; for (int i = 0; i < a.length(); i++) l[i + 1] = Math.max(0, Math.min(2000, a.optLong(i))); }
+                else l = new long[] { 0, Math.max(0, Math.min(2000, Long.parseLong(m.trim()))) };
+                long sum = 0; for (long x : l) sum += x; if (sum == 0) { v.cancel(); return; }
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(l, -1)); else v.vibrate(l, -1);
+            } catch (Exception e) { /* ogiltigt mönster */ }
+        }
+
+        /** Helskärm utan statusrad och navigeringsfält (sparas i appen). */
+        @JavascriptInterface public boolean helskarm() { return prefs().getBoolean("helskarm", true); }
+        @JavascriptInterface public void sattHelskarm(boolean pa) { prefs().edit().putBoolean("helskarm", pa).apply(); runOnUiThread(MainActivity.this::skarm); }
+
         /** Sparar en sparfil i Hämtade filer. Svarar med var den hamnade, eller ett tomt svar. */
         @JavascriptInterface public String sparaFil(String namn, String text) {
             namn = namn.replaceAll("[^A-Za-z0-9åäöÅÄÖ._-]", "-");
@@ -201,6 +244,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    SharedPreferences prefs() { return getSharedPreferences("app", MODE_PRIVATE); }
+
+    /** Helskärm: systemfälten göms och visas en stund om man drar från kanten. */
+    void skarm() {
+        boolean pa = prefs().getBoolean("helskarm", true);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(!pa);
+            WindowInsetsController c = getWindow().getInsetsController(); if (c == null) return;
+            if (pa) { c.hide(WindowInsets.Type.systemBars()); c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); }
+            else c.show(WindowInsets.Type.systemBars());
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(pa ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] p, int[] res) {
+        if (req == NOTISER && notisSvar != null) { svara(notisSvar, obj("ok", Notiser.tillaten(this))); notisSvar = null; }
+    }
+
     @Override protected void onActivityResult(int req, int res, Intent data) {
         if (req == VALJ_FIL && filSvar != null) { filSvar.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); filSvar = null; return; }
         super.onActivityResult(req, res, data);
@@ -214,15 +277,20 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
-        web.evaluateJavascript("try{if(typeof G!=='undefined'&&G&&typeof save==='function')save()}catch(e){}", null);
+        // spelet sparar, tystnar och planerar påminnelserna medan appen är stängd (js/apk.js)
+        web.evaluateJavascript("try{if(typeof G!=='undefined'&&G&&typeof save==='function')save()}catch(e){}try{window.apkPaus&&apkPaus()}catch(e){}", null);
         web.onPause();
         super.onPause();
     }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onResume() {
+        super.onResume(); web.onResume(); skarm();
+        Notiser.planera(this, "[]");   // appen är öppen: inga påminnelser
+        web.evaluateJavascript("try{window.apkFortsatt&&apkFortsatt()}catch(e){}", null);
+    }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
 
     @Override public void onWindowFocusChanged(boolean f) {
         super.onWindowFocusChanged(f);
-        if (f) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        if (f) skarm();
     }
 }

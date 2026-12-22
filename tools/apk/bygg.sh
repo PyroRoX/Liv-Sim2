@@ -30,7 +30,8 @@ node -e "const s=require('fs').readFileSync('sw.js','utf8');for(const f of eval(
 done
 echo "livet2-$VER" > "$UT/assets/spel/version.txt"
 
-# 2. ikoner i alla storlekar
+# 2. resurserna (startskärm, notisikon, stil) och ikoner i alla storlekar
+mkdir -p "$UT/res" && cp -r tools/apk/res/. "$UT/res/"
 python3 - "$UT/res" <<'PY'
 import sys, os
 from PIL import Image
@@ -43,11 +44,11 @@ PY
 # 3. resurser och manifest
 "$BT/aapt2" compile --dir "$UT/res" -o "$UT/res.zip"
 "$BT/aapt2" link -I "$JAR" --manifest tools/apk/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code "$NUM" --version-name "$NUM" -A "$UT/assets" -o "$UT/base.apk" "$UT/res.zip"
+  --version-code "$NUM" --version-name "$NUM" -A "$UT/assets" --java "$UT/gen" -o "$UT/base.apk" "$UT/res.zip"
 
 # 4. Java → dex
 mkdir -p "$UT/cls" "$UT/dex"
-javac -nowarn -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -d "$UT/cls" $(find tools/apk/src -name '*.java') 2>&1 | grep -v "Picked up\|warning: \[options\]\|^Note:\|^1 warning" || true
+javac -nowarn -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -d "$UT/cls" $(find tools/apk/src "$UT/gen" -name '*.java') 2>&1 | grep -v "Picked up\|warning: \[options\]\|^Note:\|^1 warning" || true
 [ -f "$UT/cls/io/github/pyrorox/livsim2/MainActivity.class" ] || { echo "Java-koden gick inte att kompilera"; exit 1; }
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output "$UT/dex" $(find "$UT/cls" -name '*.class') 2>&1 | grep -v "Picked up" || true
 (cd "$UT/dex" && zip -q -j "$UT/base.apk" classes.dex)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 och senare visar systemets startskärm: samma färg och ikon -->
+    <style name="LivSim" parent="@android:style/Theme.Material.Light.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@drawable/start</item>
+        <item name="android:statusBarColor">#FFBFE6A8</item>
+        <item name="android:navigationBarColor">#FF1E1A2E</item>
+        <item name="android:windowSplashScreenBackground">#FFBFE6A8</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">default</item>
+    </style>
+</resources>

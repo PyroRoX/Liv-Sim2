@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- startskärmen tills spelet har laddat: samma grön som manifest.json och ikonen i mitten -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#FFBFE6A8" /></item>
+    <item android:width="128dp" android:height="128dp" android:gravity="center" android:drawable="@mipmap/ic_launcher" />
+</layer-list>
