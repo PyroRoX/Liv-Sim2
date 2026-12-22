@@ -11,9 +11,9 @@
 // saft = hur saftigt, p = chans att någon börjar prata om det
 const NL_RY = {
   obetalt: { v: -1, saft: 60, p: .7, t: ['{a} lånade pengar av {b} och betalade aldrig tillbaka', '{a} är skyldig {b} massor av pengar', '{a} lurar folk på pengar'] },
-  ljog: { v: -1, saft: 45, p: .6, t: ['{a} ljög för {b}', '{a} ljuger hela tiden', 'Man kan inte lita på ett ord {a} säger'] },
-  gral: { v: -1, saft: 30, p: .1, t: ['{a} och {b} grälade', '{a} skrek på {b}', '{a} och {b} slogs nästan'] },
-  fiende: { v: -1, saft: 45, p: .45, t: ['{a} och {b} är fiender', '{a} hatar {b}', '{a} har svurit att hämnas på {b}'] },
+  ljog: { v: -1, saft: 45, p: .6, t: [['{a} ljög för {b}', '{a} lurade {b} med en vit lögn', '{a} sa en sak till {b} och gjorde en annan'], ['{a} ljuger hela tiden', '{a} hittar på saker för att verka bättre', '{a} har aldrig hållit ett löfte'], 'Man kan inte lita på ett ord {a} säger'] },
+  gral: { v: -1, saft: 30, p: .1, t: [['{a} och {b} grälade', '{a} och {b} bråkade om parkeringen', '{a} och {b} tjafsade högljutt i trapphuset', '{a} och {b} har slutat hälsa på varandra'], ['{a} skrek på {b}', '{a} smällde igen dörren mitt framför {b}', '{a} skällde ut {b} inför halva gatan'], ['{a} och {b} slogs nästan', '{a} och {b} fick skiljas åt av grannarna']] },
+  fiende: { v: -1, saft: 45, p: .45, t: [['{a} och {b} är fiender', '{a} och {b} går över gatan för att slippa mötas'], ['{a} hatar {b}', '{a} pratar illa om {b} så fort hen får chansen'], '{a} har svurit att hämnas på {b}'] },
   karlek: { v: 0, saft: 55, p: .5, t: ['{a} är kär i {b}', '{a} och {b} träffas i hemlighet', '{a} och {b} ska visst gifta sig'] },
   trost: { v: 1, saft: 20, p: .35, t: ['{a} tröstade {b} när det var tungt', '{a} ställer alltid upp för sina vänner', '{a} är den snällaste i hela kvarteret'] },
   spel_elak: { v: -1, saft: 50, p: .6, t: ['{a} var elak mot {b}', '{a} förolämpade {b} inför alla', '{a} är en riktig mobbare'] },
@@ -31,7 +31,8 @@ function nlRys() { const W = nl(); if (!W.ry) W.ry = []; return W.ry; }
 const nlP2 = id => npcById(id) || simById(id);
 function nlRyTxt(R, ver = R.ver || 0) {
   const T = NL_RY[R.k], a = nlP2(R.a), b = R.b != null ? nlP2(R.b) : null;
-  let t = Array.isArray(T.t[0]) ? T.t[R.var || 0][ver] : T.t[ver];
+  let t = R.k === 'pahitt' ? T.t[R.var || 0][ver] : T.t[ver];   // påhitt: flera historier med tre nivåer var
+  if (Array.isArray(t)) t = t[(R.alt || 0) % t.length];   // flera formuleringar på samma nivå
   return t.replace(/\{a\}/g, a ? a.name : 'någon').replace(/\{b\}/g, b ? b.name : 'någon');
 }
 // ett nytt rykte. Den som startar det känner till det, och de inblandade vet redan vad som hänt.
@@ -40,7 +41,7 @@ function nlRyStart(k, a, b, src, sann = true, extra = {}) {
   const bid = b ? b.id : null, sym = ['gral', 'fiende', 'karlek'].includes(k);
   if (L.some(R => R.k === k && G.t - R.t < 3 * 1440 && ((R.a === a.id && R.b === bid) || (sym && R.a === bid && R.b === a.id)))) return null;
   const W = nl(); W.ryN = (W.ryN || 0) + 1;
-  const R = { id: W.ryN, k, a: a.id, b: b ? b.id : null, sann, saft: T.saft, v: T.v, t: G.t, src: src ? src.id : null, hord: {}, ...extra };
+  const R = { id: W.ryN, k, a: a.id, b: b ? b.id : null, sann, saft: T.saft, v: T.v, t: G.t, src: src ? src.id : null, hord: {}, alt: rnd(6), ...extra };
   for (const x of [a, b, src]) if (x) R.hord[x.id] = { t: G.t, ver: 0, tror: 1, fran: null };
   L.unshift(R); if (L.length > NL_RY_MAX) L.length = NL_RY_MAX;
   return R;
@@ -125,7 +126,8 @@ function nlRyHear(R, sp, li) {
   if (partner && nlIsNpc(li)) nlLog('💔', `${nlName(li)} har hört ryktet om ${sub.name} och ${nlP2(R.b) ? nlP2(R.b).name : 'någon annan'}.`, [li.id, sub.id], 'svartsjuka');
   // när många tror på ryktet hamnar det i kvarterets logg
   const n = Object.values(R.hord).filter(x => x.tror && x.fran != null).length;
-  if (n >= 4 && !R.loggat && saft + ver * 12 >= 45) { R.loggat = 1; nlLog('🗣️', `Ryktet går: "${nlRyTxt(R, ver)}"`, [R.a], 'rykte'); }
+  const LK = nl().ryLogK || (nl().ryLogK = {});   // samma sorts rykte i loggen högst var femte dag
+  if (n >= 4 && !R.loggat && saft + ver * 12 >= 45 && !(G.t - (LK[R.k] ?? -1e9) < 5 * 1440)) { R.loggat = 1; LK[R.k] = G.t; nlLog('🗣️', `Ryktet går: "${nlRyTxt(R, ver)}"`, [R.a], 'rykte'); }
   return 'tror';
 }
 // i möten mellan grannar
