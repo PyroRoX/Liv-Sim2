@@ -78,7 +78,7 @@ Object.assign(DRAW, {
     // armstöd: rundade (2), mjukt svängda (3), rullade med knappar (4)
     for (const u of [0, w - .16]) {
       B.rbox(u, .12, lz, .16, .88, ah, shade(col, -.04), { mat, r: .07, bev: lv >= 3 ? 7 : 5 });
-      if (lv >= 4) B.rod(u - .01, .1, lz + ah - 3, .92, .1, shade(col, .02), { mat, ax: 'v' });
+      if (lv >= 4) B.rod(u + .08, .1, lz + ah - 3, .92, .08, shade(col, .02), { mat, ax: 'v' });
     }
     if (lv >= 3 && w > 1) for (const u of [.18, w - .3]) B.cushion(u, .34, lz + 19, .12, .3, 10, lv >= 4 ? shade(col, .15) : shade(col, .4), { mat: lv >= 4 ? 'sammet' : 'tyg', r: .05, seam: false });
   },

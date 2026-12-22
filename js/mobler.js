@@ -107,86 +107,6 @@ function mbFlame(c, x, y, s, t) {
 const mbFireOn = o => mbEvening() || using(o);
 
 Object.assign(DRAW, {
-  pouf(B, o, D, col) {
-    B.cyl(.5, .5, 0, .3, 13, col, { cap: shade(col, .15), deco: (c, x, y, rx, ry) => { c.strokeStyle = shade(col, -.25); c.lineWidth = 1; for (let i = 1; i < 4; i++) { c.beginPath(); c.ellipse(x, y + i * 3, rx, ry, 0, .1, Math.PI - .1); c.stroke(); } } });
-    B.ball(.5, .5, 13, .05, shade(col, -.3), { squash: .5 });
-  },
-  beanbag(B, o, D, col) {
-    B.ball(.5, .55, 0, .38, col, { squash: .55 });
-    B.ball(.5, .3, 8, .3, shade(col, -.08), { squash: .75 });
-  },
-  rocker(B, o, D, col) {
-    const L = LX(D), r = using(o) ? Math.sin(R.time * 2.2) * 3 : 0;
-    B.custom(.1, .1, .8, .8, 0, 4, (c, P) => { c.strokeStyle = shade(L.wood, -.3); c.lineWidth = 2.5; for (const u of [.2, .8]) { c.beginPath(); const a = P(u, .05, 4 + r), m = P(u, .5, 0), b = P(u, .95, 4 - r); c.moveTo(...a); c.quadraticCurveTo(m[0], m[1] + 3, ...b); c.stroke(); } });
-    for (const u of [.2, .74]) for (const v of [.25, .7]) B.box(u, v, 2, .06, .06, 12 + (v < .5 ? r * .5 : -r * .5), L.wood);
-    B.box(.18, .2, 14, .64, .62, 5, col, [B.rect('top', .24, .3, .76, .76, 19, 19, shade(col, .2), { s: 0 })]);
-    B.box(.18, .12 - r * .01, 14, .64, .08, 38, L.wood, [tufts('back', .26, .74, .12, 22, 46, 2, col)]);
-    B.box(.14, .25, 26, .06, .55, 3, L.wood); B.box(.8, .25, 26, .06, .55, 3, L.wood);
-  },
-  tvbench(B, o, D, col) {
-    const L = LX(D);
-    legs4(B, D.w, 1, 4, DARK, .12, .05);
-    B.box(.05, .2, 4, D.w - .1, .7, 10, col, [
-      B.rect('front', .1, .9, .95, .9, 5.5, 12.5, shade(col, -.08), { s: 1, lw: 1 }),
-      B.rect('front', 1.05, .9, 1.9, .9, 5.5, 12.5, shade(col, -.08), { s: 1, lw: 1 }),
-      B.rect('front', .45, .9, .6, .9, 10, 11, L.metal, { s: 0 }), B.rect('front', 1.4, .9, 1.55, .9, 10, 11, L.metal, { s: 0 })
-    ]);
-  },
-  vitrine(B, o, D, col) {
-    const L = LX(D);
-    B.box(.12, .2, 0, .76, .6, 6, col);
-    B.box(.12, .2, 6, .76, .6, 58, 'rgba(190,225,245,.35)', [{ f: 'front', fn: (c, P) => {
-      for (const z of [20, 36, 50]) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(...P(.12, .8, z)); c.lineTo(...P(.88, .8, z)); c.stroke(); }
-      const cols = ['#f4f1ea', '#3fa7d6', '#e8b931', '#ff7eb6'];
-      for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) { const [x, y] = P(.25 + i * .25, .6, [8, 22, 38][r]); c.fillStyle = cols[(r + i) % 4]; c.beginPath(); c.ellipse(x, y - 5, 3.5, 5, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(0,0,0,.25)'; c.stroke(); }
-      c.fillStyle = 'rgba(255,240,190,.35)'; poly(c, [P(.14, .8, 56), P(.86, .8, 56), P(.86, .8, 62), P(.14, .8, 62)], c.fillStyle, null);
-    } }, { f: 'front', pts: [[.5, .8, 6], [.5, .8, 64]], c: col, s: 1 }]);
-    B.box(.1, .18, 64, .8, .64, 5, col, L.trim ? [goldLine('front', .1, .82, .9, .82, 66, 67, L.trim)] : []);
-  },
-  stove2(B, o, D, col) {
-    const on = mbFireOn(o);
-    B.box(.15, .15, 0, .7, .7, 6, shade(col, -.1));
-    B.box(.18, .18, 6, .64, .64, 64, col, [{ f: 'front', fn: (c, P) => {
-      c.strokeStyle = shade(col, -.2); c.lineWidth = .8;
-      for (let z = 12; z < 70; z += 8) { c.beginPath(); c.moveTo(...P(.18, .82, z)); c.lineTo(...P(.82, .82, z)); c.stroke(); }
-      for (let z = 6; z < 70; z += 8) for (let u = .18; u < .82; u += .16) { const zz = z + (((u - .18) / .16) % 2 ? 4 : 0); if (zz > 68) continue; const [x, y] = P(u + .08, .82, zz); c.fillStyle = 'rgba(60,110,160,.45)'; c.beginPath(); c.arc(x, y - 2, 1.4, 0, 7); c.fill(); }
-      poly(c, [P(.36, .82, 16), P(.64, .82, 16), P(.64, .82, 32), P(.36, .82, 32)], '#d8b56a', '#8a6d2a', 1.2);
-      poly(c, [P(.39, .82, 18), P(.61, .82, 18), P(.61, .82, 30), P(.39, .82, 30)], on ? '#3a1a10' : '#2a2a30', null);
-      if (on) { const [x, y] = P(.5, .82, 18); mbFlame(c, x, y, .55, R.time); }
-    } }]);
-    B.box(.15, .15, 70, .7, .7, 4, shade(col, -.06));
-    B.box(.22, .22, 74, .56, .56, 6, shade(col, .05), [B.rect('top', .22, .22, .78, .78, 80, 80, '#d8b56a', { s: 1, lw: 1 })]);
-  },
-  fireplace(B, o, D, col) {
-    const on = mbFireOn(o);
-    B.box(0, .3, 0, 2, .7, 4, '#6e6e78');
-    B.box(.1, .1, 4, 1.8, .55, 46, col, [{ f: 'front', fn: (c, P) => {
-      c.strokeStyle = 'rgba(90,40,30,.35)'; c.lineWidth = .7;
-      for (let z = 8; z < 50; z += 5) { c.beginPath(); c.moveTo(...P(.1, .65, z)); c.lineTo(...P(1.9, .65, z)); c.stroke(); }
-      poly(c, [P(.55, .65, 4), P(1.45, .65, 4), P(1.45, .65, 28), P(1.25, .65, 34), P(.75, .65, 34), P(.55, .65, 28)], '#1d1214', null);
-      if (on) {
-        c.fillStyle = 'rgba(255,140,40,.25)'; c.beginPath(); const [gx, gy] = P(1, .65, 12); c.ellipse(gx, gy, 26, 14, 0, 0, 7); c.fill();
-        c.strokeStyle = '#6b3f26'; c.lineWidth = 3; c.beginPath(); c.moveTo(...P(.7, .65, 6)); c.lineTo(...P(1.3, .65, 8)); c.stroke();
-        const [x, y] = P(.85, .65, 7), [x2, y2] = P(1.15, .65, 7); mbFlame(c, x, y, .8, R.time); mbFlame(c, x2, y2, .65, R.time + 1.7);
-      }
-    } }]);
-    B.box(0, .05, 46, 2, .7, 4, col === '#b8b2a8' ? '#e8e2d6' : shade(col, .25));
-    B.box(.3, .2, 50, .1, .08, 10, '#d8b56a'); B.box(1.55, .2, 50, .12, .1, 6, '#5fbf6f');
-    B.ball(1.61, .25, 57, .08, '#4fae5c');
-  },
-  recordplayer(B, o, D, col) {
-    const L = LX(D);
-    legs4(B, 1, 1, 14, DARK, .15, .05);
-    const spin = o.on ? R.time * 4 : 0;
-    B.box(.12, .15, 14, .76, .7, 16, col, [B.rect('front', .18, .85, .82, .85, 17, 27, shade(col, -.15), { s: 1, lw: .8 }), B.rect('top', .16, .3, .84, .82, 30, 30, shade(col, -.3), { s: 1, lw: .8 }), { f: 'top', fn: (c, P) => {
-      const [x, y] = P(.45, .56, 30); c.fillStyle = '#16161c'; c.beginPath(); c.ellipse(x, y, 12, 6, 0, 0, 7); c.fill(); c.strokeStyle = OUT; c.lineWidth = .8; c.stroke();
-      c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = .6; for (const r of [5, 8, 10.5]) { c.beginPath(); c.ellipse(x, y, r, r / 2, 0, spin, spin + 2.2); c.stroke(); }
-      c.fillStyle = '#e2553f'; c.beginPath(); c.ellipse(x, y, 3, 1.5, 0, 0, 7); c.fill();
-      const [kx, ky] = P(.78, .76, 30); c.fillStyle = o.on ? '#5fdf7f' : '#888'; c.beginPath(); c.arc(kx, ky, 1.2, 0, 7); c.fill();
-      const [ax, ay] = P(.76, .36, 30), [bx, by] = P(.58, .5, 33); c.strokeStyle = '#c9ced6'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(ax, ay - 5); c.lineTo(bx, by); c.stroke();
-    } }]);
-    B.custom(.14, .15, .72, .2, 30, 40, (c, P) => { for (let i = 0; i < 5; i++) { const [x, y] = P(.22 + i * .12, .22, 30); c.fillStyle = ['#e2553f', '#3fa7d6', '#f6d04d', '#5fbf6f', '#a05bd6'][i]; c.fillRect(x - 1.5, y - 10, 3, 10); } });
-  },
   vanity(B, o, D, col) {
     const L = LX(D);
     legs4(B, 1, 1, 24, shade(col, -.15), .1, .06);
@@ -349,15 +269,6 @@ Object.assign(DRAW, {
   wallcab(B, o, D, col) {
     B.box(.04, 0, 44, .92, .36, 22, col, [B.rect('front', .5, .36, .5, .36, 45, 65, shade(col, -.25), { s: 0 }),
       B.rect('front', .4, .36, .44, .36, 47, 51, '#8a8a94', { s: 0 }), B.rect('front', .56, .36, .6, .36, 47, 51, '#8a8a94', { s: 0 })]);
-  },
-  smalltv(B, o, D, col) {
-    const on = o.on && G.power;
-    B.box(.1, .25, 0, .8, .5, 14, col, [B.rect('front', .14, .75, .86, .75, 3, 11, shade(col, -.2), { s: 0 })]);
-    B.box(.44, .45, 14, .12, .08, 3, DARK);
-    B.box(.18, .45, 17, .64, .07, 24, DARK, [{ f: 'front', fn: (c, P) => {
-      const tt = Math.floor(R.time * 1.5) % 4;
-      poly(c, [P(.22, .52, 19), P(.78, .52, 19), P(.78, .52, 39), P(.22, .52, 39)], on ? ['#5fb4ff', '#ff9f6b', '#7ee09a', '#c68bff'][tt] : '#232330', null);
-    } }, { f: 'back', fn: () => { } }]);
   },
   backsplash(B, o, D, col) {
     B.box(.01, 0, 24, .98, .03, 20, col, [{ f: 'front', fn: (c, P) => {

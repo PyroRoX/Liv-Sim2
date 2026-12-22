@@ -96,31 +96,6 @@ const marble = (f, u0, v0, u1, v1, z) => ({ f, fn: (c, P) => { c.save(); c.strok
 const tufts = (f, u0, u1, v, z0, z1, n, col) => ({ f, fn: (c, P) => { c.fillStyle = col; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const [x, y] = P(u0 + (u1 - u0) * (i + .5 + (r ? .5 : 0)) / (n + (r ? 1 : 0)), v, z0 + (z1 - z0) * (r ? .3 : .7)); if (r && i === n - 1) continue; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } } });
 
 const DRAW = {
-  bed(B, o, D, col) {
-    const w = D.w, kid = D.kid, L = LX(D), lv = L.lv, wood = kid && lv < 3 ? WOOD : L.wood;
-    const mh = lv >= 3 ? 8 : 6, mz = 9 + mh;
-    B.box(.04, .12, 0, w - .08, 1.82, 9, wood, lv >= 3 ? [goldLine('front', .04, 1.94, w - .04, 1.94, 4, 5.5, L.trim)] : []);
-    B.box(.08, .16, 9, w - .16, 1.72, mh, '#fffaf2');
-    B.box(.06, .8, mz, w - .12, 1.12, 4, col, [B.rect('top', .06, .9, w - .06, 1.0, mz + 4, mz + 4, shade(col, .35), { s: 0 }), ...(lv >= 3 ? [goldLine('top', .06, 1.78, w - .06, 1.86, mz + 4, mz + 4, L.trim)] : [])]);
-    for (let i = 0; i < w; i++) { B.box(.14 + i, .2, mz, .72, .34, lv >= 2 ? 7 : 6, '#fff'); if (lv >= 2) B.box(.26 + i, .56, mz, .48, .18, 6, lv >= 4 ? GOLD : shade(col, .25)); }
-    const p4 = lv >= 4 && !kid;
-    const hx = p4 ? .1 : 0, hw = p4 ? w - .2 : w;
-    if (kid) B.box(0, 0, 0, w, .12, 40, col, [B.rect('front', .3, .12, w - .3, .12, 22, 34, '#fff', { a: .8 }), ...(lv >= 3 ? [goldLine('front', 0, .12, w, .12, 38, 40, GOLD)] : [])]);
-    else if (lv >= 3) B.box(hx, 0, 0, hw, .14, lv >= 4 ? 56 : 46, lv >= 4 ? shade(col, -.15) : col, [tufts('front', hx + .1, hx + hw - .1, .14, 22, lv >= 4 ? 52 : 42, w * 3, shade(col, -.45)), goldLine('front', hx, .14, hx + hw, .14, lv >= 4 ? 53 : 43, lv >= 4 ? 56 : 46, L.trim)]);
-    else if (lv >= 2) B.box(0, 0, 0, w, .12, 38, wood, [B.rect('front', .12, .12, w - .12, .12, 20, 34, shade(wood, .15))]);
-    else B.box(0, 0, 0, w, .12, 34, wood);
-    B.box(hx, 1.88, 0, hw, .12, lv >= 3 ? 20 : 16, wood, lv >= 3 ? [goldLine('front', hx, 2, hx + hw, 2, 16, 18, L.trim)] : []);
-    if (p4) {
-      for (const [u, v] of [[0, 0], [w - .1, 0], [0, 1.88], [w - .1, 1.88]]) { B.box(u, v, 0, .1, .12, 92, wood, [goldLine('front', u, v + .12, u + .1, v + .12, 60, 63, GOLD), goldLine('front', u, v + .12, u + .1, v + .12, 30, 33, GOLD)]); B.ball(u + .05, v + .06, 92, .07, GOLD); }
-      B.custom(0, 0, w, 2, 84, 96, (c, P) => {
-        const a = P(0, 0, 92), b = P(w, 0, 92), d = P(w, 2, 92), e = P(0, 2, 92);
-        c.save(); c.globalAlpha = .9; poly(c, [a, b, d, e], shade(col, .1)); c.restore();
-        c.fillStyle = shade(col, -.1); c.strokeStyle = OUT; c.lineWidth = 1;
-        for (const [p0, p1] of [[e, d], [b, d]]) { c.beginPath(); c.moveTo(...p0); const n = 4; for (let i = 1; i <= n; i++) { const x = p0[0] + (p1[0] - p0[0]) * i / n, y = p0[1] + (p1[1] - p0[1]) * i / n; const mx = p0[0] + (p1[0] - p0[0]) * (i - .5) / n, my = p0[1] + (p1[1] - p0[1]) * (i - .5) / n; c.quadraticCurveTo(mx, my + 10, x, y); } c.lineTo(...p0); c.fill(); c.stroke(); }
-        poly(c, [a, b, d, e], null, GOLD, 2);
-      });
-    }
-  },
   nightstand(B, o, D, col) {
     const L = LX(D);
     B.box(.15, .15, 0, .7, .7, 22, col, [B.rect('front', .22, .85, .78, .85, 9, 17, shade(col, -.15)), ...(L.lv >= 3 ? [B.rect('front', .45, .85, .55, .85, 12, 14, L.trim), goldLine('front', .15, .85, .85, .85, 20, 22, L.trim)] : [])]);
@@ -133,10 +108,6 @@ const DRAW = {
       { f: 'front', pts: [[.43, .94, 34], [.46, .94, 34], [.46, .94, 44], [.43, .94, 44]], c: k }, { f: 'front', pts: [[.54, .94, 34], [.57, .94, 34], [.57, .94, 44], [.54, .94, 44]], c: k }]);
     if (lv >= 3) B.box(0, .18, h, 1, .8, 6, shade(col, -.1), [goldLine('front', 0, .98, 1, .98, h + 2, h + 4, L.trim)]);
   },
-  dresser(B, o, D, col) {
-    B.box(.08, .3, 0, .84, .6, 26, col, [B.rect('front', .14, .9, .86, .9, 15, 16, OUT), B.rect('front', .14, .9, .86, .9, 6, 7, OUT)]);
-    B.box(.22, .33, 26, .56, .07, 40, WOOD, [B.rect('front', .27, .4, .73, .4, 30, 62, GLASS), { f: 'front', pts: [[.3, .4, 52], [.38, .4, 60], [.4, .4, 56], [.33, .4, 48]], c: '#fff', s: 0, a: .7 }]);
-  },
   fridge(B, o, D, col) {
     const L = LX(D);
     if (L.lv >= 3) {
@@ -147,15 +118,6 @@ const DRAW = {
     }
     B.box(.1, .15, 0, .8, .75, 66, col, [B.rect('front', .1, .9, .9, .9, 44, 45, OUT), B.rect('front', .74, .9, .8, .9, 48, 60, METAL), B.rect('front', .74, .9, .8, .9, 26, 40, METAL),
       { f: 'front', pts: [[.2, .9, 30], [.32, .9, 30], [.32, .9, 40], [.2, .9, 40]], c: '#ffd166' }, { f: 'front', pts: [[.36, .9, 32], [.46, .9, 32], [.46, .9, 38], [.36, .9, 38]], c: '#ff7eb6' }]);
-  },
-  stove(B, o, D, col) {
-    const on = o.on, burn = on ? '#ff5a2a' : '#4a4a58', L = LX(D);
-    B.box(.05, .08, 0, .9, .86, 24, col, [B.rect('front', .18, .94, .82, .94, 5, 17, on ? '#ffb36b' : '#2f2f3a'), B.rect('front', .2, .94, .8, .94, 19, 21, L.metal),
-      ...(L.lv >= 3 ? [.2, .35, .65, .8].map(u => ({ f: 'front', fn: (c, P) => { const [x, y] = P(u, .94, 22.5); c.beginPath(); c.arc(x, y, 1.8, 0, 7); c.fillStyle = L.trim; c.fill(); } })) : []),
-      ...[[.3, .3], [.7, .3], [.3, .68], [.7, .68]].map(([u, v]) => ({ f: 'top', fn: (c, P) => { const [x, y] = P(u, v, 24); c.beginPath(); c.ellipse(x, y, 7, 3.6, 0, 0, 7); c.fillStyle = burn; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); } }))]);
-    B.box(.05, .02, 24, .9, .1, 12, col);
-    if (L.lv >= 3) { B.box(.12, .02, 58, .76, .3, 8, L.lv >= 4 ? col : L.metal, L.lv >= 4 ? [goldLine('front', .12, .32, .88, .32, 58, 60, GOLD)] : []); B.box(.36, .02, 66, .28, .14, 14, L.lv >= 4 ? col : L.metal); }
-    if (on) B.cyl(.32, .35, 24, .17, 12, '#9aa3b2', { cap: '#d97b4a' });
   },
   counter(B, o, D, col) {
     const L = LX(D), lux = L.lv >= 3;
@@ -188,18 +150,6 @@ const DRAW = {
     }
     legs4(B, w, 1, 17, shade(col, -.15), .1, .07);
     B.box(.04, .04, 17, w - .08, .92, 4, col);
-  },
-  chair(B, o, D, col) {
-    const L = LX(D);
-    if (L.lv >= 3) {
-      legs4(B, 1, 1, 12, L.lv >= 4 ? GOLD : L.wood, .2, .06);
-      B.box(.18, .2, 12, .64, .62, 6, col, [B.rect('top', .24, .3, .76, .76, 18, 18, shade(col, .2), { s: 0 })]);
-      B.box(.18, .12, 12, .64, .08, 34, col, [tufts('back', .24, .76, .12, 20, 42, 2, shade(col, -.4)), goldLine('back', .18, .12, .82, .12, 43, 46, L.trim)]);
-      return;
-    }
-    legs4(B, 1, 1, 12, shade(col, -.2), .2, .06);
-    B.box(.18, .2, 12, .64, .62, 4, col);
-    B.box(.18, .12, 12, .64, .08, 26, col, [B.rect('back', .26, .12, .74, .12, 24, 32, shade(col, .25), { s: 0 })]);
   },
   toilet(B, o, D, col) {
     const L = LX(D), lux = L.lv >= 3;
@@ -236,62 +186,10 @@ const DRAW = {
     B.box(.45, .15, 26, .1, .1, 8, L.metal);
     B.box(.22, .02, 34, .56, .06, 30, lux ? L.trim : WOOD, [B.rect('front', .26, .08, .74, .08, 37, 61, GLASS)]);
   },
-  sofa(B, o, D, col) {
-    const w = D.w, L = LX(D), lv = L.lv, lz = lv >= 3 ? 5 : 0;
-    if (lz) for (const [u, v] of [[.06, .2], [w - .13, .2], [.06, .86], [w - .13, .86]]) B.box(u, v, 0, .07, .07, lz, lv >= 4 ? GOLD : L.wood);
-    B.box(.02, .16, lz, w - .04, .8, 12, shade(col, -.1), lv >= 4 ? [{ f: 'front', fn: (c, P) => { c.fillStyle = GOLD; for (let i = 0; i < w * 8; i++) { const [x, y] = P(.06 + i * (w - .12) / (w * 8 - 1), .96, lz + 10); c.beginPath(); c.arc(x, y, 1.2, 0, 7); c.fill(); } } }] : []);
-    for (let i = 0; i < w; i++) B.box(.12 + i, .32, lz + 12, i === w - 1 ? .76 : .88, .6, 7, col, [B.rect('top', .2 + i, .4, .8 + i, .42, lz + 19, lz + 19, shade(col, .3), { s: 0, a: .6 })]);
-    B.box(.02, .08, lz, w - .04, .24, lv >= 4 ? 34 : 32, col, lv >= 3 ? [tufts('front', .14, w - .14, .32, lz + 16, lz + (lv >= 4 ? 32 : 30), w * 3, shade(col, -.45))] : []);
-    const ah = lv >= 4 ? 28 : 22;
-    B.box(0, .16, lz, .14, .8, ah, shade(col, -.05)); B.box(w - .14, .16, lz, .14, .8, ah, shade(col, -.05));
-    if (lv >= 4) { B.cyl(.07, .56, lz + ah, .1, 3, shade(col, .05)); B.cyl(w - .07, .56, lz + ah, .1, 3, shade(col, .05)); }
-    if (lv >= 3 && w > 1) { B.box(.2, .34, lz + 19, .1, .3, 9, lv >= 4 ? GOLD : shade(col, .45)); B.box(w - .3, .34, lz + 19, .1, .3, 9, lv >= 4 ? GOLD : shade(col, .45)); }
-  },
-  armchair(B, o, D, col) { DRAW.sofa(B, o, { ...D, w: 1 }, col); },
   bench(B, o, D, col) {
     const w = D.w; legs4(B, w, 1, 12, DARK, .1, .07);
     B.box(.05, .3, 12, w - .1, .6, 4, col, [B.rect('top', .05, .5, w - .05, .5, 16, 16, OUT, { lw: 1 }), B.rect('top', .05, .7, w - .05, .7, 16, 16, OUT, { lw: 1 })]);
     B.box(.05, .18, 16, w - .1, .08, 18, col);
-  },
-  tv(B, o, D, col) {
-    const L = LX(D), lv = L.lv, on = o.on && G.power;
-    const stand = lv >= 3 ? L.wood : WOOD;
-    B.box(.08, .2, 0, .84, .55, 18, stand, [B.rect('front', .5, .75, .5, .75, 2, 16, OUT, { lw: 1 }), ...(lv >= 3 ? [goldLine('front', .08, .75, .92, .75, 16, 18, L.trim)] : [])]);
-    if (lv >= 4) { B.box(.1, .62, 18, .12, .1, 10, '#2e2e36'); B.box(.78, .62, 18, .12, .1, 10, '#2e2e36'); }
-    B.box(.45, .45, 18, .1, .06, 6, DARK);
-    const z1 = lv >= 3 ? 22 : 22, h = lv >= 3 ? 46 : 36, sh = lv >= 3 ? .08 : .07;
-    B.box(.02, .42, z1, .96, .08, h, lv >= 4 ? '#1a1a22' : DARK, [{ f: 'front', fn: (c, P) => {
-      const a = [P(sh, .5, z1 + 3), P(1 - sh, .5, z1 + 3), P(1 - sh, .5, z1 + h - 3), P(sh, .5, z1 + h - 3)];
-      const tt = Math.floor(R.time * 1.5) % 4;
-      poly(c, a, on ? ['#5fb4ff', '#ff9f6b', '#7ee09a', '#c68bff'][tt] : '#232330', null);
-      if (on) { c.save(); c.globalAlpha = .5; poly(c, [P(.15, .5, z1 + 7), P(.45, .5, z1 + 7), P(.45, .5, z1 + h * .6), P(.15, .5, z1 + h * .6)], '#fff', null); c.restore(); }
-      if (lv >= 4) poly(c, [P(.02, .5, z1), P(.98, .5, z1), P(.98, .5, z1 + h), P(.02, .5, z1 + h)], null, GOLD, 2);
-    } }, { f: 'back', fn: () => { } }]);
-  },
-  stereo(B, o, D, col) {
-    const L = LX(D), big = L.lv >= 3;
-    B.box(.15, .2, 0, .7, .55, big ? 40 : 26, col, [{ f: 'front', fn: (c, P) => { for (const u of [.32, .68]) for (const zz of big ? [12, 28] : [13]) { const [x, y] = P(u, .75, zz); c.beginPath(); c.ellipse(x, y, 6, 6, 0, 0, 7); c.fillStyle = '#222'; c.fill(); c.beginPath(); c.ellipse(x, y, 2.4, 2.4, 0, 0, 7); c.fillStyle = big ? L.trim : '#777'; c.fill(); } } }]);
-    const z = big ? 40 : 26;
-    B.box(.2, .3, z, .6, .4, 8, big ? L.metal : DARK, [B.rect('top', .3, .4, .5, .6, z + 8, z + 8, o.on ? '#7ee09a' : '#555', { s: 0 })]);
-  },
-  bookshelf(B, o, D, col) {
-    const L = LX(D), books = [];
-    for (let s = 0; s < 4; s++) { let u = .12; let i = 0; while (u < .84) { const bw = .05 + hash(o.id * 7 + s, i) * .05, bh = 10 + hash(i, o.id + s) * 5; books.push(B.rect('front', u, .86, Math.min(.88, u + bw), .86, 4 + s * 17, 4 + s * 17 + bh, (L.lv >= 3 ? ['#7a1f3d', '#1f3a5a', '#2f5a4a', '#6b3f26', '#3a1f3a', '#c98a3f'] : ['#e2553f', '#3fa7d6', '#f6d04d', '#5fbf6f', '#a05bd6', '#ff7eb6', '#f4f1ea'])[Math.floor(hash(s * 13 + i, o.id) * (L.lv >= 3 ? 6 : 7))], { lw: .7 })); u += bw + .01; i++; } }
-    B.box(.05, .16, 0, .9, .7, 72, col, [B.rect('front', .1, .86, .9, .86, 3, 70, shade(col, -.35)), ...books, ...[20, 37, 54].map(z => B.rect('front', .1, .86, .9, .86, z, z + 1.5, L.lv >= 3 ? L.trim : col, { s: 0 }))]);
-    if (L.lv >= 3) B.box(0, .12, 72, 1, .78, 6, shade(col, -.1), [goldLine('front', 0, .9, 1, .9, 74, 76, L.trim)]);
-  },
-  coffeetable(B, o, D, col) {
-    const L = LX(D);
-    if (L.lv >= 3) { legs4(B, 1, 1, 10, L.trim, .14, .05); B.box(.08, .08, 10, .84, .84, 3, col, [], { alpha: .55 }); B.box(.3, .3, 13, .2, .14, 6, '#2e2e36'); B.ball(.62, .6, 13, .06, '#ff7eb6'); return; }
-    legs4(B, 1, 1, 10, shade(col, -.2), .14, .07); B.box(.08, .08, 10, .84, .84, 4, col); B.box(.3, .3, 14, .2, .14, 3, '#e2553f');
-  },
-  aquarium(B, o, D, col) {
-    B.box(.08, .2, 0, .84, .6, 24, DARK);
-    B.box(.08, .2, 24, .84, .6, 28, col, [{ f: 'front', fn: (c, P) => {
-      for (let i = 0; i < 3; i++) { const u = .2 + ((R.time * .15 + i * .3) % .6), z = 32 + i * 6; const [x, y] = P(u, .8, z); c.fillStyle = ['#ff8a3d', '#f6d04d', '#ff6fae'][i]; c.beginPath(); c.ellipse(x, y, 4, 2.6, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x - 7, y - 3); c.lineTo(x - 7, y + 3); c.fill(); }
-      const [bx, by] = P(.75, .8, 30); c.fillStyle = '#3f9f5f'; c.fillRect(bx - 1, by - 14, 2.5, 14);
-    } }], { alpha: .75 });
-    B.box(.06, .18, 52, .88, .64, 4, DARK);
   },
   desk(B, o, D, col) {
     const L = LX(D), on = o.on && G.power;
@@ -356,12 +254,6 @@ const DRAW = {
   toybox(B, o, D, col) {
     B.box(.15, .22, 0, .7, .56, 18, col, [B.rect('front', .3, .78, .7, .78, 6, 12, '#fff', { a: .6 })]);
     B.ball(.35, .45, 18, .1, '#e2553f'); B.box(.55, .4, 18, .18, .18, 9, '#3fa7d6');
-  },
-  plant(B, o, D, col) {
-    const wilt = o.water != null && o.water < 25;
-    B.cyl(.5, .5, 0, .2, 15, col);
-    const g = wilt ? '#b5a24a' : '#4fae5c';
-    B.ball(.5, .5, 14, .2, g, { squash: wilt ? .7 : 1 }); if (!wilt) { B.ball(.38, .45, 26, .13, shade(g, .1)); B.ball(.6, .55, 28, .12, shade(g, -.05)); }
   },
   lamp(B, o, D, col) {
     const L = LX(D);
@@ -741,7 +633,11 @@ function cycleBreak(n, adj, done, key, sbs, S) {
 function sortPrims(list) {
   const n = list.length, adj = Array.from({ length: n }, () => []), indeg = new Int32Array(n);
   const sbs = list.map(screenBox);
-  for (let i = 0; i < n; i++) { const A = sbs[i]; for (let j = i + 1; j < n; j++) { const B = sbs[j]; if (A[2] <= B[0] || B[2] <= A[0] || A[3] <= B[1] || B[3] <= A[1]) continue; const o = before(list[i], list[j]); if (o < 0) { adj[i].push(j); indeg[j]++; } else { adj[j].push(i); indeg[i]++; } } }
+  // bara par vars rutor på skärmen överlappar: svep i x-led (samma resultat som att pröva alla par, men mycket färre jämförelser)
+  const ord = Array.from({ length: n }, (_, i) => i).sort((a, b) => sbs[a][0] - sbs[b][0]);
+  for (let a = 0; a < n; a++) { const p = ord[a], A = sbs[p]; for (let b = a + 1; b < n; b++) { const q = ord[b], B = sbs[q]; if (B[0] >= A[2]) break; if (A[0] >= B[2] || A[3] <= B[1] || B[3] <= A[1]) continue;
+    const i = p < q ? p : q, j = p < q ? q : p, o = before(list[i], list[j]); if (o < 0) { adj[i].push(j); indeg[j]++; } else { adj[j].push(i); indeg[i]++; } } }
+  for (const l of adj) if (l.length > 1) l.sort((x, y) => x - y);
   const key = list.map(p => p.x0 + p.x1 + p.y0 + p.y1 + p.z0 * .0005);
   const out = [], done = new Uint8Array(n);
   let ready = [], S = null; for (let i = 0; i < n; i++) if (!indeg[i]) ready.push(i);

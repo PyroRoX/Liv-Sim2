@@ -295,8 +295,8 @@ function mfMat3(col, m, alpha) {
     map = f3Tex(cv); map.wrapS = map.wrapT = THREE.RepeatWrapping; if (m.rep) map.repeat.set(m.rep, m.rep);
   }
   const P0 = { color: map ? 0xffffff : new THREE.Color().setStyle(c).convertSRGBToLinear(), map, side: THREE.DoubleSide, transparent: a < 1, opacity: a, depthWrite: a >= .95 };
-  mt = gl >= .5 ? new THREE.MeshPhongMaterial({ ...P0, shininess: 12 + gl * 70, specular: new THREE.Color(gl * .28, gl * .28, gl * .26) }) : new THREE.MeshLambertMaterial(P0);
-  if (m && m.sheen) { mt = new THREE.MeshPhongMaterial({ ...P0, shininess: 6, specular: new THREE.Color(.12, .12, .12) }); }
+  // glans (Phong) bara på glas: den kostar mycket i 3D, resten är matt (Lambert) med mönster
+  mt = gl >= .85 ? new THREE.MeshPhongMaterial({ ...P0, shininess: 12 + gl * 70, specular: new THREE.Color(gl * .28, gl * .28, gl * .26) }) : new THREE.MeshLambertMaterial(P0);
   F3.mats.set(k, mt); return mt;
 }
 function mfShape3(w, d, r) {
@@ -428,4 +428,45 @@ function mfAdd3(B, o) {
 
 // ---- in i byggarna -------------------------------------------------------------------------------
 { const _B = Builder; Builder = function (o) { return mfAdd2(_B(o), o); }; }
+// slår ihop en färdig möbels delar som har samma material till ett nät: färre ritanrop i 3D-vyn.
+// Används bara på möbler som inte rör sig (de rörliga byggs om flera gånger i sekunden).
+function mfMerge3(g) {
+  g.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), sigs = new Map(), meshes = [];
+  g.traverse(m => {
+    if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh || !m.visible || m.morphTargetInfluences || m.renderOrder) return;
+    const ge = m.geometry; if (!ge || !ge.attributes.position) return;
+    meshes.push(m);
+  });
+  if (meshes.length < 2) return;
+  for (const m of meshes) {
+    const ge = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); ge.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+    const sig = Object.keys(ge.attributes).sort().join(','), n = ge.attributes.position.count, mats = Array.isArray(m.material) ? m.material : [m.material];
+    const S = sigs.get(sig) || sigs.set(sig, { mats: new Map(), meshes: [] }).get(sig); S.meshes.push(m);
+    const add = (mat, start, count) => { if (!mat || count <= 0) return; (S.mats.get(mat) || S.mats.set(mat, []).get(mat)).push([ge, start, count]); };
+    if (Array.isArray(m.material) && ge.groups.length) for (const gr of ge.groups) add(mats[gr.materialIndex], gr.start, Math.min(gr.count, n - gr.start));
+    else add(mats[0], 0, n);
+  }
+  for (const [sig, S] of sigs) {
+    if (S.meshes.length < 2) continue;
+    const names = sig.split(','), out = new THREE.BufferGeometry(), matList = [];
+    let total = 0; for (const rs of S.mats.values()) for (const r of rs) total += r[2];
+    const arrs = {}, sizes = {};
+    for (const nm of names) { const a0 = S.mats.values().next().value[0][0].attributes[nm]; sizes[nm] = a0.itemSize; arrs[nm] = new Float32Array(total * a0.itemSize); }
+    let v = 0;
+    for (const [mat, rs] of S.mats) {
+      const st = v;
+      for (const [ge, start, count] of rs) for (const nm of names) { const a = ge.attributes[nm], k = sizes[nm], src = a.array; arrs[nm].set(src.subarray(start * k, (start + count) * k), (v) * k); }
+      for (const [, , count] of rs) v += count;
+      out.addGroup(st, v - st, matList.length); matList.push(mat);
+    }
+    for (const nm of names) out.setAttribute(nm, new THREE.BufferAttribute(arrs[nm], sizes[nm]));
+    out.computeBoundingSphere(); out.userData.own = true;
+    const mesh = new THREE.Mesh(out, matList.length === 1 ? matList[0] : matList); mesh.matrixAutoUpdate = false;
+    if (matList.length === 1) out.clearGroups();
+    for (const m of S.meshes) { m.parent.remove(m); if (m.geometry.userData.own) m.geometry.dispose(); }
+    g.add(mesh);
+  }
+}
+
 if (typeof Builder3 === 'function') { const _B3 = Builder3; Builder3 = function (o) { return mfAdd3(_B3(o), o); }; }

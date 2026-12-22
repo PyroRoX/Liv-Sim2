@@ -217,14 +217,18 @@ function f3BuildLevel(L, lv) {
 
 // ---- möbler -----------------------------------------------------------------------------------
 const F3_ANIM = new Set(['fireplace', 'stove2', 'firepit', 'aquarium', 'lavalamp', 'grandclock', 'wallclock', 'recordplayer', 'washer', 'microwave', 'tv', 'stereo', 'arcade', 'rocker', 'rockhorse', 'birdbath', 'fountain', 'shower']);
+// rörliga möbler som bara rör sig ibland: byggs om bara när de är igång (annars en gång, sammanslagen)
+const F3_ANIMIF = { rocker: o => using(o), rockhorse: o => using(o), tv: o => o.on && G.power, stereo: o => o.on && G.power, recordplayer: o => o.on && G.power, washer: o => o.on,
+  fireplace: o => mbFireOn(o), stove2: o => mbFireOn(o), firepit: o => mbFireOn(o) };
 function f3Obj(o, hideId) {
   const D = OBJ[o.t]; if (!D) return;
   let e = F3.objs.get(o.id);
-  const key = [o.t, o.c, o.r, o.x, o.y, o.lv | 0, OBJ[o.t].lift ? levelsN() : 0, o.on ? 1 : 0, o.water != null && o.water < 25 ? 1 : 0, o.txt || '', o.fg || ''].join('|');
-  const anim = F3_ANIM.has(D.draw) || (D.el && o.on);
+  const aif = F3_ANIMIF[D.draw], anim = aif ? !!aif(o) : F3_ANIM.has(D.draw) || (D.el && o.on);
+  const key = [o.t, o.c, o.r, o.x, o.y, o.lv | 0, OBJ[o.t].lift ? levelsN() : 0, o.on ? 1 : 0, o.water != null && o.water < 25 ? 1 : 0, o.txt || '', o.fg || '', aif && anim ? 1 : 0].join('|');
   if (!e || e.key !== key || (anim && R.time - e.t > (D.draw === 'grandclock' || D.draw === 'wallclock' ? 1 : .15))) {
     if (e) { F3.scene.remove(e.g); f3Dispose(e.g); if (e.blob) F3.scene.remove(e.blob); }
     const B = Builder3(o); try { (DRAW[D.draw] || DRAW.counter)(B, o, D, D.cols[(o.c || 0) % D.cols.length]); } catch (er) { }
+    if (!anim && typeof mfMerge3 === 'function') try { mfMerge3(B.group); } catch (er) { }
     let g = B.group;
     if (o.lv) { g.matrix.elements[13] = o.lv * WALL_H / TZ; }
     if (D.lift && typeof levelsN === 'function' && levelsN() > 1) { const box = new THREE.Group(); box.add(g); for (let l = 1; l < levelsN(); l++) { const c2 = g.clone(); c2.matrix = g.matrix.clone(); c2.matrix.elements[13] = l * WALL_H / TZ; box.add(c2); } g = box; }
