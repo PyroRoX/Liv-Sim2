@@ -701,18 +701,65 @@ function before(a, b) {
   if (a.z1 <= b.z0 + E) return -1; if (b.z1 <= a.z0 + E) return 1;
   return (a.x0 + a.x1 + a.y0 + a.y1) - (b.x0 + b.x1 + b.y0 + b.y1) <= 0 ? -1 : 1;
 }
+// starkt sammanhängande komponenter (Tarjan, utan rekursion): delar vars ordning går i cirkel hamnar i samma komponent
+function primSCC(n, adj) {
+  const idx = new Int32Array(n).fill(-1), low = new Int32Array(n), on = new Uint8Array(n), comp = new Int32Array(n), st = [];
+  let c = 0, nc = 0;
+  for (let s0 = 0; s0 < n; s0++) {
+    if (idx[s0] >= 0) continue;
+    const work = [s0, 0]; idx[s0] = low[s0] = c++; st.push(s0); on[s0] = 1;
+    while (work.length) {
+      const v = work[work.length - 2], A = adj[v], k = work[work.length - 1];
+      if (k < A.length) {
+        work[work.length - 1]++; const w = A[k];
+        if (idx[w] < 0) { idx[w] = low[w] = c++; st.push(w); on[w] = 1; work.push(w, 0); } else if (on[w] && idx[w] < low[v]) low[v] = idx[w];
+      } else {
+        work.length -= 2; if (work.length) { const u = work[work.length - 2]; if (low[v] < low[u]) low[u] = low[v]; }
+        if (low[v] === idx[v]) { let w; do { w = st.pop(); on[w] = 0; comp[w] = nc; } while (w !== v); nc++; }
+      }
+    }
+  }
+  return { comp, nc };
+}
+// ordningen har gått i cirkel: välj bland delarna i en cirkel som inte väntar på något utanför sig (extIn = 0),
+// och rita först den som täcker minst av det den borde ritas efter (minst gemensam yta på skärmen),
+// så att den regel som bryts är den som syns minst
+function cycleBreak(n, adj, done, key, sbs, S) {
+  const ov = (A, B) => Math.max(0, Math.min(A[2], B[2]) - Math.max(A[0], B[0]) - 8) * Math.max(0, Math.min(A[3], B[3]) - Math.max(A[1], B[1]) - 8);
+  let m = -1, mh = 0;
+  for (const c of S.big) {
+    if (S.extIn[c] > 0) continue;
+    const mem = S.mem[c]; let live = false;
+    for (const i of mem) if (!done[i]) { live = true; S.harm[i] = 0; }
+    if (!live) continue;
+    for (const i of mem) if (!done[i]) for (const j of adj[i]) if (!done[j] && S.comp[j] === c) S.harm[j] += ov(sbs[i], sbs[j]);
+    for (const i of mem) if (!done[i] && (m < 0 || S.harm[i] < mh - 1e-6 || (Math.abs(S.harm[i] - mh) <= 1e-6 && key[i] < key[m]))) { m = i; mh = S.harm[i]; }
+  }
+  if (m < 0) for (let i = 0; i < n; i++) if (!done[i] && (m < 0 || key[i] < key[m])) m = i;
+  return m;
+}
 function sortPrims(list) {
   const n = list.length, adj = Array.from({ length: n }, () => []), indeg = new Int32Array(n);
   const sbs = list.map(screenBox);
   for (let i = 0; i < n; i++) { const A = sbs[i]; for (let j = i + 1; j < n; j++) { const B = sbs[j]; if (A[2] <= B[0] || B[2] <= A[0] || A[3] <= B[1] || B[3] <= A[1]) continue; const o = before(list[i], list[j]); if (o < 0) { adj[i].push(j); indeg[j]++; } else { adj[j].push(i); indeg[i]++; } } }
   const key = list.map(p => p.x0 + p.x1 + p.y0 + p.y1 + p.z0 * .0005);
   const out = [], done = new Uint8Array(n);
-  let ready = []; for (let i = 0; i < n; i++) if (!indeg[i]) ready.push(i);
+  let ready = [], S = null; for (let i = 0; i < n; i++) if (!indeg[i]) ready.push(i);
   while (out.length < n) {
-    if (!ready.length) { let m = -1; for (let i = 0; i < n; i++) if (!done[i] && (m < 0 || key[i] < key[m])) m = i; ready.push(m); indeg[m] = 0; }
+    if (!ready.length) {
+      if (!S) { // komponenterna räknas ut första gången sorteringen fastnar
+        const { comp, nc } = primSCC(n, adj), size = new Int32Array(nc), extIn = new Int32Array(nc), mem = [];
+        for (let i = 0; i < n; i++) size[comp[i]]++;
+        for (let i = 0; i < n; i++) if (!done[i]) for (const j of adj[i]) if (comp[i] !== comp[j]) extIn[comp[j]]++;
+        const big = []; for (let c = 0; c < nc; c++) if (size[c] > 1) { big.push(c); mem[c] = []; }
+        for (let i = 0; i < n; i++) if (size[comp[i]] > 1) mem[comp[i]].push(i);
+        S = { comp, extIn, mem, big, harm: new Float64Array(n) };
+      }
+      const m = cycleBreak(n, adj, done, key, sbs, S); ready.push(m); indeg[m] = 0;
+    }
     let bi = 0; for (let k = 1; k < ready.length; k++) if (key[ready[k]] < key[ready[bi]]) bi = k;
     const i = ready[bi]; ready.splice(bi, 1); if (done[i]) continue; done[i] = 1; out.push(list[i]);
-    for (const j of adj[i]) if (!done[j] && --indeg[j] === 0) ready.push(j);
+    for (const j of adj[i]) { if (S && S.comp[i] !== S.comp[j]) S.extIn[S.comp[j]]--; if (!done[j] && --indeg[j] === 0) ready.push(j); }
   }
   return out;
 }

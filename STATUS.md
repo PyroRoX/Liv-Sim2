@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-22
-Version: livet2-v261 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v262 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -14,6 +14,7 @@ Version: livet2-v261 (cache-versionen i `sw.js`, syns i Inställningar)
 **Snyggare möbler (pågår):** uppdraget i tre steg. 1) byggklossar och material (`mobelform.js`): klart. 2) prov på sex möbler (`mobelny.js`: alla sängar, soffor, stolar och spisar samt byrån och krukväxten): klart, **väntar på godkännande** innan steg 3. 3) alla kategorier i tur och ordning: vardagsrum, sovrum, kök, badrum, dekor, hobby och barn, husdjur/garage/våningar, utomhus/natur/skyltar, företag/kyrka.
 - Nya ritfunktioner läggs i `mobelny.js` (eller en fil per kategori) med `Object.assign(DRAW, ...)`, och den gamla funktionen i `render.js`/`mobler.js` tas bort när kategorin är klar.
 - Före och efter: `node tools/test/mobjamfor.js id,id [commit] [namn]` (`ROT=2` visar baksidan). Prestanda: `node tools/test/mobperf.js [id,id|alla] [commit] [omgångar]`. Provet: 2D −8 %, byggläget −7 %, 3D-bildrutan −12 % (gräns +10 %).
+- Djupordningen i 2D: delar i samma möbel kan gå i cirkel (51 gamla möbler hade det). `cycleBreak` i `render.js` ritar först den del i cirkeln som täcker minst av det den borde ligga bakom. Detaljer på en sida (vred, handtag) ska ändå börja precis vid sidan.
 - Sitt- och liggytor mäts med en stråle i 3D. De är oförändrade (säng 19/21, soffa 19/24, stol 16/18).
 
 **Balans och levande värld (klart, v253–v258):** sex delar: 1) mätverktyget, 2) balans, 3) fri vilja i tre lägen, 4) grannar och bakgrundsvärld, 5) dirigent för händelserna (`dirigent.js`), 6) helhetsintrycket.

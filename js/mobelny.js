@@ -1,6 +1,8 @@
 /* Liv_Sim 2 – omgjorda möbler med de mjuka byggklossarna (mobelform.js). Samma ritfunktion ger 2D, 3D och katalogen.
    Nivåerna skiljer sig i form och material: 1 enkel, 2 bra, 3 fin, 4 lyxig (guld bara på nivå 4).
-   Sitthöjd, liggyta och bordshöjd är desamma som förut. */
+   Sitthöjd, liggyta och bordshöjd är desamma som förut.
+   Detaljer som sitter på en sida (vred, handtag) ska börja precis där sidan och allt som sticker ut slutar,
+   annars kan delarnas djupordning gå i cirkel i 2D och något ritas bakom en annan del. */
 'use strict';
 
 // beslag per nivå: stål, borstad metall, krom, guld
@@ -110,7 +112,7 @@ Object.assign(DRAW, {
       { f: 'front', pts: [[.26, .94, 11], [.34, .94, 12.5], [.36, .94, 11.8], [.28, .94, 10.4]], c: 'rgba(255,255,255,.45)', s: 0 },
       ...(lv >= 2 ? [] : [B.rect('front', .1, .94, .9, .94, 18, 21, shade(col, -.12), { s: 0 })])] });
     B.rod(.2, .99, 15.5, .6, .022, tr, { mat: trm });
-    for (const u of lv >= 3 ? [.18, .36, .64, .82] : [.28, .5, .72]) B.rod(u, .93, 17.6, .05, .028, lv >= 3 ? tr : shade(col, -.45), { mat: lv >= 3 ? trm : 'plast', ax: 'v' });
+    for (const u of lv >= 3 ? [.18, .36, .64, .82] : [.28, .5, .72]) B.rod(u, .96, 17.6, .05, .028, lv >= 3 ? tr : shade(col, -.45), { mat: lv >= 3 ? trm : 'plast', ax: 'v' });
     // hällen: svart glas (3–4) eller emalj med plattor (1–2)
     B.slab(.04, .06, 22, .92, .9, 2.5, lv >= 3 ? '#26262e' : shade(col, .05), { mat: 'keramik', edge: lv >= 3 ? tr : shade(col, -.15) });
     for (const [u, v, r] of [[.3, .32, .16], [.7, .32, .13], [.3, .7, .13], [.7, .7, .16]]) {
@@ -124,7 +126,7 @@ Object.assign(DRAW, {
       if (lv >= 4) B.rod(.14, .33, 57, .72, .015, GOLD, { mat: 'massing' });
     }
     B.rbox(.05, .02, 24.5, .9, .1, 10, col, { mat: lv >= 3 ? 'metall' : 'keramik', r: .03, bev: 2, deco: lv >= 3 ? [] : [B.rect('front', .3, .12, .7, .12, 28, 32, '#2b3440', { lw: .8 })] });
-    if (lv < 3) for (const u of [.18, .82]) B.rod(u, .09, 28.5, .04, .03, shade(col, -.45), { mat: 'plast', ax: 'v' });
+    if (lv < 3) for (const u of [.18, .82]) B.rod(u, .12, 28.5, .04, .03, shade(col, -.45), { mat: 'plast', ax: 'v' });
     // kastrull när den är på
     if (on) { B.cyl(.3, .32, 25.3, .15, 10, '#9aa3b2', { cap: '#d97b4a' }); B.rod(.45, .3, 32, .14, .015, '#3b3b48'); }
   },
