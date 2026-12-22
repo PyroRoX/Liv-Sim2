@@ -167,8 +167,8 @@ function mfCached(c, key, x0, y0, x1, y1, ax, ay, f) {
     e = { cv, ox: x0 - ax, oy: y0 - ay }; M.set(key, e);
     if (M.size > 2500) M.delete(M.keys().next().value);
   }
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
-  c.drawImage(e.cv, Math.round(T.a * (ax + e.ox) + T.e - 1), Math.round(T.d * (ay + e.oy) + T.f - 1)); c.restore();
+  c.setTransform(1, 0, 0, 1, 0, 0);   // bara transformen ändras: sätt tillbaka den i stället för save/restore (som kopierar hela läget)
+  c.drawImage(e.cv, Math.round(T.a * (ax + e.ox) + T.e - 1), Math.round(T.d * (ay + e.oy) + T.f - 1)); c.setTransform(T);
 }
 
 function mfAdd2(B, o) {

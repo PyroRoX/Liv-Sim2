@@ -430,7 +430,7 @@ function render(rdt) {
   if (R.overlayFloor) R.overlayFloor(c);
   // primitiver
   const list = [];
-  neighborPrims(list);
+  R.cullCity = 1; try { neighborPrims(list); } finally { R.cullCity = 0; }   // stan lägger bara till delar nära skärmen (city.js)
   wallPrims(list);
   for (const o of G.objs) {
     const D = OBJ[o.t]; if (!D || D.draw === 'rug' || o.hidden || !objShown(o)) continue;

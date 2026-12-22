@@ -754,9 +754,29 @@ function movers(list) {
 neighborPrims = function (list) {
   cityFresh();
   if (!cityC.prims) { const L = []; cityC.glow = []; homePrims(L); placePrims(L); streetPrims(L); emptyLots(L); cityC.prims = L; }
-  list.push(...cityC.prims);
+  if (R.cullCity) cityVisible(list); else list.push(...cityC.prims);
   movers(list);
 };
+// bara de fasta delar som ligger nära skärmen (när render() ritar): ett rutnät över delarnas rutor på skärmen.
+// Ordningen blir densamma som i cityC.prims, och render() gallrar sedan exakt som förut (marginalen här är större).
+function cityVisible(list) {
+  const L = cityC.prims, z = R.cam.z, m = 240, CS = 512;
+  const vx0 = R.cam.x - R.cw / 2 / z - 80 - m, vy0 = R.cam.y - R.ch / 2 / z - 140 - m, vx1 = R.cam.x + R.cw / 2 / z + 80 + m, vy1 = R.cam.y + R.ch / 2 / z + 80 + m;
+  let V = cityC.vgrid;
+  if (!V || V.src !== L) {
+    V = cityC.vgrid = { src: L, cells: new Map(), big: [], mark: new Uint32Array(L.length), st: 0 };
+    for (let i = 0; i < L.length; i++) {
+      const b = screenBox(L[i]), cx0 = Math.floor(b[0] / CS), cx1 = Math.floor(b[2] / CS), cy0 = Math.floor(b[1] / CS), cy1 = Math.floor(b[3] / CS);
+      if ((cx1 - cx0 + 1) * (cy1 - cy0 + 1) > 36) { V.big.push(i); continue; }
+      for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) { const k = cx + ',' + cy, c = V.cells.get(k); if (c) c.push(i); else V.cells.set(k, [i]); }
+    }
+  }
+  const st = ++V.st, idx = [], test = i => { if (V.mark[i] === st) return; V.mark[i] = st; const b = L[i].sb; if (!(b[2] < vx0 || b[0] > vx1 || b[3] < vy0 || b[1] > vy1)) idx.push(i); };
+  for (let cy = Math.floor(vy0 / CS); cy <= Math.floor(vy1 / CS); cy++) for (let cx = Math.floor(vx0 / CS); cx <= Math.floor(vx1 / CS); cx++) { const c = V.cells.get(cx + ',' + cy); if (c) for (const i of c) test(i); }
+  for (const i of V.big) test(i);
+  idx.sort((a, b) => a - b);
+  for (const i of idx) list.push(L[i]);
+}
 // kameran får röra sig över hela staden
 // kameran kan panorera över hela världen och stannar vid kanten (räknat i rutor, så att den följer den sneda kartan)
 clampCam = function () {

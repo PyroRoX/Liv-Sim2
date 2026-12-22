@@ -160,6 +160,30 @@ function tabell(R) {
     return;
   }
   const b = await chromium.launch();
+  if (flag('--kor')) {   // kör ett eget mätskript (module.exports = async page => resultat) i en scen
+    const nm = opt('--scen', 'hem'), S = await oppna(b, SPEL === '300' ? fs.readFileSync(FIL300, 'utf8') : null);
+    await S.cdp.send('Emulation.setCPUThrottlingRate', { rate: BROMS });
+    await SCEN[nm](S.p); await S.p.waitForTimeout(VARM);
+    console.log(await require(path.resolve(opt('--kor')))(S.p)); if (S.errs.length) console.log('FEL:', S.errs.slice(0, 5));
+    await b.close(); return;
+  }
+  if (flag('--primtid')) {   // tid per del i render(): grupperat på var delen kommer ifrån (ref.k + början av draw-funktionen)
+    const nm = opt('--primtid'), S = await oppna(b, SPEL === '300' ? fs.readFileSync(FIL300, 'utf8') : null);
+    await S.cdp.send('Emulation.setCPUThrottlingRate', { rate: BROMS });
+    await SCEN[nm](S.p); await S.p.waitForTimeout(VARM);
+    const r = await S.p.evaluate(async () => {
+      const T = {}, add = (k, t) => { const o = T[k] || (T[k] = [0, 0]); o[0] += t; o[1]++; };
+      const sp = window.sortPrims; let on = true;
+      window.sortPrims = function (l) { const t0 = performance.now(); const out = sp.apply(this, arguments); add('[sortPrims]', performance.now() - t0); if (on) for (const p of out) { if (p.__w) continue; const d = p.draw, src = (p.ref && p.ref.k || '-') + ' ' + String(d).replace(/\s+/g, ' ').slice(0, 70); p.draw = function (c) { const t = performance.now(); try { return d.apply(this, arguments); } finally { add(src, performance.now() - t); } }; p.__w = 1; } return out; };
+      for (const f of ['drawGround', 'drawRugs', 'neighborPrims', 'wallPrims', 'simPrim', 'drawFx', 'hud', 'simsBar']) { const o = window[f]; if (typeof o !== 'function') continue; window[f] = function () { const t = performance.now(); try { return o.apply(this, arguments); } finally { add('[' + f + ']', performance.now() - t); } }; }
+      const rr = window.render; window.render = function () { const t = performance.now(); try { return rr.apply(this, arguments); } finally { add('[render totalt]', performance.now() - t); } };
+      await new Promise(res => setTimeout(res, 3000)); on = false;
+      const n = T['[render totalt]'][1];
+      return { n, top: Object.entries(T).map(([k, v]) => [k, v[0] / n, v[1] / n]).sort((a, b) => b[1] - a[1]).slice(0, 40) };
+    });
+    console.log(`ms per bild i "${nm}" (${r.n} bilder, broms ${BROMS}×):`); for (const [k, v, c] of r.top) console.log('  ' + v.toFixed(2).padStart(7) + '  ' + c.toFixed(0).padStart(4) + '×  ' + k);
+    await b.close(); return;
+  }
   if (flag('--anrop')) {   // canvasanrop per bildruta i en scen (huvudcanvasen)
     const nm = opt('--anrop'), S = await oppna(b, SPEL === '300' ? fs.readFileSync(FIL300, 'utf8') : null);
     await SCEN[nm](S.p); await S.p.waitForTimeout(VARM);
