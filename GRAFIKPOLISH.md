@@ -9,9 +9,9 @@ Prioritet: **1** = trasigt, **2** = stör, **3** = finputs. Status: ☐ kvar, �
 ## Ritningstid (ms per bildruta, median / p90, headless utan GPU)
 | Vy | Före (v240) | Efter |
 |---|---|---|
-| Stad sommar dag | 48–52 / 54–56 | v242: 41 / 57 |
-| Stad vinter natt snö | 65–66 / 67–72 | v242: 50 / 72 |
-| Hemmet dag | 52–60 / 63–64 | v242: 45 / 51 |
+| Stad sommar dag | 48–52 / 54–56 | v242: 41 / 57 · v243: 36–42 / 48–55 |
+| Stad vinter natt snö | 65–66 / 67–72 | v242: 50 / 72 · v243: 47–50 / 58–71 |
+| Hemmet dag | 52–60 / 63–64 | v242: 45 / 51 · v243: 45–56 / 65 |
 
 Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillnaden före och efter som räknas (brus ca ±10 %).
 
@@ -46,9 +46,9 @@ Siffrorna är höga eftersom canvasen ritas i mjukvara i testet. Det är skillna
 ### Ljus, natt och väder
 | Plats | Problem | Prio | Status |
 |---|---|---|---|
-| Stan på natten | Fönstren i stadens hus lyser inte | 2 | ☐ |
-| Stan på natten | Gatlyktorna ger nästan inget ljus | 2 | ☐ |
-| Klubben Nova | Ser likadan ut kl 23 som på dagen (sommar); vinternatt har ett svagt lila sken | 2 | ☐ |
+| Stan på natten | Fönstren i stadens hus lyser inte | 2 | ☑ v243: tända fönster sparas i `R.litWin` (winY/winX) och släpps igenom mörkermasken; lamporna tänds vid solnedgången (`glow`) |
+| Stan på natten | Gatlyktorna ger nästan inget ljus | 2 | ☑ v243: lägsta styrka när lamporna är tända, glödlampa och större ljuskägla (`cityGlow`) |
+| Klubben Nova | Ser likadan ut kl 23 som på dagen (sommar); vinternatt har ett svagt lila sken | 2 | ☑ v243: neonet lyser med full styrka när klubben är öppen, även sommarnätter. Stängda dagar (t.ex. måndag) är den mörk, som det ska |
 | Sommarnatt | Ljus skymning är avsiktlig, behålls | – | ➖ |
 
 ### Staden

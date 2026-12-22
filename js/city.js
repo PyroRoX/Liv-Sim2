@@ -240,7 +240,8 @@ drawGround = function (c) {
 };
 
 // ---- ritning: hjälpare ---------------------------------------------------------------------------------
-const glow = () => darkness() > .25;
+// lamporna tänds när solen går ned och släcks när den går upp, även under ljusa sommarnätter
+const glow = () => { if (!G) return false; const h = hourOf(), L = daylight(); return h > L.set - .2 || h < L.rise + .3; };
 // hur stor del av fönstren som är tända: många på kvällen, nästan inga mitt i natten
 const litShare = () => { const h = hourOf(); return h >= 17 && h < 22 ? .7 : h >= 22 && h < 23.5 ? .4 : h >= 23.5 || h < 5 ? .1 : h < 6.5 ? .3 : .55; };
 // grannarnas bil på uppfarten (null = borta) och tända fönster efter familjens dygnsrytm – byts ut i grannliv.js
@@ -256,8 +257,9 @@ function sign(c, x, y, z, txt, col = '#fff', bg = OUT, size = 10) {
   c.fillStyle = bg; c.beginPath(); c.roundRect(sx - w / 2, sy - size - 2, w, size + 7, 5); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
   c.fillStyle = col; c.textAlign = 'center'; c.fillText(txt, sx, sy + 1);
 }
-function winY(c, x0, x1, y, z0, z1, col, st = OUT) { poly(c, [iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)], col, st); }
-function winX(c, x, y0, y1, z0, z1, col, st = OUT) { poly(c, [iso(x, y0, z0), iso(x, y1, z0), iso(x, y1, z1), iso(x, y0, z1)], col, st); }
+// tända fönster sparas i R.litWin, så att nattens mörker kan släppa igenom dem (render.js)
+function winY(c, x0, x1, y, z0, z1, col, st = OUT) { poly(c, [iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)], col, st); if (col === '#ffd98a' && R.litWin) R.litWin.push([x0, y, x1, y, z0, z1]); }
+function winX(c, x, y0, y1, z0, z1, col, st = OUT) { poly(c, [iso(x, y0, z0), iso(x, y1, z0), iso(x, y1, z1), iso(x, y0, z1)], col, st); if (col === '#ffd98a' && R.litWin) R.litWin.push([x, y0, x, y1, z0, z1]); }
 // fönster med karm (och spröjs) på framsidan (+y) eller sidan (+x)
 function windowY(c, x0, x1, y, z0, z1, col, opt = {}) {
   winY(c, x0 - .06, x1 + .06, y, z0 - 2, z1 + 2, opt.frame || '#fff'); winY(c, x0, x1, y, z0, z1, col);
@@ -1208,13 +1210,15 @@ function emptyLots(list) {
   G2.push([K.x + K.w / 2, K.y + K.d + .5, 40, 170, 'neon', 'klubb'], [F.x + F.w / 2, F.y + F.d + .5, 24, 110, '255,205,130', 'kafe'], [Y.x + Y.w / 2, Y.y + Y.d + .3, 30, 170, '255,240,190', 'gym'], [B.x + B.w / 2, B.y + B.d + 1.2, 40, 130, '255,220,150', 'bibliotek']);
 }
 function cityGlow(c, z, d) {
-  const a = d / .55;
+  // lamporna lyser lika starkt när de är tända, även när natten är ljus (sommar); fönstrens sken följer mörkret
+  const a = d / .55, on = glow(), aL = on ? Math.max(a, .6) : a;
   for (const [x, y, zz, r, col, k] of cityC.glow) {
     if (PLACES[k] && !isOpen(PLACES[k])) continue;
     const [sx, sy] = worldToScreen(x, y, zz), rr = r * z; if (sx < -rr || sy < -rr || sx > R.cw + rr || sy > R.ch + rr) continue;
     const cc = col === 'neon' ? `${Math.round(200 + Math.sin(R.time * 2) * 55)},${Math.round(90 + Math.sin(R.time * 1.3) * 60)},${Math.round(200 + Math.cos(R.time * 1.7) * 55)}` : col;
     const oy = k === 'lamp' ? 40 * z : 0, g = c.createRadialGradient(sx, sy + oy, 0, sx, sy + oy, rr);
-    g.addColorStop(0, `rgba(${cc},${(k === 'win' ? .22 : .38) * a})`); g.addColorStop(1, `rgba(${cc},0)`);
+    g.addColorStop(0, `rgba(${cc},${k === 'win' ? .22 * a : .45 * aL})`); g.addColorStop(.35, `rgba(${cc},${k === 'win' ? .1 * a : .2 * aL})`); g.addColorStop(1, `rgba(${cc},0)`);
     c.fillStyle = g; c.fillRect(sx - rr, sy + oy - rr, rr * 2, rr * 2);
+    if (k === 'lamp' && on) { const rb = 9 * z, gb = c.createRadialGradient(sx, sy, 0, sx, sy, rb); gb.addColorStop(0, 'rgba(255,240,200,.95)'); gb.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = gb; c.fillRect(sx - rb, sy - rb, rb * 2, rb * 2); } // själva glödlampan
   }
 }

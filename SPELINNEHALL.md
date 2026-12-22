@@ -600,6 +600,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Grafikpolish, ljuset: lamporna och de tända fönstren i stan tänds vid solnedgången, även under ljusa sommarnätter. Tända fönster lyser igenom nattens mörker (`R.litWin` i `render.js`), gatlyktorna har en synlig glödlampa och starkare ljuskägla, och skyltar och neon lyser lika starkt hela natten (v243).
 - **2026-12-22** – Grafikpolish, gränssnittet: linjeikoner i stället för emojier i menyer, telefonens listor, stadsfönstret, katalogen och byggläget (`ikoner.js`, `ikondata.js`). Väderikonen visar måne på natten. Toppfältets tryckytor är minst 40×40 px, och all text är minst 11 px. Långa namn i katalogen och på telefonens hemskärm bryts på två rader i stället för att klippas. I liggande läge hamnar notiserna längst ned i mitten, så att de inte täcker huset. CSS har fem hörnradier och gemensamma färgvariabler (v242).
 - **2026-12-22** – Grafikpolish, steg 1: förstapersonsvyn startar inte längre med blicken mot en vägg, dörr eller möbel, utan vänds in mot rummet. Nya verktyg för genomgången: `tools/test/galleri.js` (skärmdumpar i rutnät och kontroll av klippt eller liten text) och `tools/test/ritning.js` (ritningstid per bildruta). Listan finns i `GRAFIKPOLISH.md` (v241).
 - **2026-12-18** – Dröjsmålsräntan hos inkasso och räntan vid delbetalning i Nätbutiken räknas per levnadsår (7 dagar) som lånen, inte per 28 dagar (v240).

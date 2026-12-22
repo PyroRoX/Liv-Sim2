@@ -737,7 +737,7 @@ function screenToWorld(sx, sy) {
   const a = px / HW, b = py / HHt; return [(a + b) / 2, (b - a) / 2];
 }
 function render(rdt) {
-  const c = R.c; R.time += rdt;
+  const c = R.c; R.time += rdt; R.litWin = []; // tända fönster i stan fylls i när husen ritas
   if (worldDirty) { rebuildWorld(); R.roomVer = (R.roomVer || 0) + 1; }
   c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
   c.fillStyle = bgColor(); c.fillRect(0, 0, R.cw, R.ch);
@@ -789,14 +789,15 @@ function render(rdt) {
   const d = darkness();
   c.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
   if (d > 0) {
-    const dark = mix('#ffffff', '#3a3f86', d / .55), lit = homeLit();
+    const dark = mix('#ffffff', '#3a3f86', d / .55), lit = homeLit(), win = R.litWin || [];
+    let wk = win.length; for (let i = 0; i < win.length; i += 7) wk += win[i][0] * 3 + win[i][4];
     c.save(); c.globalCompositeOperation = 'multiply';
-    if (lit > 0) {
+    if (lit > 0 || win.length) {
       // taklampor: rummen blir mindre mörka än resten (ritas i halv upplösning så kanterna blir mjuka)
       const M = R.nightCv || (R.nightCv = document.createElement('canvas')), sc = .5, mw = Math.ceil(R.cw * sc), mh = Math.ceil(R.ch * sc);
       if (M.width !== mw || M.height !== mh) { M.width = mw; M.height = mh; }
       // byggs bara om när kameran, mörkret eller rummen ändras
-      const mk = [mw, mh, R.cam.x.toFixed(1), R.cam.y.toFixed(1), R.cam.z.toFixed(3), dark, lit, R.roomVer || 0, R.lvShow || 0].join('|');
+      const mk = [mw, mh, R.cam.x.toFixed(1), R.cam.y.toFixed(1), R.cam.z.toFixed(3), dark, lit, R.roomVer || 0, R.lvShow || 0, wk.toFixed(1)].join('|');
       if (M.key !== mk) {
         M.key = mk;
         const m = M.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = dark; m.fillRect(0, 0, mw, mh);
@@ -815,6 +816,12 @@ function render(rdt) {
         }
         ZOFF = 0;
         m.fill();
+        // tända fönster i stan släpps igenom mörkret, så att de lyser
+        if (win.length) {
+          m.fillStyle = mix(dark, '#fff4dc', .9); m.beginPath();
+          for (const [xa, ya, xb, yb, z0, z1] of win) { const P = [worldToScreen(xa, ya, z0), worldToScreen(xb, yb, z0), worldToScreen(xb, yb, z1), worldToScreen(xa, ya, z1)]; m.moveTo(P[0][0], P[0][1]); for (let i = 1; i < 4; i++) m.lineTo(P[i][0], P[i][1]); m.closePath(); }
+          m.fill();
+        }
       }
       c.drawImage(M, 0, 0, R.cw, R.ch);
     } else { c.fillStyle = dark; c.fillRect(0, 0, R.cw, R.ch); }
@@ -830,7 +837,7 @@ function render(rdt) {
     }
     ZOFF = 0;
     // gatlampor
-    for (const lx of [2, 9, 16]) { const [sx, sy] = worldToScreen(lx, 12.2, 70), rr = 120 * z; const g = c.createRadialGradient(sx, sy + 40 * z, 0, sx, sy + 40 * z, rr); g.addColorStop(0, `rgba(255,220,150,${.35 * d / .55})`); g.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = g; c.fillRect(sx - rr, sy - rr + 40 * z, rr * 2, rr * 2); }
+    for (const lx of [2, 9, 16]) { const [sx, sy] = worldToScreen(lx, 12.2, 70), rr = 120 * z; const g = c.createRadialGradient(sx, sy + 40 * z, 0, sx, sy + 40 * z, rr); g.addColorStop(0, `rgba(255,220,150,${.35 * (typeof glow === 'function' && glow() ? Math.max(d / .55, .6) : d / .55)})`); g.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = g; c.fillRect(sx - rr, sy - rr + 40 * z, rr * 2, rr * 2); }
     if (typeof cityGlow === 'function') cityGlow(c, z, d);
     c.restore();
   }
