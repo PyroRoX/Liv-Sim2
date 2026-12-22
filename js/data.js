@@ -258,7 +258,7 @@ const OBJ = {
 // ---- handlingar på föremål ------------------------------------------------
 // eff = förändring per spelminut. dur = minuter. till = stoppa när behovet är fullt.
 const IT = {
-  sova: { n: 'Sova', e: '💤', eff: { energi: .21, komfort: .2 }, until: s => s.needs.energi >= 99.5 || (s.needs.energi >= 90 && hourOf() >= 6 && hourOf() < 21), max: 720, auto: 1, anim: 'sleep' },
+  sova: { n: 'Sova', e: '💤', eff: { energi: .21, komfort: .2 }, until: s => (s.needs.energi >= 99.5 && hourOf() >= 5 && hourOf() < 21) || (s.needs.energi >= 90 && hourOf() >= 6 && hourOf() < 21), max: 720, auto: 1, anim: 'sleep' },   // på natten (21–05) sover man vidare även utvilad
   tupplur: { n: 'Ta en tupplur', e: '😴', eff: { energi: .18, komfort: .3 }, dur: 90, auto: 1, anim: 'sleep' },
   tupplur_soffa: { n: 'Slumra en stund', e: '😴', eff: { energi: .13, komfort: .3 }, dur: 60, auto: 1, pose: 'lie', anim: 'sleep' },
   laga: { n: 'Laga en måltid', e: '🍳', special: 'cook', adult: 1 },

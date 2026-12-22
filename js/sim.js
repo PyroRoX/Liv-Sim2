@@ -998,6 +998,21 @@ function prepAct(s) {
   return null;
 }
 
+// fri vilja kvällen före en arbets- eller skoldag: lägg dig i tid. Senast så att energin hinner bli full till två timmar
+// före start (sömnen ger 0,21 energi per minut), och aldrig senare än en vanlig läggdags (barn 20:30, tonåring 22:30, vuxen 23:30).
+// Den som är riktigt smutsig duschar först.
+const BED_AT = { barn: 20.5 * 60, tonaring: 22.5 * 60 };
+function bedAct(s) {
+  if (!G.set.fw || s.role !== 'hh' || s.stage === 'bebis') return null;
+  const mod = minOfDay(), kvall = mod >= 17 * 60, J = jobToday(s, kvall ? G.t + 1440 : G.t); if (!J) return null;
+  const wake = J.start * 60 - 120 + (kvall ? 1440 : 0), need = (100 - s.needs.energi) / .21 + 30;
+  if (!kvall && mod >= 5 * 60) return null;   // på morgonen lägger man sig inte igen
+  const bed = Math.min(wake - need, kvall ? BED_AT[s.stage] ?? 23.5 * 60 : 0);   // efter midnatt har läggdags redan passerat
+  if (mod < bed || mod >= wake) return null;   // (efter läggdags lägger man sig igen även om man vaknat utvilad, t.ex. efter ett toabesök)
+  if (s.needs.hygien < 35) { const d = nearestObj(s, 'dusch'); if (d) return A.use(d, 'dusch'); }   // smutsig: duscha först
+  const o = nearestObj(s, 'sova', x => !OBJ[x.t].kid || !isAdult(s)) || nearestObj(s, 'sova'); return o ? A.use(o, 'sova') : null;
+}
+
 // ---- huvudsimulering -----------------------------------------------------------------------------
 function simStep(dt) {
   G.t += dt;
@@ -1101,7 +1116,7 @@ function minuteTick() {
     // höll på att inte hinna till toaletten: avbryt det man gör (det som går att avbryta)
     if (G.set.fw && s.role === 'hh' && s.cur && s.needs.blasa < 7 && s.cur.it !== 'toa' && !s.cur.noCancel && s.state === 'here' && !['work', 'school', 'trip'].includes(s.cur.k)) { cancelCur(s, true); }
     if (!s.cur && !s.q.length && s.stage !== 'bebis' && s.role !== 'service' && !(s.lockUntil > t)) {
-      const u = urgent(s) || prepAct(s);
+      const u = urgent(s) || prepAct(s) || bedAct(s);
       if (u && (s.role !== 'hh' || G.set.fw || s.needs.blasa < 6 || s.needs.energi < 4)) queue(s, u);
       else if ((s.role !== 'hh' || G.set.fw) && (s.idle = (s.idle || 0) + 1) > (s.role === 'hh' ? 2 : 1)) {
         s.idle = 0; const a = autoChoose(s);

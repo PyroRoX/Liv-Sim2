@@ -53,6 +53,7 @@ Senast uppdaterad: 2026-12-22
 - **Livsmål:** fyra steg med tre delmål var för tonåringar och vuxna. De styr också den fria viljan (`livsmal.js`).
 - **Fri vilja och handlingar:** cirka 86 handlingar (bland annat att kasta basket), relationer, romantik och att skaffa barn (`sim.js`)
   - **Inför jobbet och skolan:** de sista 2,5 timmarna innan man åker går figuren på toa om blåsan är under 60 och duschar om hygienen är under 50 (`prepAct`). Är blåsan under 7 avbryts det man håller på med, så att man hinner till toaletten.
+  - **Läggdags före en arbets- eller skoldag:** figuren lägger sig senast så att energin hinner bli full till två timmar före start, och aldrig senare än 20:30 (barn), 22:30 (tonåring) eller 23:30 (vuxen). Den som är smutsig duschar först, och den som vaknar på natten lägger sig igen (`bedAct`). Sömnen fortsätter mellan 21 och 05 även när energin är full, så att man inte vaknar vid midnatt och blir uppe hela natten.
 - Figurerna sitter på riktigt på stolar, soffor och toalett, och pratar inte med den som sover
 - **Samtal och relationer (`samtal.js`):** 74 sociala handlingar (plus 24 i `samtal3.js`, 11 dejtingval i `samtal4.js` och 3 om skulder i `foljder.js`) i nio kategorier: Vänlig, Ämnen, Rolig, Stöd, Romantisk, Be om, Familj, Drama och Elak. Menyn har två steg: först tre förslag som passar just nu och kategorierna, sedan handlingarna i kategorin.
   - **Chans att lyckas:** varje val har en ikon, 😊 troligt, 😐 osäkert eller 😬 riskabelt. Chansen beror på charm, humör, relation, egenskaper, den andras känsla, stämningen, groll och om personen redan har en partner.
@@ -604,6 +605,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-22** – Fri vilja lägger sig i tid före en arbets- eller skoldag (`bedAct`), duschar först om den är smutsig och sover vidare på natten även när energin är full. Förut kom de vuxna hem trötta kl 17, somnade och vaknade vid midnatt, var uppe hela natten och åkte till jobbet med 40–55 i energi. Nu vaknar de kl 5 och åker med 67–81. Larmen om låg energi under en provvecka: 7 → 2 (v253).
 - **2026-12-22** – Fri vilja går på toa och duschar före jobbet och skolan (`prepAct`) och avbryter det man gör när blåsan nästan är tom. I en provspelad vecka: inga olyckor på toaletten (förut 2), lägsta hygien 15 (förut 0) och ingen som missade jobbet (v252).
 - **2026-12-22** – Glesare notiser: högst två rutor åt gången i stående läge, inga dubbletter, och småprat (`TOAST_LAG`) väntar tills inget annat syns och glöms efter 20 s. I ett test i högsta hastighet syntes aldrig tre notiser samtidigt och två bara i 8 av 110 sekunder (förut tre i 15 och två i 10 av 120) (v251).
 - **2026-12-22** – Färdigheterna går långsammare (`skillXp` = 200 + 150 × nivå + 15 × nivå²). Förut nådde en figur nivå 10 på en vecka (ett levnadsår) och blev VD efter ca fyra levnadsår. Nu tar nivå 5 ungefär ett flitigt levnadsår, och efter 60 dagar med bara fri vilja är de vuxna på nivå 7–8 och avdelningschef eller köksmästare. Provspelet visar figurernas färdigheter och jobb till sist (v250).
