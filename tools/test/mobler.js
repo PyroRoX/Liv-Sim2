@@ -23,7 +23,8 @@ const OMGJORD = ['bed', 'sofa', 'chair', 'stove', 'dresser', 'plant',
   'tree', 'pine', 'bush', 'flowers', 'hedge', 'grill', 'bench', 'swing', 'mailbox', 'kiddiepool', 'trampoline', 'planter', 'birdtable', 'sunlounger', 'parasol',
   'firepit', 'birdbath', 'birch', 'oak', 'stump', 'fern', 'reed',
   'streetlamp', 'stall', 'pavilion', 'slide', 'sandbox', 'rope', 'clocktower', 'kiosk', 'icecart', 'cityfountain', 'fountain', 'pond', 'bin', 'hydrant',
-  'utility', 'citymail', 'smLitter', 'smCabinet', 'smPlanter', 'signpost', 'wallsign', 'asign'];
+  'utility', 'citymail', 'smLitter', 'smCabinet', 'smPlanter', 'signpost', 'wallsign', 'asign',
+  'balcony', 'porch', 'housenr', 'walllamp', 'binshed', 'bikerack', 'stairwell', 'stairtop', 'aptdoor', 'mailboxes', 'nameboard', 'noticeboard'];
 // möbler som med flit har en del utanför sina rutor (pallar och bänkar står där man sätter sig)
 const UTANFOR_OK = ['sminkbord', 'dator', 'dator2', 'piano', 'flygel', 'schack', 'symaskin', 'ritbord', 'parasoll'];
 // effekter som får vara platta bilder i 3D

@@ -271,26 +271,6 @@ Object.assign(OBJ, {
 OBJ.entretak.glow = [70, 80, '255,225,150', 'lamp'];
 OBJ.vagglampa.glow = [60, 60, '255,225,150', 'lamp'];
 Object.assign(DRAW, {
-  balcony(B, o, D, col) {
-    const z = o.zb || 0, rail = '#8a8f96';
-    B.box(0, 0, z - 4, 2, .9, 4, '#b9b5ad', [], { top: '#c9c5bd' });
-    B.box(0, 0, z, .05, .86, 20, col); B.box(1.95, 0, z, .05, .86, 20, col);
-    B.box(.05, .84, z, 1.9, .05, 20, col, [0, 1, 2, 3, 4, 5, 6, 7].map(i => B.rect('front', .2 + i * .22, .89, .2 + i * .22, .89, z + 2, z + 18, shade(col, -.18), { lw: 1 })));
-    B.box(-.02, .82, z + 20, 2.04, .1, 2, rail);
-    // lite bråte: en plaststol eller ett torkställ
-    if (o.c % 2) { B.box(1.35, .3, z, .32, .3, 8, '#f4f1ea'); B.box(1.35, .3, z + 8, .32, .06, 10, '#f4f1ea'); }
-    else { B.box(.3, .35, z, .04, .04, 16, rail); B.box(1, .35, z, .04, .04, 16, rail); B.box(.3, .35, z + 16, .74, .04, 1, rail); B.box(.4, .36, z + 9, .2, .02, 7, '#ff7eb6', [], { noStroke: 1 }); B.box(.68, .36, z + 10, .22, .02, 6, '#3fa7d6', [], { noStroke: 1 }); }
-  },
-  porch(B, o, D, col) {
-    const on = glow() && !o.off;
-    B.box(0, 0, 66, 2, .8, 4, col, [], { top: shade(col, .08) });
-    B.box(.9, .02, 72, .2, .08, 9, '#3b3b48');
-    B.ball(1, .14, 73, .07, on ? '#ffe9a8' : o.off ? '#5b5b66' : '#f4f1ea');
-  },
-  housenr(B, o, D, col) {
-    const z = o.zb || 72, bg = o.bg2 || col;
-    B.box(.15, 0, z, .7, .05, 12, bg, [signFace(B, o, D, .17, .83, .05, z, z + 12, bg, '#fff')]);
-  },
   graffiti(B, o, D, col) {
     const z = o.zb || 4, bg = o.bg || '#b8b4ac', tags = ['KAOS', 'BRRA', 'ZAP!', 'YO 4B', 'NOVA'], t = o.txt || tags[o.c % tags.length];
     B.box(0, 0, z, 2, .02, 22, bg, [{ f: 'front', fn: (c, P) => {
@@ -310,22 +290,6 @@ Object.assign(DRAW, {
       c.restore();
     } }], { noStroke: 1, left: shade(bg, -.06) });
   },
-  walllamp(B, o, D, col) {
-    const z = o.zb || 58, on = glow() && !o.off;
-    B.box(.42, 0, z, .16, .06, 8, col); B.box(.44, .06, z + 1, .12, .14, 3, col); B.ball(.5, .16, z - 3, .06, on ? '#ffe9a8' : o.off ? '#5b5b66' : '#f4f1ea');
-  },
-  binshed(B, o, D, col) {
-    B.box(0, 0, 0, 3, .1, 40, col); B.box(0, .1, 0, .1, 1.8, 40, col); B.box(2.9, .1, 0, .1, 1.8, 40, col);
-    B.box(-.05, -.05, 40, 3.1, 2, 3, '#5b5b66', [], { top: '#6b6b78' });
-    const bins = [['#3f7a4a', '#2f5a3a'], ['#3f7a4a', '#2f5a3a'], ['#6b6b78', '#4a4a56'], ['#3b6fa8', '#2a5080']];
-    bins.forEach(([a, t], i) => { B.box(.18 + i * .68, .3, 0, .58, .8, 24, a, [], { top: t }); B.box(.18 + i * .68, 1.05, 22, .58, .06, 4, t); });
-    B.box(.25, 1.35, 0, .45, .35, 9, '#3b3b48'); B.box(2.2, 1.3, 0, .5, .45, 7, '#c9a27a'); B.box(2.3, 1.4, 7, .35, .3, 5, '#b5865a');
-    B.box(0, 1.85, 0, .1, .1, 40, shade(col, -.15)); B.box(2.9, 1.85, 0, .1, .1, 40, shade(col, -.15));
-  },
-  bikerack(B, o, D, col) {
-    B.box(.1, .44, 0, 2.8, .12, 3, col);
-    for (let i = 0; i < 5; i++) { const u = .3 + i * .56; B.box(u, .46, 3, .04, .08, 13, col); B.box(u + .22, .46, 3, .04, .08, 13, col); B.box(u, .46, 16, .26, .08, 2, col); }
-  }
 });
 
 // trapphusets saker: trapplopp (två halvtrappor med vilplan, går upp en våning), räcke på översta våningen,
@@ -338,59 +302,6 @@ Object.assign(OBJ, {
   postfack: { n: 'Postboxar', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'mailboxes', nobuy: 1, cols: ['#9aa3b0'], use: [{ a: [.5, 1.1], p: [.5, 1.1], f: [0, -1], pose: 'stand' }], d2: 'En postbox för varje lägenhet.' },
   namntavla: { n: 'Namntavla', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'nameboard', nobuy: 1, cols: ['#1f2a36'], use: [{ a: [.5, 1.1], p: [.5, 1.1], f: [0, -1], pose: 'stand' }], d2: 'Vilka som bor i trapphuset, våning för våning.' },
   anslagstavla: { n: 'Anslagstavla', cat: 'ute', pr: 0, w: 1, d: 1, b: 0, draw: 'noticeboard', nobuy: 1, cols: ['#b5865a'], use: [{ a: [.5, 1.1], p: [.5, 1.1], f: [0, -1], pose: 'stand' }], d2: 'Lappar om tvättstugan, städdagen och en borttappad katt.' }
-});
-Object.assign(DRAW, {
-  stairwell(B, o, D, col) {
-    const H = WALL_H, n = 6, sd = 3 / n, dk = shade(col, -.2);
-    for (let k = 0; k < n; k++) {
-      const z1 = (k + 1) * H / 2 / n;
-      B.box(.1, 4 - (k + 1) * sd, 0, 1.05, sd, z1, col, [B.rect('front', .1, 4 - k * sd, 1.15, 4 - k * sd, z1 - H / 2 / n + 1, z1 - 1, dk)], { top: shade(col, .1) });
-      B.box(1.25, 1 + k * sd, 0, 1.05, sd, H / 2 + z1, col, [], { top: shade(col, .1) });
-    }
-    B.box(.1, 0, 0, 2.2, 1, H / 2, col, [], { top: shade(col, .14) });                 // vilplanet
-    B.box(1.15, 1, 0, .1, 3, H / 2 + 6, shade(col, -.08));                               // mellanväggen
-    B.box(1.13, 1, H / 2 + 6, .14, 3, 3, '#8a8f96');                                    // ledstång
-  },
-  stairtop(B, o, D, col) {
-    if (!B.group) B.box(.1, 0, 0, 2.2, 4, 1, '#7a766f', [0, 1, 2, 3, 4, 5].map(k => B.rect('top', .12, .6 + k * .55, 2.28, .6 + k * .55, 1, 1, '#5f5b55', { lw: 1 })), { noStroke: 1 });
-    B.box(.1, 3.95, 0, 1.15, .06, 30, col); B.box(1.15, 0, 0, .06, 4, 30, col); B.box(.1, 0, 0, 2.2, .06, 30, col); B.box(.1, 0, 0, .06, 4, 30, col);
-  },
-  aptdoor(B, o, D, col) {
-    const td = !!B.group;     // 3D: dörrbladet med skylt. 2D (uppskuret): dörrmatta med numret framför dörren
-    if (td) {
-      const nm = o.name || '', nr = o.txt || '';
-      B.box(.06, 0, 0, .88, .05, 62, col, [{ f: 'front', fn: (c, P) => {
-        const [x, y] = P(.5, .05, 47), [xa] = P(.25, .05, 47), [xb] = P(.75, .05, 47), wpx = Math.abs(xb - xa);
-        c.fillStyle = '#f4f1ea'; c.fillRect(x - wpx / 2, y - 3, wpx, 6); c.fillStyle = '#2a2a33'; c.font = '800 4px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nm.toUpperCase(), x, y + .3, wpx - 1);
-        const [nx, ny] = P(.5, .05, 56); c.font = '800 5px Nunito, sans-serif'; c.fillStyle = '#e8b931'; c.fillText(nr, nx, ny);
-        const [hx, hy] = P(.5, .05, 40); c.beginPath(); c.arc(hx, hy, .9, 0, 7); c.fillStyle = '#2a2a33'; c.fill();
-      } }]);
-      B.box(.78, .05, 28, .1, .04, 3, '#d8d4c4');
-    } else {
-      B.box(.12, .2, 0, .76, .44, 1.5, '#6b5a4a', [{ f: 'top', fn: (c, P) => { const [x, y] = P(.5, .42, 1.5); c.fillStyle = '#e8d9b8'; c.font = '800 7px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.txt || '', x, y); } }], { top: '#7a6a58' });
-    }
-  },
-  mailboxes(B, o, D, col) {
-    const N = o.names;   // namnen på postboxarna: en rad per våning, vänster och höger lägenhet
-    const lab = N ? [{ f: 'front', fn: (c, P) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 2.4px Nunito, sans-serif';
-      N.forEach((row, r) => row.forEach((n, k) => { const [x, y] = P(.3 + k * .42, .3, 23.5 + r * 16), [xa] = P(.12 + k * .42, .3, 23), [xb] = P(.48 + k * .42, .3, 23); c.fillStyle = '#f4f1ea'; c.fillRect(x - Math.abs(xb - xa) / 2, y - 1.6, Math.abs(xb - xa), 3.2); c.fillStyle = '#2a2a33'; c.fillText((n || '').toUpperCase(), x, y + .1, Math.abs(xb - xa) - .5); })); } }] : [];
-    B.box(.05, 0, 0, .9, .3, 64, col, [...[0, 1, 2].flatMap(r => [0, 1].map(k => B.rect('front', .1 + k * .42, .3, .5 + k * .42, .3, 14 + r * 16, 26 + r * 16, shade(col, -.15), { lw: 1 }))), B.rect('front', .1, .3, .9, .3, 52, 60, '#2f5a8a'), ...lab], { top: shade(col, .1) });
-  },
-  nameboard(B, o, D, col) {
-    const L = o.names || [];
-    B.box(.1, 0, 30, .8, .06, 30, col, [{ f: 'front', fn: (c, P) => {
-      const [xa] = P(.16, .06, 50), [xb] = P(.84, .06, 50), w = Math.abs(xb - xa);
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      const [hx, hy] = P(.5, .06, 57); c.fillStyle = '#e8b931'; c.font = '800 3px Nunito, sans-serif'; c.fillText(o.ent ? 'TRAPPHUS ' + o.ent : 'BOENDE', hx, hy, w);
-      L.forEach(([nr, n], k) => { const [x, y] = P(.5, .06, 53 - k * 3.4); c.fillStyle = n ? '#f4f1ea' : '#8a95a3'; c.font = '700 2.6px Nunito, sans-serif'; c.fillText(`${nr}  ${(n || '–').toUpperCase()}`, x, y, w); });
-    } }], { top: shade(col, .12) });
-    B.box(.08, 0, 29, .84, .08, 1.5, '#8a8f96');
-  },
-  noticeboard(B, o, D, col) {
-    B.box(.12, .02, 0, .05, .05, 34, '#5b5b66'); B.box(.83, .02, 0, .05, .05, 34, '#5b5b66');
-    const notes = [['#fff', .16, 44, .26, 12], ['#f6e58d', .46, 50, .2, 9], ['#bfe8f7', .7, 42, .16, 10], ['#ffd1dc', .3, 36, .22, 7], ['#fff', .6, 34, .18, 7]];
-    B.box(.05, 0, 32, .9, .08, 30, col, notes.map(([c2, u, z, w, h]) => B.rect('front', u, .08, u + w, .08, z, z + h, c2, { lw: .8 })), { top: shade(col, .12) });
-  }
 });
 
 // ============================================================================================
