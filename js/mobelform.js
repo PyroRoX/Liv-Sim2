@@ -4,7 +4,7 @@
      B.rbox(u, v, z, w, d, h, col, opt)     rundad låda. opt: r (hörnradie), bev (rundad överkant), mat, side, top, deco
      B.cushion(u, v, z, w, d, h, col, opt)  kudde med buktning och söm. opt: r, seam, mat
      B.leg(u, v, z, h, r, col, opt)         ben från (u, v, z) uppåt. opt: top (radie upptill), du, dv (foten snett ut), foot, live (rörlig: cachas inte)
-     B.rod(u, v, z, len, r, col, opt)       liggande cylinder längs u (opt.ax = 'v' längs v), z = underkant
+     B.rod(u, v, z, len, r, col, opt)       liggande cylinder längs u (opt.ax = 'v' längs v), z = underkant, opt.live
      B.slab(u, v, z, w, d, h, col, opt)     tunn skiva med kantlist. opt: edge (kantens färg), r
      B.drape(u, v, z, w, d, h, col, opt)    tyg med veck: duk/överkast (d > 0) eller gardin längs u (d = 0). opt: folds, amp
      B.leaf(u, v, z, len, ang, col, opt)    blad från (u, v, z) åt vinkeln ang. opt: tilt (uppåt), wid, droop
@@ -232,7 +232,7 @@ function mfAdd2(B, o) {
       // synliga änden
       const [ex, ey] = (A[1] > Bp[1] ? A : Bp);
       c.beginPath(); c.ellipse(ex, ey, R0 * .62, R0, alongV ? -.5 : .5, 0, 7); c.fillStyle = shade(col, .08); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke();
-    });
+    }, opt.live);
   };
   B.drape = function (u, v, z, w, d, h, col, opt = {}) {
     const m = mfM(opt.mat || 'tyg'); col = mfCol(col, m);

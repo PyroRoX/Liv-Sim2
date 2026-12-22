@@ -492,11 +492,6 @@ Object.assign(DRAW, {
       const [x, y] = P(.5, .93, 21); c.font = 'bold 6px Nunito,sans-serif'; c.fillStyle = OUT; c.textAlign = 'center'; c.fillText('VOFF', x, y);
     });
   },
-  toybox(B, o, D, col) {
-    B.box(.15, .2, 0, .7, .6, 16, col, [B.rect('front', .25, .8, .75, .8, 6, 10, '#fff', { s: 0 })]);
-    B.ball(.35, .4, 16, .09, '#e2553f'); B.ball(.62, .45, 16, .08, '#5fbf6f');
-    B.custom(.4, .3, .3, .3, 16, 24, (c, P) => { const [x, y] = P(.5, .5, 20); c.save(); c.translate(x, y); c.rotate(-.4); c.fillStyle = '#f4f1ea'; c.strokeStyle = OUT; c.lineWidth = 1; c.beginPath(); c.roundRect(-6, -1.5, 12, 3, 1.5); c.fill(); c.stroke(); for (const sx of [-6, 6]) { c.beginPath(); c.arc(sx, -1.5, 2, 0, 7); c.arc(sx, 1.5, 2, 0, 7); c.fill(); } c.restore(); });
-  }
 });
 
 // ---- gränssnitt -------------------------------------------------------------------------------------

@@ -107,52 +107,6 @@ function mbFlame(c, x, y, s, t) {
 const mbFireOn = o => mbEvening() || using(o);
 
 Object.assign(DRAW, {
-  sewing(B, o, D, col) {
-    const L = LX(D), busy = using(o);
-    legs4(B, 1, 1, 24, DARK, .12, .05);
-    B.box(.08, .2, 24, .84, .6, 3, L.wood);
-    B.box(.2, .35, 27, .6, .3, 4, col);
-    B.box(.62, .35, 31, .18, .3, 12, col, [B.rect('front', .62, .65, .8, .65, 34, 39, '#e2553f', { s: 0 })]);
-    B.box(.2, .38, 41, .6, .24, 5, col, [B.rect('front', .25, .62, .55, .62, 42, 45, '#5b6cff', { s: 0 })]);
-    B.box(.27, .45, 33 + (busy ? Math.sin(R.time * 30) * 1.5 : 0), .03, .03, 8, '#9aa0aa');
-    B.cyl(.7, .5, 46, .05, 4, '#ff7eb6');
-    B.box(.2, .4, 27.2, .38, .4, .5, busy ? '#7fd3c9' : '#f6d04d');
-    B.cyl(.5, 1.05, 0, .14, 14, '#3b3b48', { cap: '#555' });
-  },
-  drawtable(B, o, D, col) {
-    legs4(B, 1, 1, 14, shade(col, -.2), .15, .06);
-    B.box(.12, .15, 14, .76, .6, 3, col, [B.rect('top', .18, .22, .64, .64, 17, 17, '#fffaf0', { s: 1, lw: .6 }), { f: 'top', fn: (c, P) => {
-      c.lineWidth = 1.4; const cs = ['#e2553f', '#3fa7d6', '#5fbf6f'];
-      for (let i = 0; i < 3; i++) { c.strokeStyle = cs[i]; c.beginPath(); for (let k = 0; k <= 6; k++) { const [x, y] = P(.23 + k * .06, .32 + i * .1 + Math.sin(k + i) * .03, 17); k ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
-      const [sx, sy] = P(.56, .3, 17); c.fillStyle = '#f6d04d'; c.beginPath(); c.arc(sx, sy, 3, 0, 7); c.fill();
-    } }]);
-    B.custom(.66, .2, .2, .5, 17, 19, (c, P) => { for (let i = 0; i < 4; i++) { const [x, y] = P(.72 + (i % 2) * .05, .3 + i * .09, 17); c.fillStyle = ['#e2553f', '#3fa7d6', '#f6d04d', '#a05bd6'][i]; c.fillRect(x - 4, y - 1.2, 8, 2.4); } });
-    B.box(.3, .95, 0, .4, .3, 8, shade(col, .1));
-  },
-  rockhorse(B, o, D, col) {
-    const r = using(o) ? Math.sin(R.time * 4) * 3 : 0, wood = '#c98d5a';
-    B.custom(.05, .2, .9, .6, 0, 5, (c, P) => { c.strokeStyle = shade(wood, -.25); c.lineWidth = 2.5; for (const v of [.32, .68]) { c.beginPath(); const a = P(.05, v, 5 + r), m = P(.5, v, 0), b = P(.95, v, 5 - r); c.moveTo(...a); c.quadraticCurveTo(m[0], m[1] + 3, ...b); c.stroke(); } });
-    for (const u of [.25, .7]) for (const v of [.32, .62]) B.box(u, v, 2, .05, .05, 10 + (u < .5 ? r * .6 : -r * .6), wood);
-    B.box(.2, .35, 12, .6, .3, 8, col);
-    B.box(.32, .36, 19, .3, .28, 2, '#e2553f');
-    B.box(.72, .38, 16 - r * .4, .14, .24, 12, col);
-    B.box(.78, .38, 26 - r * .4, .2, .22, 7, col, [B.rect('top', .78, .38, .98, .6, 33 - r * .4, 33 - r * .4, shade(col, -.05), { s: 0 })]);
-    B.custom(.7, .3, .3, .4, 20, 34, (c, P) => { const [x, y] = P(.92, .62, 30 - r * .4); c.fillStyle = '#222'; c.beginPath(); c.arc(x, y, 1.2, 0, 7); c.fill(); c.fillStyle = '#6b3f26'; for (let i = 0; i < 4; i++) { const [mx, my] = P(.73 - i * .03, .5, 30 - i * 3 - r * .4); c.beginPath(); c.ellipse(mx, my, 2.5, 3.5, 0, 0, 7); c.fill(); } });
-    B.box(.14, .45, 15, .08, .1, 8, '#6b3f26');
-  },
-  playtent(B, o, D, col) {
-    B.custom(.05, .05, .9, .9, 0, 58, (c, P) => {
-      const top = P(.5, .5, 58), A = P(.08, .92, 0), Bp = P(.92, .92, 0), C = P(.92, .08, 0);
-      poly(c, [top, Bp, C], shade(col, -.15), OUT, 1);
-      poly(c, [top, A, Bp], col, OUT, 1);
-      const m = P(.5, .92, 0), dl = P(.33, .92, 0), dr = P(.67, .92, 0), dt = P(.5, .92, 30);
-      poly(c, [dt, dl, dr], '#3b2a2a', null);
-      poly(c, [dt, dl, P(.38, .92, 0), P(.47, .92, 22)], '#ff7eb6', null);
-      c.strokeStyle = '#c98d5a'; c.lineWidth = 2; for (const u of [.42, .5, .58]) { c.beginPath(); c.moveTo(...top); const [x, y] = P(u, .5, 66); c.lineTo(x, y); c.stroke(); }
-      const fl = ['#e2553f', '#3fa7d6', '#5fbf6f', '#f6d04d']; for (let i = 0; i < 4; i++) { const [x, y] = P(.2 + i * .18, .92, 14 + (i % 2) * 2); c.fillStyle = fl[i]; c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x + 3, y); c.lineTo(x, y + 4); c.fill(); }
-      void m;
-    });
-  },
   wallstain(B, o, D, col) {
     const bg = o.bg || '#efe6c6';
     B.box(.22, 0, 24, .56, .012, 22, bg, [{ f: 'front', fn: (c, P) => {
