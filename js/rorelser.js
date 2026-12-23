@@ -202,7 +202,8 @@ function rorVal(s, st, ut) {
   const sit = s.pose === 'sit' || s.pose === 'swing', walk = !sit && (s.anim === 'walk' || s.pose === 'run') && (st.v > 4 || !st.real);
   let bas = sit ? (s.anim === 'bike' ? 'cykla' : 'sitta') : walk ? (s.pose === 'run' ? 'spring' : 'ga') : s.pose === 'lie' || s.pose === 'bath' ? 'ligga' : 'sta';
   ut[0] = ut[1] = ut[2] = ut[3] = bas;
-  const n = ROR_ANIM[s.anim], D = n && ROR_RORELSER[n];
+  let n = ROR_ANIM[s.anim]; if (n && sit && ROR_RORELSER[n + '_sitt']) n += '_sitt';
+  const D = n && ROR_RORELSER[n];
   if (D && !(D.par && !rorParPos(s, st))) { for (const L of D.lag) { const i = ROR_LAGER.indexOf(L); if (!(walk && i < 2) && !(sit && i === 0)) ut[i] = n; } }
   else if (s.anim && s.anim !== 'walk' && s.anim !== 'sleep' && s.anim !== 'idle' && !walk && bas !== 'ligga') ut[2] = 'gammal';
   else if (s.pose === 'swing') ut[2] = 'gammal';

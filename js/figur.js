@@ -216,7 +216,10 @@ function figSaker(X) {
   const OW = X.lw, rr = (x0, y0, w, h, r, fill) => { c.beginPath(); c.roundRect(x0, y0, w, h, r); c.fillStyle = fill; c.fill(); c.strokeStyle = FIG.OUT; c.lineWidth = OW; c.stroke(); };
   const H0x = PX(J.ha0), H0y = PY(J.ha0), H1x = PX(J.ha1), H1y = PY(J.ha1), hx = (H0x + H1x) / 2, hy = (H0y + H1y) / 2;
   const carry = s.carry && s.carry.k;
-  if (carry === 'plate' || carry === 'pizza') { c.beginPath(); c.ellipse(hx, hy - 1, 9, 3.5, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = FIG.OUT; c.lineWidth = OW; c.stroke(); c.fillStyle = s.carry.pizza ? '#f2a541' : '#e98a3f'; c.beginPath(); c.ellipse(hx, hy - 2.5, 6, 2.4, 0, 0, 7); c.fill(); }
+  // äta: tallriken i vänster hand och gaffeln i höger (som går till munnen); annars tallriken mellan händerna
+  const ata = anim === 'eat' && (carry === 'plate' || carry === 'pizza'), px = ata ? H1x : hx, py = ata ? H1y + 1 : hy;
+  if (ata && !s.carry.pizza) { c.beginPath(); c.moveTo(H0x, H0y + 1.5); c.lineTo(H0x + 1.5, H0y - 6); c.strokeStyle = '#9aa3b2'; c.lineWidth = 1.6; c.stroke(); }
+  if (carry === 'plate' || carry === 'pizza') { const hx = px, hy = py; c.beginPath(); c.ellipse(hx, hy - 1, 9, 3.5, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = FIG.OUT; c.lineWidth = OW; c.stroke(); c.fillStyle = s.carry.pizza ? '#f2a541' : '#e98a3f'; c.beginPath(); c.ellipse(hx, hy - 2.5, 6, 2.4, 0, 0, 7); c.fill(); }
   if (carry === 'book' || anim === 'read') { rr(hx - 8, hy - 9, 16, 11, 2, ['#e2553f', '#3fa7d6', '#5fbf6f', '#a05bd6'][(s.carry && s.carry.c) || 0]); c.fillStyle = '#fff'; c.fillRect(hx - .5, hy - 8, 1, 9); }
   if (anim === 'guitar') { c.save(); c.translate(hx + 1, hy - 1); c.rotate(-.5); c.fillStyle = '#e2553f'; c.beginPath(); c.ellipse(0, 0, 8, 6.5, 0, 0, 7); c.fill(); c.strokeStyle = FIG.OUT; c.lineWidth = OW; c.stroke(); c.fillStyle = '#5a3a20'; c.fillRect(6, -2, 16, 3.5); c.restore(); }
   if (anim === 'paint') { c.save(); c.translate(H1x, H1y); c.rotate(-.8 + Math.sin(t * 5) * .3); c.fillStyle = '#c98d5a'; c.fillRect(-1, -12, 2, 12); c.fillStyle = '#e2553f'; c.fillRect(-1.5, -14, 3, 3); c.restore(); }

@@ -76,6 +76,35 @@ const ROR_RORELSER = {
     hand: [[-5, 28.5, 10], [5, 29, 10.5]], handw: 1,
     brus: { h1x: [2, .8, 0, 1], h1z: [1.8, .8, 1.5708, 1], h1y: [.6, 1.6], sy: [.05, .4], h0y: [.4, .3] }
   },
+  // äta stående: vänster hand håller tallriken framför magen, höger hand för gaffeln till munnen och tillbaka
+  // (huvudet nickar ner mot tallriken och möter gaffeln)
+  ata: {
+    lag: ['kropp', 'armar', 'huvud'], loop: 3.4,
+    hand: [[-1, 28.5, 10.5], [4, 27, 9.5]], handw: 1,
+    keys: [
+      [0, { h0x: -1, h0y: 28.5, h0z: 10.5, hp: .26, sp: .04 }],
+      [.7, { h0x: -1.2, h0y: 31, h0z: 11, hp: .22 }],
+      [1.15, { h0x: -1.5, h0y: 42, h0z: 7, hp: .04, sp: .07 }],
+      [1.55, { h0x: -1.5, h0y: 42, h0z: 7, hp: .02 }],
+      [2.2, { h0x: -1, h0y: 29, h0z: 10.5, hp: .2, sp: .04 }],
+      [2.8, { h0x: -.6, h0y: 28.5, h0z: 10.8, hp: .26 }]
+    ],
+    brus: { hy: [.08, .2], h1y: [.3, .4] }
+  },
+  // äta sittande (vid bordet): samma rörelse, med tallriken nere vid bordsskivan
+  ata_sitt: {
+    lag: ['kropp', 'armar', 'huvud'], loop: 3.4,
+    hand: [[-1, 14, 12], [4, 12.5, 11]], handw: 1,
+    keys: [
+      [0, { h0x: -1, h0y: 14, h0z: 12, hp: .3, sp: .12 }],
+      [.7, { h0x: -1.2, h0y: 17, h0z: 12, hp: .26 }],
+      [1.15, { h0x: -1.5, h0y: 29, h0z: 7.5, hp: .06, sp: .1 }],
+      [1.55, { h0x: -1.5, h0y: 29, h0z: 7.5, hp: .04 }],
+      [2.2, { h0x: -1, h0y: 15, h0z: 12, hp: .24, sp: .12 }],
+      [2.8, { h0x: -.6, h0y: 14, h0z: 12.3, hp: .3 }]
+    ],
+    brus: { hy: [.08, .2], h1y: [.3, .4] }
+  },
   // prata: handgester i tur och ordning, nickar och lutar huvudet
   prata: {
     lag: ['kropp', 'armar', 'huvud'], loop: 5.2,
@@ -108,4 +137,5 @@ const ROR_RORELSER = {
   }
 };
 // vilken rörelse en anim (från spelet) får i varje lager; det som saknas använder de gamla vinklarna
-const ROR_ANIM = { cook: 'laga', talk: 'prata', hug: 'kram', kiss: 'kyss' };
+// (finns '<namn>_sitt' används den när figuren sitter)
+const ROR_ANIM = { cook: 'laga', talk: 'prata', hug: 'kram', kiss: 'kyss', eat: 'ata' };
