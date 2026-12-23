@@ -75,8 +75,10 @@ function lampKind(m) {
   if (/tak|roof/.test(n)) return 'roof';
   return 'drl'; // namnlösa vita lampor fram = varselljus
 }
-// riktningar: framåt i spelvärlden
-const DIRS = { px: [1, 0], nx: [-1, 0], py: [0, 1], ny: [0, -1] };
+// riktningar: framåt i spelvärlden. Diagonalerna (pp, pn, np, nn) används mitt i en sväng, bara för fordon med diag
+const DIRS = { px: [1, 0], nx: [-1, 0], py: [0, 1], ny: [0, -1] }, R2 = Math.SQRT1_2;
+const DIAG = { pp: [R2, R2], pn: [R2, -R2], np: [-R2, R2], nn: [-R2, -R2] };
+const DIAG_IDS = /^(kropp_|taxi$|polis$|ambulans$|post$|buss$|skolbuss$|sopbil$|plog$|glassbil$)/;
 
 // ---- PNG-läsare (för texturer) --------------------------------------------------------------------------
 function readPNG(buf, rawOut) {
@@ -176,7 +178,7 @@ const LIGHT = (() => { const v = [-.45, .35, 1]; const l = Math.hypot(...v); ret
 const HALF = (() => { const v = LIGHT.map((a, i) => a + VIEW[i]); const l = Math.hypot(...v); return v.map(a => a / l); })(); // glans (Blinn)
 
 function render(tris, dir, opt = {}) {
-  const [fx, fy] = DIRS[dir], rx = -fy, ry = fx; // höger-vektor i marken (modellens +X är vänster sida)
+  const [fx, fy] = DIRS[dir] || DIAG[dir], rx = -fy, ry = fx; // höger-vektor i marken (modellens +X är vänster sida)
   const K = RES * SS;
   // modell: X = vänster, Y = upp, Z = fram → spelvärld (gx, gy, gz i meter)
   const W3 = tris.map(t => ({ ...t, w: t.p.map(([x, y, z]) => [(z * fx - x * rx) * TILE_PER_M, (z * fy - x * ry) * TILE_PER_M, y]) }));
@@ -334,7 +336,7 @@ const oldSprites = () => {
   return (OLD = { meta: JSON.parse(m[1]), imgs: Array.from({ length: n }, (_, i) => readPNG(fs.readFileSync(path.join(ROOT, 'img', i ? `cars${i + 1}.png` : 'cars.png')), true)) });
 };
 for (const car of CARS) {
-  if (fs.existsSync(path.join(__dirname, 'models', car.file))) { const tris = loadGLB(car.file, car.body, car); for (const d of Object.keys(DIRS)) { const r = render(tris, d, car); sprites.push({ car: car.id, d, ...r }); for (const [ln, L] of Object.entries(r.lager || {})) sprites.push({ car: car.id, d, ln, ...L }); } continue; }
+  if (fs.existsSync(path.join(__dirname, 'models', car.file))) { const tris = loadGLB(car.file, car.body, car); for (const d of Object.keys(DIRS).concat(DIAG_IDS.test(car.id) ? Object.keys(DIAG) : [])) { const r = render(tris, d, car); sprites.push({ car: car.id, d, ...r }); for (const [ln, L] of Object.entries(r.lager || {})) sprites.push({ car: car.id, d, ln, ...L }); } continue; }
   const O = oldSprites(); if (!O.meta[car.id]) { console.warn('saknar både modell och gammal bild för', car.id); continue; }
   console.log(car.id, ': modellfilen saknas, återanvänder befintliga bilder');
   for (const d of Object.keys(DIRS)) {

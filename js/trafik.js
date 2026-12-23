@@ -203,11 +203,11 @@ function trStepCar(car, dt) {
   let ns = Math.min(s + car.v * dt, limit - car.hl);
   if (ns < s) ns = s;
   car.wait = car.v < .05 ? car.wait + dt : 0;
-  // högersväng när mitten når den nya körbanan
+  // högersväng när mitten når den nya körbanan (tw: svängen fortsätter en bit in på den nya körbanan, vehTurn i fordonfx.js)
   for (const X of L.xs) {
     const nl = car.turn[X.id]; if (!nl) continue;
     const ts = nl.c * L.dir;
-    if (s < ts && ns >= ts && front > X.stopS) { car.turn[X.id] = null; car.L = nl; car.p = L.c; car.turn = {}; car.blink = null; car.v = Math.min(car.v, 1.4); if (car.routeStops && car.routeStops[nl.v + ',' + nl.r + ',' + nl.dir]) car.stops = car.routeStops[nl.v + ',' + nl.r + ',' + nl.dir].slice(); return; }
+    if (s < ts && ns >= ts && front > X.stopS) { car.tw = { from: L.v ? [0, L.dir] : [L.dir, 0], p0: L.c, L: nl }; car.turn[X.id] = null; car.L = nl; car.p = L.c; car.turn = {}; car.blink = null; car.v = Math.min(car.v, 1.4); if (car.routeStops && car.routeStops[nl.v + ',' + nl.r + ',' + nl.dir]) car.stops = car.routeStops[nl.v + ',' + nl.r + ',' + nl.dir].slice(); return; }
   }
   car.p = ns * L.dir;
 }
@@ -472,10 +472,14 @@ function trafficPrims(list) {
   for (const car of TR.cars) {
     const L = car.L, v = L.v, d = L.dir, x = v ? L.c : car.p, y = v ? car.p : L.c, hl = car.hl, hw = car.kind === 'buss' || car.kind === 'skolbuss' || car.kind === 'sopbil' || car.kind === 'plog' ? .85 : .75;
     P1(list, ref, x - (v ? hw : hl), y - (v ? hl : hw), x + (v ? hw : hl), y + (v ? hl : hw), car.z, c => {
-      if (car.kind === 'car' || car.kind === 'ambulans') carDraw(c, x, y, !!v, car.col, d < 0, car.siren);
+      car.dk = typeof vehTurnKey === 'function' ? vehTurnKey(car) : null; // diagonal sprite mitt i en sväng
+      if (car.kind === 'car' || car.kind === 'ambulans') carDraw(c, x, y, !!v, car.col, d < 0, car.siren, { car, dk: car.dk });
       else vehDraw(c, x, y, v, d, car.kind, car);
       if (car.fam) famTag(c, x, y, car.z + 18, car.fam);
-      if (typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[car.kind]) return; // egna lampor från modellen
+      if (typeof CAR_LAMPS !== 'undefined') { // egna lampor från modellen
+        const LB = (car.kind === 'car' || car.kind === 'ambulans') && !CAR_SPRITES[car.col] && typeof carLackFor === 'function' ? carLackFor(car.col) : null;
+        if (CAR_LAMPS[LB ? LB.kropp : car.kind === 'car' ? car.col : car.kind]) return;
+      }
       // bromsljus när bilen står still eller bromsar
       if (car.v < car.vmax * .5 && car.kind !== 'buss') {
         const rx = v ? x : x - d * (hl - .1), ry = v ? y - d * (hl - .1) : y;

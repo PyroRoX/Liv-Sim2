@@ -448,6 +448,14 @@ function f3WTruck(kind) {
 }
 // ---- egna modeller (js/modeller3d.js, från tools/modell3d.js): postbilen med lampor som tänds rätt ----
 const F3W_LAMP_ON = { warn: '#ffa21a', sign: '#ffa52a', door: '#0b0e12', head: '#fffdf0', drl: '#f6fbff', pos: '#fffdf0', side: '#ffb030', blueL: '#4d9bff', blueR: '#4d9bff', flash: '#ffffff', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
+// hjulets grupper: nav (läge och skala) → styr (runt y) → snurr (runt axeln x). Namnen hjulS<n>/hjulR<n> hittas efter kloning.
+function f3WHjul(g, WH, k, sc) {
+  let s = g.getObjectByName('hjulR' + k); if (s) return s;
+  const W = WH[k], nav = new THREE.Group(), st = new THREE.Group(); s = new THREE.Group();
+  nav.position.set(W[0] * sc[0], W[1] * sc[1], W[2] * sc[2]); nav.scale.set(sc[0], sc[1], sc[2]);
+  st.name = 'hjulS' + k; st.userData.styr = W[4]; s.name = 'hjulR' + k; s.userData.r = W[3];
+  nav.add(st); st.add(s); g.add(nav); g.userData.nHjul = (g.userData.nHjul || 0) + 1; return s;
+}
 function f3WModel(id) {
   const [mid, lackCol] = id.split('|'); // 'kropp_kombi|#c8302a': personbilens kropp i valfri lackfärg
   let M = typeof MODELS3D !== 'undefined' && MODELS3D[mid]; if (!M) return null;
@@ -461,7 +469,8 @@ function f3WModel(id) {
     const pos = new Int16Array(buf, G.o, G.n * 3), nOff = G.o + G.n * 6, nor = new Int8Array(buf, nOff, G.n * 3);
     const iOff = nOff + G.n * 3 + (G.n * 3) % 2, idx = new Uint16Array(buf, iOff, G.i);
     const P = new Float32Array(G.n * 3), N = new Float32Array(G.n * 3);
-    for (let i = 0; i < G.n * 3; i++) { P[i] = pos[i] * M.q[i % 3] * sc[i % 3]; N[i] = nor[i] / 127; }
+    const W = G.wh != null && M.wh && M.wh[G.wh]; // hjul: i meter kring navet (snurrar och styr i en egen grupp, se f3WHjul)
+    for (let i = 0; i < G.n * 3; i++) { P[i] = W ? pos[i] * M.q[i % 3] - W[i % 3] : pos[i] * M.q[i % 3] * sc[i % 3]; N[i] = nor[i] / 127; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
     if (G.u != null) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(buf.slice(G.u, G.u + G.n * 8)), 2));
     let mat;
@@ -474,7 +483,7 @@ function f3WModel(id) {
     else if (G.lk && M.ol) { mat = new THREE.MeshPhongMaterial({ color: new THREE.Color(G.c).convertSRGBToLinear(), shininess: 60, specular: 0x3a3a3a, side: THREE.DoubleSide }); mat.userData = { lack: G.c, own: 1 }; } // lack med glans
     else mat = f3Mat(G.c);
     if (G.po) { mat = mat.userData.own || G.t != null ? mat : mat.clone(); mat.polygonOffset = true; mat.polygonOffsetFactor = -G.po; mat.polygonOffsetUnits = -G.po * 2; } // lack och dekaler vinner över delar strax innanför
-    const m = new THREE.Mesh(geo, mat); if (G.drv) m.userData.drv = 1; if (G.lk && M.ol) m.userData.lack = 1; if (G.lamp) { m.userData.lamp = G.lamp; m.userData.noOl = true; } if (G.t != null || G.a != null || M.tex && !M.ol) m.userData.noOl = true; g.add(m); // modeller med texturer (förenklade): ingen konturskal, den lyser igenom
+    const m = new THREE.Mesh(geo, mat); if (W) { f3WHjul(g, M.wh, G.wh, sc).add(m); m.userData.hjul = 1; } if (G.drv) m.userData.drv = 1; if (G.lk && M.ol) m.userData.lack = 1; if (G.lamp) { m.userData.lamp = G.lamp; m.userData.noOl = true; } if (G.t != null || G.a != null || M.tex && !M.ol) m.userData.noOl = true; if (!W) g.add(m); // modeller med texturer (förenklade): ingen konturskal, den lyser igenom
   }
   f3SOutline(g, 1);
   g.userData.model = id;
@@ -561,9 +570,13 @@ function f3World(px, py) {
     else if (r[0] === 'truckDraw') { { const mid = r[3] === 'mat' && typeof matSort === 'function' ? matSort(r[6] && r[6].food) : { glass: 'glassbil', brand: 'brandbil', bargning: 'bargning' }[r[3]]; key = mid && typeof MODELS3D !== 'undefined' && MODELS3D[mid] ? 'M:' + mid : 'T:' + r[3]; } dir = [r[4] ? -1 : 1, 0]; }
     else { key = (typeof MODELS3D !== 'undefined' && MODELS3D[r[5]] ? 'M:' : 'T:') + r[5]; const d = r[4] < 0 ? -1 : 1; dir = r[3] ? [0, d] : [d, 0]; }
     if (Math.abs(x - px) > 40 || Math.abs(y - py) > 40) continue;
-    const m = f3WVehicle(key); m.position.set(x, 0, y); m.rotation.set(0, Math.atan2(dir[0], dir[1]), 0);
+    // fordon i trafiken: mjuk sväng (vehTurn), hjul som snurrar och styr, krängning och avgaser (fordonfx.js)
+    const tc = r[0] === 'carDraw' ? r[7] && r[7].car : r[0] === 'vehDraw' && r[6] && r[6].L ? r[6] : null, T = tc && typeof vehTurn === 'function' ? vehTurn(tc) : null;
+    if (T) dir = T.dir;
+    const m = f3WVehicle(key); m.position.set(x, 0, y); m.rotation.order = 'YXZ'; m.rotation.set(0, Math.atan2(dir[0], dir[1]), 0);
+    if (typeof f3VehAnim === 'function') f3VehAnim(m, x, y, dir, tc, T, key);
     if (r[0] === 'carDraw' && key.includes('|')) f3WPersonbil(m, r[7] || {});
-    if (key.startsWith('M:')) f3WLamps3(m, r[0] === 'carDraw' ? (r[7] && r[7].park ? { av: 1 } : { siren: r[6], pol: 1 }) : r[0] === 'truckDraw' ? (r[3] === 'brand' ? { siren: r[5], pol: 1 } : r[3] === 'mat' ? { av: 1 } : {}) : r[6]);
+    if (key.startsWith('M:')) f3WLamps3(m, r[0] === 'carDraw' ? (r[7] && r[7].park ? { av: 1 } : tc ? (r[4] === 'polis' || r[4] === 'ambulans' ? Object.assign({}, tc, { pol: 1, siren: r[6] }) : tc) : { siren: r[6], pol: 1 }) : r[0] === 'truckDraw' ? (r[3] === 'brand' ? { siren: r[5], pol: 1 } : r[3] === 'mat' ? { av: 1 } : {}) : r[6]);
     // bärgningsbilen: den bärgade bilen står på flaket
     if (r[0] === 'truckDraw' && r[3] === 'bargning' && r[6] && r[6].carry) {
       const LB = typeof carLackFor === 'function' ? carLackFor(r[6].carry) : null, ck = LB && MODELS3D[LB.kropp] ? 'M:' + LB.kropp + '|' + LB.lack : 'C:' + r[6].carry, cm = f3WVehicle(ck);

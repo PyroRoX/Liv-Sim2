@@ -361,26 +361,34 @@ const CAR_IMG = typeof Image !== 'undefined' && typeof CAR_SPRITES !== 'undefine
 const CAR_IDS = typeof CAR_SPRITES !== 'undefined' ? Object.keys(CAR_SPRITES).filter(k => !(typeof CAR_SPECIAL !== 'undefined' && CAR_SPECIAL.includes(k))).concat(typeof CAR_LACK !== 'undefined' ? Object.keys(CAR_LACK) : []) : [];
 const CAR_FALLBACK = { taxi: '#f6c02a', polis: '#3b3b48', ambulans: '#f4f1ea' };
 const CAR_COLMAP = { '#e2553f': 'kombi_rod', '#3fa7d6': 'kombi_bla', '#f2a541': 'sport_orange', '#5fbf6f': 'liten_gron', '#a05bd6': 'sport_lila', '#f4f1ea': 'sport_vit', '#3b3b48': 'liten_ljusbla', '#f6d02a': 'sport_gul' };
+// riktningarna i spriteken (fram i spelvärlden); diagonalerna används mitt i en sväng (vehTurn i fordonfx.js)
+const VEH_DV = { px: [1, 0], nx: [-1, 0], py: [0, 1], ny: [0, -1], pp: [Math.SQRT1_2, Math.SQRT1_2], pn: [Math.SQRT1_2, -Math.SQRT1_2], np: [-Math.SQRT1_2, Math.SQRT1_2], nn: [-Math.SQRT1_2, -Math.SQRT1_2] };
+// skugga under ett fordon: rektangel hl × hw längs riktningen key
+function vehShadow(c, x, y, key, hl, hw) {
+  const [fx, fy] = VEH_DV[key] || VEH_DV.px;
+  c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath();
+  [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([a, b], i) => { const [u, v] = iso(x + fx * hl * a - fy * hw * b, y + fy * hl * a + fx * hw * b, 0); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); c.fill(); c.restore();
+}
 function carSprite(c, x, y, vert, col, flip, siren, opt) {
   if (!CAR_IMG || !CAR_IMG.complete || !CAR_IMG.naturalWidth) return false;
   // personbilarna: kropp och lack (billack.js); övriga fordon har en egen bild per id
   const LB = !CAR_SPRITES[col] && typeof carLackFor === 'function' ? carLackFor(col) : null;
   const id = LB ? LB.kropp : CAR_SPRITES[col] ? col : CAR_COLMAP[col] || CAR_IDS[Math.floor(hash(col.length, col.charCodeAt(1) || 0) * CAR_IDS.length)];
-  const S = CAR_SPRITES[id] && CAR_SPRITES[id][(flip ? 'n' : 'p') + (vert ? 'y' : 'x')]; if (!S) return false;
+  const key = opt && opt.dk && CAR_SPRITES[id] && CAR_SPRITES[id][opt.dk] ? opt.dk : (flip ? 'n' : 'p') + (vert ? 'y' : 'x'); // dk: diagonal mitt i en sväng
+  const S = CAR_SPRITES[id] && CAR_SPRITES[id][key]; if (!S) return false;
   const img = typeof carImg === 'function' ? carImg(S) : CAR_IMG; if (!img) return false;
   const [sx, sy, w, h, ax, ay] = S, k = CAR_SPRITE_RES, [px, py] = iso(x, y, 0);
-  // mjuk skugga under bilen
-  c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath();
-  const q = vert ? [[x - .7, y - 1.55], [x + .7, y - 1.55], [x + .7, y + 1.55], [x - .7, y + 1.55]] : [[x - 1.55, y - .7], [x + 1.55, y - .7], [x + 1.55, y + .7], [x - 1.55, y + .7]];
-  q.forEach(([a, b], i) => { const [u, v] = iso(a, b, 0); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); c.fill(); c.restore();
-  if (!(LB && carLagerDraw(c, LB, (flip ? 'n' : 'p') + (vert ? 'y' : 'x'), px, py, opt))) c.drawImage(img, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
+  vehShadow(c, x, y, key, 1.55, .7); // mjuk skugga under bilen
+  if (!(LB && carLagerDraw(c, LB, key, px, py, opt))) c.drawImage(img, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
+  // lampor från modellen: i trafiken (opt.car) bromsljus och blinkers efter bilens läge, polis och ambulans med blåljus
+  const lc = opt && opt.car, pol = id === 'polis' || id === 'ambulans';
   if (opt && opt.park) { /* parkerad: lamporna är släckta */ }
-  else if (typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id]) vehLamps(c, id, (flip ? 'n' : 'p') + (vert ? 'y' : 'x'), px, py, vehLampState({ siren, pol: 1 })); // polisbilen: lampor och blåljus från modellen
+  else if (typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id]) vehLamps(c, id, key, px, py, vehLampState(lc ? (pol ? Object.assign({}, lc, { pol: 1, siren }) : lc) : { siren, pol: 1 }));
   else if (siren && (id === 'polis' || id === 'ambulans')) { // blinkande blåljus på taket
     const f = flip ? -1 : 1, on = Math.floor(R.time * 6) % 2, zt = id === 'polis' ? 44 : 80, off = id === 'polis' ? -.1 : .9;
     for (const [k2, d] of [[0, -.35], [1, .35]]) { const [bx, by] = vert ? iso(x + d, y + off * f, zt) : iso(x + off * f, y + d, zt); c.save(); c.globalAlpha = (k2 === on) ? .9 : .25; c.beginPath(); c.arc(bx, by, 9, 0, 7); c.fillStyle = id === 'polis' || k2 ? '#4aa3ff' : '#ff5a5a'; c.fill(); c.restore(); }
   }
-  if (glow() && !(opt && opt.park)) { const f = flip ? -1 : 1, [hx, hy] = vert ? iso(x, y + 2.3 * f, 4) : iso(x + 2.3 * f, y, 4); c.save(); c.globalAlpha = .3; c.beginPath(); c.ellipse(hx, hy, 24, 12, 0, 0, 7); c.fillStyle = '#fff3b0'; c.fill(); c.restore(); }
+  if (glow() && !(opt && opt.park)) { const [fx, fy] = VEH_DV[key], [hx, hy] = iso(x + 2.3 * fx, y + 2.3 * fy, 4); c.save(); c.globalAlpha = .3; c.beginPath(); c.ellipse(hx, hy, 24, 12, 0, 0, 7); c.fillStyle = '#fff3b0'; c.fill(); c.restore(); }
   return true;
 }
 // ---- fordon med egen sprite och riktiga lampor (postbilen) ---------------------------------------------
@@ -393,10 +401,12 @@ function vehLampState(car) {
   if (car.park) { const ph = Math.sin(R.time * 11) > 0; return { park: true, hz: true, bl: ph, br: ph }; }
   if (car.av) return { av: 1 }; // avstängd (matbilen som säljer): alla lampor släckta
   // utryckning: blåljusen blinkar växelvis vänster/höger (dubbelblixt), vita blixtljus emellanåt
-  if (car.pol) { if (!car.siren) return {}; const t = R.time * 2.6 % 1, a = t < .25 && (t * 16 | 0) % 2 === 0, b = t >= .5 && t < .75 && (t * 16 | 0) % 2 === 0; return { bL: a, bR: b, fl: (R.time * 7.3 % 1) < .08 }; }
+  // utryckning: blåljusen; ett fordon i trafiken (med fart v) får även bromsljus och blinkers
+  let B = {};
+  if (car.pol) { if (car.siren) { const t = R.time * 2.6 % 1, a = t < .25 && (t * 16 | 0) % 2 === 0, b = t >= .5 && t < .75 && (t * 16 | 0) % 2 === 0; B = { bL: a, bR: b, fl: (R.time * 7.3 % 1) < .08 }; } if (car.v == null) return B; }
   const hz = car.kind === 'post' && car.dwell > 0, ph = Math.sin(R.time * 11) > 0;
   // wn: orange varningsljus (sopbil, plogbil, bärgningsbil) blinkar dubbelt, som en roterande lampa
-  return { brake: car.v < car.vmax * .5, bl: ph && (hz || car.blink === 'L'), br: ph && (hz || car.blink === 'R'), hz, door: (car.kind === 'buss' || car.kind === 'skolbuss') && car.dwell > 0, wn: R.time * 1.6 % 1 < .14 || (R.time * 1.6 + .3) % 1 < .14 };
+  return Object.assign({ brake: car.v < car.vmax * .5, bl: ph && (hz || car.blink === 'L'), br: ph && (hz || car.blink === 'R'), hz, door: (car.kind === 'buss' || car.kind === 'skolbuss') && car.dwell > 0, wn: R.time * 1.6 % 1 < .14 || (R.time * 1.6 + .3) % 1 < .14 }, B);
 }
 const LAMP_COL = { warn: '#ffa21a', sign: '#ffad33', door: '#0b0e12', head: '#fffbe6', drl: '#f2f8ff', pos: '#fffbe6', side: '#ffa31a', blueL: '#3d8bff', blueR: '#3d8bff', flash: '#ffffff', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
 // helljus, dimljus och backljus är släckta; halvljus och varselljus släcks när bilen står parkerad
@@ -414,12 +424,10 @@ function vehLamps(c, id, key, px, py, st) {
 }
 function vehSprite(c, x, y, v, d, id, car) {
   if (!CAR_IMG || !CAR_IMG.complete || !CAR_IMG.naturalWidth || !CAR_SPRITES[id]) return false;
-  const key = (d < 0 ? 'n' : 'p') + (v ? 'y' : 'x'), S = CAR_SPRITES[id][key]; if (!S) return false;
+  const key = car && car.dk && CAR_SPRITES[id][car.dk] ? car.dk : (d < 0 ? 'n' : 'p') + (v ? 'y' : 'x'), S = CAR_SPRITES[id][key]; if (!S) return false;
   const img = typeof carImg === 'function' ? carImg(S) : CAR_IMG; if (!img) return false;
   const [sx, sy, w, h, ax, ay] = S, k = CAR_SPRITE_RES, [px, py] = iso(x, y, 0), hl = (car && car.hl) || 1.8, hw = .78;
-  c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath();
-  const q = v ? [[x - hw, y - hl], [x + hw, y - hl], [x + hw, y + hl], [x - hw, y + hl]] : [[x - hl, y - hw], [x + hl, y - hw], [x + hl, y + hw], [x - hl, y + hw]];
-  q.forEach(([a, b], i) => { const [u, w2] = iso(a, b, 0); i ? c.lineTo(u, w2) : c.moveTo(u, w2); }); c.closePath(); c.fill(); c.restore();
+  vehShadow(c, x, y, key, hl, hw);
   c.drawImage(img, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
   vehLamps(c, id, key, px, py, vehLampState(car));
   return true;

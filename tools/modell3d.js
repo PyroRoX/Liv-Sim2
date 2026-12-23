@@ -141,7 +141,7 @@ function convert(M) {
       const key = pr.material + '|' + (kind || '');
       let G = groups.get(key);
       if (!G) {
-        G = { c: TX && !useTex ? TX.c : lin2hex(pbr.baseColorFactor || [1, 1, 1]), e: m.emissiveFactor ? lin2hex(m.emissiveFactor) : null, lamp: kind, P: [], N: [], I: [], U: useTex ? [] : null };
+        G = { c: TX && !useTex ? TX.c : lin2hex(pbr.baseColorFactor || [1, 1, 1]), e: m.emissiveFactor ? lin2hex(m.emissiveFactor) : null, lamp: kind, P: [], N: [], I: [], U: useTex ? [] : null, name: m.name || '' };
         if (useTex) { G.t = imgOf(pbr.baseColorTexture.index); if (m.alphaMode === 'MASK') G.cut = m.alphaCutoff ?? .5; G.po = 2; } // dekaler ligger utanpå lacken
         if (win) { G.c = '#a9c4dd'; G.a = .8; G.clear = alpha <= .5; }
         if (kodGlas) G.a = .45;
@@ -172,6 +172,7 @@ function convert(M) {
   const toG = FZ ? ([x, y, z]) => [(x - cx) * k, (y - mn[1]) * k, (z - cz) * k] : ([x, y, z]) => [-(z - cz) * k, (y - mn[1]) * k, (x - cx) * k];
   const toGN = FZ ? ([x, y, z]) => [x, y, z] : ([x, y, z]) => [-z, y, x];
   const half = [(mx[WA] - mn[WA]) / 2 * k, (mx[1] - mn[1]) * k, (mx[LA] - mn[LA]) / 2 * k], Q = half.map(h => h / 32767 * 1.0001);
+  const WH = hjulDela(groups, toG, half);
   const chunks = [], out = [];
   let off = 0;
   for (const G of groups.values()) {
@@ -181,7 +182,7 @@ function convert(M) {
     G.N.forEach((n, i) => { const g = toGN(n); for (let a = 0; a < 3; a++) nor[i * 3 + a] = Math.round(g[a] * 127); });
     const parts = [pos, nor, idx].map(t => Buffer.from(t.buffer, t.byteOffset, t.byteLength));
     const O = { c: G.c, e: G.e, lamp: G.lamp, n: G.P.length, i: G.I.length, o: off };
-    for (const k2 of ['t', 'cut', 'a', 'po', 'lk', 'drv', 'so']) if (G[k2] != null) O[k2] = G[k2];
+    for (const k2 of ['t', 'cut', 'a', 'po', 'lk', 'drv', 'so', 'wh']) if (G[k2] != null) O[k2] = G[k2];
     out.push(O);
     for (const p of parts) { chunks.push(p); off += p.length; }
     if (G.U) { // texturkoordinater (Float32, 4-justerade) direkt efter indexen
@@ -193,7 +194,56 @@ function convert(M) {
   }
   const data = Buffer.concat(chunks);
   console.log(M.id, 'grupper', out.length, 'hörn', out.reduce((s, g) => s + g.n, 0), 'trianglar', out.reduce((s, g) => s + g.i, 0) / 3, 'byte', data.length, 'mått (m)', half.map(h => h.toFixed(2)).join(' '));
-  return { q: Q.map(v => +v.toExponential(6)), g: out, b64: data.toString('base64'), tex: imgs, ol: M.ol };
+  if (WH.length) console.log('  hjul', WH.map(w => w.map(v => v.toFixed(2)).join(',')).join(' | '));
+  return { q: Q.map(v => +v.toExponential(6)), g: out, b64: data.toString('base64'), tex: imgs, ol: M.ol, wh: WH };
+}
+
+// hjulen: trianglar i däck- och fälgmaterialen delas upp per hjul (sida och axel), så att spelet kan snurra och styra dem.
+// Varje hjul får [x, y, z, radie, styr] i spelets meter (x vänster, y upp, z fram); styr = 1 för framaxeln.
+// Ett kluster som inte ser ut som ett hjul (inte runt eller inte vid marken) lämnas orört.
+const HJUL_MAT = /^(dack|dacksida|dack_sida|dack_monster|falg|falgmork|nav|tire|tire_mat3|brakes1)$/i;
+function hjulDela(groups, toG, half) {
+  const tris = [];
+  for (const [key, G] of groups) {
+    if (!HJUL_MAT.test(G.name) || G.lamp) continue;
+    for (let q = 0; q < G.I.length; q += 3) { const c = [0, 1, 2].map(e => (toG(G.P[G.I[q]])[e] + toG(G.P[G.I[q + 1]])[e] + toG(G.P[G.I[q + 2]])[e]) / 3); tris.push({ G, key, q, c }); }
+  }
+  if (!tris.length) return [];
+  // kluster: sida (tecken på x) och sträckor längs z med glapp > 0,1 m
+  const cl = [];
+  for (const sd of [-1, 1]) {
+    const T = tris.filter(t => Math.sign(t.c[0] || 1) === sd).sort((a, b) => a.c[2] - b.c[2]);
+    let cur = null; for (const t of T) { if (!cur || t.c[2] - cur.zl > .1) { cur = { T: [], zl: t.c[2] }; cl.push(cur); } cur.T.push(t); cur.zl = t.c[2]; }
+  }
+  const WH = [], tag = new Map();
+  for (const C of cl) {
+    const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (const t of C.T) for (let e = 0; e < 3; e++) for (const i of [0, 1, 2]) { const v = toG(t.G.P[t.G.I[t.q + i]])[e]; mn[e] = Math.min(mn[e], v); mx[e] = Math.max(mx[e], v); }
+    const ye = mx[1] - mn[1], ze = mx[2] - mn[2];
+    if (ye < .3 || Math.abs(ye - ze) > .3 * ye || mn[1] > .2 || mx[0] - mn[0] > ye) continue; // inte ett hjul
+    WH.push([(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2, ye / 2, 0]);
+    for (const t of C.T) (tag.get(t.G) || tag.set(t.G, new Map()).get(t.G)).set(t.q, WH.length - 1);
+  }
+  // framaxeln styr: hjulen längst fram (mer än en fjärdedel av halva längden framför mitten)
+  const zf = Math.max(...WH.map(w => w[2]));
+  for (const w of WH) if (w[2] > half[2] * .25 && zf - w[2] < .3) w[4] = 1;
+  // dela grupperna: varje hjuls trianglar blir en egen grupp med wh = hjulets nummer
+  for (const [key, G] of [...groups]) {
+    const parts = new Map();
+    const TG = tag.get(G); if (!TG) continue;
+    for (let q = 0; q < G.I.length; q += 3) { const w = TG.get(q); if (w == null) continue; (parts.get(w) || parts.set(w, []).get(w)).push(q); }
+    if (!parts.size) continue;
+    const rest = [];
+    const keep = new Set([...parts.values()].flat());
+    for (let q = 0; q < G.I.length; q += 3) if (!keep.has(q)) rest.push(G.I[q], G.I[q + 1], G.I[q + 2]);
+    for (const [w, qs] of parts) {
+      const map = new Map(), H = { ...G, P: [], N: [], I: [], U: G.U ? [] : null, wh: w };
+      for (const q of qs) for (const i of [G.I[q], G.I[q + 1], G.I[q + 2]]) { if (!map.has(i)) { map.set(i, H.P.length); H.P.push(G.P[i]); H.N.push(G.N[i]); if (H.U) H.U.push(G.U[i]); } H.I.push(map.get(i)); }
+      groups.set(key + '|w' + w, H);
+    }
+    if (rest.length) G.I = rest; else groups.delete(key);
+  }
+  return WH.map(w => w.map(v => +v.toFixed(3)));
 }
 
 const res = {};
@@ -201,10 +251,11 @@ for (const M of MODELS) if (!M.base) res[M.id] = convert(M);
 let js = '// Genererad av tools/modell3d.js – egna 3D-modeller av fordonen. Ändra inte för hand.\n' +
   '// Per modell: q = skala för Int16-positionerna (meter), g = grupper per material: c = färg, e = lysfärg, lamp = lampans sort,\n' +
   '// t = textur (index i tex), u = var texturkoordinaterna börjar (Float32), cut = urklipp, a = genomskinlighet, po = ligger utanpå (1 lack, 2 dekal),\n' +
+  '// wh = hjulets nummer (modellens wh: [x, y, z, radie, styr] i meter, snurrar och styr i spelet),\n' +
   '// lk = utbytbar lack (base/lack-poster byter dess färg), drv = föraren, so = matbilens sort (base-poster med sort visar bara sin), ol = konturskal även med texturer,\n' +
   '// n = antal hörn, i = antal index, o = var gruppen börjar i b64 (positioner Int16, normaler Int8, index Uint16).\n' +
   'const MODELS3D = {\n';
-for (const id in res) js += `  ${id}: { q: ${JSON.stringify(res[id].q)}, g: ${JSON.stringify(res[id].g)},${res[id].ol ? ' ol: 1,' : ''}${res[id].tex.length ? `\n    tex: ${JSON.stringify(res[id].tex)},` : ''}\n    b64: '${res[id].b64}' },\n`;
+for (const id in res) js += `  ${id}: { q: ${JSON.stringify(res[id].q)}, g: ${JSON.stringify(res[id].g)},${res[id].ol ? ' ol: 1,' : ''}${res[id].wh.length ? ` wh: ${JSON.stringify(res[id].wh)},` : ''}${res[id].tex.length ? `\n    tex: ${JSON.stringify(res[id].tex)},` : ''}\n    b64: '${res[id].b64}' },\n`;
 // samma kropp i en annan färg: base = modellen vars geometri används, lack = nya färger för grupperna med lk
 for (const M of MODELS) if (M.base) js += `  ${M.id}: { base: '${M.base}', lack: ${JSON.stringify(M.lack)}${M.sort ? `, sort: '${M.sort}'` : ''} },\n`;
 js += '};\n';
