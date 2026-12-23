@@ -24,15 +24,20 @@ console.log(`Filer: ${filer.length} st, ${(storlek / 1e6).toFixed(2)} MB`);
 
 // ---- 2. i spelet ----
 (async () => {
+  // spelet över http (så att ljudfilerna hämtas), utan service worker
+  const http = require('http'), TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json' };
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const URL0 = `http://127.0.0.1:${srv.address().port}/`;
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
-  const p = await b.newPage({ viewport: { width: 900, height: 600 } });
+  const ctx = await b.newContext({ viewport: { width: 900, height: 600 }, serviceWorkers: 'block' }), p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !m.text().includes('sw.js')) errs.push(m.text()); });
   await p.addInitScript(() => { // räkna ljudkällor som lever (skapade men inte klara)
     window.__LJ = { live: 0, skapade: 0 };
     for (const k of ['createOscillator', 'createBufferSource']) { const f = BaseAudioContext.prototype[k]; BaseAudioContext.prototype[k] = function () { const n = f.apply(this, arguments); __LJ.live++; __LJ.skapade++; n.addEventListener('ended', () => __LJ.live--); return n; }; }
   });
-  await p.goto('file://' + path.join(ROOT, 'index.html')); await p.waitForTimeout(600);
-  await p.evaluate(() => { const i = document.getElementById('intro'); if (i) i.remove(); localStorage.setItem('livsim2-help', '1'); closeModal(); newGame({ sur: 'K', members: [newSimDraft('m', 'vuxen')] }); closeModal(); G.ev.q = []; G.weather = 'regn'; });
+  await p.goto(URL0 + 'index.html'); await p.waitForTimeout(600);
+  const starta = () => p.evaluate(() => { const i = document.getElementById('intro'); if (i) i.remove(); localStorage.setItem('livsim2-help', '1'); closeModal(); newGame({ sur: 'K', members: [newSimDraft('m', 'vuxen')] }); closeModal(); G.ev.q = []; G.weather = 'regn'; });
+  await starta();
   // mät toppnivån efter limitern
   const mät = (ms, fn) => p.evaluate(async ([ms, fn]) => {
     ac(); const an = ACX.createAnalyser(); an.fftSize = 2048; MIX.lim.connect(an); const d = new Float32Array(an.fftSize); let top = 0, sum = 0, n = 0;
@@ -44,10 +49,20 @@ console.log(`Filer: ${filer.length} st, ${(storlek / 1e6).toFixed(2)} MB`);
   const st = await p.evaluate(() => ACX && ACX.state);
   if (st !== 'running') { console.log('Ljudet startar inte i testwebbläsaren (' + st + '), nivåerna hoppas över'); }
   else {
-    const nivå = {};
-    for (const k of ['click', 'pop', 'money', 'fail', 'wish', 'level', 'bell']) nivå[k] = (await mät(700, `lastSfx={};sfx('${k}')`)).top;
+    const nivå = {}; await p.evaluate(() => { G.speed = 0; });
+    // filerna laddas först (vid första trycket i spelet)
+    await p.evaluate(async () => { for (const n of Object.keys(LJUD_FILER)) efLadda(n); for (let i = 0; i < 50 && Object.keys(LJUD_FILER).some(n => EF.buf[n] === undefined); i++) await new Promise(r => setTimeout(r, 100)); });
+    const saknas = await p.evaluate(() => Object.keys(LJUD_FILER).filter(n => !EF.buf[n]));
+    if (saknas.length) fel.push('ljudfiler laddas inte: ' + saknas.join(', '));
+    for (const k of ['click', 'pop', 'money', 'fail', 'wish', 'level', 'bell']) nivå[k] = (await mät(900, `lastSfx={};sfx('${k}')`)).top;
+    nivå['pengar ut'] = (await mät(900, `lastSfx={};EF.pengar=G.money+100;sfx('money')`)).top;
     await p.evaluate(() => { AU.music = true; music(true); });
-    nivå.musik = (await mät(6000)).top;
+    nivå.musik = (await mät(8000)).top;
+    const lat = await p.evaluate(() => MUS.namn);
+    if (!lat) fel.push('ingen låt startar'); else console.log('Låt: ' + lat);
+    // slinga vid en stor händelse och tillbaka
+    const sl = await p.evaluate(async () => { musSlinga('bebis', 3); await new Promise(r => setTimeout(r, 1500)); const a = !!MUS_SL.nod; await new Promise(r => setTimeout(r, 3000)); return [a, !!MUS_SL.nod]; });
+    if (!sl[0] || sl[1]) fel.push(`slingan: ${sl.join(' → ')}`);
     console.log('Toppnivå efter limitern (dBFS): ' + Object.entries(nivå).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', '));
     for (const [k, v] of Object.entries(nivå)) if (v > -1) fel.push(`${k} når ${v.toFixed(1)} dBFS (gräns -1)`);
     const eff = Math.max(nivå.money, nivå.fail, nivå.wish); if (eff < nivå.musik) fel.push(`effekterna (${eff.toFixed(1)}) ligger under musiken (${nivå.musik.toFixed(1)})`);
@@ -67,8 +82,12 @@ console.log(`Filer: ${filer.length} st, ${(storlek / 1e6).toFixed(2)} MB`);
     const vis = await p.evaluate(async () => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); await new Promise(r => setTimeout(r, 300)); const a = ACX.state; delete document.hidden; Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); await new Promise(r => setTimeout(r, 300)); return [a, ACX.state]; });
     if (vis[0] !== 'suspended' || vis[1] !== 'running') fel.push(`göm/visa: ${vis.join(' → ')}`);
   }
+  // över file:// (ingen fetch): kodljuden och kodmusiken tar över utan fel
+  await p.goto('file://' + path.join(ROOT, 'index.html')); await p.waitForTimeout(600); await starta();
+  const kod = await p.evaluate(async () => { QUIET = false; AU.music = true; ac(); for (const k of ['click', 'money', 'wish']) { lastSfx = {}; sfx(k); } music(true); await new Promise(r => setTimeout(r, 2500)); return !!MZ.timer; });
+  if (!kod) fel.push('file://: kodmusiken startar inte');
   for (const e of errs) fel.push('konsolfel: ' + e);
   for (const v of varn) console.log('Varning: ' + v);
   console.log(fel.length ? 'FEL:\n  ' + fel.join('\n  ') : 'OK');
-  await b.close(); process.exitCode = fel.length ? 1 : 0;
+  await b.close(); srv.close(); process.exitCode = fel.length ? 1 : 0;
 })();

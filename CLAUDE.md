@@ -54,6 +54,7 @@
 - **Fordon, GLB → spelet:** modellerna ligger i `tools/models/`. Kör `node tools/carsprites.js` (2D-sprites → `img/cars.png` + `js/carsprites.js`, posterna i `CARS`) och `node tools/modell3d.js` (3D → `js/modeller3d.js`, posterna i `MODELS`). `fit` = längd i meter, `front: 'z'` om fronten ligger längs +Z, `tex: true` för texturer.
 - **Lampor:** material med emissive blir lampor, och sorten kommer från materialnamnet (`lampKind`): Halvljus, Varselljus, Bakljus, Bromsljus, Blinkers_v/_h, Blåljus(_h), Extraljus, Positions, Markering. I spelet: `vehLampState`/`vehLampOn`/`vehLamps` i `city.js`, 3D i `fp3world.js`.
 - **Stadsbussen:** `tools/buss3d-modell.js` (design, linje och mål i `LINJE`/`MAL`) → `node tools/buss.js` → `tools/models/buss.glb`, sedan de två kommandona ovan.
+- **Ljudet:** källorna står i `tools/ljud/fx.json` (bara CC0, kontrollera licensen på filens sida). `node tools/ljud/bygg.js [fx|musik]` bygger `ljud/` och `js/ljuddata.js`/`js/musikdata.js` och skriver källistan i `LJUDKALLOR.md`. Musiken: `tools/musik/latar.js` → `bash tools/musik/rendera.sh` → `bygg.js musik`. Höj `LJ` i `sw.js` när ljudfilerna ändras. Allt ljud högst ca 8 MB.
 - **Trafiken:** `TR_KIND` i `js/trafik.js` (`hl` = halva längden i rutor, ca fit × 0,72 / 2).
 - **Tester (Playwright, headless, bilder i `tools/test/ut/`):** en ändring är klar först när spelet startar utan konsolfel.
   - `node tools/test/alla.js [--lang]`: kör de snabba testerna i ett svep (ca 20 s), `--lang` tar med stad, företag och bygghus (ca 1,5 min)

@@ -195,9 +195,10 @@ function zoomTick(rdt) {
 document.addEventListener('click', e => {
   if (!e.target.closest || !e.target.closest('button') || !AU.sfx || !ACX || (typeof QUIET !== 'undefined' && QUIET)) return;
   const t0 = performance.now();
-  setTimeout(() => { const lastAny = Math.max(0, ...Object.values(lastSfx)); if (lastAny < t0 - 5) tone(1250, .035, 'sine', .035, 0, 0, 'ui'); }, 0);
+  setTimeout(() => { const lastAny = Math.max(0, ...Object.values(lastSfx)); if (lastAny < t0 - 5 && !efSpela('klick', { bus: 'ui', vol: .6 })) tone(1250, .035, 'sine', .035, 0, 0, 'ui'); }, 0);
 }, true);
-{ const _m = modal; modal = function () { const was = $('#modal').hidden; const r = _m.apply(this, arguments); if (was && AU.sfx && ACX && !(typeof QUIET !== 'undefined' && QUIET)) noiseHit(ACX.currentTime, .22, .035, 500, 2200, .8, 'ui'); return r; }; }
+{ const _m = modal; modal = function () { const was = $('#modal').hidden; const r = _m.apply(this, arguments); if (was && !$('#modal').hidden) efRuta(true); return r; }; }
+{ const _c = closeModal; closeModal = function () { const was = !$('#modal').hidden; const r = _c.apply(this, arguments); if (was && $('#modal').hidden) efRuta(false); return r; }; }
 const HAPT = { place: 12, money: [10, 30, 14], fail: [25, 40, 25], level: [12, 30, 12, 30, 20], wish: [15, 40, 15], sell: 10, build: 18, bell: [30, 60, 30] };
 { const _s = sfx; sfx = function (k) { _s.apply(this, arguments); if (GFX.haptic && HAPT[k] && navigator.vibrate && !(typeof QUIET !== 'undefined' && QUIET) && !document.hidden) { try { navigator.vibrate(HAPT[k]); } catch (e) { } } }; }
 

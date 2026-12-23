@@ -8,3 +8,5 @@ node_modules/
 
 # Android-appens nyckel (tools/apk/bygg.sh): committas inte
 tools/apk/*.keystore
+tools/musik/ut/wav/
+tools/ljud/kalla/

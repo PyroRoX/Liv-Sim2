@@ -1,0 +1,76 @@
+{
+ "morgon": {
+  "bpm": 72,
+  "takter": 32,
+  "titel": "Morgonkaffe"
+ },
+ "dag": {
+  "bpm": 80,
+  "takter": 32,
+  "titel": "Ärenden"
+ },
+ "kvall": {
+  "bpm": 70,
+  "takter": 32,
+  "titel": "Skymning"
+ },
+ "natt": {
+  "bpm": 64,
+  "takter": 32,
+  "titel": "Nattlampa"
+ },
+ "stan": {
+  "bpm": 84,
+  "takter": 32,
+  "titel": "Kvarteret"
+ },
+ "inredning": {
+  "bpm": 76,
+  "takter": 32,
+  "titel": "Ny tapet"
+ },
+ "fest": {
+  "bpm": 92,
+  "takter": 48,
+  "titel": "Grannfest"
+ },
+ "sorg": {
+  "bpm": 60,
+  "takter": 32,
+  "titel": "Minnen"
+ },
+ "jul": {
+  "bpm": 70,
+  "takter": 32,
+  "titel": "Snöfall"
+ },
+ "midsommar": {
+  "bpm": 84,
+  "takter": 32,
+  "titel": "Midsommarvind"
+ },
+ "brollop": {
+  "bpm": 80,
+  "takter": 4,
+  "titel": "Bröllop",
+  "slinga": true
+ },
+ "bebis": {
+  "bpm": 66,
+  "takter": 4,
+  "titel": "Bebis",
+  "slinga": true
+ },
+ "examen": {
+  "bpm": 88,
+  "takter": 4,
+  "titel": "Examen",
+  "slinga": true
+ },
+ "begravning": {
+  "bpm": 56,
+  "takter": 4,
+  "titel": "Begravning",
+  "slinga": true
+ }
+}

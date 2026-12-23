@@ -1,11 +1,11 @@
 // ---- ljud: mixer, effekter, musik och miljö (WebAudio) ---------------------------------------
 // Allt ljud går genom en mixer: Musik (med nedtoning), Effekter, Miljö och Gränssnitt → huvudvolym → limiter.
 // sfx('namn') och music(på/av) fungerar som förut.
-const AU = (() => { let o = { sfx: true, music: false, vol: 1, amb: true, master: .9, musV: .6, sfxV: .8, ambV: .7, mute: false }; try { Object.assign(o, JSON.parse(localStorage.getItem('livssim2-audio') || '{}')); } catch (e) { } return o; })();
+const AU = (() => { let o = { sfx: true, music: true, vol: 1, amb: true, master: .9, musV: .5, sfxV: .8, ambV: .7, mute: false }; try { Object.assign(o, JSON.parse(localStorage.getItem('livssim2-audio') || '{}')); } catch (e) { } return o; })();
 function saveAU() { try { localStorage.setItem('livssim2-audio', JSON.stringify(AU)); } catch (e) { } mixApply(); }
 let ACX = null;
 // grundnivåer per buss: effekterna ska höras över musiken, miljön ligger lägst
-const MIX = { out: null, lim: null, bus: {}, duck: null, voices: 0, ambVoices: 0, MAXV: 16, MAXAMB: 12, BAS: { mus: 1.1, sfx: 2.2, ui: .8, amb: 1.2 } };
+const MIX = { out: null, lim: null, bus: {}, duck: null, voices: 0, ambVoices: 0, MAXV: 16, MAXAMB: 12, BAS: { mus: 1.6, sfx: 2.2, ui: .8, amb: 1.2 } };
 const ljudTyst = () => (typeof QUIET !== 'undefined' && QUIET) || document.hidden;
 function ac() {
   if (!ACX) { try { ACX = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); mixBuild(); } catch (e) { ACX = null; } }
