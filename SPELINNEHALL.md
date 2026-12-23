@@ -625,6 +625,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Figuren i 3D när man skapar familjen och i garderoben (v304): en större ruta med hela figuren som sakta snurrar. Dra för att snurra och luta, nyp eller hjulet för att zooma, två fingrar eller högerklick för att flytta och dubbeltryck för att börja om.
 - **2026-12-23** – Kläderna syns i 3D igen (v303): överkroppens textur (bikiniöverdel, krage, mönster, öppen jacka med tröja under) hamnade utanför kroppen i 3D-vyn sedan v296, så kroppen var enfärgad.
 - **2026-12-23** – Även vuxna kvinnor har alltid en bikiniöverdel när de bär badbyxor eller surfshorts (v302).
 - **2026-12-23** – Flickor (barn och tonåringar) har alltid en bikiniöverdel när de bär badbyxor eller surfshorts (v301).

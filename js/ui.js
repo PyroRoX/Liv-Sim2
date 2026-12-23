@@ -250,7 +250,7 @@ function openJobPicker(s) {
 }
 function openDressPicker(s) {
   const L = { ...s.look }; L.fits = JSON.parse(JSON.stringify(s.look.fits || genFits(s.g, s.stage, s.look))); LOOKV.fit = 'vardag'; LOOKV.dir = 0;
-  const draw = () => { const pv = $('#dprev'); pv.innerHTML = ''; pv.appendChild(portrait({ ...s, look: L, _cas: 1 }, 120, true)); };
+  const draw = () => figVisa($('#dprev'), { ...s, look: L }, () => portrait({ ...s, look: L, _cas: 1 }, 120, true));
   modal(`<h2>👗 Stil för ${esc(s.name)}</h2><div class="dress"><div class="prevbar"><div id="dprev" class="prev"></div></div><div class="opts">${lookControls(L, s.stage !== 'bebis')}</div></div><div class="row end"><button id="dcancel">Avbryt</button><button class="primary" id="dok">Spara stilen</button></div>`);
   wireLook(L, draw, { g: s.g, stage: s.stage }); draw();
   $('#dcancel').onclick = closeModal;
@@ -365,7 +365,7 @@ function showCreate(keepHouse) {
         <div class="row end"><button id="cgo" class="primary big">🏡 Flytta in!</button></div>
       </div></div>`;
     $$('.mem .rp').forEach(el => el.appendChild(portrait({ ...fam.members[+el.dataset.mi], sur: fam.sur }, 30)));
-    const draw = () => { const pv = $('#cprev'); pv.innerHTML = ''; pv.appendChild(portrait({ ...m, sur: fam.sur, _cas: 1 }, 170, true)); };
+    const draw = () => figVisa($('#cprev'), { ...m, sur: fam.sur }, () => portrait({ ...m, sur: fam.sur, _cas: 1 }, 170, true));
     draw();
     wireLook(m.look, draw, { g: m.g, stage: m.stage });
     $('#csur').oninput = e => fam.sur = e.target.value;
