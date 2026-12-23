@@ -98,6 +98,12 @@ function panel(force) {
   $$('#ptabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
   $('#pbody').innerHTML = tabHtml(s);
   wireTab(s);
+  // fliken Om: figuren i 3D (ett eget element ovanför innehållet, så att det inte byggs om medan man drar)
+  if (typeof figVisa === 'function') {
+    let v = $('#pfig'); if (!v) { v = document.createElement('div'); v.id = 'pfig'; v.className = 'prev'; $('#pbody').before(v); }
+    v.hidden = UI.tab !== 'om';
+    if (!v.hidden) figVisa(v, { ...s, _fit: null }, () => portrait(s, 120, true));
+  }
 }
 function bar(v, col) { return `<span class="bar"><i style="width:${clamp(v, 0, 100)}%;background:${col}"></i></span>`; }
 const needCol = v => v > 60 ? '#5fbf6f' : v > 35 ? '#f6c84d' : v > 15 ? '#f2913f' : '#e2553f';

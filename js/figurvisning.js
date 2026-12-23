@@ -9,10 +9,14 @@ const FV = { R: null, sc: null, cam: null, cv: null, host: null, s: null, sims: 
 
 // visa figuren s (en sim med look, stage och g) i host; bild2d() ger 2D-bilden som visas tills 3D är klar
 function figVisa(host, s, bild2d) {
-  const fake = { ...s, _fit: LOOKV.fit, id: 9e6, x: 0, y: 0, gx: 0, gy: 0, lv: 0, dir: [0, 1], pose: 'stand', anim: null, carry: null, bub: null, path: null, cur: null, _ror: 1, _ui: 1, emo: s.emo || 'glad' };
+  // _fit: klädsatsen som visas (LOOKV.fit i skapa familj och garderoben, null = det figuren har på sig nu)
+  const fake = { ...s, _fit: s._fit !== undefined ? s._fit : LOOKV.fit, id: 9e6, x: 0, y: 0, gx: 0, gy: 0, lv: 0, dir: [0, 1], pose: 'stand', anim: null, carry: null, bub: null, path: null, cur: null, _ror: 1, _ui: 1, emo: s.emo || 'glad' };
   // vridknapparna i utseendet (LOOKV.dir) vrider figuren ett kvarts varv
   if (FV.rot !== LOOKV.dir) { if (FV.rot != null) { FV.yaw = .5 + LOOKV.dir * Math.PI / 2; FV.auto = false; } FV.rot = LOOKV.dir; }
-  if (FV.host === host && FV.cv && host.contains(FV.cv)) { FV.s = fake; return; }
+  // samma figur som förut: behåll objektet (rörelsens tillstånd hör till det) så att den inte hoppar
+  const nyckel = JSON.stringify([s.look, s.stage, s.g, fake._fit, s.wear]);
+  if (FV.host === host && FV.cv && host.contains(FV.cv)) { if (FV.nyckel !== nyckel) { FV.s = fake; FV.nyckel = nyckel; } if (!FV.raf) { FV.last = performance.now(); FV.raf = requestAnimationFrame(figVisSlinga); } return; }
+  FV.nyckel = nyckel;
   // en ny förhandsvisning (skapa familj eller garderoben) börjar om med figuren snett framifrån
   if (!FV.host || FV.host.id !== host.id) Object.assign(FV, { yaw: .5, yawM: .5, pitch: .1, zoom: 1, px: 0, py: 0, auto: true });
   FV.host = host; FV.s = fake; host.innerHTML = ''; host.classList.add('fv');
@@ -60,7 +64,8 @@ function figVisSlinga(now) {
   if (FV.auto) FV.yaw += dt * .35;
   FV.yawM += (FV.yaw - FV.yawM) * Math.min(1, dt * 10);
   const w = host.clientWidth, h = host.clientHeight;
-  if (w > 0 && h > 0) {
+  if (!(w > 0 && h > 0)) return;      // dold (t.ex. en annan flik): slingan startar igen med nästa figVisa
+  {
     const pr = Math.min(2, window.devicePixelRatio || 1);
     if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) { FV.R.setPixelRatio(pr); FV.R.setSize(w, h, false); }
     // figuren: samma bygge och pose som i spelet, i den här scenen

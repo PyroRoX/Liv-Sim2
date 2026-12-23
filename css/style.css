@@ -806,3 +806,5 @@ body.ui-focus #bldfl{display:none!important}
 @keyframes fvhint{to{opacity:0}}
 .dress .prev.fv{width:260px;height:300px;margin:0}
 @media (max-width:760px){.prevbar .prev.fv,.prevbar .prev.big.fv{width:100%;max-width:none;height:240px;border-radius:16px}}
+#pfig.prev.fv{width:auto;max-width:none;height:230px;margin:4px 10px 6px;flex:none}#pfig[hidden]{display:none}
+#panel:not(.open) #pfig{display:none}
