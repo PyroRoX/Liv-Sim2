@@ -1,12 +1,14 @@
 // ---- Hemtjänster: städaren, barnvakten och hemservicen (appen Hemservice i telefonen) ----
 // Tjänsterna kommer som riktiga besökare (role 'service', s.service = 'stad' | 'barnvakt' | 'hemservice') och går hem när de är klara.
-// Bokningar sparas i G.tjanst = { bv: { until, name } | null, svc: tid då hemservicens skydd tar slut }.
+// Bokningar sparas i G.tjanst = { bv: { until, name } | null, svc: tid då hemservicens skydd tar slut, hund/trad: fast abonnemang (true) }.
 // Besökarna sparas inte (core.js tar bort service-figurer), så barnvakten kommer tillbaka efter en laddning om bokningen gäller.
 const TJ = {
   stad: { e: '🧹', pr: 450, namn: ['Städaren Saga', 'Städaren Milan', 'Städaren Fatima', 'Städaren Pelle'] },
   bv: { e: '🧸', namn: ['Barnvakten Ella', 'Barnvakten Noah', 'Barnvakten Leila', 'Barnvakten Vera', 'Barnvakten Oskar'],
     pass: [{ h: 3, pr: 450, n: 'Ett par timmar' }, { h: 6, pr: 800, n: 'Hela kvällen' }, { h: 10, pr: 1200, n: 'Hela dagen' }] },
   svc: { e: '🛠️', pr: 700, dagar: 7, namn: ['Servicetekniker Rolf', 'Servicetekniker Rut', 'Servicetekniker Raj'] },
+  hund: { e: '🦮', pr: 200, fast: 150, namn: ['Hundrastaren Lisa', 'Hundrastaren Ali', 'Hundrastaren Maja', 'Hundrastaren Jonte'] },   // fast: varje vardag kl 12
+  trad: { e: '🌳', pr: 500, fast: 400, namn: ['Trädgårdsmästaren Gun', 'Trädgårdsmästaren Bo', 'Trädgårdsmästaren Amira'] },     // fast: varje lördag kl 10
 };
 const tj = () => G.tjanst || (G.tjanst = { bv: null, svc: 0 });
 const tjHere = k => G.sims.find(x => x.service === k);
@@ -117,7 +119,7 @@ function callService() {
   const _bo = breakObj;
   breakObj = function (o) { if ((tj().svc || 0) > G.t && chance(.75)) { o.brokeAt = G.t; return; } return _bo.apply(this, arguments); };
   const _mt = minuteTick;
-  minuteTick = function () { _mt.apply(this, arguments); if (G) try { bvMinute(); } catch (e) { console.warn(e); } };
+  minuteTick = function () { _mt.apply(this, arguments); if (G) try { bvMinute(); fastMinute(); } catch (e) { console.warn(e); } };
 }
 
 // ---- telefonen: knapparna i appen Hemservice ----
@@ -138,7 +140,68 @@ function bvModal() {
     const B = tj().bv && tj().bv.until > G.t, kids = tjKids().length, svc = (tj().svc || 0) > G.t, br = G.objs.filter(o => o.broken).length;
     ph.insertAdjacentHTML('beforeend', `<button id="ph-bv"><span>🧸</span>Barnvakt<small>${B ? 'Passar barnen just nu' : kids ? 'Från ' + kr(TJ.bv.pass[0].pr) + ' · sköter barnen' : 'Inga barn hemma'}</small></button>
       <button id="ph-svc"><span>🛠️</span>Ring service<small>${kr(TJ.svc.pr)} · ${br ? 'lagar ' + br + ' trasig' + (br > 1 ? 'a' : '') + ' och ' : ''}ser över hemmet${svc ? ' (skyddat nu)' : ''}</small></button>`);
+    const T = tj(), dog = (G.pets || []).some(p => p.kind === 'hund'), H = home2(), tr = ['klippa', 'kratta', 'skotta'].filter(k => CHORES[k].need(H)).length;
+    ph.insertAdjacentHTML('beforeend', `<button id="ph-hund"><span>🦮</span>Hundrastare<small>${!dog ? 'Ingen hund i familjen' : kr(TJ.hund.pr) + ' · en timmes promenad' + (T.hund ? ' · fast varje vardag' : '')}</small></button>
+      <button id="ph-trad"><span>🌳</span>Trädgårdsmästare<small>${kr(TJ.trad.pr)} · ${tr ? tr + ' syssl' + (tr > 1 ? 'or' : 'a') + ' väntar' : 'klipper, krattar, skottar och vattnar'}${T.trad ? ' · fast varje lördag' : ''}</small></button>`);
+    $('#ph-hund').onclick = () => fastModal('hund');
+    $('#ph-trad').onclick = () => fastModal('trad');
     $('#ph-bv').onclick = () => bvModal();
     $('#ph-svc').onclick = () => { if (callService()) closeModal(); };
   };
+}
+
+// ---- hundrastaren: hämtar hunden, går en timmes promenad och lämnar tillbaka den ----
+// Rastaren är borta som en vanlig promenad (awayKind 'promenad'), så returnHome → petWalkHome ger hunden lek och kärlek.
+// Försvinner rastaren (laddning) kommer hunden hem av sig själv (tickPet).
+A.rasta = p => ({ k: 'rasta', pet: p.id, n: 'Rasta ' + p.name, e: '🦮' });
+EXTRA_PH.rasta = (s, a) => {
+  const p = petById(a.pet); if (!p || p.state !== 'here') return null;
+  return [{ k: 'walk', goals: () => petAround(p) },
+    { k: 'do', dur: 2, anim: 'use', e: '🦮', faceTo: () => [p.x, p.y], start: () => { p.lockUntil = G.t + 3; } },
+    { k: 'fn', fn: () => { p.lockUntil = 0; p.act = { k: 'follow', who: s.id, until: G.t + 60 }; } },
+    { k: 'walk', goals: [[0, SIDEWALK], [W - 1, SIDEWALK]] },
+    { k: 'fn', fn: s2 => { s2.state = 'away'; s2.awayKind = 'promenad'; s2.awayStart = G.t; s2.awayUntil = G.t + 60; s2.walkPet = p.id; p.state = 'away'; p.walker = s2.id; p.act = null; p.path = null; } }];
+};
+function callDogWalker(auto) {
+  if (tjHere('hund')) { if (!auto) toast('Hundrastaren är redan här.', '🦮'); return false; }
+  const dogs = petsHere().filter(p => p.kind === 'hund' && !(p.stage === 'unge' && p.age < 1));
+  if (!dogs.length) { if (!auto) toast('Det finns ingen hund hemma att rasta.', '🦮'); return false; }
+  const pr = auto ? TJ.hund.fast : TJ.hund.pr; if (!spend(pr, !auto)) return false;
+  const n = tjSpawn('hund', pick(TJ.hund.namn)), d = dogs.sort((a, b) => a.needs.lek - b.needs.lek)[0];
+  tjQ(n, A.rasta(d)); tjQ(n, A.leave());
+  toast(`${n.name} kommer och tar ut ${d.name} på promenad (${kr(pr)}).`, '🦮'); return true;
+}
+
+// ---- trädgårdsmästaren: klipper gräset, krattar löven, skottar snö och vattnar växterna ----
+A.tradklar = () => ({ k: 'tradklar', n: 'Trädgården klar', e: '🌳' });
+EXTRA_PH.tradklar = () => [{ k: 'do', dur: 3, anim: 'wave', e: '🌳', end: () => {
+  for (const o of G.objs) if (o.water != null) o.water = 100;
+  worldDirty = true; toast('Trädgårdsmästaren är klar: trädgården är fin och växterna är vattnade.', '🌳'); logEv('Trädgårdsmästaren skötte trädgården.');
+} }];
+function callGardener(auto) {
+  if (tjHere('trad')) { if (!auto) toast('Trädgårdsmästaren är redan här.', '🌳'); return false; }
+  const H = home2(), jobb = ['skotta', 'klippa', 'kratta'].filter(k => CHORES[k].need(H) && gardenTiles(k).length), torr = G.objs.some(o => o.water != null && o.water < 70);
+  if (!jobb.length && !torr) { if (!auto) toast('Trädgården ser redan fin ut, det finns inget att göra.', '🌳'); return false; }
+  const pr = auto ? TJ.trad.fast : TJ.trad.pr; if (!spend(pr, !auto)) return false;
+  const n = tjSpawn('trad', pick(TJ.trad.namn));
+  for (const k of jobb) tjQ(n, A.garden(k));
+  tjQ(n, A.tradklar()); tjQ(n, A.leave());
+  toast(`${n.name} är på väg (${kr(pr)}).`, '📞'); return true;
+}
+// fasta abonnemang: hundrastaren varje vardag kl 12, trädgårdsmästaren varje lördag kl 10 (betalas när de kommer)
+function fastMinute() {
+  const T = tj(), m = minOfDay(), wd = weekday();
+  if (T.hund && m === 12 * 60 && wd >= 1 && wd <= 5) callDogWalker(true);
+  if (T.trad && m === 10 * 60 && wd === 6) callGardener(true);
+}
+function fastModal(k) {
+  const T = tj(), D = TJ[k], hund = k === 'hund';
+  modal(`<h2>${D.e} ${hund ? 'Hundrastare' : 'Trädgårdsmästare'}</h2>
+    <p class="sub">${hund ? 'Hundrastaren hämtar hunden och går en timmes promenad. Hunden kommer hem glad och trött.' : 'Trädgårdsmästaren klipper gräset, krattar löven, skottar snö och vattnar växterna.'}</p>
+    <div class="phone"><button id="tj-nu"><span>📞</span>${hund ? 'En promenad nu' : 'Kom i dag'}<small>${kr(D.pr)}</small></button>
+    <button id="tj-fast"><span>${T[k] ? '✖️' : '📅'}</span>${T[k] ? 'Säg upp det fasta' : hund ? 'Varje vardag kl 12' : 'Varje lördag kl 10'}<small>${T[k] ? 'Slutar komma' : kr(D.fast) + ' per gång, betalas när ' + (hund ? 'rastaren' : 'trädgårdsmästaren') + ' kommer'}</small></button></div>
+    <div class="row end"><button id="ok" class="primary">Stäng</button></div>`);
+  $('#ok').onclick = closeModal;
+  $('#tj-nu').onclick = () => { if (hund ? callDogWalker() : callGardener()) closeModal(); };
+  $('#tj-fast').onclick = () => { T[k] = !T[k]; toast(T[k] ? (hund ? 'Hundrastaren kommer varje vardag kl 12.' : 'Trädgårdsmästaren kommer varje lördag kl 10.') : 'Det fasta är uppsagt.', D.e); closeModal(); };
 }

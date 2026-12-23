@@ -164,6 +164,8 @@ Senast uppdaterad: 2026-12-23
 - **Hemtjänster (appen Hemservice, `hemtjanst.js`):** tjänsterna kommer hem som riktiga besökare och går när de är klara.
   - 🧹 **Städaren** (450 kr): gör rent upp till 8 smutsiga möbler, torkar pölar, slänger skämd mat och vattnar växterna. Familjen blir glad (Någon annan städade).
   - 🧸 **Barnvakten** (3 h 450 kr, 6 h 800 kr, 10 h 1 200 kr): matar, byter blöjor, gosar med och nattar bebisen, ger barnen mellanmål och leker med dem. Kan skickas hem i förtid, och kommer tillbaka efter en laddning så länge bokningen gäller.
+  - 🦮 **Hundrastaren** (200 kr, eller fast varje vardag kl 12 för 150 kr per gång): hämtar hunden och går en timmes promenad, och hunden kommer hem glad med full lek.
+  - 🌳 **Trädgårdsmästaren** (500 kr, eller fast varje lördag kl 10 för 400 kr per gång): klipper gräset, krattar löven (lövhög till barnen), skottar snö och vattnar växterna. Kommer bara om det finns något att göra.
   - 🛠️ **Ring service** (700 kr): en servicetekniker lagar allt som är trasigt och ser över hemmet, så att tre av fyra saker som skulle gå sönder klarar sig i en vecka.
 
 ## 5. Möbler (274 totalt)
@@ -649,6 +651,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Hundrastare och trädgårdsmästare i appen Hemservice (v316), en gång eller fast (hundrastaren varje vardag kl 12, trädgårdsmästaren varje lördag kl 10).
 - **2026-12-23** – Hemtjänster i appen Hemservice (v315): städaren kommer hem på riktigt och städar, barnvakten kan bokas i 3, 6 eller 10 timmar och tar hand om bebisen och barnen, och Ring service lagar allt som är trasigt och ger skydd mot trasiga saker i en vecka.
 - **2026-12-23** – Fordonen i rörelse (v314): mjuka svängar med snett fordon mitt i svängen (åtta riktningar i 2D), hjul som snurrar och styr i 3D, krängning och nigning, modellens broms- och blinkersljus på alla bilar i trafiken, avgaser, vattenstänk i regn, snörök i snö och plogbilen som kastar snö. Ny modul `fordonfx.js` och ett fjärde bilark (`cars4.png`).
 - **2026-12-23** – Sju nya fordon byggda i kod (v313): taxi, ambulans, sopbil, plogbil, bärgningsbil, matbil i sju sorter och skolbussen Skolskjuts, i både 2D och 3D. Taxin och ambulansen ersätter de gamla modellerna. Sopbil, plogbil och bärgningsbil har orange varningsljus som blinkar, den bärgade bilen står på flaket, och matbilarna vid torget har öppen lucka, markis och sortens skylt. Bilarken är nu tre (`cars3.png`).

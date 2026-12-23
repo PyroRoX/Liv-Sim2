@@ -35,7 +35,7 @@ const TEL_APPS = [
   { id: 'mat', n: 'Mat', c: '#e5484d', rows: ['ph-pizza'] },
   { id: 'kalender', n: 'Kalender', c: '#6b6ff0', open: () => calModal() },
   { id: 'nyheter', n: 'Nyheter', c: '#5a55c9', rows: ['ph-news', 'ph-hood', 'ph-lb', 'ph-rep', 'ph-arch'] },
-  { id: 'service', n: 'Hemservice', c: '#5b7a99', rows: ['ph-clean', 'ph-bv', 'ph-svc', 'ph-fix', 'ph-gq', 'ph-tree'] },
+  { id: 'service', n: 'Hemservice', c: '#5b7a99', rows: ['ph-clean', 'ph-bv', 'ph-hund', 'ph-trad', 'ph-svc', 'ph-fix', 'ph-gq', 'ph-tree'] },
   { id: 'husdjur', n: 'Husdjur', c: '#b07a4a', rows: ['ph-pet'] },
   { id: 'installningar', n: 'Inställningar', c: '#6b7280', open: () => mainMenu() },
 ];

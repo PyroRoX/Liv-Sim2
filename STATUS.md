@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-23
-Version: livet2-v315 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v316 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -32,7 +32,7 @@ Version: livet2-v315 (cache-versionen i `sw.js`, syns i Inställningar)
 - Djupordningen i 2D: delar i samma möbel kan gå i cirkel (51 gamla möbler hade det). `cycleBreak` i `render.js` ritar först den del i cirkeln som täcker minst av det den borde ligga bakom. Detaljer på en sida (vred, handtag) ska ändå börja precis vid sidan.
 - Sitt- och liggytor mäts med en stråle i 3D. De är oförändrade (säng 19/21, soffa 19/24, stol 16/18).
 
-**Hemtjänster (v315, klart):** `js/hemtjanst.js`: städaren (`callCleaner`), barnvakten (`bvBook`, bokningen i `G.tjanst.bv`, `bvMinute` och en krok på `tickService`), hemservicen (`callService`, skydd `G.tjanst.svc` via krok på `breakObj`). Knapparna `ph-clean`, `ph-bv`, `ph-svc` i appen Hemservice. Förslag på fler tjänster: trädgårdsmästare, hundrastare, läxhjälp, matkasse, hemfrisör och flyttfirma.
+**Hemtjänster (v315, klart):** `js/hemtjanst.js`: städaren (`callCleaner`), barnvakten (`bvBook`, bokningen i `G.tjanst.bv`, `bvMinute` och en krok på `tickService`), hemservicen (`callService`, skydd `G.tjanst.svc` via krok på `breakObj`). Knapparna `ph-clean`, `ph-bv`, `ph-svc` i appen Hemservice. v316: hundrastaren (`callDogWalker`, handlingen `rasta`, borta som `promenad` så att `petWalkHome` sköter hemkomsten) och trädgårdsmästaren (`callGardener`, `A.garden` + `tradklar`), med fasta abonnemang `G.tjanst.hund`/`trad` (`fastMinute`). Förslag på fler tjänster: läxhjälp, matkasse, hemfrisör och flyttfirma.
 
 **Fordonen (v314, steg 5 klart och väntar på godkännande, steg 1–4 godkända):** alla fordon ska få samma nivå som polisbilen, bussen, postbilen, flyttbilen och glassbilen, i 2D och 3D. Steg: 1) verktygslåda, 2) prov på tre fordon (stanna och visa), 3) fem personbilskroppar med utbytbar lack, inredning, förare, smuts och glans, 4) taxi, ambulans, sopbil, snöplog, bärgningsbil, matbil (sju sorter) och skolbuss "Skolskjuts", 5) hjul som snurrar och styr i 3D, åtta riktningar i 2D om storleken räcker, krängning, bussdörrar och skylt, alla lampor, avgaser, stänk och snö.
 - Steg 1: `tools/fordon/verktyg.js` (loft av tvärsnitt, kupé, hjul med fälg och hjulhus, rutor, lampor `Lampa_*`, speglar, stötfångare, springor, svensk regskylt, dekaler via canvas, GLB-skrivare). `node tools/fordon/bygg.js [kombi|sport|brandbil]` → `tools/models/*.glb`, sedan `carsprites.js` och `modell3d.js`. Lacken heter `Lack`/`Lack2`: i 2D byts den med `body`, i 3D med en post `{ id, base, lack }` (samma kropp, `lk` på gruppen, `f3WModel` byter färgen).
