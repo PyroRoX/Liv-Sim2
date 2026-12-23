@@ -191,6 +191,14 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   // axlarna: en låg kupol i tröjans färg innanför skalet, och halsens nedre del hudfärgad (syns ovanför halsringningen)
   const cap = f3SMesh(f3SBall(), M3(topC), 0, yS, 0, bw - 1, -Y(.07) - yS, dz - .8); cap.userData.noOl = true; torso.add(cap);
   const zN = e.torsoGeoO.zN, hb = f3SMesh(f3SBall(), M3(A.skin), 0, yS, 0, zN + 2.2, -Y(.025) - yS, zN + 1.4); hb.userData.noOl = true; torso.add(hb);
+  // huvtröjans huva: nedfälld på ryggen bakom nacken (en vulst runt nacken, en spets som hänger ned och mörkt foder i öppningen)
+  if (A.OF === 'hoodie' && !A.L.coat && !sit) {
+    const hT = -Y(-.02) - yS, rz = dz * .42, hc = K.top, hz = -(zN + rz * .5);
+    const hg = new THREE.Group(); torso.add(hg); e.hood = hg;
+    hg.add(f3SMesh(f3SBall(), M3(hc), 0, yS + hT * .08, hz - 1, zN + 2.8, hT * .48, rz));
+    hg.add(f3SMesh(f3SBall(), M3(hc), 0, yS - hT * .6, hz - 1 - rz * .4, (zN + 2.8) * .62, hT * .9, rz * .62));
+    const fo = f3SMesh(f3SBall(), M3(shade(hc, -.38)), 0, yS + hT * .3, hz - 1 + rz * .1, zN + 1, hT * .24, rz * .6); fo.userData.noOl = true; hg.add(fo);
+  }
   // fyllning inuti kroppen (syns om man tittar snett genom kanten)
   { const fill = f3SMesh(f3SBall(), M3(topC), 0, -(Y(.1) + Y(.44)) / 2, 0, bw - .6, (Y(.44) - Y(.1)) / 2 + 1, dz - .6); fill.userData.noOl = true; torso.add(fill); }
   // hals och huvud (huvudets mitt i headIn)
