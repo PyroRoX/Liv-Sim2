@@ -45,7 +45,8 @@ function figKroppen(X) {
   X.iKropp(() => {
     const ax = M.ax * F.w, mid = M.mid * F.mid, hof = M.hof * F.hof, br = M.brost * F.br, hal = M.hal, los = K.P.los === 2 ? 3 : K.P.los ? 1.5 : 0, sk = enkel ? null : f => f;
     // halsen
-    const hb = M.hals; figForm(c, figKurva([[-hb, Y(-.05), 1], [hb, Y(-.05), 1], [hb + .4, Y(.05)], [hb + 5, Y(.1), 1], [-hb - 5, Y(.1), 1], [-hb - .4, Y(.05)]]), skin, lwF, sk && (() => figYta(c, figKurva([[-hb - 2, Y(-.07)], [hb + 2, Y(-.07)], [hb + 5, Y(.08)], [0, Y(.045)], [-hb, Y(.02)]]), fDk(skin, .28))));
+    // (3D-kroppens textur, _part 'torso': bara nedre delen, 3D har en egen rund hals och resten blev en platt skiva framför hakan)
+    const hb = M.hals, hy = s._part === 'torso' ? Y(.035) : Y(-.05); figForm(c, figKurva([[-hb, hy, 1], [hb, hy, 1], [hb + .4, Y(.05)], [hb + 5, Y(.1), 1], [-hb - 5, Y(.1), 1], [-hb - .4, Y(.05)]]), skin, s._part === 'torso' ? 0 : lwF, sk && (() => figYta(c, figKurva([[-hb - 2, hy - .02 * M.Bk], [hb + 2, hy - .02 * M.Bk], [hb + 5, Y(.08)], [0, Y(.045)], [-hb, Y(.02)]]), fDk(skin, .28))));
     // höftpartiet: byxornas eller badkläderna överdel, höften till grenen
     if (K.typ !== 'lang') {
       const gr = sit ? .47 : .53, pc = K.hofC;

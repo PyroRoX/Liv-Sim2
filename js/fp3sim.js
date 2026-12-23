@@ -71,12 +71,15 @@ function f3SPart(cv, s, back, sit, x0, y0, x1, y1) {
 }
 
 // kroppens skal: framsida och baksida som möts vid kroppens sidor (kjolar och klänningar blir platta kort utanför)
-function f3STorsoGeo(hw, bw, dz, y0, y1, side) {
-  const k = `st${hw}|${bw}|${dz}|${y0}|${y1}|${side}`;
+// ovanför axlarna (yS, uppåt) böjer skalet in mot halsen (radie zN), annars står kragen som en platt skiva framför halsen
+function f3STorsoGeo(hw, bw, dz, y0, y1, side, yS, zN) {
+  const k = `st${hw}|${bw}|${dz}|${y0}|${y1}|${side}|${yS}|${zN}`;
   return f3SGeo(k, () => {
-    const g = new THREE.PlaneGeometry(hw * 2, y1 - y0, 28, 1), p = g.attributes.position;
+    const g = new THREE.PlaneGeometry(hw * 2, y1 - y0, 28, 16), p = g.attributes.position, mid = -(y0 + y1) / 2, top = -y0;
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), q = Math.abs(x) / bw, z = q < 1 ? dz * Math.sqrt(1 - q * q) : 0;
+      const x = p.getX(i), q = Math.abs(x) / bw, y = p.getY(i) + mid, t = yS == null ? 0 : Math.max(0, Math.min(1, (y - yS) / (top - yS)));
+      let z = q < 1 ? dz * Math.sqrt(1 - q * q) : 0;
+      if (t > 0) z = Math.min(z, zN + (z - zN) * Math.sqrt(1 - t * t));
       p.setZ(i, side * (z + .06));
       if (side < 0) p.setX(i, -x);      // baksidan ses spegelvänd
     }
@@ -142,10 +145,12 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   e.torsoF = f3SCanvas(tw, th); e.torsoB = f3SCanvas(tw, th); e.torsoBox = [x0, ty0, x1, ty1];
   f3STorsoTex(e, s, sit);
   e.torsoMatF = f3STexMat(e.torsoF); e.torsoMatB = f3STexMat(e.torsoB);
-  torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, 1), e.torsoMatF));
-  torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, -1), e.torsoMatB));
+  const yS = -Y(.1), zN = M.hals * k * .95 + .4;
+  torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, 1, yS, zN), e.torsoMatF));
+  torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, -1, yS, zN), e.torsoMatB));
   const topC = K.top === FIG_UNDER && K.oppen ? K.jackC : A.naken ? '#f4f6fa' : K.top;
-  const cap = f3SMesh(f3SGeo('scap', () => new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), M3(topC), 0, -Y(.1), 0, bw - 1, 1, dz - .8); cap.userData.noOl = true; torso.add(cap);
+  // axlarna: en låg kupol från axellinjen upp mot halsen, innanför skalet (hudfärgad: den syns bara ovanför halsringningen)
+  const cap = f3SMesh(f3SBall(), M3(A.skin), 0, yS, 0, bw - 1, -Y(.03) - yS, dz - .8); cap.userData.noOl = true; torso.add(cap);
   // fyllning inuti kroppen (syns om man tittar snett genom kanten)
   { const fill = f3SMesh(f3SBall(), M3(topC), 0, -(Y(.1) + Y(.44)) / 2, 0, bw - .6, (Y(.44) - Y(.1)) / 2 + 1, dz - .6); fill.userData.noOl = true; torso.add(fill); }
   // hals och huvud (huvudets mitt i headIn)
