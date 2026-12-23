@@ -18,7 +18,6 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
   for (const f of ['tools/rorelseprov/gammal.js', 'tools/rorelseprov/scen.js']) await p.addScriptTag({ url: f });
   await p.evaluate(() => f3Load());
   await p.waitForFunction(() => provKlar3D(), null, { timeout: 30000 }).catch(() => errs.push('3D-vyn laddades inte'));
-  if (process.argv.includes('--gammal')) await p.evaluate(() => { FIG.av = true; });   // samma prov med de gamla figurerna
 
   // ---- 1. alla rörelser × åldrar × kroppar × riktningar: NaN, längder, mål, glidande fötter ----------
   const r1 = await p.evaluate(() => {
@@ -114,7 +113,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
     const keep = F3.scene; F3.scene = new THREE.Scene();
     for (const a of ['cook', 'talk', null]) {
       const s = provFig('vuxen', 'f', 0); s.anim = a; R.time += .3;
-      f3Sim(s, 0, 0); ROR.i3d = true; const e = F3.sims.get(s.id), J = rorPose(s, 0, true); ROR.i3d = false;   // 3D har de gamla måtten tills vidare
+      f3Sim(s, 0, 0); const e = F3.sims.get(s.id), J = rorPose(s, 0, true);
       for (const [i, Ar] of e.arms.entries()) { const El = i ? J.el1 : J.el0; diff = Math.max(diff, Math.hypot(Ar.el.position.x - El[0], Ar.el.position.y - El[1], Ar.el.position.z - El[2])); }
       for (const [i, L] of e.legs.entries()) { const K = i ? J.kn1 : J.kn0; diff = Math.max(diff, Math.hypot(L.knee.position.x - K[0], L.knee.position.y - K[1], L.knee.position.z - K[2])); }
       // en ny pose bygger inte om kroppen

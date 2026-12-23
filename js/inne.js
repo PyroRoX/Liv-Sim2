@@ -272,9 +272,9 @@ function innePrims(list) {
 function inneFig(list, s, x, y, pose, anim, dir, emo, fam, sz, zl = 0) {
   const S = STAGES[s.stage] ? STAGES[s.stage].s : 1, z0 = (pose === 'sit' ? sz || 20 : 0) + zl;
   const fake = { ...s, pose, anim, dir, carry: null, bub: null, crying: false, sleepUntil: 0, emo: emo || 'glad', gx: 0, gy: 0 };
-  list.push({ x0: x - .15, x1: x + .15, y0: y - .15, y1: y + .15, z0, z1: z0 + 64 * S, ref: { k: 'deco' }, draw: c => {
+  list.push({ x0: x - .15, x1: x + .15, y0: y - .15, y1: y + .15, z0, z1: z0 + FIG.H * S, ref: { k: 'deco' }, draw: c => {
     const [sx, sy] = iso(x, y, z0); drawSim(c, fake, sx, sy, S);
-    if (fam && typeof famTag === 'function') famTag(c, x, y, z0 + 64 * S + 22, s.id);
+    if (fam && typeof famTag === 'function') famTag(c, x, y, z0 + FIG.H * S + 22, s.id);
   } });
 }
 // kameran följer figuren (tills man själv drar i kartan)

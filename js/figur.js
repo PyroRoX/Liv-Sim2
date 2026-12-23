@@ -7,16 +7,14 @@
 // Storleken är B: 12 % högre än de gamla figurerna och huvudet 10 % större än det.
 // Formerna mäts i förlagans enheter (fötterna på y = 0, uppåt minus) och skalas med FIG.k till spelet.
 // Skelettet är rörelsernas (rorelser.js) med figurens egna mått (rorKropp).
-// ?figur=gammal i adressen ritar de gamla figurerna (för jämförelse, tas bort i steg 3).
 // ============================================================================================
 const FIG = {
-  av: false,
   k: 61 / 164.7 * 1.12, hu: 1.1,
   OUT: '#33253d', MORK: '#2a1a4a', LJUS: '#fff6e6',
   T: 3.5,          // ansiktet är lite vänt åt höger (huvudets enheter)
+  H: 72,           // figurens höjd med hår vid S = 1 (pratbubblor, paraply, namnskylt, gränser)
   DETALJ: 90       // under så här många bildpunkters höjd: ögon, bryn, mun och hår, inga små linjer
 };
-try { if (/[?&]figur=gammal/.test(location.search)) FIG.av = true; } catch (e) { tyst(e); }
 
 // kroppstyper: m = man, k = kvinna, t = tonåring och n = barn (neutrala kroppar). Måtten följer förlagan:
 // L längd, huv huvuden (huvudet = 170 / huv), ch hakans läge, bredder (axlar, midja, höft, bröst, hals),
@@ -28,7 +26,7 @@ const FIG_KONF = {
   n: { L: 170, huv: 4.5, ch: .042, ax: 18, mid: 15, hof: 15, brost: 16.5, hals: 6.4, hal: 7.4, urr: .07, arm: [10, 9, 8], ben: [14.5, 13, 12, 11], bar: [13, 11.5, 10.5, 9.5], hand: 1.05 }
 };
 const FIG_FORM = { smal: { w: .93, mid: .9, hof: .94, br: .95, lem: .9 }, mellan: { w: 1, mid: 1, hof: 1, br: 1, lem: 1 }, rund: { w: 1.07, mid: 1.32, hof: 1.16, br: 1.12, lem: 1.15 } };
-const figNy = s => !FIG.av && !!s && !!s.stage && s.stage !== 'bebis' && !s._gammal;
+const figNy = s => !!s && !!s.stage && s.stage !== 'bebis';
 const figKon = s => s.stage === 'barn' ? 'n' : s.stage === 'tonaring' ? 't' : s.g === 'k' ? 'k' : 'm';
 // måtten för en kroppstyp: höjderna räknas från förlagans andelar (Y(f) = Yt + f · Bk)
 const FIG_M = {};
@@ -50,7 +48,7 @@ function figKropp(kon) {
 // kyss: de nya huvudena är större och ansiktet sitter längre fram, så de står närmare varandra
 { const f0 = rorNara; rorNara = (an, a, b, d) => { if (an !== 'kiss' || !figNy(a) || !figNy(b)) return f0(an, a, b, d); const D = ROR_NARA.kiss; ROR_NARA.kiss = D * FIG_KYSS; try { return f0(an, a, b, d); } finally { ROR_NARA.kiss = D; } }; }
 const FIG_KYSS = .6;
-{ const f0 = rorKropp; rorKropp = s => figNy(s) && !ROR.i3d ? figKropp(figKon(s)) : f0(s); }
+{ const f0 = rorKropp; rorKropp = s => figNy(s) ? figKropp(figKon(s)) : f0(s); }
 
 // ---- färger och former ------------------------------------------------------------------------------
 const FIG_FC = new Map();
@@ -105,11 +103,11 @@ const figGravid = s => { const S = typeof G !== 'undefined' && G && G.stork; if 
 function figRita(c, s, x, y, S) {
   const zH = ROR.z, rH = ROR.real; ROR.z = null; ROR.real = false;
   const L = wornLook(s), kon = figKon(s), M = figMatt(kon), k = FIG.k, F = FIG_FORM[L.body] || FIG_FORM.mellan;
-  const skin = SKINS[L.skin % SKINS.length], hair = HAIRC[L.hc % HAIRC.length];
+  const skin = L._skin || SKINS[L.skin % SKINS.length], hair = L._hair || HAIRC[L.hc % HAIRC.length], PT = s._part;   // _skin, _hair: egna färger (gatan, statyer)
   const sdx = s.dir[0] - s.dir[1], sdy = s.dir[0] + s.dir[1], back = sdy < -0.05, flip = sdx < 0, pose = s.pose, anim = s.anim, sit = pose === 'sit' || pose === 'swing';
   const t = R.time + (s.id || 0) * .37;
   c.save(); c.translate(x, y);
-  if (pose !== 'lie' && pose !== 'bath') { c.beginPath(); c.ellipse(0, 0, 12.5 * S, 5 * S, 0, 0, 7); c.fillStyle = 'rgba(40,30,60,.2)'; c.fill(); }
+  if (pose !== 'lie' && pose !== 'bath' && !PT) { c.beginPath(); c.ellipse(0, 0, 12.5 * S, 5 * S, 0, 0, 7); c.fillStyle = 'rgba(40,30,60,.2)'; c.fill(); }
   const hojd = M.L * k;
   if (pose === 'lie') { const d = s.dir, ang = Math.atan2((d[0] + d[1]) * .5, d[0] - d[1]); c.rotate(ang + Math.PI / 2); c.scale(.85, .85); c.translate(0, hojd * .43 * S); }
   if (pose === 'bath') c.translate(0, 8);
@@ -122,6 +120,8 @@ function figRita(c, s, x, y, S) {
   const lw = Math.max(1.25 * k, 1.15 / scr), lwF = lw / k, detalj = hojd * scr >= FIG.DETALJ, enkel = hojd * scr < 70;
   const K = figKlader(s, L, kon, skin);                                          // figurklader.js
   const farI = sdx >= 0 ? 1 : 0;
+  // en hand som håller i något (koppel, barnvagn): s._hand är punkten på duken, s._both båda händerna
+  const mal = s._hand ? [(s._hand[0] - x) / S * (flip ? -1 : 1), (s._hand[1] - y) / S] : null;
   const X = { c, s, L, M, F, K, k, lw, lwF, back, sit, pose, anim, t, skin, hair, kon, J, PX, PY, Pt, mx, FYs, enkel, detalj, S };
   // ben: höft–knä–(mitt)–vrist och skon
   const ben = i => {
@@ -137,7 +137,8 @@ function figRita(c, s, x, y, S) {
   };
   // arm: axel–armbåge–handled och handen
   const arm = i => {
-    const Sh = Pt(i ? J.sh1 : J.sh0), E = Pt(i ? J.el1 : J.el0), H = Pt(i ? J.ha1 : J.ha0), aw = M.arm.map(v => v * k * F.lem);
+    const Sh = Pt(i ? J.sh1 : J.sh0); let E = Pt(i ? J.el1 : J.el0), H = Pt(i ? J.ha1 : J.ha0); const aw = M.arm.map(v => v * k * F.lem);
+    if (mal && (i !== farI || s._both)) [E, H] = figArmMot(Sh, E, H, mal);
     const mid = [(Sh[0] + E[0]) / 2, (Sh[1] + E[1]) / 2], m2 = [(E[0] + H[0]) / 2, (E[1] + H[1]) / 2], hela = [Sh, mid, E, m2, H];
     // axelns runda topp: en punkt ovanför axelleden, smal
     const sl = Math.hypot(E[0] - Sh[0], E[1] - Sh[1]) || 1, topp = w0 => [Sh[0] - (E[0] - Sh[0]) / sl * w0 * .42, Sh[1] - (E[1] - Sh[1]) / sl * w0 * .42], medTopp = (p, w) => [[topp(w[0]), ...p], [w[0] * .55, ...w]];
@@ -171,6 +172,7 @@ function figRita(c, s, x, y, S) {
   const iHuvud = f => { c.save(); c.translate(PX(J.head), PY(J.head)); c.rotate(hA); c.translate(0, M.hh * k / 2); c.scale(sH, sH); f(lw / sH); c.restore(); };
   const LH = L.hat && HAT_FLAT[L.hair] ? { ...L, hair: HAT_FLAT[L.hair] } : L;
   // ordningen: hår bakom huvudet, armar bakom kroppen, ben, kropp, armar, huvud
+  if (PT === 'torso') { figKroppen(X); c.restore(); return; }       // 3D-vyns textur: bara överkroppen
   iHuvud(w => figGammalt(c, () => hairDraw(c, LH, 0, FIG_HUV.r, hair, back, 'bak', 1, w / FIG_HUV.w, sway)));
   if (J.kram !== 1) for (const i of [farI, 1 - farI]) if (bakom(i)) arm(i);
   if (pose !== 'bath') { for (const i of [farI, 1 - farI]) ben(i); if (sit && K.kjolC) figKnaKjol(X, K.kjolC); }
@@ -183,6 +185,14 @@ function figRita(c, s, x, y, S) {
   if (J.kram === 2) { const so = rorStAv(J.kramO); if (so && so.dF && so.dT === R.time) { c.save(); c.setTransform(so.dM); so.dF(); c.restore(); so.dF = null; } }
   if (pose === 'lie') figTacke(X);
   c.restore();
+}
+// armen mot en punkt (2D): armbågen böjs nedåt, armen sträcks lite om punkten är för långt bort
+function figArmMot(Sh, E, H, T) {
+  const lu = Math.hypot(E[0] - Sh[0], E[1] - Sh[1]), lf = Math.hypot(H[0] - E[0], H[1] - E[1]), dx = T[0] - Sh[0], dy = T[1] - Sh[1], d = Math.hypot(dx, dy) || .001;
+  if (d >= (lu + lf) * .999) { const f = lu / (lu + lf); return [[Sh[0] + dx * f, Sh[1] + dy * f], [T[0], T[1]]]; }
+  const a = Math.acos(Math.max(-1, Math.min(1, (lu * lu + d * d - lf * lf) / (2 * lu * d)))), b = Math.atan2(dy, dx), sd = dx >= 0 ? 1 : -1;
+  const v = b + sd * a;                                  // armbågen på den sida som är nedåt
+  return [[Sh[0] + Math.cos(v) * lu, Sh[1] + Math.sin(v) * lu], [T[0], T[1]]];
 }
 // sittande i klänning eller kjol: tyget ligger över båda låren till knäna
 function figKnaKjol(X, col) {
@@ -225,4 +235,4 @@ function figPortratt(c, s, size, full) {
   drawSim(c, s, size / 2, size * .5 + (M.Bk + M.hh * hu * .5) * k * S, S);
 }
 // spelets drawSim ritar de nya figurerna (bebisar och 3D-vyns texturdelar ritas fortfarande av den gamla)
-{ const d0 = drawSim; drawSim = function (c, s, x, y, S) { return figNy(s) && !s._part ? figRita(c, s, x, y, S) : d0(c, s, x, y, S); }; }
+{ const d0 = drawSim; drawSim = function (c, s, x, y, S) { return figNy(s) && (!s._part || s._part === 'torso') ? figRita(c, s, x, y, S) : d0(c, s, x, y, S); }; }

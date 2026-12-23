@@ -1,10 +1,10 @@
 // De nya figurerna (figur.js, figurhuvud.js, figurklader.js): ritar alla kombinationer från fyra håll och letar fel.
-// Kör: node tools/test/figurer.js [--bild] [--gammal]  (--gammal: samma bilder med de gamla figurerna)   Bilder: tools/test/ut/figurer-<del>.png (med --bild)
+// Kör: node tools/test/figurer.js [--bild]   Bilder: tools/test/ut/figurer-<del>.png (med --bild)
 // Fel: kast, tomma rutor, NaN i skelettet, byst på män/barn/tonåringar, barn och tonåringar som inte har
 // neutrala kroppar (pojke och flicka i samma kläder ska ha samma kropp), gamla sparfiler som inte ritas.
-// Varningar: delar som går utanför rutan. Prestanda: 300 figurer per bild, gammal och ny figur.
+// Varningar: delar som går utanför rutan. Prestanda: 300 figurer per bild.
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
-const ROOT = path.join(__dirname, '..', '..'), UT = path.join(__dirname, 'ut'), BILD = process.argv.includes('--bild'), GAMMAL = process.argv.includes('--gammal');
+const ROOT = path.join(__dirname, '..', '..'), UT = path.join(__dirname, 'ut'), BILD = process.argv.includes('--bild');
 (async () => {
   fs.mkdirSync(UT, { recursive: true });
   const b = await chromium.launch(), errs = [];
@@ -14,7 +14,6 @@ const ROOT = path.join(__dirname, '..', '..'), UT = path.join(__dirname, 'ut'), 
   await p.goto('file://' + path.join(ROOT, 'index.html')); await p.waitForTimeout(600);
   await p.evaluate(() => { const i = document.getElementById('intro'); if (i) i.remove(); localStorage.setItem('livsim2-help', '1'); closeModal(); newGame({ sur: 'K', members: [newSimDraft('m', 'vuxen')] }); closeModal(); G.ev.q = []; QUIET = true; G.weather = 'sol'; setSpeed(0); });
   await p.waitForTimeout(300);
-  if (GAMMAL) await p.evaluate(() => { FIG.av = true; });
   const r = await p.evaluate(async BILD => {
     const fel = [], varn = [], bilder = {}, DIRS = [[1, 0], [0, 1], [0, -1], [-1, 0]], DN = ['fh', 'fv', 'bh', 'bv'];
     const cw = 78, ch = 128, Z = 2;
@@ -107,7 +106,7 @@ const ROOT = path.join(__dirname, '..', '..'), UT = path.join(__dirname, 'ut'), 
     figByst = byst0; rorPose = pose0;
     return { fel, varn, bilder, antal };
   }, BILD);
-  for (const [n, u] of Object.entries(r.bilder)) fs.writeFileSync(path.join(UT, 'figurer-' + (GAMMAL ? 'gammal-' : '') + n + '.png'), Buffer.from(u.split(',')[1], 'base64'));
+  for (const [n, u] of Object.entries(r.bilder)) fs.writeFileSync(path.join(UT, 'figurer-' + n + '.png'), Buffer.from(u.split(',')[1], 'base64'));
   console.log(r.antal + ' rutor ritade' + (BILD ? ', bilder i tools/test/ut/figurer-*.png' : ''));
   if (r.varn.length) console.log('Varningar (' + r.varn.length + '):\n  ' + r.varn.slice(0, 12).join('\n  '));
   if (r.fel.length) console.log('FEL (' + r.fel.length + '):\n  ' + r.fel.slice(0, 20).join('\n  '));
@@ -125,14 +124,14 @@ const ROOT = path.join(__dirname, '..', '..'), UT = path.join(__dirname, 'ut'), 
   const gl = await p.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); const s = { id: 77, g: 'k', stage: 'vuxen', dir: [1, 0], pose: 'stand', look: { skin: 3, hair: 'sjal', hc: 2, eye: 1, outfit: 'kjol', oc: 2, body: 'rund' } }; drawSim(c, s, 40, 100, 1); return 'gammal look utan nyare fält: OK'; }).catch(e => { r.fel.push('gammal look: ' + e.message); return 'gammal look: FEL'; });
   console.log('Gamla sparfiler: ' + [...gamla, gl].join(', '));
 
-  // prestanda: 300 figurer per bild (gamla och nya), median av 5
+  // prestanda: 300 figurer per bild, median av 7
   const perf = await p.evaluate(() => {
     const c = document.createElement('canvas'); c.width = 900; c.height = 700; const x = c.getContext('2d');
     const folk = Array.from({ length: 300 }, (_, i) => { const d = newSimDraft(i % 2 ? 'k' : 'm', ['barn', 'tonaring', 'ung', 'vuxen', 'aldre'][i % 5]); return { ...d, id: 2000 + i, x: 8, y: 6, dir: [[1, 0], [0, 1], [0, -1], [-1, 0]][i % 4], pose: 'stand', anim: i % 3 ? 'walk' : null, role: 'perf' }; });
-    const kor = av => { FIG.av = av; const ts = []; for (let k = 0; k < 7; k++) { R.time = 40 + k * .05; const t0 = performance.now(); for (const s of folk) drawSim(x, s, (s.id % 30) * 30, 60 + Math.floor((s.id % 300) / 30) * 64, 1); ts.push(performance.now() - t0); } FIG.av = false; return ts.sort((a, b) => a - b)[3]; };
-    kor(false); return { gammal: kor(true), ny: kor(false) };
+    const kor = () => { const ts = []; for (let k = 0; k < 7; k++) { R.time = 40 + k * .05; const t0 = performance.now(); for (const s of folk) drawSim(x, s, (s.id % 30) * 30, 60 + Math.floor((s.id % 300) / 30) * 64, 1); ts.push(performance.now() - t0); } return ts.sort((a, b) => a - b)[3]; };
+    kor(); return { ny: kor() };
   });
-  console.log(`Prestanda, 300 figurer: gamla ${perf.gammal.toFixed(1)} ms, nya ${perf.ny.toFixed(1)} ms (${Math.round((perf.ny / perf.gammal - 1) * 100)} %)`);
+  console.log(`Prestanda, 300 figurer: ${perf.ny.toFixed(1)} ms per bild`);
   console.log(errs.length ? 'Konsolfel: ' + errs.slice(0, 5).join('\n') : 'Inga konsolfel');
   await b.close(); process.exit(errs.length || r.fel.length ? 1 : 0);
 })();

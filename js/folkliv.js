@@ -14,7 +14,7 @@ function crowd(h = hourOf()) {
   const t = [.04, .03, .02, .02, .03, .08, .3, .85, .9, .5, .45, .5, .7, .65, .55, .6, .85, .9, .75, .55, .45, .3, .18, .08][Math.floor(h) % 24];
   return t * (G.weather === 'regn' ? .55 : G.weather === 'sno' ? .65 : 1);
 }
-const lookCol = n => ({ cloth: CLOTHC[(n.look && n.look.oc) || 0], skin: SKINS[(n.look && n.look.skin) || 0], hair: HAIRC[(n.look && n.look.hc) || 0] });
+const lookCol = n => ({ cloth: CLOTHC[(n.look && n.look.oc) || 0], skin: SKINS[(n.look && n.look.skin) || 0], hair: HAIRC[(n.look && n.look.hc) || 0], _n: n });   // _n: grannen själv (figurgata.js ritar den som hemma)
 const inHomeStreet = (x, y) => x > -2 && x < 20 && y > 11 && y < 19;
 // där barnen ritar hage med krita på trottoaren
 const HOP_SPOTS = [[-20, 12.4], [36, 35.4], [9, -5.6]];   // mitt på trottoarbitar, långt från korsningar
@@ -221,7 +221,7 @@ function folkPrims(list) {
         if (towards) { const [hx, hy] = iso(x + dx * .21, y + dy * .21, 11.5 * sc); person(c, x, y, n.id, rt * .9, { ...me, hand: [hx, hy], both: 1 }); strollerDraw(c, vx, vy, dx, dy, pcol, sc); }
         else { const h = strollerDraw(c, vx, vy, dx, dy, pcol, sc); person(c, x, y, n.id, rt * .9, { ...me, hand: h, both: 1 }); }
       } else person(c, x, y, n.id, rt * (jog ? 1.25 : 1), me);
-      if (umb) umbrella(c, x, y, ['#e2553f', '#3fa7d6', '#f6d04d', '#3b3b48'][n.id % 4], 30 * sc + 8);
+      if (umb) umbrella(c, x, y, ['#e2553f', '#3fa7d6', '#f6d04d', '#3b3b48'][n.id % 4], 37.5 * sc + 6);   // över huvudet (figurgata.js: 37 * sc högt)
       c.restore();
       const [ssx, ssy] = worldToScreen(x, y, 14 * sc); FL.peds.push({ sx: ssx, sy: ssy, n, kind });
     });

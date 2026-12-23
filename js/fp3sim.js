@@ -19,33 +19,25 @@ function f3STexMat(cv, opt = {}) {
 }
 function f3SMesh(geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; }
 
-// alla färger och mått som 2D-ritningen räknar fram
+// alla färger och mått som 2D-ritningen räknar fram (de nya figurerna: figur.js, figurklader.js)
 function f3SLook(s) {
   const L = wornLook(s), skin = SKINS[L.skin % SKINS.length], hair = HAIRC[L.hc % HAIRC.length], cloth = CLOTHC[L.oc % CLOTHC.length], pants = CLOTHC[(L.pc ?? 8) % CLOTHC.length];
-  const OF = L.outfit, coatC = CLOTHC[(L.cc ?? 5) % CLOTHC.length];
-  const shorts = !!L.shorts || SHORTS_OF.has(OF), shC = OF === 'badbyxor' || OF === 'surfshorts' ? cloth : pants;
-  const sleeve = L.coat ? 'long' : NO_SLEEVE.has(OF) ? 'none' : SHORT_SLEEVE.has(OF) ? 'short' : 'long', slC = L.coat ? coatC : SLEEVE_COL[OF] || cloth;
-  const legC = CLOTH_LEGS.has(OF) ? cloth : SKIN_LEGS.has(OF) || shorts ? skin : pants;
-  const bodyW = { smal: 14, mellan: 17, rund: 22 }[L.body] || 17;
-  const hr = s.stage === 'barn' ? 13 : 12;
-  return { L, skin, hair, cloth, pants, OF, shorts, shC, sleeve, slC, legC, shoeC: shoeOf(OF, cloth, skin), bodyW, hr, elder: s.stage === 'aldre', naken: OF === 'naken' };
+  const OF = L.outfit, bodyW = { smal: 14, mellan: 17, rund: 22 }[L.body] || 17;
+  const A = { L, skin, hair, cloth, pants, OF, bodyW, hr: 12, elder: s.stage === 'aldre', naken: OF === 'naken' };
+  if (s.stage === 'bebis') return A;
+  const kon = figKon(s), M = figMatt(kon), F = FIG_FORM[L.body] || FIG_FORM.mellan, K = figKlader(s, L, kon, skin), k = FIG.k, sH = M.hh * k * FIG.hu / 100;
+  // huvudet: en ellipsoid med ansiktets bredd och höjd (huvudets enheter: hakan 0, hjässan -100)
+  const kant = kon === 'n' ? 38 : kon === 'k' || (kon === 't' && s.g === 'k') ? 34.5 : 36;
+  return { ...A, kon, M, F, K, k, sH, hx: kant * sH, hy: 50 * sH, hz: 42 * sH, bw: (M.ax - 2) * F.w * k, shoeC: K.sko };
 }
-
-// huvudets textur: ekvirektangulär karta (framsida mitt på u=.25, baksida u=.75)
+// huvudets textur: ekvirektangulär karta (framsida mitt på u=.25, baksida u=.75) med ansiktsdragen från figHuvud
 function f3SHeadTex(e, s, A, t) {
-  const cv = e.headCv, c = cv.getContext('2d'), W = cv.width, H = cv.height, hr = A.hr, k = W / (2 * Math.PI * hr);
-  const LH = A.L.hat && HAT_FLAT[A.L.hair] ? { ...A.L, hair: HAT_FLAT[A.L.hair] } : A.L;
+  const cv = e.headCv, c = cv.getContext('2d'), W = cv.width, H = cv.height, kx = W / (2 * Math.PI * A.hx / A.sH), ky = H / (Math.PI * A.hy / A.sH);
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = A.skin; c.fillRect(0, 0, W, H);
   c.lineJoin = c.lineCap = 'round';
-  const at = (u, fn) => { c.save(); c.translate(u * W, H / 2); c.scale(k, k); try { fn(); } catch (er) { tyst(er); } c.restore(); };
-  const fake = { ...s, dir: [.7, .7], _part: null };
-  // framsidan (ansiktet ritas lite åt höger i 2D: flytta tillbaka); håret ligger på ett eget skal
-  at(.25, () => {
-    c.translate(-1.2, 0);
-    faceDraw(c, fake, A.L, 0, hr, A.hair, 1, s.anim, t, A.elder);
-    browDraw(c, fake, A.L, 0, A.hair);
-    jewelDraw(c, A.L, 0, hr, false, 1.6);
-  });
+  c.save(); c.translate(W * .25, H / 2); c.scale(kx, ky); c.translate(-FIG.T, 50);
+  try { figHuvud(c, { s, L: A.L, kon: A.kon === 'n' ? 'n' : s.g === 'k' ? 'k' : 'm', hud: A.skin, har: A.hair, iris: EYEC[(A.L.eye || 0) % EYEC.length], back: false, detalj: true, w: 2.4, t, anim: s.anim, sway: 0, aldre: s.stage === 'aldre', vuxen: s.stage === 'vuxen', tex: true }); } catch (er) { tyst(er); }
+  c.restore();
   e.headMat.map.needsUpdate = true;
 }
 function f3SBabyTex(e, s, A) {
@@ -62,12 +54,12 @@ function f3SBabyTex(e, s, A) {
 }
 
 
-// en del av 2D-ritningen (kroppen eller håret) till en textur, framifrån eller bakifrån
-function f3SPart(cv, s, part, back, sit, x0, y0, x1, y1) {
+// överkroppen ur 2D-ritningen (figur.js) till en textur, framifrån eller bakifrån (stående; _sitt: kjolen som när man sitter)
+function f3SPart(cv, s, back, sit, x0, y0, x1, y1) {
   const c = cv.getContext('2d'), kx = cv.width / (x1 - x0), ky = cv.height / (y1 - y0);
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   c.setTransform(kx, 0, 0, ky, -x0 * kx, -y0 * ky); c.lineJoin = c.lineCap = 'round';
-  try { drawSim(c, { ...s, _part: part, dir: back ? [-.7, -.7] : [.7, .7], pose: sit ? 'sit' : 'stand', anim: s.anim === 'shower' ? 'shower' : null, carry: null, gx: 0, gy: 0, expr: null }, 0, 0, 1); } catch (er) { tyst(er); }
+  try { drawSim(c, { ...s, _part: 'torso', _sitt: sit, _ror: 0, id: 'tex' + s.id, role: 'tex', dir: back ? [-.7, -.7] : [.7, .7], pose: 'stand', anim: s.anim === 'shower' ? 'shower' : null, carry: null, gx: 0, gy: 0, expr: null }, 0, 0, 1); } catch (er) { tyst(er); }
 }
 
 // kroppens skal: framsida och baksida som möts vid kroppens sidor (kjolar och klänningar blir platta kort utanför)
@@ -119,63 +111,68 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   const St = (STAGES[s.stage] || {}).s || 1;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const e = { root, body, legs: [], arms: [], A, sit };
-  const M = col => f3Mat(col);
+  const M3 = col => f3Mat(col);
   if (s.stage === 'bebis') {
     const onesie = s.g === 'k' ? '#ffc4d8' : '#bcd9f7';
-    body.add(f3SMesh(f3SBall(), M(onesie), 0, 12, 0, 11, 8, 9));
+    body.add(f3SMesh(f3SBall(), M3(onesie), 0, 12, 0, 11, 8, 9));
     e.headCv = f3SCanvas(256, 128); e.headMat = f3STexMat(e.headCv);
     e.head = f3SMesh(f3SBall(), e.headMat, 0, 22, 0, 8.5, 8.5, 8.5); e.head.userData.ol = true; body.add(e.head);
     f3SBabyTex(e, s, A); e.baby = true; f3SOutline(root, St); return e;
   }
-  const bw = A.bodyW / 2, dz = bw * .72, hipY = -18, shoulderY = hipY - 19, hy = shoulderY - 12 + (A.elder ? 1 : 0), hr = A.hr;
-  e.hipY = hipY; e.shoulderY = shoulderY; e.hy = hy;
-  // ledernas grupper: höften (ryggen vrids här), kroppen i viloläge inuti, halsen och huvudet.
+  const { M, F, K, k } = A, B = figKropp(A.kon), bw = A.bw, dz = bw * .72, hipY = -B.hip, shoulderY = -(B.hip + B.armY);
+  e.hipY = hipY; e.shoulderY = shoulderY;
+  // ledernas grupper: höften (ryggen vrids här), kroppen i viloläge inuti (origo vid fötterna), halsen och huvudet.
   // Byggs en gång; posen (js/rorelser.js) flyttar och vrider dem varje bild.
   const hipG = new THREE.Group(); hipG.rotation.order = 'YZX'; body.add(hipG); e.hipG = hipG;
   const torso = new THREE.Group(); torso.position.y = hipY; hipG.add(torso); e.torso = torso;
-  const headG = new THREE.Group(); headG.rotation.order = 'YZX'; headG.position.y = ROR_KROPP.neck; hipG.add(headG); e.headG = headG;
-  const headIn = new THREE.Group(); headIn.position.y = hy + ROR_KROPP.head - (A.elder ? 1 : 0); headG.add(headIn);
-  // kropp: texturer framifrån och bakifrån (sittande ritas om på samma duk)
-  const longGown = A.OF === 'festklanning' && !sit;
-  const x0 = -(bw + 8), x1 = bw + 8, ty0 = shoulderY - 3, ty1 = longGown ? 0 : hipY + 12;
+  const headG = new THREE.Group(); headG.rotation.order = 'YZX'; headG.position.y = B.neck; hipG.add(headG); e.headG = headG;
+  const hakaY = B.head - M.hh * k / 2, headIn = new THREE.Group(); headIn.position.y = hakaY + A.hy; headG.add(headIn);
+  // kropp: texturer framifrån och bakifrån, från halsen till under höften (långa klänningar till fötterna)
+  const Y = f => -(1 - f) * M.Bk * k, lang = K.typ === 'lang' && !sit ? K.P.ned : K.P.kjol && !sit ? .6 : .5;
+  const x0 = -(bw + 9), x1 = bw + 9, ty0 = Y(-.02), ty1 = Math.min(-.5, Y(lang + .04));
   const tw = Math.round((x1 - x0) * F3S_K), th = Math.round((ty1 - ty0) * F3S_K);
   e.torsoF = f3SCanvas(tw, th); e.torsoB = f3SCanvas(tw, th); e.torsoBox = [x0, ty0, x1, ty1];
   f3STorsoTex(e, s, sit);
   e.torsoMatF = f3STexMat(e.torsoF); e.torsoMatB = f3STexMat(e.torsoB);
   torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, 1), e.torsoMatF));
   torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, -1), e.torsoMatB));
-  const topC = BARE_TORSO.has(A.OF) ? A.skin : A.naken ? '#f4f6fa' : A.cloth;
-  const cap = f3SMesh(f3SGeo('scap', () => new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), M(topC), 0, -(shoulderY + 1.2), 0, bw - 1, 1, dz - .8); cap.userData.noOl = true; torso.add(cap);
+  const topC = K.top === FIG_UNDER && K.oppen ? K.jackC : A.naken ? '#f4f6fa' : K.top;
+  const cap = f3SMesh(f3SGeo('scap', () => new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), M3(topC), 0, -Y(.1), 0, bw - 1, 1, dz - .8); cap.userData.noOl = true; torso.add(cap);
   // fyllning inuti kroppen (syns om man tittar snett genom kanten)
-  { const fill = f3SMesh(f3SBall(), M(topC), 0, -(shoulderY + hipY) / 2, 0, bw - .6, (hipY - shoulderY) / 2 + 1, dz - .6); fill.userData.noOl = true; torso.add(fill); }
-  // hals och huvud
-  headIn.add(f3SMesh(f3SCyl(3.2, 6), M(A.skin), 0, -(hy + hr - 4), 0));
+  { const fill = f3SMesh(f3SBall(), M3(topC), 0, -(Y(.1) + Y(.44)) / 2, 0, bw - .6, (Y(.44) - Y(.1)) / 2 + 1, dz - .6); fill.userData.noOl = true; torso.add(fill); }
+  // hals och huvud (huvudets mitt i headIn)
+  headG.add(f3SMesh(f3SCyl(M.hals * k * .95, hakaY + 1.5), M3(A.skin), 0, hakaY + 1, 0));
   e.headCv = f3SCanvas(1024, 512); e.headMat = f3STexMat(e.headCv);
-  e.head = f3SMesh(f3SBall(), e.headMat, 0, -hy, 0, hr, hr, hr); e.head.userData.ol = true; headIn.add(e.head);
-  for (const sd of [-1, 1]) headIn.add(f3SMesh(f3SBall(), M(A.skin), sd * (hr - 1), -(hy + 1), -.5, 2.2, 3.6, 3));
-  // frisyr i 3D (fp3hair.js) och hatt
-  const hairG = f3HairBuild(s, A); hairG.position.set(0, -hy, 0); headIn.add(hairG); e.hair = hairG;
-  const hat = f3HatBuild(s, A); if (hat) { hat.position.set(0, -hy, 0); headIn.add(hat); }
+  e.head = f3SMesh(f3SBall(), e.headMat, 0, 0, 0, A.hx, A.hy, A.hz); e.head.userData.ol = true; headIn.add(e.head);
+  for (const sd of [-1, 1]) headIn.add(f3SMesh(f3SBall(), M3(A.skin), sd * (A.hx - .2), 5 * A.sH, -.3, 1.1, 1.9, 1.3));
+  // frisyr i 3D (fp3hair.js) och hatt: byggda för det gamla runda huvudet (radie 12), skalade till det nya
+  const sk3 = g => { g.scale.set(A.hx / A.hr * 1.02, A.hy / A.hr * 1.06, A.hz / A.hr * 1.02); g.position.y = A.hy * .1; return g; };   // lite högre: pannan syns som i 2D
+  const hairG = sk3(f3HairBuild(s, A)); headIn.add(hairG); e.hair = hairG;
+  const hat = f3HatBuild(s, A); if (hat) headIn.add(sk3(hat));
   // en lem: en grupp vid leden, vriden mot nästa led, med en cylinder som sträcks till rätt längd
-  const lem = (r, col, olik) => { const g = new THREE.Group(); body.add(g); const m = f3SMesh(f3SCyl(r, 1), M(col)); g.add(m); g.userData.m = m; if (olik) m.userData.olik = 1; return g; };
+  const lem = (r, col, olik) => { const g = new THREE.Group(); body.add(g); const m = f3SMesh(f3SCyl(r, 1), M3(col)); g.add(m); g.userData.m = m; if (olik) m.userData.olik = 1; return g; };
+  const rr = v => Math.round(v * k * F.lem * 50) / 100;          // halva bredden (avrundad: geometrierna delas)
   // ben och skor
   e.legs = []; e.toaBand = [];
-  const legCol = A.legC, topCol = A.shorts ? A.shC : A.legC;
+  const legC = K.benBar ? A.skin : K.ben, topCol = K.shorts ? K.shortsC : legC, lb = K.benBar ? M.bar : M.ben;
+  A.legC = legC; A.shorts = K.shorts; A.shC = K.shortsC;
   for (const sd of [-1, 1]) {
-    const L = { thigh: lem(3.3, topCol), shin: lem(3.1, legCol), knee: f3SMesh(f3SBall(), M(topCol), 0, 0, 0, 3.3, 3.3, 3.3), shoe: f3SShoe(A, 0, 0, 0) };
-    if (A.shorts) { L.short = f3SMesh(f3SCyl(3.6, 1), M(A.shC)); L.thigh.add(L.short); }
-    L.band = f3SMesh(f3SCyl(3.7, 5), M(A.shorts ? A.shC : SKIN_LEGS.has(A.OF) ? '#f4f1ea' : A.pants), 0, -1, 0); L.shin.add(L.band); L.band.visible = false;
+    const L = { thigh: lem(rr(lb[0]), topCol), shin: lem(rr(lb[2]), legC), knee: f3SMesh(f3SBall(), M3(topCol), 0, 0, 0, rr(lb[1]), rr(lb[1]), rr(lb[1])), shoe: f3SShoe(A, 0, 0, 0) };
+    L.shoe.scale.setScalar(M.hand * .92);
+    if (K.shorts) { L.short = f3SMesh(f3SCyl(rr(M.ben[0]) * 1.1, 1), M3(K.shortsC)); L.thigh.add(L.short); }
+    L.band = f3SMesh(f3SCyl(rr(lb[2]) + .5, 5), M3(K.shorts ? K.shortsC : K.benBar ? '#f4f1ea' : K.ben), 0, -1, 0); L.shin.add(L.band); L.band.visible = false;
     body.add(L.knee); body.add(L.shoe); e.legs.push(L);
   }
   // armar: överarm, underarm, armbåge, hand och tumme
   e.arms = [];
+  const lang2 = K.arm === 'long', vid = lang2 ? K.armVid : 1;
   for (const sd of [-1, 1]) {
-    const slv = A.sleeve === 'long' ? A.slC : A.skin;
-    const Ar = { up: lem(3, slv), fore: lem(3, slv), sh: f3SMesh(f3SBall(), M(A.sleeve === 'long' ? A.slC : A.sleeve === 'short' ? A.cloth : A.skin), 0, 0, 0, 3.2, 3.2, 3.2), el: f3SMesh(f3SBall(), M(slv), 0, 0, 0, 3, 3, 3), sd };
-    if (A.sleeve === 'short') Ar.up.add(f3SMesh(f3SCyl(3.3, 4.5), M(A.cloth), 0, .5, 0));
-    if (A.naken) Ar.up.add(f3SMesh(f3SCyl(3.2, 3), M('#f4f6fa'), 0, .5, 0));
-    Ar.hand = f3SMesh(f3SBall(), M(A.skin), 0, 0, 0, 3.4, 3.4, 3.4); Ar.fore.add(Ar.hand);
-    Ar.thumb = f3SMesh(f3SBall(), M(A.skin), sd * -1.6, 0, 2.2, 1.3, 1.9, 1.3); Ar.fore.add(Ar.thumb);
+    const slv = lang2 ? K.armC : A.skin;
+    const Ar = { up: lem(rr(M.arm[0]) * vid, slv), fore: lem(rr(M.arm[1]) * vid, slv), sh: f3SMesh(f3SBall(), M3(K.arm === 'none' ? A.skin : K.armC), 0, 0, 0, rr(M.arm[0]) * vid * 1.08, rr(M.arm[0]) * vid * 1.08, rr(M.arm[0]) * vid * 1.08), el: f3SMesh(f3SBall(), M3(slv), 0, 0, 0, rr(M.arm[1]) * vid, rr(M.arm[1]) * vid, rr(M.arm[1]) * vid), sd };
+    if (K.arm === 'short') Ar.up.add(f3SMesh(f3SCyl(rr(M.arm[0]) * 1.15, 4.5), M3(K.armC), 0, .5, 0));
+    const hs = 3.4 * k * M.hand * 2.2;
+    Ar.hand = f3SMesh(f3SBall(), M3(A.skin), 0, 0, 0, hs * .85, hs, hs * .85); Ar.fore.add(Ar.hand);
+    Ar.thumb = f3SMesh(f3SBall(), M3(A.skin), sd * -hs * .5, 0, hs * .6, hs * .38, hs * .55, hs * .38); Ar.fore.add(Ar.thumb);
     body.add(Ar.sh); body.add(Ar.el); e.arms.push(Ar);
   }
   // saker i händerna (följer kroppen)
@@ -185,8 +182,8 @@ function f3SBuild(s, A, sit, seatZ = 20) {
 }
 // kroppens textur, stående eller sittande (sittande ritas 13 enheter lägre på samma duk)
 function f3STorsoTex(e, s, sit) {
-  const [a, b, c2, d] = e.torsoBox, k = sit && e.A.OF !== 'festklanning' ? 13 : 0;
-  f3SPart(e.torsoF, s, 'torso', false, sit, a, b + k, c2, d + k); f3SPart(e.torsoB, s, 'torso', true, sit, a, b + k, c2, d + k); e.torsoSit = sit;
+  const [a, b, c2, d] = e.torsoBox;
+  f3SPart(e.torsoF, s, false, sit, a, b, c2, d); f3SPart(e.torsoB, s, true, sit, a, b, c2, d); e.torsoSit = sit;
   if (e.torsoMatF) e.torsoMatF.map.needsUpdate = e.torsoMatB.map.needsUpdate = true;
 }
 // täcket i sängen (görs när det behövs)
@@ -194,7 +191,7 @@ function f3SBlanket(e, s) {
   const o = s.pose === 'lie' && s.cur && objById(s.cur.obj), k = o && OBJ[o.t].draw === 'bed' ? o.t + '|' + (o.c || 0) : '';
   if (e.blanketKey === k) return; e.blanketKey = k;
   if (e.blanket) { e.body.remove(e.blanket); e.blanket = null; }
-  if (k) { const col = OBJ[o.t].cols[(o.c || 0) % 4] || '#7aa6e0', dz = e.A.bodyW / 2 * .72; e.blanket = f3SMesh(f3Box(e.A.bodyW + 14, 40, dz * 2 + 6), f3Mat(col), 0, -(e.shoulderY + 4) - 20, 1); e.body.add(e.blanket); }
+  if (k) { const col = OBJ[o.t].cols[(o.c || 0) % 4] || '#7aa6e0', dz = e.A.bw * .72, h = -e.shoulderY * .78; e.blanket = f3SMesh(f3Box(e.A.bw * 2 + 14, h, dz * 2 + 6), f3Mat(col), 0, -e.shoulderY - 3 - h / 2, 1); e.body.add(e.blanket); }
 }
 // en lem mellan två leder (a → b), utan nya objekt
 function f3SLem(g, a, b) {
@@ -208,7 +205,7 @@ function f3SProps(e, s) {
   const k = [s.anim, s.carry ? s.carry.k + (s.carry.pizza ? 'p' : '') + (s.carry.c || 0) : ''].join('|');
   if (e.propKey === k) return; e.propKey = k;
   const P = e.props; while (P.children.length) P.remove(P.children[0]);
-  const M = col => f3Mat(col), y = -(e.shoulderY + 11), z = e.A.bodyW / 2 * .72 + 7;
+  const M = col => f3Mat(col), y = -e.hipY + 8, z = e.A.bw * .72 + 7;
   if (s.carry && ['plate', 'pizza'].includes(s.carry.k)) { P.add(f3SMesh(f3SGeo('splate', () => new THREE.CylinderGeometry(9, 8, 1.2, 20)), M('#ffffff'), 0, y, z)); P.add(f3SMesh(f3SBall(), M(s.carry.pizza ? '#f2a541' : '#e98a3f'), 0, y + 1.5, z, 6, 1.6, 5)); }
   if ((s.carry && s.carry.k === 'book') || s.anim === 'read') { const b = f3SMesh(f3Box(16, 11, 2.4), M(['#e2553f', '#3fa7d6', '#5fbf6f', '#a05bd6'][(s.carry && s.carry.c) || 0]), 0, y + 2, z); b.rotation.x = -.6; P.add(b); }
   if (s.anim === 'game') P.add(f3SMesh(f3Box(14, 3, 7), M('#3b3b48'), 0, y, z));
@@ -262,13 +259,13 @@ function f3Sim(s, camX, camY) {
     const lvZ = typeof simLv === 'function' ? simLv(s) * WALL_H + (s.ride && s.ride.stair ? s.rideZ || 0 : 0) : 0;
     const zs = s.pose === 'sit' || s.pose === 'lie' || s.pose === 'swing' ? seatZ : s.pose === 'bath' ? 6 : 0;
     // posen från skelettet (samma som 2D) och den mjuka förflyttningen
-    ROR.i3d = true; const J = e.baby ? null : rorPose(s, zs, !!s._ror || !!(G && simById(s.id) === s)); ROR.i3d = false;   // 3D har kvar de gamla måtten (steg 3)
+    const J = e.baby ? null : rorPose(s, zs, !!s._ror || !!(G && simById(s.id) === s));
     const wx = J ? J.wx : x, wy = J ? J.wy : y, z0 = (J ? J.wz : zs) + lvZ;
     const R0 = e.root; R0.scale.setScalar(St / TZ); R0.rotation.order = 'YXZ';
     if (s.pose === 'lie' && !e.baby) {
       // ligger på rygg med huvudet åt det håll simmen är vänd
       R0.rotation.set(-Math.PI / 2, Math.atan2(-d[0], -d[1]), 0);
-      R0.position.set(wx - d[0] * 26 * .85 * St / TZ, z0 / TZ, wy - d[1] * 26 * .85 * St / TZ);
+      R0.position.set(wx - d[0] * 30 * .85 * St / TZ, z0 / TZ, wy - d[1] * 30 * .85 * St / TZ);
     } else {
       R0.rotation.set(0, e.yaw, 0); R0.position.set(wx, z0 / TZ, wy);
     }
@@ -290,7 +287,7 @@ function f3Sim(s, camX, camY) {
         if (L.short) L.short.scale.y = lt * .9;
         L.band.visible = toa; L.band.position.y = -1.5;
         if (L.toa !== toa) { L.toa = toa; const tc = A.shorts ? A.shC : A.legC; L.thigh.userData.m.material = L.knee.material = f3Mat(toa ? A.skin : tc); L.shin.userData.m.material = f3Mat(toa ? A.skin : A.legC); }
-        L.shoe.position.set(An[0], An[1] - ROR_KROPP.ankle, An[2]);
+        L.shoe.position.set(An[0], An[1] - J.B.ankle, An[2]);
       });
       // armar
       e.arms.forEach((Ar, i) => {

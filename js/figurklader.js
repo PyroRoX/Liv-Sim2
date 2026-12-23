@@ -18,7 +18,7 @@ const FIG_PLAGG = {
 const FIG_UNDER = '#f3ede0';
 // klädernas färger och delar för en person
 function figKlader(s, L, kon, skin) {
-  const OF = L.outfit || 'tshirt', P = FIG_PLAGG[OF] || {}, cloth = CLOTHC[L.oc % CLOTHC.length], pants = CLOTHC[(L.pc ?? 8) % CLOTHC.length];
+  const OF = L.outfit || 'tshirt', P = FIG_PLAGG[OF] || {}, cloth = L._cloth || CLOTHC[L.oc % CLOTHC.length], pants = L._pants || CLOTHC[(L.pc ?? 8) % CLOTHC.length];
   const shorts = !!L.shorts || SHORTS_OF.has(OF), shortsC = OF === 'badbyxor' || OF === 'surfshorts' ? cloth : pants;
   const typ = P.typ || 'top', coat = !!L.coat, coatC = CLOTHC[(L.cc ?? 5) % CLOTHC.length];
   const oppen = typ === 'oppen' || coat, jackC = coat ? coatC : cloth;

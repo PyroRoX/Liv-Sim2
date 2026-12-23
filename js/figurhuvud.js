@@ -27,7 +27,8 @@ function figHuvud(c, H) {
   const { s, L, back, w, t } = H, S = H.hud, sk = fDk(S, .2), T = FIG.T, kant = FIG_KANTP[H.kon], kH = FIG_KANT[H.kon];
   const LH = L.hat && HAT_FLAT[L.hair] ? { ...L, hair: HAT_FLAT[L.hair] } : L;
   // öronen och ansiktets form
-  for (let i = 0; i < 2; i++) figForm(c, FIG_ORA[i], i ? sk : S, w);
+  // H.tex: bara ansiktsdragen (3D-vyns textur): inga öron, ingen kontur, inget hår eller hatt
+  if (!H.tex) for (let i = 0; i < 2; i++) figForm(c, FIG_ORA[i], i ? sk : S, w);
   if (back) {
     figForm(c, kant, S, w, () => figYta(c, FIG_SKUGGA_B, sk, .85));
     figGammalt(c, () => { hairDraw(c, LH, 0, FIG_HUV.r, H.har, true, 'fram', 1, w / FIG_HUV.w, H.sway); hatDraw(c, L, 0, FIG_HUV.r, true, w / FIG_HUV.w, t); });
@@ -35,8 +36,9 @@ function figHuvud(c, H) {
   }
   const X = exprOf(s), emo = s.emo, sover = s.anim === 'sleep' || (s.pose === 'lie' && s.sleepUntil > (G ? G.t : 0)), blink = sover || (!X && Math.sin(t * 1.3) > .985);
   const blush = ['flortig', 'generad', 'strålande'].includes(emo) || s.stage === 'barn' || X === 'kar' || X === 'skrattar', rouge = L.makeup === 'rouge' || L.makeup === 'bada';
-  figForm(c, kant, S, w, () => {
-    figYta(c, FIG_SKUGGA, sk, .85);
+  const ytan = H.tex ? f => f() : f => figForm(c, kant, S, w, f);
+  ytan(() => {
+    if (!H.tex) figYta(c, FIG_SKUGGA, sk, .85);
     if (blush || rouge || H.kon !== 'm') { c.fillStyle = figMix(S, '#d8474f', .34); c.globalAlpha = blush ? .55 : rouge ? .45 : .3; c.beginPath(); c.ellipse(-21 + T, -30, 8, 5, 0, 0, 7); c.ellipse(21 + T, -30, 8, 5, 0, 0, 7); c.fill(); c.globalAlpha = 1; }
     if (L.freckles) { c.fillStyle = fDk(S, .38); c.beginPath(); for (const [x, y] of [[-20, -33], [-15, -30], [-25, -29], [-18, -27], [22, -33], [27, -30], [17, -29], [24, -27]]) { c.moveTo(x + T + 1.6, y); c.arc(x + T, y, H.detalj ? 1.4 : 2.2, 0, 7); } c.fill(); }
     if (L.mole) { c.fillStyle = fDk(S, .6); c.beginPath(); c.arc(T + 17, -21, H.detalj ? 1.8 : 2.6, 0, 7); c.fill(); }
@@ -56,9 +58,10 @@ function figHuvud(c, H) {
     c.save(); c.translate(sd * 16 + T, (H.detalj ? -60.6 : -59) - (m ? 0 : 1.2) + br[1]); c.rotate(sd * br[0]);
     figYta(c, m ? FIG_BRYN_M[sd + 1] : FIG_BRYN_K[sd + 1], bc); c.restore();
   }
-  figGammalt(c, () => { hairDraw(c, LH, 0, FIG_HUV.r, H.har, false, 'fram', 1, w / FIG_HUV.w, H.sway); hatDraw(c, L, 0, FIG_HUV.r, false, w / FIG_HUV.w, t); jewelDraw(c, L, 0, FIG_HUV.r, false, w / FIG_HUV.w); });
+  if (!H.tex) figGammalt(c, () => { hairDraw(c, LH, 0, FIG_HUV.r, H.har, false, 'fram', 1, w / FIG_HUV.w, H.sway); hatDraw(c, L, 0, FIG_HUV.r, false, w / FIG_HUV.w, t); jewelDraw(c, L, 0, FIG_HUV.r, false, w / FIG_HUV.w); });
   if (+L.glasses && X !== 'kar') figGlas(c, +L.glasses, T, w);
-  if (s.anim === 'shower') { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(-36 + i * 18, -96 + (i % 2) * 8, 13, 0, 7); c.fill(); } }
+  if (H.tex) figGammalt(c, () => jewelDraw(c, L, 0, FIG_HUV.r, false, w / FIG_HUV.w));
+  if (s.anim === 'shower' && !H.tex) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(-36 + i * 18, -96 + (i % 2) * 8, 13, 0, 7); c.fill(); } }
 }
 const FIG_NASA_M = new Map(); function FIG_NASA_T(T) { let p = FIG_NASA_M.get(T); if (!p) FIG_NASA_M.set(T, p = figKurva(figFlytt([[1, -43], [5, -32], [7.5, -27], [2, -24.5], [2.5, -32]], T))); return p; }
 const FIG_BRYN_M = [-1, 0, 1].map(sd => figKurva([[-sd * 9.5, 1.6], [-sd * 8, -1.8], [sd * 3, -3.8], [sd * 11, .6], [sd * 3, .4]]));

@@ -180,7 +180,7 @@ function fameWhy(s) {
 if (typeof legacyDeath === 'function') {
   const _ld = legacyDeath;
   legacyDeath = function (s) {
-    try { if (s && fameOf(s) >= 2) { const S = spar(); S.statues.push({ name: s.name, sur: G.name, why: fameWhy(s), d: dayOf(), look: lookCol(s) }); news('🗽', `Staden reser en staty i parken till minne av ${s.name} ${G.name} – ${fameWhy(s).toLowerCase()}.`); toast(`🗽 Staden hedrar ${s.name} med en staty i stadsparken.`, '🗽'); for (const o of hh()) if (o !== s && present(o)) addMood(o, 'staty'); } } catch (e) { tyst(e); }
+    try { if (s && fameOf(s) >= 2) { const S = spar(); S.statues.push({ name: s.name, sur: G.name, why: fameWhy(s), d: dayOf(), look: (({ cloth, skin, hair }) => ({ cloth, skin, hair }))(lookCol(s)) }); news('🗽', `Staden reser en staty i parken till minne av ${s.name} ${G.name} – ${fameWhy(s).toLowerCase()}.`); toast(`🗽 Staden hedrar ${s.name} med en staty i stadsparken.`, '🗽'); for (const o of hh()) if (o !== s && present(o)) addMood(o, 'staty'); } } catch (e) { tyst(e); }
     return _ld.apply(this, arguments);
   };
 }

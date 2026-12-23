@@ -258,11 +258,11 @@ function simPrim(s, list) {
   let z0 = stair ? (s.rideZ || 0) + dl * WALL_H : 0;
   if (s.pose === 'sit') z0 = sitZ(s); else if (s.pose === 'lie') z0 = s.stage === 'bebis' ? 13 : 16; else if (s.pose === 'bath') z0 = 6; else if (s.pose === 'run') z0 = 7; else if (s.pose === 'tramp') z0 = 12;
   const r = .15, [sx, sy] = iso(s.x + (s.gx || 0), s.y + (s.gy || 0), z0);
-  const hgt = s.pose === 'lie' ? 16 : 64 * S;
+  const hgt = s.pose === 'lie' ? 16 : FIG.H * S;
   list.push({ x0: s.x - r, x1: s.x + r, y0: s.y - r, y1: s.y + r, z0, z1: z0 + hgt, sim: s, ref: { k: 'sim', id: s.id },
     seat: s.pose === 'sit' && s.cur && s.cur.obj != null ? s.cur.obj : null,
     sb: s.pose === 'lie' ? [sx - 34, sy - 26, sx + 34, sy + 16] : [sx - 18 * S, sy - 72 * S, sx + 18 * S, sy + (s.pose === 'sit' ? 22 : 4)],
-    draw: c => { const J = rorPose(s, z0, true), [gx, gy] = iso(J.wx, J.wy, J.wz); ROR.z = z0; ROR.real = true; drawSim(c, s, gx, gy, S * (s.stage === 'bebis' ? 1.1 : 1)); if (G.weather === 'regn' && s.stage !== 'bebis' && !['sit', 'lie', 'bath', 'tramp'].includes(s.pose) && isOutdoors(s) && (!s.anim || s.anim === 'walk' || s.anim === 'talk' || s.anim === 'wave')) umbrella(c, s.x + (s.gx || 0), s.y + (s.gy || 0), CLOTHC[(s.look.cc ?? 5) % CLOTHC.length], 64 * S + 6); } });
+    draw: c => { const J = rorPose(s, z0, true), [gx, gy] = iso(J.wx, J.wy, J.wz); ROR.z = z0; ROR.real = true; drawSim(c, s, gx, gy, S * (s.stage === 'bebis' ? 1.1 : 1)); if (G.weather === 'regn' && s.stage !== 'bebis' && !['sit', 'lie', 'bath', 'tramp'].includes(s.pose) && isOutdoors(s) && (!s.anim || s.anim === 'walk' || s.anim === 'talk' || s.anim === 'wave')) umbrella(c, s.x + (s.gx || 0), s.y + (s.gy || 0), CLOTHC[(s.look.cc ?? 5) % CLOTHC.length], FIG.H * S + 6); } });
 }
 function foodPrims(list) {
   for (const f of G.food) {
@@ -544,7 +544,7 @@ function homeLit() {
 }
 function drawOverlay(c, s, sel) {
   if (!present(s)) return;
-  const S = STAGES[s.stage].s, head = s.pose === 'lie' ? 24 : s.pose === 'sit' ? 66 * S + 6 : 76 * S;
+  const S = STAGES[s.stage].s, head = s.pose === 'lie' ? 24 : s.pose === 'sit' ? FIG.H * S + 6 : (FIG.H + 12) * S;
   const zb = s.pose === 'sit' ? sitZ(s) : s.pose === 'lie' ? 16 : 0;
   const [sx, sy] = worldToScreen(s.x, s.y, zb + head);
   const z = R.cam.z;
@@ -608,179 +608,13 @@ function drawWeather(c, rdt) {
   }
 }
 
-// ---- trä- och sjukvårdsfritt: figurritning ------------------------------------------------------------
+// ---- figurritning: bebisen. Alla andra ritas av de nya figurerna (figur.js lägger sig runt drawSim) ----
 function drawSim(c, s, x, y, S) {
-  const zH = ROR.z, rH = ROR.real; ROR.z = null; ROR.real = false;   // sitthöjd och "riktig figur" från simPrim
-  const L = wornLook(s), skin = SKINS[L.skin % SKINS.length], hair = HAIRC[L.hc % HAIRC.length], cloth = CLOTHC[L.oc % CLOTHC.length], pants = CLOTHC[(L.pc ?? 8) % CLOTHC.length];
-  const OF = L.outfit, coatC = CLOTHC[(L.cc ?? 5) % CLOTHC.length], swimwear = SWIMWEAR.has(OF);
-  const shorts = !!L.shorts || SHORTS_OF.has(OF), shC = OF === 'badbyxor' || OF === 'surfshorts' ? cloth : pants;
-  const shoeC = shoeOf(OF, cloth, skin);
-  const sleeve = L.coat ? 'long' : NO_SLEEVE.has(OF) ? 'none' : SHORT_SLEEVE.has(OF) ? 'short' : 'long', slC = L.coat ? coatC : SLEEVE_COL[OF] || cloth;
-  const LH = L.hat && HAT_FLAT[L.hair] ? { ...L, hair: HAT_FLAT[L.hair] } : L;
-  const t = R.time + s.id * .37;
-  // riktning på skärmen
-  const sdx = s.dir[0] - s.dir[1], sdy = s.dir[0] + s.dir[1];
-  const back = sdy < -0.05, flip = sdx < 0;
-  const pose = s.pose, anim = s.anim, PT = s._part; // PT: bara en del (för 3D-vyn): 'torso' | 'hair'
+  ROR.z = null; ROR.real = false;
+  const L = wornLook(s), skin = SKINS[L.skin % SKINS.length], hair = HAIRC[L.hc % HAIRC.length];
   c.save(); c.translate(x, y);
-  // skugga
-  if (!PT && pose !== 'lie' && pose !== 'bath') { c.beginPath(); c.ellipse(0, 0, 13 * S, 5.5 * S, 0, 0, 7); c.fillStyle = 'rgba(40,30,60,.22)'; c.fill(); }
-  if (s.stage === 'bebis') { drawBaby(c, s, S, skin, hair); c.restore(); return; }
-  if (pose === 'lie') {
-    // ligg längs sängens riktning
-    const d = s.dir, ang = Math.atan2((d[0] + d[1]) * .5, d[0] - d[1]);
-    c.rotate(ang + Math.PI / 2); c.scale(.85, .85);
-    c.translate(0, 26 * S);
-  }
-  if (pose === 'bath') { c.translate(0, 8); }
-  c.scale(flip ? -S : S, S);
-  const bodyW = { smal: 14, mellan: 17, rund: 22 }[L.body] || 17;
-  const walk = anim === 'walk' || pose === 'run', sp = pose === 'run' ? 16 : 10;
-  let bob = 0;
-  if (anim === 'dance') bob = Math.abs(Math.sin(t * 6)) * 5;
-  if (anim === 'jump') bob = Math.abs(Math.sin(t * 5)) * 18;
-  if (pose === 'swing') { c.rotate(Math.sin(t * 2.5) * .35); }
-  const sit = pose === 'sit' || pose === 'swing';
-  c.translate(0, -bob);
-  const out = () => { c.strokeStyle = OUT; c.lineWidth = 1.6 / S; c.stroke(); };
-  const rr = (x0, y0, w, h, r, fill) => { c.beginPath(); c.roundRect(x0, y0, w, h, r); c.fillStyle = fill; c.fill(); out(); };
-  const hipY = sit ? (pose === 'swing' ? -12 : -5) : -18, shoulderY = hipY - 19;
-  const elder = s.stage === 'aldre';
-  // huvudets mått + hår som hänger bakom kroppen (framifrån)
-  const hy = shoulderY - 12 + (elder ? 1 : 0), hr = s.stage === 'barn' ? 13 : 12;
-  const sway = walk ? Math.sin(t * sp) * .07 : anim === 'dance' || anim === 'jump' || anim === 'splash' ? Math.sin(t * 6) * .13 : Math.sin(t * 1.1) * .015;
-  if (PT === 'hair') { hairDraw(c, LH, hy, hr, hair, back, 'bak', S, 1.6 / S, sway); c.restore(); return; }
-  if (PT === 'hairf') { hairDraw(c, LH, hy, hr, hair, back, 'fram', S, 1.6 / S, sway); hatDraw(c, L, hy, hr, back, 1.6 / S, t); c.restore(); return; }
-  // skelettet (js/rorelser.js): samma pose som 3D-vyn. Delarna för 3D-texturerna (PT) ritas i viloläget.
-  const J = PT ? null : rorPose(s, zH != null ? zH : sit ? 20 : 0, rH);
-  const mx = back !== flip ? -1 : 1, FYs = back ? -ROR.FY : ROR.FY;
-  const PX = p => mx * p[0] + p[2] * ROR.FX, PY = p => -p[1] + p[2] * FYs;
-  const farI = sdx >= 0 ? 1 : 0, lw = 1.6 / S;
-  // en lem som en böjd linje med kontur (axel–armbåge–hand, höft–knä–fot)
-  const lem = (a, b, d, w, col) => {
-    c.beginPath(); c.moveTo(PX(a), PY(a)); c.lineTo(PX(b), PY(b)); if (d) c.lineTo(PX(d), PY(d));
-    c.lineCap = c.lineJoin = 'round'; c.strokeStyle = OUT; c.lineWidth = w + lw; c.stroke(); c.strokeStyle = col; c.lineWidth = w - lw; c.stroke();
-  };
-  const del = (a, b, f0, f1, w, col, cap = 'round') => {
-    const ax = PX(a), ay = PY(a), bx = PX(b), by = PY(b);
-    c.beginPath(); c.moveTo(ax + (bx - ax) * f0, ay + (by - ay) * f0); c.lineTo(ax + (bx - ax) * f1, ay + (by - ay) * f1);
-    c.lineCap = cap; c.strokeStyle = OUT; c.lineWidth = w + lw; c.stroke(); c.strokeStyle = col; c.lineWidth = w - lw; c.stroke(); c.lineCap = 'round';
-  };
-  // huvudets plats och lutning (följer halsen)
-  let hX = 0, hY = hy, hA = 0;
-  if (J) { hX = PX(J.head); hY = PY(J.head); const ux = mx * J.uy[0] + J.uy[2] * ROR.FX, uy = -J.uy[1] + J.uy[2] * FYs; hA = Math.atan2(ux, -uy) * .5 - mx * J.hd[2]; }
-  const iHuvud = f => { c.save(); c.translate(hX, hY); if (hA) c.rotate(hA); f(); c.restore(); };
-  if (!PT) iHuvud(() => hairDraw(c, LH, 0, hr, hair, back, 'bak', S, 1.6 / S, sway));
-  // ben
-  if (!PT && pose !== 'bath') {
-    const legC = CLOTH_LEGS.has(OF) ? cloth : SKIN_LEGS.has(OF) || shorts ? skin : pants, tc = shorts ? shC : legC;
-    if (sit && pose === 'swing') {
-      rr(-bodyW / 2 + 1, hipY - 3, 7, 8, 3, tc); rr(bodyW / 2 - 8, hipY - 3, 7, 8, 3, tc);
-      rr(-bodyW / 2 + 1, hipY + 2, 6.5, 10, 3, legC); rr(bodyW / 2 - 7.5, hipY + 2, 6.5, 10, 3, legC);
-      rr(-bodyW / 2, hipY + 10, 8.5, 4.5, 2.2, shoeC); rr(bodyW / 2 - 8.5, hipY + 10, 8.5, 4.5, 2.2, shoeC);
-    } else {
-      // på toa: byxorna nere vid knäna (under kjol och klänning syns trosorna)
-      const toa = sit && !!(s.cur && s.cur.it === 'toa'), bandC = !toa ? null : shorts ? shC : SKIN_LEGS.has(OF) ? '#f4f1ea' : pants;
-      for (const i of [farI, 1 - farI]) {
-        const Pl = i ? J.pel1 : J.pel0, K = i ? J.kn1 : J.kn0, A = i ? J.an1 : J.an0, far = i === farI;
-        const lcb = toa ? skin : legC, lc = toa ? skin : tc, mk = col => far && sit ? shade(col, -.12) : col;
-        lem(Pl, K, A, 6.4, mk(lcb));
-        if (lc !== lcb) del(Pl, K, 0, .95, 7, mk(lc)); else if (sit) del(Pl, K, 0, 1, 6.4, mk(lc));
-        if (toa) del(K, A, .05, .5, 8.6, mk(bandC), 'butt');
-        rr(PX(A) - 4, PY(A) - 2.5, 8.5, 4.5, 2.2, shoeC);
-      }
-    }
-  }
-  // armar (lemmar bakom ryggen ritas före kroppen)
-  const arm = i => {
-    const Sh = i ? J.sh1 : J.sh0, E = i ? J.el1 : J.el0, H = i ? J.ha1 : J.ha0;
-    // kram, den som står närmast: underarmen och handen är bakom den andra
-    if (J.kram === 2) { lem(Sh, E, null, 6, sleeve === 'long' ? slC : skin); del(E, H, 0, .4, 6, sleeve === 'long' ? slC : skin); if (sleeve === 'short') del(Sh, E, 0, .7, 6.4, cloth); return; }
-    lem(Sh, E, H, 6, sleeve === 'long' ? slC : skin);
-    if (sleeve === 'short') del(Sh, E, 0, .7, 6.4, cloth);
-    if (sleeve !== 'long' && i === 1 && L.tattoo) { c.save(); c.translate(PX(Sh), PY(Sh)); c.rotate(Math.atan2(PY(E) - PY(Sh), PX(E) - PX(Sh)) - Math.PI / 2); tattooDraw(c, L, 15); c.restore(); }
-    if (L.coat) del(E, H, .3, .62, 6, shade(coatC, -.18), 'butt');
-    else if (CUFFS[OF]) del(E, H, .32, .62, 6, OF === 'smoking' || OF === 'kostym' || OF === 'vast' ? '#fff' : shade(cloth, OF === 'skjorta' || OF === 'fluga' ? .3 : -.15), 'butt');
-    else if (OF === 'overall_tr') { c.beginPath(); c.moveTo(PX(Sh), PY(Sh)); c.lineTo(PX(E), PY(E)); c.lineTo(PX(H), PY(H)); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.2; c.stroke(); }
-    c.beginPath(); c.arc(PX(H), PY(H), 3.4, 0, 7); c.fillStyle = skin; c.fill(); out();
-  };
-  const bakom = i => { const H = i ? J.ha1 : J.ha0; return (back ? -H[2] : H[2]) < -3; };
-  if (!PT && J.kram !== 1) for (const i of [farI, 1 - farI]) if (bakom(i)) arm(i);
-  // kroppen följer ryggen: lutning, vridning och tyngdpunkt
-  const iKropp = f => {
-    c.save();
-    if (J) { const a = mx * J.ux[0] + J.ux[2] * ROR.FX, b = -J.ux[1] + J.ux[2] * FYs, cx = mx * J.uy[0] + J.uy[2] * ROR.FX, cy = -J.uy[1] + J.uy[2] * FYs; c.transform(a * mx, b * mx, -cx, -cy, PX(J.hip), PY(J.hip)); c.translate(0, -hipY); }
-    f(); c.restore();
-  };
-  const dressy = DRESSY.has(OF), bTop = shoulderY, bH = hipY - shoulderY + (dressy && !sit ? 8 : 3);
-  iKropp(() => {
-    c.beginPath();
-    if (OF === 'festklanning') { const gb = sit ? hipY + 8 : -2.5; c.moveTo(-bodyW / 2 + 2, bTop); c.lineTo(bodyW / 2 - 2, bTop); c.quadraticCurveTo(bodyW / 2 - 1, hipY - 3, bodyW / 2 + 6, gb); c.quadraticCurveTo(0, gb + 2.5, -bodyW / 2 - 6, gb); c.quadraticCurveTo(-bodyW / 2 + 1, hipY - 3, -bodyW / 2 + 2, bTop); c.closePath(); }
-    else if (dressy) { c.moveTo(-bodyW / 2 + 2, bTop); c.lineTo(bodyW / 2 - 2, bTop); c.lineTo(bodyW / 2 + 4, bTop + bH); c.lineTo(-bodyW / 2 - 4, bTop + bH); c.closePath(); }
-    else c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6);
-    c.fillStyle = BARE_TORSO.has(OF) ? skin : cloth; c.fill(); out();
-    // ränderna syns även bakifrån (annars ser tröjan ut som bar hud)
-    if (L.outfit === 'randig') { c.save(); c.beginPath(); c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6); c.clip(); c.fillStyle = 'rgba(255,255,255,.6)'; for (let yy = bTop + 3; yy < hipY + 3; yy += 5) c.fillRect(-bodyW, yy, bodyW * 2, 2.2); c.restore(); }
-    if (L.outfit === 'kjol') { c.beginPath(); c.moveTo(-bodyW / 2 + .5, hipY - 4); c.lineTo(bodyW / 2 - .5, hipY - 4); c.lineTo(bodyW / 2 + 4, hipY + (sit ? 4 : 7)); c.quadraticCurveTo(0, hipY + (sit ? 6 : 9), -bodyW / 2 - 4, hipY + (sit ? 4 : 7)); c.closePath(); c.fillStyle = pants; c.fill(); out(); c.strokeStyle = shade(pants, -.2); c.lineWidth = .9; c.beginPath(); for (const xx of [-4, 0, 4]) { c.moveTo(xx * .8, hipY - 3); c.lineTo(xx * 1.3, hipY + 6); } c.stroke(); }
-    if (L.outfit === 'stickad') { c.save(); c.beginPath(); c.roundRect(-bodyW / 2, bTop, bodyW, bH, 6); c.clip(); c.strokeStyle = shade(cloth, -.18); c.lineWidth = 1; c.beginPath(); for (let xx = -bodyW / 2 + 3; xx < bodyW / 2; xx += 3.2) { for (let yy = bTop + 5; yy < hipY + 2; yy += 3) { c.moveTo(xx - 1, yy); c.lineTo(xx, yy + 1.5); c.lineTo(xx + 1, yy); } } c.stroke(); c.fillStyle = shade(cloth, -.12); c.fillRect(-bodyW, hipY - 1, bodyW * 2, 4); c.restore(); }
-    if (!back) {
-      if (L.outfit === 'linne') { c.fillStyle = skin; c.beginPath(); c.moveTo(-bodyW / 2 + 3.5, bTop - .5); c.quadraticCurveTo(0, bTop + 7, bodyW / 2 - 3.5, bTop - .5); c.closePath(); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6 / S; c.stroke(); }
-      if (L.outfit === 'stickad') { c.beginPath(); c.ellipse(0, bTop + 1, 5, 2.6, 0, 0, Math.PI); c.strokeStyle = shade(cloth, -.25); c.lineWidth = 2; c.stroke(); }
-      if (L.outfit === 'skjorta') { c.fillStyle = shade(cloth, .35); for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, bTop + 4); c.lineTo(sd * 5.5, bTop - .5); c.lineTo(sd * 2.5, bTop + 5.5); c.closePath(); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); } c.fillStyle = shade(cloth, -.35); for (let yy = bTop + 8; yy < hipY; yy += 4) { c.beginPath(); c.arc(0, yy, .9, 0, 7); c.fill(); } c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-bodyW / 2 + 3, bTop + 6, 3.5, 3); }
-      if (L.outfit === 'jacka') { c.fillStyle = '#f4f1ea'; c.beginPath(); c.moveTo(-3.5, bTop); c.lineTo(3.5, bTop); c.lineTo(3, hipY + 1); c.lineTo(-3, hipY + 1); c.closePath(); c.fill(); c.strokeStyle = shade(cloth, -.35); c.lineWidth = 1.2; c.beginPath(); c.moveTo(-3.5, bTop); c.lineTo(-3, hipY + 2); c.moveTo(3.5, bTop); c.lineTo(3, hipY + 2); c.stroke(); c.fillStyle = shade(cloth, -.15); for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 3.5, bTop); c.lineTo(sd * 7, bTop - .3); c.lineTo(sd * 3.3, bTop + 8); c.closePath(); c.fill(); } c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(-bodyW / 2 + 2.5, hipY - 7, 4, 1.4); c.fillRect(bodyW / 2 - 6.5, hipY - 7, 4, 1.4); }
-      if (L.outfit === 'kjol') { c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(0, bTop + 1, 3.6, 0, Math.PI); c.fill(); }
-      if (L.outfit === 'kavaj') { c.beginPath(); c.moveTo(-3, bTop); c.lineTo(0, bTop + 9); c.lineTo(3, bTop); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.moveTo(0, bTop + 9); c.lineTo(0, hipY); c.strokeStyle = shade(cloth, -.3); c.lineWidth = 1; c.stroke(); c.fillStyle = '#e2553f'; c.fillRect(-1, bTop + 2, 2, 7); }
-      if (L.outfit === 'hoodie') { c.beginPath(); c.roundRect(-5, hipY - 7, 10, 5, 2); c.fillStyle = shade(cloth, -.12); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(-2, bTop + 1); c.lineTo(-2, bTop + 7); c.moveTo(2, bTop + 1); c.lineTo(2, bTop + 7); c.stroke(); }
-      if (L.outfit === 'overall') { c.fillStyle = shade(cloth, .25); c.fillRect(-bodyW / 2 + 2, bTop + 1, bodyW - 4, 6); c.fillStyle = '#f6d04d'; c.beginPath(); c.arc(-4, bTop + 8, 1.5, 0, 7); c.arc(4, bTop + 8, 1.5, 0, 7); c.fill(); }
-      if (L.outfit === 'tshirt') { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(0, bTop + 8, 3, 0, 7); c.fill(); }
-    }
-    outfitDeco(c, L, OF, cloth, pants, skin, bodyW, bTop, bH, hipY, sit, back, S, t);
-  });
-  if (!PT && J.kram !== 1) for (const i of [farI, 1 - farI]) if (!bakom(i)) arm(i);
-  // kram, den som står längst bort: armarna ritas när den andra har ritats (de ligger om den andras rygg)
-  if (!PT && J.kram === 1) { const st = J.st; st.dT = R.time; st.dM = c.getTransform(); st.dF = () => { arm(farI); arm(1 - farI); }; }
-  iKropp(() => {
-    if (OF === 'naken') steamVeil(c, bodyW, bTop, hipY, t, sit || pose === 'bath');
-    if (L.scarf) scarfDraw(c, L, bodyW, bTop, back, S);
-    necklaceDraw(c, L, bTop, back);
-  });
-  if (PT) { c.restore(); return; }
-  // föremål i händerna
-  if (!back) {
-    iKropp(() => {
-      if (s.carry && ['plate', 'pizza'].includes(s.carry.k)) { c.beginPath(); c.ellipse(0, shoulderY + 12, 9, 3.5, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); out(); c.fillStyle = s.carry.pizza ? '#f2a541' : '#e98a3f'; c.beginPath(); c.ellipse(0, shoulderY + 10.5, 6, 2.4, 0, 0, 7); c.fill(); }
-      if ((s.carry && s.carry.k === 'book') || anim === 'read') { rr(-8, shoulderY + 7, 16, 11, 2, ['#e2553f', '#3fa7d6', '#5fbf6f', '#a05bd6'][(s.carry && s.carry.c) || 0]); c.fillStyle = '#fff'; c.fillRect(-.5, shoulderY + 8, 1, 9); }
-      if (anim === 'guitar') { c.save(); c.translate(2, shoulderY + 14); c.rotate(-.5); c.fillStyle = '#e2553f'; c.beginPath(); c.ellipse(0, 0, 8, 6.5, 0, 0, 7); c.fill(); out(); c.fillStyle = '#5a3a20'; c.fillRect(6, -2, 16, 3.5); c.restore(); }
-      if (anim === 'paint') { c.fillStyle = '#c98d5a'; c.save(); c.translate(bodyW / 2 + 2, shoulderY + 4); c.rotate(-.8 + Math.sin(t * 5) * .3); c.fillRect(-1, -12, 2, 12); c.fillStyle = '#e2553f'; c.fillRect(-1.5, -14, 3, 3); c.restore(); }
-      if (anim === 'game') { rr(-7, shoulderY + 8, 14, 7, 3, '#3b3b48'); }
-      if (anim === 'cue') { c.strokeStyle = '#e8c48a'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-bodyW / 2 - 6, shoulderY + 16); c.lineTo(bodyW / 2 + 16 + Math.sin(t * 2.5) * 3, shoulderY + 12); c.stroke(); }
-    });
-    // saker som sitter i handen följer handen
-    const H0x = PX(J.ha0), H0y = PY(J.ha0), H1x = PX(J.ha1), H1y = PY(J.ha1);
-    if (anim === 'lift') { const hx = (H0x + H1x) / 2, hy2 = (H0y + H1y) / 2; c.fillStyle = '#3b3b48'; c.fillRect(Math.min(H0x, H1x) - 6, hy2 - 1, Math.abs(H1x - H0x) + 12, 2); for (const x of [Math.min(H0x, H1x) - 6, Math.max(H0x, H1x) + 3]) rr(x, hy2 - 3, 3, 6, 1, '#3b3b48'); }
-    if (anim === 'box') for (const [hx, hy2] of [[H0x, H0y], [H1x, H1y]]) { c.beginPath(); c.arc(hx, hy2, 4.5, 0, 7); c.fillStyle = '#e2553f'; c.fill(); out(); }
-    if (anim === 'sing') { rr(H0x - 1.5, H0y - 2, 3, 8, 1, '#2e2e36'); c.beginPath(); c.arc(H0x, H0y - 3, 3, 0, 7); c.fillStyle = '#9aa3b2'; c.fill(); out(); }
-    if (anim === 'drum') for (const [hx, hy2] of [[H0x, H0y], [H1x, H1y]]) { const sd = hx < PX(J.hip) ? -1 : 1; c.strokeStyle = '#e8c48a'; c.lineWidth = 2; c.beginPath(); c.moveTo(hx, hy2); c.lineTo(hx + sd * 3, hy2 + 9); c.stroke(); }
-  }
-  // huvud
-  iHuvud(() => {
-    c.beginPath(); c.ellipse(-hr + 1, 1, 3, 3.6, 0, 0, 7); c.ellipse(hr - 1, 1, 3, 3.6, 0, 0, 7); c.fillStyle = skin; c.fill(); out();
-    c.beginPath(); c.arc(0, 0, hr, 0, 7); c.fillStyle = skin; c.fill(); out();
-    if (!back) faceDraw(c, s, L, 0, hr, hair, S, anim, t, elder);
-    // hår framför
-    hairDraw(c, LH, 0, hr, hair, back, 'fram', S, 1.6 / S, sway);
-    if (!back) browDraw(c, s, L, 0, hair);
-    hatDraw(c, L, 0, hr, back, 1.6 / S, t);
-    jewelDraw(c, L, 0, hr, back, 1.6 / S);
-    if (anim === 'shower' || pose === 'bath') { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(-10 + i * 5, -hr + 2 + (i % 2) * 2, 3.5, 0, 7); c.fill(); } }
-  });
-  // den andras armar om min rygg (kram)
-  if (J && J.kram === 2) { const so = rorStAv(J.kramO); if (so && so.dF && so.dT === R.time) { c.save(); c.setTransform(so.dM); so.dF(); c.restore(); so.dF = null; } }
-  if (pose === 'lie' && s.stage !== 'bebis') { // täcke
-    c.fillStyle = s.cur && objById(s.cur.obj) ? (OBJ[objById(s.cur.obj).t].cols[(objById(s.cur.obj).c || 0) % 4] || '#7aa6e0') : '#7aa6e0';
-    if (s.cur && objById(s.cur.obj) && OBJ[objById(s.cur.obj).t].draw === 'bed') { c.beginPath(); c.roundRect(-bodyW / 2 - 6, shoulderY + 4, bodyW + 12, 40, 6); c.fill(); out(); }
-  }
-  c.restore();
+  if (!s._part && s.pose !== 'lie' && s.pose !== 'bath') { c.beginPath(); c.ellipse(0, 0, 13 * S, 5.5 * S, 0, 0, 7); c.fillStyle = 'rgba(40,30,60,.22)'; c.fill(); }
+  drawBaby(c, s, S, skin, hair); c.restore();
 }
 function drawBaby(c, s, S, skin, hair) {
   c.scale(S, S);

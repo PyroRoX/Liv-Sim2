@@ -15,7 +15,7 @@
 - Sparning (localStorage) ligger alltid i try/catch.
 
 ## 2. Får inte ändras utan att fråga
-- Grafikstilen: vektorplatserna, karaktären och ikonerna i linjestil.
+- Grafikstilen: vektorplatserna, figurerna (stil B, förlagan i `tools/karaktarer/`, ritade av `figur.js`, `figurhuvud.js`, `figurklader.js` och `figurgata.js`) och ikonerna i linjestil.
 - Spelets namn.
 - Sparformatet (`SAVE_V` i `js/core.js`). Gamla sparfiler ska fortsätta fungera, och nya fält får standardvärden i `fixState`.
 
@@ -98,7 +98,7 @@
 
 **Grafik och UI**
 - Ritade vektorplatser som bakgrunder. Inga AI-målade bakgrunder.
-- Den omgjorda karaktären och de rena ikonerna i linjestil behålls.
+- Figurerna i stil B (v296, samma i 2D, på gatan och i 3D) och de rena ikonerna i linjestil behålls. Nya kläder, frisyrer och poser ritas på de nya figurerna (`FIG_PLAGG`, `FIG_KONF`), inte som egna figurer.
 - Animationer görs i kod, inte med Rive.
 - Användaren gör egna bilder i ComfyUI och redigerar i Affinity.
 - Grafikändringar görs en bit i taget.

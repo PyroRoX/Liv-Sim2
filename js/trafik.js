@@ -523,7 +523,7 @@ function trafficPrims(list) {
         const s = simById(p.fam); if (!s) continue;
         const S = STAGES[s.stage].s, fade = p.fadeOut ? Math.max(0, Math.min(1, trPedLeft(p) / 1.2)) : 1;
         const fake = { ...s, pose: 'stand', anim: moving ? 'walk' : null, dir: [p.dx || 0, p.dy || 1], carry: null, bub: null, crying: false, sleepUntil: 0 };
-        P1(list, ref, x - .25, y - .25, x + .25, y + .25, 64 * S + 30, c => { c.save(); c.globalAlpha = fade; const [sx, sy] = iso(x, y, 0); drawSim(c, fake, sx, sy, S); if (rain) umbrella(c, x, y, '#e2553f', 64 * S + 6); famTag(c, x, y, 64 * S + 26, s.id); c.restore(); });
+        P1(list, ref, x - .25, y - .25, x + .25, y + .25, FIG.H * S + 30, c => { c.save(); c.globalAlpha = fade; const [sx, sy] = iso(x, y, 0); drawSim(c, fake, sx, sy, S); if (rain) umbrella(c, x, y, '#e2553f', FIG.H * S + 6); famTag(c, x, y, FIG.H * S + 26, s.id); c.restore(); });
         continue;
       }
       const n = typeof npcById === 'function' && npcById(p.n); if (!n) continue;
@@ -532,7 +532,7 @@ function trafficPrims(list) {
         c.save(); c.globalAlpha = fade;
         const sc = n.stage === 'barn' ? 1.35 : n.stage === 'tonaring' ? 1.65 : 1.9;
         person(c, x, y, n.id, moving ? rt * (p.st === 'cross' ? 1.4 : 1) : 0, { s: sc, walk: moving ? 1 : 0, dir: [p.dx || 0, p.dy || 1], ...lookCol(n) });
-        if (rain && hash(n.id, 4) < .8) umbrella(c, x, y, ['#e2553f', '#3fa7d6', '#f6d04d', '#3b3b48'][n.id % 4], 30 * sc + 8);
+        if (rain && hash(n.id, 4) < .8) umbrella(c, x, y, ['#e2553f', '#3fa7d6', '#f6d04d', '#3b3b48'][n.id % 4], 37.5 * sc + 6);   // över huvudet (figurgata.js: 37 * sc högt)
         c.restore();
       });
     }

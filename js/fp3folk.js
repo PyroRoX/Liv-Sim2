@@ -31,21 +31,23 @@ const f3FSet = (m, col) => { if (m.userData.col !== col) { m.userData.col = col;
 // del med vridpunkt upptill (ben och armar): lådan hänger nedåt från gruppens origo
 function f3FLimb(w, h, d, mat) { const g = new THREE.Group(), m = new THREE.Mesh(f3Box(w, h, d), mat); m.position.y = -h / 2; g.add(m); g.userData.len = h; return g; }
 
-// ---- människa (mått i z-enheter för en vuxen; hela figuren skalas) ---------------------------------
+// ---- människa (mått i z-enheter för en vuxen; hela figuren skalas). Proportionerna följer de nya figurerna
+// (figur.js, en vuxen man: höften 32, axlarna 50, huvudet en ellipsoid med mitten vid 62) ---------------
 function f3FPed() {
   const M = { cloth: f3FMat('#e2553f'), sleeve: f3FMat('#c84a36'), pants: f3FMat('#3b3b48'), skin: f3FMat('#f2c6a0'), hair: f3FMat('#3b2a20'), eye: f3Mat('#2a2233'), shoe: f3Mat('#2a2a33') };
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const e = { root, body, M, legs: [], arms: [] };
   for (const sd of [-1, 1]) {
-    const L = f3FLimb(5.4, 24, 5.6, M.pants); L.position.set(sd * 3.2, 25, 0); body.add(L); e.legs.push(L);
-    const sh = new THREE.Mesh(f3Box(5.6, 2.6, 8), M.shoe); sh.position.set(0, -24 + 1.3, 1.4); L.add(sh);
+    const L = f3FLimb(6, 31, 6.2, M.pants); L.position.set(sd * 3.6, 32.4, 0); body.add(L); e.legs.push(L);
+    const sh = new THREE.Mesh(f3Box(6, 2.8, 8.6), M.shoe); sh.position.set(0, -31 + 1.4, 1.5); L.add(sh);
   }
-  const torso = new THREE.Mesh(f3Box(15, 19, 9), M.cloth); torso.position.y = 25 + 9.5; body.add(torso);
+  const torso = new THREE.Mesh(f3Box(16.6, 20.5, 9.6), M.cloth); torso.position.y = 32.4 + 10.25; body.add(torso);
+  const neck = new THREE.Mesh(f3Box(3, 4, 3), M.skin); neck.position.y = 54.5; body.add(neck);
   for (const sd of [-1, 1]) {
-    const A = f3FLimb(4.4, 16.5, 4.6, M.sleeve); A.position.set(sd * 9.6, 42.5, 0); body.add(A); e.arms.push(A);
-    const h = new THREE.Mesh(f3Box(4.2, 3.6, 4.2), M.skin); h.position.y = -16.5 - 1.6; A.add(h); A.userData.hand = h;
+    const A = f3FLimb(4.6, 17.8, 4.8, M.sleeve); A.position.set(sd * 10.6, 50.5, 0); body.add(A); e.arms.push(A);
+    const h = new THREE.Mesh(f3Box(4.2, 4, 4.2), M.skin); h.position.y = -17.8 - 1.8; A.add(h); A.userData.hand = h;
   }
-  const head = new THREE.Group(); head.position.y = 52.5; body.add(head); e.head = head;
+  const head = new THREE.Group(); head.position.y = 62.6; head.scale.set(.68, .93, .78); body.add(head); e.head = head;
   head.add(new THREE.Mesh(F3F.g.head, M.skin));
   const hair = new THREE.Mesh(F3F.g.hair, M.hair); hair.position.set(0, .6, -.9); hair.rotation.x = -.25; head.add(hair);
   for (const sd of [-1, 1]) { const ey = new THREE.Mesh(F3F.g.eye, M.eye); ey.position.set(sd * 2.6, .8, 7); head.add(ey); }
@@ -70,8 +72,8 @@ function f3FPose(e, x, y, z, yaw, S, t, k, opt) {
   if (opt.dance) bob = Math.abs(Math.sin(t * 6 + k)) * 5;
   e.body.position.y = bob; e.body.rotation.x = jog ? .18 : opt.wob ? Math.sin(t * 2 + k) * .06 : 0; e.body.rotation.z = opt.wob ? Math.sin(t * 1.6 + k) * .1 : 0;
   // sittande (cykeln): låren framåt, knäna böjs med trampet
-  if (opt.ground) { e.body.position.y = bob - 21; e.legs.forEach((l, i) => l.rotation.set(-1.5, 0, (i ? 1 : -1) * .08)); }
-  else if (opt.sit) e.legs.forEach((l, i) => { l.rotation.set(-1.25 + Math.sin(t * 8 + i * Math.PI) * .35, 0, 0); });
+  if (opt.ground) { e.body.position.y = bob - 28.4; e.legs.forEach((l, i) => l.rotation.set(-1.5, 0, (i ? 1 : -1) * .08)); }
+  else if (opt.sit) e.body.position.y = bob - 7.4, e.legs.forEach((l, i) => { l.rotation.set(-1.25 + Math.sin(t * 8 + i * Math.PI) * .35, 0, 0); });
   else e.legs.forEach((l, i) => { l.rotation.set((i ? 1 : -1) * sw * (jog ? .75 : .45), 0, 0); });
   e.arms.forEach((a, i) => {
     const sd = i ? 1 : -1;
