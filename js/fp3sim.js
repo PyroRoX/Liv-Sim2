@@ -192,11 +192,12 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   const cap = f3SMesh(f3SBall(), M3(topC), 0, yS, 0, bw - 1, -Y(.07) - yS, dz - .8); cap.userData.noOl = true; torso.add(cap);
   const zN = e.torsoGeoO.zN, hb = f3SMesh(f3SBall(), M3(A.skin), 0, yS, 0, zN + 2.2, -Y(.025) - yS, zN + 1.4); hb.userData.noOl = true; torso.add(hb);
   // huvtröjans huva: nedfälld på ryggen bakom nacken (en vulst runt nacken, en spets som hänger ned och mörkt foder i öppningen)
-  if (A.OF === 'hoodie' && !A.L.coat && !sit) {
+  if (A.OF === 'hoodie' && !A.L.coat) {
     const hT = -Y(-.02) - yS, rz = dz * .42, hc = K.top, hz = -(zN + rz * .5);
     const hg = new THREE.Group(); torso.add(hg); e.hood = hg;
     hg.add(f3SMesh(f3SBall(), M3(hc), 0, yS + hT * .08, hz - 1, zN + 2.8, hT * .48, rz));
-    hg.add(f3SMesh(f3SBall(), M3(hc), 0, yS - hT * .6, hz - 1 - rz * .4, (zN + 2.8) * .62, hT * .9, rz * .62));
+    const tip = f3SMesh(f3SBall(), M3(hc), 0, yS - hT * .6, hz - 1 - rz * .4, (zN + 2.8) * .62, hT * .9, rz * .62); hg.add(tip);
+    hg.userData = { tip, z: tip.position.z, sz: tip.scale.z, rz };
     const fo = f3SMesh(f3SBall(), M3(shade(hc, -.38)), 0, yS + hT * .3, hz - 1 + rz * .1, zN + 1, hT * .24, rz * .6); fo.userData.noOl = true; hg.add(fo);
   }
   // fyllning inuti kroppen (syns om man tittar snett genom kanten)
@@ -316,6 +317,8 @@ function f3Sim(s, camX, camY) {
     // ansiktet (blinkningar, miner) ritas om ofta när man är nära
     if (R.time - e.headT > (dist < 6 ? .12 : .5)) { e.headT = R.time; if (e.baby) f3SBabyTex(e, s, A); else f3SHeadTex(e, s, A, t); }
     // ångan i duschen rör sig
+    // huvan när figuren sitter: spetsen plattas till mot ryggen (stolsryggen)
+    if (e.hood && e.hoodSit !== sit) { const H = e.hood.userData; e.hoodSit = sit; H.tip.scale.z = sit ? H.sz * .45 : H.sz; H.tip.position.z = sit ? H.z + H.rz * .3 : H.z; }
     if (e.torsoF && (e.torsoSit !== sit || A.naken && R.time - e.torsoT > .2)) { e.torsoT = R.time; f3STorsoTex(e, s, sit); }
     // riktning (mjuk vridning)
     const d = s.dir || [0, 1], tgt = Math.atan2(d[0], d[1]);

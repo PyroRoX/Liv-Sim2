@@ -625,6 +625,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Huvan i 3D syns även när figuren sitter (v309), och då ligger spetsen platt mot ryggen.
 - **2026-12-23** – Huvtröjan har en riktig huva i 3D (v308): nedfälld på ryggen, med en vulst bakom nacken, en spets som hänger ned och mörkt foder. Den syns inte när en jacka bärs över eller när figuren sitter.
 - **2026-12-23** – 3D-figurerna (v307): långt hår har volym bakåt och ett tjockare lager. Vuxna kvinnor har bröst i 3D, och kläder och mönster följer formen. Kjolar, klänningar och jackskört buktar ut runt kroppen i stället för att vara platta kort vid sidorna, och axlarna har tröjans färg sedda ovanifrån.
 - **2026-12-23** – 3D-figurerna (v306): ingen platt hudfärgad skiva framför ansiktet och bakom nacken längre. Halsen i kroppens textur är borttagen, och kroppen böjer nu in mot halsen ovanför axlarna.
