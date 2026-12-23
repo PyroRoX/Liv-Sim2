@@ -76,8 +76,8 @@ function trCarsCross(X, cw) {
   return false;
 }
 const TR_KIND = {
-  car: { hl: 1.7, z: 56 }, ambulans: { hl: 2.4, z: 90 }, buss: { hl: 3.0, z: 64, sp: 2.2 },
-  sopbil: { hl: 2.4, z: 60, sp: 1.8 }, skolbuss: { hl: 2.6, z: 62, sp: 2.2 }, post: { hl: 1.8, z: 84, sp: 2.4 }, glassbil: { hl: 2.0, z: 84, sp: 1.6 }, plog: { hl: 2.4, z: 52, sp: 2.6 }
+  car: { hl: 1.7, z: 56 }, ambulans: { hl: 2.3, z: 100 }, buss: { hl: 3.0, z: 64, sp: 2.2 },
+  sopbil: { hl: 2.85, z: 110, sp: 1.8 }, skolbuss: { hl: 3.15, z: 110, sp: 2.2 }, post: { hl: 1.8, z: 84, sp: 2.4 }, glassbil: { hl: 2.0, z: 84, sp: 1.6 }, plog: { hl: 2.85, z: 110, sp: 2.6 }
 };
 // fler vanliga bilar än förut nu när de inte krockar
 for (let i = 0; i < 10; i++) TRAFFIC.push({ road: (i * 3) % 6, sp: .9 + hash(i, 21) * .7, dir: i % 2 ? -1 : 1, c: ['#e2553f', '#3fa7d6', '#f2a541', '#5fbf6f', '#a05bd6', '#f4f1ea', '#3b3b48', '#f6d02a', 'taxi', '#8fd3c7'][i] });
@@ -470,7 +470,7 @@ function famFollow() {
 function trafficPrims(list) {
   const ref = { k: 'deco' };
   for (const car of TR.cars) {
-    const L = car.L, v = L.v, d = L.dir, x = v ? L.c : car.p, y = v ? car.p : L.c, hl = car.hl, hw = car.kind === 'buss' ? .8 : .75;
+    const L = car.L, v = L.v, d = L.dir, x = v ? L.c : car.p, y = v ? car.p : L.c, hl = car.hl, hw = car.kind === 'buss' || car.kind === 'skolbuss' || car.kind === 'sopbil' || car.kind === 'plog' ? .85 : .75;
     P1(list, ref, x - (v ? hw : hl), y - (v ? hl : hw), x + (v ? hw : hl), y + (v ? hl : hw), car.z, c => {
       if (car.kind === 'car' || car.kind === 'ambulans') carDraw(c, x, y, !!v, car.col, d < 0, car.siren);
       else vehDraw(c, x, y, v, d, car.kind, car);

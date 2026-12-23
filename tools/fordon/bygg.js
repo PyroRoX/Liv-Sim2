@@ -8,6 +8,13 @@ const FORDON = {
   coupe: { fil: 'coupe.glb', bygg: require('./coupe') },
   sedan: { fil: 'sedan.glb', bygg: require('./sedan') },
   brandbil: { fil: 'brandbil.glb', bygg: require('./brandbil') },
+  taxi: { fil: 'taxi.glb', bygg: require('./taxi') },
+  ambulans: { fil: 'ambulans.glb', bygg: require('./ambulans') },
+  sopbil: { fil: 'sopbil.glb', bygg: require('./sopbil') },
+  plog: { fil: 'plog.glb', bygg: require('./plog') },
+  bargning: { fil: 'bargning.glb', bygg: require('./bargning') },
+  matbil: { fil: 'matbil.glb', bygg: require('./matbil') },
+  skolbuss: { fil: 'skolbuss.glb', bygg: require('./skolbuss') },
 };
 (async () => {
   const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(FORDON);

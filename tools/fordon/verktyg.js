@@ -28,6 +28,9 @@ const LAMPA = {
   markering: ['Lampa_Markering', '#D9820F', [1, .55, 0]],
   positions: ['Lampa_Positions', '#F2F2EA', [1, .95, .85]],
   skylt: ['Lampa_Skylt', '#FFB21F', [1, .55, .05]],
+  extra: ['Lampa_Extraljus', '#EEF1F4', [1, 1, 1]],             // vita blixtljus i blåljusrampen
+  varning: ['Lampa_Varningsljus', '#D9820F', [1, .6, 0]],   // orange roterande varningsljus (sopbil, plogbil, bärgningsbil)
+  dorr: ['Lampa_Dörr', '#2E3D4F', [.01, .01, .01]],          // dörröppning: syns mörk när bussen står vid hållplatsen
 };
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -188,8 +191,9 @@ function modell(namn) {
   // fönsterruta som polygon (en bit utanför ytan): ps i världen, n normal
   M.ruta = (ps, n, ljus = false) => M.poly(M.mat(ljus ? 'GlasLjus' : 'Glas', ljus ? FARG.glasLjus : FARG.glas), ps, n);
   // dekal: textur ritad på canvas (rita: källkod för en funktion (c, w, h)), lagd på en rektangel o + u*a + v*b
+  // samma namn igen återanvänder texturen (t.ex. samma dekal på båda sidorna, u åt andra hållet)
   M.dekal = (namn, o, u, v, n, px, rita) => {
-    const idx = dekaler.length; dekaler.push({ namn, w: px[0], h: px[1], rita });
+    let idx = dekaler.findIndex(d => d.namn === namn); if (idx < 0) { idx = dekaler.length; dekaler.push({ namn, w: px[0], h: px[1], rita }); }
     const P = [o, add(o, u), add(add(o, u), v), add(o, v)];
     M.poly(M.mat('dekal_' + namn, '#FFFFFF', { tex: idx }), P, n, [[0, 1], [1, 1], [1, 0], [0, 0]]);
   };

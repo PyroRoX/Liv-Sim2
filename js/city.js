@@ -391,21 +391,23 @@ function vehLampState(car) {
   if (!car) return {};
   // parkerad (flyttbilen): motorn av, parkeringsljus och varningsblinkers
   if (car.park) { const ph = Math.sin(R.time * 11) > 0; return { park: true, hz: true, bl: ph, br: ph }; }
+  if (car.av) return { av: 1 }; // avstängd (matbilen som säljer): alla lampor släckta
   // utryckning: blåljusen blinkar växelvis vänster/höger (dubbelblixt), vita blixtljus emellanåt
   if (car.pol) { if (!car.siren) return {}; const t = R.time * 2.6 % 1, a = t < .25 && (t * 16 | 0) % 2 === 0, b = t >= .5 && t < .75 && (t * 16 | 0) % 2 === 0; return { bL: a, bR: b, fl: (R.time * 7.3 % 1) < .08 }; }
   const hz = car.kind === 'post' && car.dwell > 0, ph = Math.sin(R.time * 11) > 0;
-  return { brake: car.v < car.vmax * .5, bl: ph && (hz || car.blink === 'L'), br: ph && (hz || car.blink === 'R'), hz, door: car.kind === 'buss' && car.dwell > 0 };
+  // wn: orange varningsljus (sopbil, plogbil, bärgningsbil) blinkar dubbelt, som en roterande lampa
+  return { brake: car.v < car.vmax * .5, bl: ph && (hz || car.blink === 'L'), br: ph && (hz || car.blink === 'R'), hz, door: (car.kind === 'buss' || car.kind === 'skolbuss') && car.dwell > 0, wn: R.time * 1.6 % 1 < .14 || (R.time * 1.6 + .3) % 1 < .14 };
 }
-const LAMP_COL = { sign: '#ffad33', door: '#0b0e12', head: '#fffbe6', drl: '#f2f8ff', pos: '#fffbe6', side: '#ffa31a', blueL: '#3d8bff', blueR: '#3d8bff', flash: '#ffffff', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
+const LAMP_COL = { warn: '#ffa21a', sign: '#ffad33', door: '#0b0e12', head: '#fffbe6', drl: '#f2f8ff', pos: '#fffbe6', side: '#ffa31a', blueL: '#3d8bff', blueR: '#3d8bff', flash: '#ffffff', tail: '#e8352b', brake: '#ff2a1f', rev: '#ffffff', bl: '#ffa31a', br: '#ffa31a', roof: '#ffb52e' };
 // helljus, dimljus och backljus är släckta; halvljus och varselljus släcks när bilen står parkerad
-function vehLampOn(k, st) { return ((k === 'head' || k === 'drl') && !st.park) || k === 'pos' || k === 'sign' || (k === 'door' && st.door) || k === 'side' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'blueL' && st.bL) || (k === 'blueR' && st.bR) || (k === 'flash' && st.fl) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
+function vehLampOn(k, st) { if (st.av) return false; if (k === 'warn') return !!st.wn; return ((k === 'head' || k === 'drl') && !st.park) || k === 'pos' || k === 'sign' || (k === 'door' && st.door) || k === 'side' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'blueL' && st.bL) || (k === 'blueR' && st.bR) || (k === 'flash' && st.fl) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
 function vehLamps(c, id, key, px, py, st) {
   const Ls = typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id] && CAR_LAMPS[id][key]; if (!Ls) return;
   for (const [k, dx, dy, r] of Ls) {
     if (!vehLampOn(k, st)) continue;
     if (k === 'door') { c.fillStyle = LAMP_COL.door; c.beginPath(); c.arc(px + dx, py + dy, r * 1.25, 0, 7); c.fill(); continue; } // öppen dörr: mörk, inget sken
     if (k === 'sign') { if (glow()) { c.save(); c.globalAlpha = .22; c.beginPath(); c.arc(px + dx, py + dy, 4, 0, 7); c.fillStyle = LAMP_COL.sign; c.fill(); c.restore(); } continue; } // skylten: texten är orange i spriten, på natten ett svagt sken
-    const big = k === 'brake' || k === 'bl' || k === 'br' || k === 'blueL' || k === 'blueR' || k === 'flash' || (k === 'tail' && st.brake);
+    const big = k === 'warn' || k === 'brake' || k === 'bl' || k === 'br' || k === 'blueL' || k === 'blueR' || k === 'flash' || (k === 'tail' && st.brake);
     c.save(); c.globalAlpha = big ? .38 : .2; c.beginPath(); c.arc(px + dx, py + dy, Math.min(r, 3) * (big ? 1.8 : 1.4), 0, 7); c.fillStyle = LAMP_COL[k]; c.fill();
     c.globalAlpha = 1; c.beginPath(); c.arc(px + dx, py + dy, r * (k === 'tail' && !st.brake ? .75 : 1), 0, 7); c.fillStyle = k === 'tail' && st.brake ? LAMP_COL.brake : LAMP_COL[k]; c.fill(); c.restore();
   }

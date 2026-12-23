@@ -25,12 +25,13 @@ const CARS = [
   { id: 'kropp_sport', file: 'sport.glb', fit: 4.5, lamps: true, lager: true, special: true },
   { id: 'kropp_coupe', file: 'coupe.glb', fit: 4.5, lamps: true, lager: true, special: true },
   { id: 'kropp_sedan', file: 'sedan.glb', fit: 4.7, lamps: true, lager: true, special: true },
-  // skalas om till rätt längd (fit), vänds vid behov (yaw i grader) och kan göras lägre (hk)
-  { id: 'taxi', file: 'arunangshubanerjee-taxi-2087.glb', fit: 4.5, yaw: 0, special: true },
+  // taxin (tools/fordon/taxi.js): kombin i gult med taklykta och gula skyltar
+  { id: 'taxi', file: 'taxi.glb', fit: 4.7, special: true, lamps: true },
   // polisbilen: egen modell (förenklad från originalet med glTF-Transform/meshoptimizer), lampor och blåljus från modellen.
   // skin: lacken vinner över delar strax innanför (förenklingen kan få dem att sticka ut)
   { id: 'polis', file: 'polisbil.glb', fit: 4.8, yaw: 0, special: true, lamps: true, skin: /^lack_vit$/, skinBias: .1 },
-  { id: 'ambulans', file: 'waqas-hader-110-ambulance-5477.glb', fit: 4.6, hk: .8, yaw: 180, special: true },
+  // ambulansen (tools/fordon/ambulans.js): gul med grön-gult rutmönster, blåljus från modellen
+  { id: 'ambulans', file: 'ambulans.glb', fit: 6.4, special: true, lamps: true },
   // postbilen: lamporna (material med emissive) sparas så att spelet kan tända dem rätt
   { id: 'post', file: 'postbil.glb', fit: 4.9, special: true, lamps: true },
   // flyttbilen: lastbil med skåp, skalad till 7,2 m så att den passar bredvid husen
@@ -41,6 +42,13 @@ const CARS = [
   { id: 'glassbil', file: 'glassbil.glb', fit: 5.6, special: true, lamps: true },
   // brandbilen (tools/fordon/brandbil.js): svensk räddningstjänst, 7,6 m
   { id: 'brandbil', file: 'brandbil.glb', fit: 7.6, special: true, lamps: true },
+  // steg 4 (tools/fordon/): sopbil, plogbil, bärgningsbil, skolbussen Skolskjuts och matbilen i sju sorter
+  { id: 'sopbil', file: 'sopbil.glb', fit: 7.9, special: true, lamps: true },
+  { id: 'plog', file: 'plog.glb', fit: 7.9, special: true, lamps: true },
+  { id: 'bargning', file: 'bargning.glb', fit: 7.3, special: true, lamps: true },
+  { id: 'skolbuss', file: 'skolbuss.glb', fit: 8.8, special: true, lamps: true },
+  // matbilen: samma modell, lacken byts (body) och bara sortens skylt ritas (sort)
+  ...Object.entries(require('./fordon/matbil').SORTER).map(([sort, [, col]]) => ({ id: 'matbil_' + sort, file: 'matbil.glb', fit: 5.8, special: true, lamps: true, sort, body: { Lack: lin(col) } })),
 ];
 // lampans sort från materialets namn (bara material som lyser, dvs. har emissive)
 function lampKind(m) {
@@ -49,6 +57,7 @@ function lampKind(m) {
   if (/skarm|skärm|screen/.test(n)) return null;  // skärmar lyser men är inga lampor
   if (/skylt|sign/.test(n)) return 'sign';   // destinationsskylt: lyser alltid
   if (/dörr|dorr|door/.test(n)) return 'door'; // dörröppning: syns när bussen står vid en hållplats
+  if (/varning|beacon/.test(n)) return 'warn'; // orange varningsljus (sopbil, plogbil, bärgningsbil): blinkar
   if (/blåljus|blaljus|blue/.test(n)) return /_h$/.test(n) ? 'blueR' : 'blueL'; // blåljus: vänster/höger sida blinkar växelvis
   if (/extraljus|flash/.test(n)) return 'flash'; // vita blixtljus i ljusrampen (bara under utryckning)
   if (/framl|head|halvljus|strålkast|stralkast/.test(n)) return 'head';
@@ -130,6 +139,7 @@ function loadGLB(file, body = {}, opt = {}) {
     if (nd.mesh != null) for (const pr of j.meshes[nd.mesh].primitives) {
       const part = ++partN, lamp = opt.lamps ? lampKind(j.materials[pr.material] || {}) : null;
       const m = j.materials[pr.material] || { name: '', pbrMetallicRoughness: {} }, name = m.name, pbr = m.pbrMetallicRoughness || {};
+      if (opt.sort && /^dekal_sort_/.test(name) && name !== 'dekal_sort_' + opt.sort) continue; // matbilen: bara den här sortens skylt
       const col = body[name] || (pbr.baseColorFactor || [1, 1, 1]).slice(0, 3), alpha = (pbr.baseColorFactor || [1, 1, 1, 1])[3] ?? 1;
       // genomskinligt: rutor ritas som tecknade rutor, tunna kupor och lampglas hoppas över så att lamporna syns
       const win = opt.lamps && /glass/i.test(name) && !/^r_/i.test(name);

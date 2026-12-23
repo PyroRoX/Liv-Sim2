@@ -447,12 +447,12 @@ function f3WTruck(kind) {
   return g;
 }
 // ---- egna modeller (js/modeller3d.js, från tools/modell3d.js): postbilen med lampor som tänds rätt ----
-const F3W_LAMP_ON = { sign: '#ffa52a', door: '#0b0e12', head: '#fffdf0', drl: '#f6fbff', pos: '#fffdf0', side: '#ffb030', blueL: '#4d9bff', blueR: '#4d9bff', flash: '#ffffff', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
+const F3W_LAMP_ON = { warn: '#ffa21a', sign: '#ffa52a', door: '#0b0e12', head: '#fffdf0', drl: '#f6fbff', pos: '#fffdf0', side: '#ffb030', blueL: '#4d9bff', blueR: '#4d9bff', flash: '#ffffff', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
 function f3WModel(id) {
   const [mid, lackCol] = id.split('|'); // 'kropp_kombi|#c8302a': personbilens kropp i valfri lackfärg
   let M = typeof MODELS3D !== 'undefined' && MODELS3D[mid]; if (!M) return null;
   if (lackCol) M = { ...M, g: M.g.map(G => G.lk ? { ...G, c: lackCol } : G) };
-  if (M.base) { const B = MODELS3D[M.base]; if (!B) return null; M = { ...B, g: B.g.map(G => G.lk && M.lack[G.lk] ? { ...G, c: M.lack[G.lk] } : G) }; } // samma kropp, annan lack
+  if (M.base) { const B = MODELS3D[M.base], so = M.sort; if (!B) return null; M = { ...B, g: B.g.filter(G => !G.so || G.so === so).map(G => G.lk && M.lack[G.lk] ? { ...G, c: M.lack[G.lk] } : G) }; } // samma kropp, annan lack (matbilen: bara sortens skylt)
   const raw = atob(M.b64), buf = new ArrayBuffer(raw.length), u8 = new Uint8Array(buf);
   for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
   // meter → spelets mått: i marken 0,72 rutor per meter (som bilderna i 2D), på höjden 40 px per meter
@@ -492,7 +492,7 @@ function f3WPersonbil(m, o) {
 // lampor på en modell: samma regler som i 2D (vehLampState i city.js)
 function f3WLamps3(m, car) {
   const st = car && car.av ? { av: 1 } : typeof vehLampState === 'function' ? vehLampState(car) : {}, U = m.userData; // av: parkerad, allt släckt
-  const k = (st.brake ? 1 : 0) + (st.bl ? 2 : 0) + (st.br ? 4 : 0) + (st.park ? 8 : 0) + (st.bL ? 16 : 0) + (st.bR ? 32 : 0) + (st.fl ? 64 : 0) + (st.door ? 128 : 0) + (st.av ? 256 : 0); if (U.lk === k) return; U.lk = k;
+  const k = (st.brake ? 1 : 0) + (st.bl ? 2 : 0) + (st.br ? 4 : 0) + (st.park ? 8 : 0) + (st.bL ? 16 : 0) + (st.bR ? 32 : 0) + (st.fl ? 64 : 0) + (st.door ? 128 : 0) + (st.av ? 256 : 0) + (st.wn ? 512 : 0); if (U.lk === k) return; U.lk = k;
   for (const n of U.lamps || (U.lamps = (() => { const a = []; m.traverse(x => { if (x.userData.lamp) a.push(x); }); return a; })())) {
     const L = n.userData.lamp, on = st.av ? false : typeof vehLampOn === 'function' ? vehLampOn(L, st) : L === 'head' || L === 'tail';
     const col = on ? (L === 'tail' && st.brake ? F3W_LAMP_ON.brake : n.material.userData.on) : n.material.userData.off;
@@ -558,12 +558,17 @@ function f3World(px, py) {
   for (const r of rec) {
     let key, x = r[1], y = r[2], dir;
     if (r[0] === 'carDraw') { const LB = typeof carLackFor === 'function' && typeof MODELS3D !== 'undefined' ? carLackFor(r[4]) : null; key = LB && MODELS3D[LB.kropp] ? 'M:' + LB.kropp + '|' + LB.lack : (typeof MODELS3D !== 'undefined' && MODELS3D[r[4]] ? 'M:' : 'C:') + r[4]; const f = r[5] ? -1 : 1; dir = r[3] ? [0, f] : [f, 0]; }
-    else if (r[0] === 'truckDraw') { { const mid = { glass: 'glassbil', brand: 'brandbil' }[r[3]]; key = mid && typeof MODELS3D !== 'undefined' && MODELS3D[mid] ? 'M:' + mid : 'T:' + r[3]; } dir = [r[4] ? -1 : 1, 0]; }
+    else if (r[0] === 'truckDraw') { { const mid = r[3] === 'mat' && typeof matSort === 'function' ? matSort(r[6] && r[6].food) : { glass: 'glassbil', brand: 'brandbil', bargning: 'bargning' }[r[3]]; key = mid && typeof MODELS3D !== 'undefined' && MODELS3D[mid] ? 'M:' + mid : 'T:' + r[3]; } dir = [r[4] ? -1 : 1, 0]; }
     else { key = (typeof MODELS3D !== 'undefined' && MODELS3D[r[5]] ? 'M:' : 'T:') + r[5]; const d = r[4] < 0 ? -1 : 1; dir = r[3] ? [0, d] : [d, 0]; }
     if (Math.abs(x - px) > 40 || Math.abs(y - py) > 40) continue;
     const m = f3WVehicle(key); m.position.set(x, 0, y); m.rotation.set(0, Math.atan2(dir[0], dir[1]), 0);
     if (r[0] === 'carDraw' && key.includes('|')) f3WPersonbil(m, r[7] || {});
-    if (key.startsWith('M:')) f3WLamps3(m, r[0] === 'carDraw' ? (r[7] && r[7].park ? { av: 1 } : { siren: r[6], pol: 1 }) : r[0] === 'truckDraw' ? (r[3] === 'brand' ? { siren: r[5], pol: 1 } : {}) : r[6]);
+    if (key.startsWith('M:')) f3WLamps3(m, r[0] === 'carDraw' ? (r[7] && r[7].park ? { av: 1 } : { siren: r[6], pol: 1 }) : r[0] === 'truckDraw' ? (r[3] === 'brand' ? { siren: r[5], pol: 1 } : r[3] === 'mat' ? { av: 1 } : {}) : r[6]);
+    // bärgningsbilen: den bärgade bilen står på flaket
+    if (r[0] === 'truckDraw' && r[3] === 'bargning' && r[6] && r[6].carry) {
+      const LB = typeof carLackFor === 'function' ? carLackFor(r[6].carry) : null, ck = LB && MODELS3D[LB.kropp] ? 'M:' + LB.kropp + '|' + LB.lack : 'C:' + r[6].carry, cm = f3WVehicle(ck);
+      cm.position.set(x - .7 * dir[0], 1.2 * .9 * 40 / TZ, y - .7 * dir[1]); cm.rotation.set(0, Math.atan2(dir[0], dir[1]), 0); if (ck.includes('|')) f3WPersonbil(cm, { park: 1, dirt: .5 }); if (ck.startsWith('M:')) f3WLamps3(cm, { av: 1 });
+    }
     const sb = m.userData.hasSiren === false ? null : m.getObjectByName('siren'); m.userData.hasSiren = !!sb; if (sb) sb.children.forEach(ch => { ch.visible = (Math.floor(R.time * 4) % 2 === 0) === (ch.userData.siren > 0); });
   }
 }

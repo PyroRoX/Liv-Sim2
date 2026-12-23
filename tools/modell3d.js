@@ -22,6 +22,16 @@ const MODELS = [
   { id: 'kropp_coupe', file: 'coupe.glb', fit: 4.5, ol: true, lack: { Lack: '#EEF0F0' } },
   { id: 'kropp_sedan', file: 'sedan.glb', fit: 4.7, ol: true, lack: { Lack: '#8A9098' } },
   { id: 'brandbil', file: 'brandbil.glb', fit: 7.6, tex: true, ol: true },
+  // steg 4 (tools/fordon/): fit = modellens hela längd, samma som i carsprites.js
+  { id: 'taxi', file: 'taxi.glb', fit: 4.7, tex: true, ol: true },
+  { id: 'ambulans', file: 'ambulans.glb', fit: 6.4, tex: true, ol: true },
+  { id: 'sopbil', file: 'sopbil.glb', fit: 7.9, tex: true, ol: true },
+  { id: 'plog', file: 'plog.glb', fit: 7.9, tex: true, ol: true },
+  { id: 'bargning', file: 'bargning.glb', fit: 7.3, tex: true, ol: true },
+  { id: 'skolbuss', file: 'skolbuss.glb', fit: 8.8, tex: true, ol: true },
+  // matbilen: en modell med alla sju skyltarna (so = sort); posterna nedan byter lack och visar bara sin skylt
+  { id: 'matbil', file: 'matbil.glb', fit: 5.8, tex: true, ol: true, lack: { Lack: '#F2A541' } },
+  ...Object.entries(require('./fordon/matbil').SORTER).map(([sort, [, col]]) => ({ id: 'matbil_' + sort, base: 'matbil', lack: { Lack: col }, sort })),
 ];
 
 // texturer: 3D-läget har inga texturer, så materialet får texturens medelfärg.
@@ -59,6 +69,7 @@ function lampKind(m) {
   if (/skarm|skärm|screen/.test(n)) return null;  // skärmar lyser men är inga lampor
   if (/skylt|sign/.test(n)) return 'sign';   // destinationsskylt: lyser alltid
   if (/dörr|dorr|door/.test(n)) return 'door'; // dörröppning: syns när bussen står vid en hållplats
+  if (/varning|beacon/.test(n)) return 'warn'; // orange varningsljus (sopbil, plogbil, bärgningsbil): blinkar
   if (/blåljus|blaljus|blue/.test(n)) return /_h$/.test(n) ? 'blueR' : 'blueL'; // blåljus: vänster/höger sida blinkar växelvis
   if (/extraljus|flash/.test(n)) return 'flash'; // vita blixtljus i ljusrampen (bara under utryckning)
   if (/framl|head|halvljus|strålkast|stralkast/.test(n)) return 'head';
@@ -135,6 +146,7 @@ function convert(M) {
         if (win) { G.c = '#a9c4dd'; G.a = .8; G.clear = alpha <= .5; }
         if (kodGlas) G.a = .45;
         if (/^Forare/.test(m.name || '')) G.drv = 1;
+        { const so = /^dekal_sort_(\w+)$/.exec(m.name || ''); if (so) G.so = so[1]; } // matbilens skylt för en sort
         if (M.skin && M.skin.test(m.name || '')) G.po = 1;
         if (M.lack && M.lack[m.name] && !kind) { G.lk = m.name; G.c = M.lack[m.name]; } // utbytbar lack
         groups.set(key, G);
@@ -169,7 +181,7 @@ function convert(M) {
     G.N.forEach((n, i) => { const g = toGN(n); for (let a = 0; a < 3; a++) nor[i * 3 + a] = Math.round(g[a] * 127); });
     const parts = [pos, nor, idx].map(t => Buffer.from(t.buffer, t.byteOffset, t.byteLength));
     const O = { c: G.c, e: G.e, lamp: G.lamp, n: G.P.length, i: G.I.length, o: off };
-    for (const k2 of ['t', 'cut', 'a', 'po', 'lk', 'drv']) if (G[k2] != null) O[k2] = G[k2];
+    for (const k2 of ['t', 'cut', 'a', 'po', 'lk', 'drv', 'so']) if (G[k2] != null) O[k2] = G[k2];
     out.push(O);
     for (const p of parts) { chunks.push(p); off += p.length; }
     if (G.U) { // texturkoordinater (Float32, 4-justerade) direkt efter indexen
@@ -189,12 +201,12 @@ for (const M of MODELS) if (!M.base) res[M.id] = convert(M);
 let js = '// Genererad av tools/modell3d.js – egna 3D-modeller av fordonen. Ändra inte för hand.\n' +
   '// Per modell: q = skala för Int16-positionerna (meter), g = grupper per material: c = färg, e = lysfärg, lamp = lampans sort,\n' +
   '// t = textur (index i tex), u = var texturkoordinaterna börjar (Float32), cut = urklipp, a = genomskinlighet, po = ligger utanpå (1 lack, 2 dekal),\n' +
-  '// lk = utbytbar lack (base/lack-poster byter dess färg), drv = föraren, ol = konturskal även med texturer,\n' +
+  '// lk = utbytbar lack (base/lack-poster byter dess färg), drv = föraren, so = matbilens sort (base-poster med sort visar bara sin), ol = konturskal även med texturer,\n' +
   '// n = antal hörn, i = antal index, o = var gruppen börjar i b64 (positioner Int16, normaler Int8, index Uint16).\n' +
   'const MODELS3D = {\n';
 for (const id in res) js += `  ${id}: { q: ${JSON.stringify(res[id].q)}, g: ${JSON.stringify(res[id].g)},${res[id].ol ? ' ol: 1,' : ''}${res[id].tex.length ? `\n    tex: ${JSON.stringify(res[id].tex)},` : ''}\n    b64: '${res[id].b64}' },\n`;
 // samma kropp i en annan färg: base = modellen vars geometri används, lack = nya färger för grupperna med lk
-for (const M of MODELS) if (M.base) js += `  ${M.id}: { base: '${M.base}', lack: ${JSON.stringify(M.lack)} },\n`;
+for (const M of MODELS) if (M.base) js += `  ${M.id}: { base: '${M.base}', lack: ${JSON.stringify(M.lack)}${M.sort ? `, sort: '${M.sort}'` : ''} },\n`;
 js += '};\n';
 fs.writeFileSync(path.join(ROOT, 'js', 'modeller3d.js'), js);
 console.log('js/modeller3d.js', (js.length / 1024).toFixed(0), 'kB');

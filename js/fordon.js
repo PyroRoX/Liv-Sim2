@@ -13,7 +13,9 @@ Object.assign(MOODLETS, {
 });
 
 // ---- ritning av lastbilar och skåpbilar (längs gatan, x-led) ---------------------------------------------------
-const TRUCKS = { brand: { L: 2.7, len: 2.8, z: 92 }, glass: { L: 1.9, len: 2, z: 92 }, mat: { L: 1.9, len: 2, z: 80 }, bargning: { L: 2.2, len: 2.3, z: 60 } };
+const TRUCKS = { brand: { L: 2.7, len: 2.8, z: 92 }, glass: { L: 1.9, len: 2, z: 92 }, mat: { L: 2.1, len: 2.2, z: 100 }, bargning: { L: 2.6, len: 2.7, z: 110 } };
+// matbilens sort (FOODS[i][0]) → modellens id i CAR_SPRITES/MODELS3D (matbil_tacos …)
+const matSort = f => 'matbil_' + (f || FOODS[0])[0].toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
 const FOODS = [['TACOS', '🌮', '#f2a541'], ['FALAFEL', '🥙', '#5fbf6f'], ['POKÉ', '🥗', '#2f8f83'], ['CRÊPES', '🥞', '#ff7eb6'], ['PIZZA', '🍕', '#3fa7d6'], ['THAI', '🍜', '#a05bd6'], ['BURGARE', '🍔', '#3b3b48']];
 function wheel(c, x, y, z = 8, r = 8) { const [sx, sy] = iso(x, y, z); c.beginPath(); c.ellipse(sx, sy, r, r, 0, 0, 7); c.fillStyle = '#2a2a33'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke(); c.beginPath(); c.arc(sx, sy, r * .4, 0, 7); c.fillStyle = '#b9c0cc'; c.fill(); }
 function faceY(c, x0, x1, y, z0, z1, col) { poly(c, [iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)], col); }
@@ -26,6 +28,12 @@ function truckDraw(c, x, y, kind, flip, siren, opt = {}) {
       for (const dy of [-.22, .22]) { const a = iso(x - TRUCKS.brand.L * f * .8, y + dy, 64); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(tip[0], tip[1] + dy * 10); c.stroke(); }
       c.lineWidth = 2; for (let k = 1; k < 9; k++) { const u = k / 9, mx = p0[0] + (tip[0] - p0[0]) * u, my = p0[1] + (tip[1] - p0[1]) * u; c.beginPath(); c.moveTo(mx - 3, my - 2); c.lineTo(mx + 3, my + 2); c.stroke(); }
       c.restore(); }
+    return;
+  }
+  // matbilen (sju sorter) och bärgningsbilen: förrenderade modeller; den bärgade bilen står på flaket
+  if (kind === 'mat' && typeof vehSprite === 'function' && vehSprite(c, x, y, false, flip ? -1 : 1, matSort(opt.food), { hl: TRUCKS.mat.L, av: 1 })) return;
+  if (kind === 'bargning' && typeof vehSprite === 'function' && vehSprite(c, x, y, false, flip ? -1 : 1, 'bargning', { hl: TRUCKS.bargning.L })) {
+    if (opt.carry) { const f = flip ? -1 : 1; c.save(); c.translate(0, -40); carDraw(c, x - .7 * f, y, false, opt.carry, flip, 0, { park: 1, dirt: .5 }); c.restore(); }
     return;
   }
   const T = TRUCKS[kind], L = T.L, Wd = .68, f = flip ? -1 : 1, fx = x + L * f, cab = .95;
@@ -377,8 +385,8 @@ CACTS.matbil = { n: 'Äta från matbilarna', e: '🌮', dur: 25, cost: 85, at: [
 function foodTruckPrims(list) {
   if (!foodTrucksNow()) return;
   const P = PLACES.torg, ref = { k: 'place', id: 'torg' }, foods = truckFoods(), y = P.y + 10.6;
-  [P.x + 5.2, P.x + 9.3].forEach((x, i) => {
-    P1(list, ref, x - 2, y - .75, x + 2, y + .75, 80, c => truckDraw(c, x, y, 'mat', i % 2 === 1, 0, { open: 1, food: foods[i] }));
+  [P.x + 4.7, P.x + 9.2].forEach((x, i) => {
+    P1(list, ref, x - TRUCKS.mat.L, y - .75, x + TRUCKS.mat.L, y + .75, TRUCKS.mat.z, c => truckDraw(c, x, y, 'mat', i % 2 === 1, 0, { open: 1, food: foods[i] }));
     const n = 1 + Math.floor(hash(dayOf(), i + Math.floor(hourOf())) * 3);
     for (let k = 0; k < n; k++) personAt(list, ref, x - .7 + k * .6, y + 1.3 + (k % 2) * .3, 60 + i * 3 + k);
   });

@@ -358,6 +358,14 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - Parkerade bilar har släckta lampor och ingen förare.
   - **Familjekombin** (Blå och Röd): rymlig kombi med takrails, höga baklyktor och fungerande lampor.
   - **Blixten och Gula faran:** låg lyxsportbil, 4,5 m, med lång huv, fastback med svarta lameller, spoiler, luftintag, racingränder och stora mörka fälgar.
+  - **Taxin:** Familjekombin i gult med en lysande taklykta (TAXI), text och påhittat nummer på framdörrarna, rutigt band och gula regskyltar som svenska taxibilar.
+  - **Ambulansen:** gul skåpbil, 6,4 m, med grön-gult rutmönster, AMBULANS och livets stjärna på sidorna, spegelvänd text på huven, blåljusramp med vita blixtljus, blåljus i grillen och bak, och förare. Blåljusen blinkar under utryckning.
+  - **Sopbilen:** vit hytt och grönt rundat sopaggregat, 7,9 m, med presslucka, lyftarm, fotsteg och handtag för renhållarna, ÅTERVINNING med symbol och orange varningsljus.
+  - **Plogbilen:** orange lastbil, 7,9 m, med snett plogblad (gul-svarta ränder och plogmarkörer), sandspridare med galler och spridartallrik, texten VÄGDRIFT och varningsljus.
+  - **Bärgningsbilen:** gul hytt och flak i aluminium, 7,3 m, med spel och vajer, hjullyft, verktygslådor, BÄRGNING 24H och ljusramp. Den bärgade bilen står på flaket i både 2D och 3D.
+  - **Matbilen (7 sorter):** skåpbil med öppen serveringslucka, randig markis, disk med flaskor, menytavla (85:-), fläkt och gasol. Tacos, Falafel, Poké, Crêpes, Pizza, Thai och Burgare har var sin färg och skylt på taket (samma modell, spelet visar sortens skylt).
+  - **Skolbussen Skolskjuts:** gul buss, 8,8 m, med mörkt fönsterband, lysande linjeskylt SKOLSKJUTS, skolbusskylt med barn fram och bak, dubbeldörr fram (mörk när den står öppen), säten och förare som syns genom rutorna i 3D.
+  - **Orange varningsljus** (sopbil, plogbil, bärgningsbil) blinkar dubbelt som en roterande lampa, i 2D och 3D. Lamporna på matbilen är släckta när den står och säljer.
   - **Brandbilen:** svensk räddningstjänst, 7,6 m, med besättningshytt, rulljalusier, stege och slangkorg på taket, blåljusramp och blåljus i grillen, vitt reflexband, gul-röda chevroner bak och texten RÄDDNINGSTJÄNST 112. Blåljusen blinkar under utryckning, och vid en husbrand är stegen rest mot huset.
 - Cyklister som sitter på sadeln och trampar runt, på cyklar med hjul i rätt perspektiv, ram, styre och sadel. Varannan har hjälm. Barn cyklar på mindre cyklar (`folkliv.js`)
 
@@ -633,6 +641,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Sju nya fordon byggda i kod (v313): taxi, ambulans, sopbil, plogbil, bärgningsbil, matbil i sju sorter och skolbussen Skolskjuts, i både 2D och 3D. Taxin och ambulansen ersätter de gamla modellerna. Sopbil, plogbil och bärgningsbil har orange varningsljus som blinkar, den bärgade bilen står på flaket, och matbilarna vid torget har öppen lucka, markis och sortens skylt. Bilarken är nu tre (`cars3.png`).
 - **2026-12-23** – Personbilarna har fem kroppar byggda i kod (v312): Familjekombin, Pyttan, Racer, Blixten och en ny sedan, med inredning och förare som syns genom rutorna. Lacken färgas i spelet, så trafiken får många färger. Lacken glänser när bilen är ren, och familjens bil blir lerig nertill när den är smutsig. Parkerade bilar står utan förare med släckta lampor. Bilarket är delat i `cars.png` och `cars2.png`.
 - **2026-12-23** – Nya fordon byggda i kod med en gemensam verktygslåda (v311): Familjekombin, sportbilarna Blixten och Gula faran och brandbilen, i både 2D och 3D. De har riktiga lampor (halvljus, bakljus, bromsljus, blinkers och blåljus), och färgerna delar samma kropp. Bilarket `cars.png` är nu 2048 px brett så att ingen sida är större än 4096 px.
 - **2026-12-23** – På toaletten drar figurerna ner byxorna eller shortsen till knäna (v310), med bara lår, byxorna hopskrynklade vid knäna och tröjan över knät, i både 2D och 3D. Kjolar och klänningar ändras inte. I 3D blev benen förut vita på väg till toaletten, och det är också rättat.
