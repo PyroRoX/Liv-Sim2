@@ -67,7 +67,7 @@ function f3SPart(cv, s, back, sit, x0, y0, x1, y1) {
   const c = cv.getContext('2d'), kx = cv.width / (x1 - x0), ky = cv.height / (y1 - y0);
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   c.setTransform(kx, 0, 0, ky, -x0 * kx, -y0 * ky); c.lineJoin = c.lineCap = 'round';
-  try { drawSim(c, { ...s, _part: 'torso', _sitt: sit, _ror: 0, id: 'tex' + s.id, role: 'tex', dir: back ? [-.7, -.7] : [.7, .7], pose: 'stand', anim: s.anim === 'shower' ? 'shower' : null, carry: null, gx: 0, gy: 0, expr: null }, 0, 0, 1); } catch (er) { tyst(er); }
+  try { drawSim(c, { ...s, _part: 'torso', _sitt: sit, _ror: 0, id: 1e7 + (+s.id || 0), role: 'tex', dir: back ? [-.7, -.7] : [.7, .7], pose: 'stand', anim: s.anim === 'shower' ? 'shower' : null, carry: null, gx: 0, gy: 0, expr: null }, 0, 0, 1); } catch (er) { tyst(er); }
 }
 
 // kroppens skal: framsida och baksida som möts vid kroppens sidor (kjolar och klänningar blir platta kort utanför)

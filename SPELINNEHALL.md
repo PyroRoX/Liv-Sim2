@@ -625,6 +625,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Kläderna syns i 3D igen (v303): överkroppens textur (bikiniöverdel, krage, mönster, öppen jacka med tröja under) hamnade utanför kroppen i 3D-vyn sedan v296, så kroppen var enfärgad.
 - **2026-12-23** – Även vuxna kvinnor har alltid en bikiniöverdel när de bär badbyxor eller surfshorts (v302).
 - **2026-12-23** – Flickor (barn och tonåringar) har alltid en bikiniöverdel när de bär badbyxor eller surfshorts (v301).
 - **2026-12-23** – Händerna mot möblerna (v300): rörelserna är inställda mot de riktiga möblerna i 2D och 3D. Vid spisen, mikron, tvättmaskinen, arkadmaskinen, staffliet och boxsäcken kliver figuren närmare så att händerna når fram, vid datorn och pianot är händerna på tangenterna, i trädgården och vid teleskopet sitter man på huk och vid biljardbordet böjer man sig fram över bordet.
