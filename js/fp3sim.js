@@ -71,20 +71,52 @@ function f3SPart(cv, s, back, sit, x0, y0, x1, y1) {
 }
 
 // kroppens skal: framsida och baksida som möts vid kroppens sidor (kjolar och klänningar blir platta kort utanför)
-// ovanför axlarna (yS, uppåt) böjer skalet in mot halsen (radie zN), annars står kragen som en platt skiva framför halsen
-function f3STorsoGeo(hw, bw, dz, y0, y1, side, yS, zN) {
-  const k = `st${hw}|${bw}|${dz}|${y0}|${y1}|${side}|${yS}|${zN}`;
+// kroppens skal, framsida (side 1) eller baksida (-1). Tvärsnittet är en ellips med halva bredden bw och djupet dz.
+// o.wid: plaggets halva bredd uppifrån och ned (ur texturen): där det är bredare än kroppen under midjan (o.yMid)
+//   buktar skalet ut runt om (kjolar, klänningar, jackskört) i stället för att bli platta kort vid sidorna
+// o.yS, o.zN: ovanför axlarna böjer skalet in mot halsen (radie zN), annars står kragen som en platt skiva framför halsen
+// o.byst: [x, y, radie, höjd]: brösten som bulor på framsidan (texturen och mönstren följer med)
+function f3STorsoGeo(hw, bw, dz, y0, y1, side, o) {
+  const k = `st${hw}|${bw}|${dz}|${y0}|${y1}|${side}|${JSON.stringify(o)}`;
   return f3SGeo(k, () => {
-    const g = new THREE.PlaneGeometry(hw * 2, y1 - y0, 28, 16), p = g.attributes.position, mid = -(y0 + y1) / 2, top = -y0;
+    const NY = 40, g = new THREE.PlaneGeometry(hw * 2, y1 - y0, 36, NY), p = g.attributes.position, mid = -(y0 + y1) / 2, top = -y0, bot = -y1;
+    const W = o.wid, n = W ? W.length - 1 : 0, Bs = o.byst;
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), q = Math.abs(x) / bw, y = p.getY(i) + mid, t = yS == null ? 0 : Math.max(0, Math.min(1, (y - yS) / (top - yS)));
-      let z = q < 1 ? dz * Math.sqrt(1 - q * q) : 0;
-      if (t > 0) z = Math.min(z, zN + (z - zN) * Math.sqrt(1 - t * t));
+      const x = p.getX(i), y = p.getY(i) + mid, t = Math.max(0, Math.min(1, (y - o.yS) / (top - o.yS)));
+      let bwr = bw, dzr = dz;
+      if (W && y < o.yMid) {
+        const f = (top - y) / (top - bot) * n, a = Math.min(n, Math.floor(f)), w = W[a] + (W[Math.min(n, a + 1)] - W[a]) * (f - a);
+        const in_ = Math.min(1, (o.yMid - y) / 4);             // mjuk övergång vid midjan
+        if (w > bw) { bwr = bw + (w - bw) * in_; dzr = dz * (1 + (bwr - bw) / bw * .85); }
+      }
+      const q = Math.abs(x) / bwr;
+      let z = q < 1 ? dzr * Math.sqrt(1 - q * q) : 0;
+      if (Bs && side > 0) { const r2 = ((x - Bs[0] * Math.sign(x || 1)) ** 2 + (y - Bs[1]) ** 2) / (Bs[2] * Bs[2]); if (r2 < 1 && q < 1) z += Bs[3] * (1 - r2) ** 1.6; }
+      if (t > 0) z = Math.min(z, o.zN + (z - o.zN) * Math.sqrt(1 - t * t));
       p.setZ(i, side * (z + .06));
       if (side < 0) p.setX(i, -x);      // baksidan ses spegelvänd
     }
     g.translate(0, -(y0 + y1) / 2, 0); g.computeVertexNormals(); return g;
   });
+}
+// plaggets halva bredd rad för rad ur fram- och bakbildens kontur (n rader uppifrån och ned, avrundat)
+function f3STorsoWid(e, n) {
+  const [x0, , x1] = e.torsoBox, cvs = [e.torsoF, e.torsoB], w = e.torsoF.width, h = e.torsoF.height, ut = [];
+  const data = cvs.map(cv => cv.getContext('2d').getImageData(0, 0, w, h).data);
+  for (let r = 0; r <= n; r++) {
+    const yy = Math.min(h - 1, Math.round(r / n * (h - 1))); let m = 0;
+    for (const d of data) for (let x = 0; x < w; x++) if (d[(yy * w + x) * 4 + 3] > 60) { m = Math.max(m, Math.abs(x0 + (x + .5) / w * (x1 - x0))); }
+    ut.push(m);
+  }
+  // utjämnad, och avrundad så att geometrin kan delas
+  return ut.map((v, i) => Math.round(((ut[i - 1] ?? v) + v * 2 + (ut[i + 1] ?? v)) / 4 * 2) / 2);
+}
+// bygg (om) skalet efter texturens kontur: när figuren byggs och när den sätter sig eller reser sig (kjolen ändrar form)
+function f3STorsoSkal(e) {
+  const T = e.torsoGeoO; if (!T) return;
+  const o = { ...T, wid: f3STorsoWid(e, 24) }, [x0, ty0, x1, ty1] = e.torsoBox;
+  e.torsoMF.geometry = f3STorsoGeo(x1, T.bw, T.dz, ty0, ty1, 1, o); e.torsoMB.geometry = f3STorsoGeo(x1, T.bw, T.dz, ty0, ty1, -1, o);
+  e.torsoProfSit = e.torsoSit;
 }
 
 // skor: rundad ovandel och mörkare sula (barfota: bara foten)
@@ -145,12 +177,20 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   e.torsoF = f3SCanvas(tw, th); e.torsoB = f3SCanvas(tw, th); e.torsoBox = [x0, ty0, x1, ty1];
   f3STorsoTex(e, s, sit);
   e.torsoMatF = f3STexMat(e.torsoF); e.torsoMatB = f3STexMat(e.torsoB);
-  const yS = -Y(.1), zN = M.hals * k * .95 + .4;
-  torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, 1, yS, zN), e.torsoMatF));
-  torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, -1, yS, zN), e.torsoMatB));
+  // brösten (som figByst i 2D, figurklader.js): samma storlek och läge, i 3D-enheter
+  let byst = null;
+  if (A.kon === 'k' && FIG_VUXEN.has(s.stage)) {
+    const OF = A.OF || '', liten = /hoodie|cardigan|jacka|dunjacka|morgonrock/.test(OF) || A.L.coat, st = ({ smal: .86, mellan: 1, rund: 1.16 }[A.L.body] || 1) * (.94 + ((1e7 + (+s.id || 0)) * 7.31 % 1) * .12) * (liten ? .8 : 1);
+    byst = [Math.round(6.9 * st * k * 10) / 10, Math.round(-(Y(.205) + 3.2 * st * k) * 10) / 10, Math.round(6.4 * st * k * 10) / 10, Math.round(3.3 * st * k * 10) / 10];
+  }
+  e.torsoGeoO = { bw: bw + .4, dz, yS: -Y(.1), zN: M.hals * k * .95 + .4, yMid: -Y(.3), byst };
+  e.torsoMF = new THREE.Mesh(f3SGeo('tom', () => new THREE.BufferGeometry()), e.torsoMatF); e.torsoMB = new THREE.Mesh(e.torsoMF.geometry, e.torsoMatB);
+  torso.add(e.torsoMF); torso.add(e.torsoMB); f3STorsoSkal(e);
+  const yS = e.torsoGeoO.yS;
   const topC = K.top === FIG_UNDER && K.oppen ? K.jackC : A.naken ? '#f4f6fa' : K.top;
-  // axlarna: en låg kupol från axellinjen upp mot halsen, innanför skalet (hudfärgad: den syns bara ovanför halsringningen)
-  const cap = f3SMesh(f3SBall(), M3(A.skin), 0, yS, 0, bw - 1, -Y(.03) - yS, dz - .8); cap.userData.noOl = true; torso.add(cap);
+  // axlarna: en låg kupol i tröjans färg innanför skalet, och halsens nedre del hudfärgad (syns ovanför halsringningen)
+  const cap = f3SMesh(f3SBall(), M3(topC), 0, yS, 0, bw - 1, -Y(.07) - yS, dz - .8); cap.userData.noOl = true; torso.add(cap);
+  const zN = e.torsoGeoO.zN, hb = f3SMesh(f3SBall(), M3(A.skin), 0, yS, 0, zN + 2.2, -Y(.025) - yS, zN + 1.4); hb.userData.noOl = true; torso.add(hb);
   // fyllning inuti kroppen (syns om man tittar snett genom kanten)
   { const fill = f3SMesh(f3SBall(), M3(topC), 0, -(Y(.1) + Y(.44)) / 2, 0, bw - .6, (Y(.44) - Y(.1)) / 2 + 1, dz - .6); fill.userData.noOl = true; torso.add(fill); }
   // hals och huvud (huvudets mitt i headIn)
@@ -199,6 +239,7 @@ function f3SBuild(s, A, sit, seatZ = 20) {
 function f3STorsoTex(e, s, sit) {
   const [a, b, c2, d] = e.torsoBox;
   f3SPart(e.torsoF, s, false, sit, a, b, c2, d); f3SPart(e.torsoB, s, true, sit, a, b, c2, d); e.torsoSit = sit;
+  if (e.torsoMF && e.torsoProfSit !== sit) f3STorsoSkal(e);
   if (e.torsoMatF) e.torsoMatF.map.needsUpdate = e.torsoMatB.map.needsUpdate = true;
 }
 // täcket i sängen (görs när det behövs)

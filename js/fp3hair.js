@@ -160,8 +160,20 @@ function f3HairBuild(s, A) {
   // långt hår: en öppen cylinder runt bakhuvudet och sidorna
   if (cf.long) {
     const top = 2, len = cf.long + top, rb = Rx + (cf.curly ? 2.6 : cf.wavy ? 2 : 1.2), al = 1.95;
-    const geo = f3SGeo(`hlong${Rx}|${rb}|${len}`, () => { const q = new THREE.CylinderGeometry(Rx - .5, rb, len, 30, 6, true, Math.PI - al, al * 2); q.translate(0, top - len / 2, 0); return q; });
-    g.add(new THREE.Mesh(geo, f3STexMat(f3HLongTex(A, cf))));
+    // volym: håret buktar ut bakåt (mest en bit ned, där det faller ut över nacken och ryggen) och lite åt sidorna
+    const vol = cf.curly ? 6 : cf.wavy ? 5 : 4 + Math.min(1.5, cf.long / 20);
+    const mk = (r0, r1, v) => { const q = new THREE.CylinderGeometry(r0, r1, len, 30, 14, true, Math.PI - al, al * 2); q.translate(0, top - len / 2, 0);
+      const p = q.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = (top - y) / len, r = Math.hypot(x, z) || 1, bak = Math.max(0, -z / r);
+        const ut = v * (Math.sin(Math.min(1, t * 1.5) * Math.PI / 2) * (1 - t * .25)) * (.35 + .65 * bak);
+        p.setXYZ(i, x * (1 + ut / r * .55), y, z - ut * bak);
+      }
+      q.computeVertexNormals(); return q; };
+    const geo = f3SGeo(`hlong${Rx}|${rb}|${len}|${vol}`, () => mk(Rx - .5, rb, vol));
+    const ytter = new THREE.Mesh(geo, f3STexMat(f3HLongTex(A, cf))); g.add(ytter);
+    // insidan: ett lager till innanför, i mörkare färg, så att håret ser tjockt ut när man ser det från sidan och underifrån
+    g.add(new THREE.Mesh(f3SGeo(`hlongi${Rx}|${rb}|${len}|${vol}`, () => mk(Rx - 1.2, rb - 1.6, vol - 1.6)), f3Mat(shade(hair, -.3))));
   }
   const x = cf.x;
   if (x === 'knut') f3HMesh(g, f3SBall(), hair, 0, hr + 2.5, -3, 6, 5.5, 6);
