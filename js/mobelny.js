@@ -114,9 +114,20 @@ Object.assign(DRAW, {
     B.rod(.2, .99, 15.5, .6, .022, tr, { mat: trm });
     for (const u of lv >= 3 ? [.18, .36, .64, .82] : [.28, .5, .72]) B.rod(u, .96, 17.6, .05, .028, lv >= 3 ? tr : shade(col, -.45), { mat: lv >= 3 ? trm : 'plast', ax: 'v' });
     // hällen: svart glas (3–4) eller emalj med plattor (1–2)
-    B.slab(.04, .06, 22, .92, .9, 2.5, lv >= 3 ? '#26262e' : shade(col, .05), { mat: 'keramik', edge: lv >= 3 ? tr : shade(col, -.15) });
-    for (const [u, v, r] of [[.3, .32, .16], [.7, .32, .13], [.3, .7, .13], [.7, .7, .16]]) {
-      const hot = on && (u < .5 && v < .5 || lv >= 3);
+    // i 2D ritas plattorna på hällen (samma del), så att de aldrig hamnar under den i djupordningen; i 3D är de egna cylindrar
+    const PL = [[.3, .32, .16], [.7, .32, .13], [.3, .7, .13], [.7, .7, .16]], hotP = (u, v) => on && (u < .5 && v < .5 || lv >= 3);
+    const hob = !B.group ? [{ f: 'top', fn: (c, P) => {
+      const ring = (u, v, r, z) => { const pts = []; for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; pts.push(P(u + Math.cos(a) * r, v + Math.sin(a) * r, z)); } return pts; };
+      for (const [u, v, r] of PL) {
+        const hot = hotP(u, v), body = lv >= 3 ? (hot ? '#ff5a2a' : '#3a3a46') : (hot ? '#ff5a2a' : '#4a4a58'), cap = hot ? '#ff7a3a' : lv >= 3 ? '#30303a' : '#55556a';
+        poly(c, ring(u, v, r, 24.5), shade(body, -.2), OUT, 1);
+        poly(c, ring(u, v, r, 25.3), cap, OUT, 1);
+        c.save(); c.globalAlpha = 1; poly(c, ring(u, v, r * .55, 25.3), null, hot ? '#ffd0a0' : 'rgba(255,255,255,.25)', .8); c.restore();
+      }
+    } }] : [];
+    B.slab(.04, .06, 22, .92, .9, 2.5, lv >= 3 ? '#26262e' : shade(col, .05), { mat: 'keramik', edge: lv >= 3 ? tr : shade(col, -.15), deco: hob });
+    if (B.group) for (const [u, v, r] of PL) {
+      const hot = hotP(u, v);
       B.cyl(u, v, 24.5, r, .8, lv >= 3 ? (hot ? '#ff5a2a' : '#3a3a46') : (hot ? '#ff5a2a' : '#4a4a58'), { cap: hot ? '#ff7a3a' : lv >= 3 ? '#30303a' : '#55556a', deco: (c, x, y, rx, ry) => { c.strokeStyle = hot ? '#ffd0a0' : 'rgba(255,255,255,.25)'; c.lineWidth = .8; c.beginPath(); c.ellipse(x, y, rx * .55, ry * .55, 0, 0, 7); c.stroke(); } });
     }
     // bakkant med panel (1–2) eller fläkt (3–4)

@@ -657,6 +657,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Rättat (v318): spisen kunde visa bara två plattor i 2D när något i närheten (flugor över smutsiga möbler, kylskåpet) fick ritordningen att gå i cirkel. Plattorna ritas nu direkt på hällen i 2D, så de syns alltid; i 3D är de oförändrade.
 - **2026-12-23** – Fler hemtjänster i appen Hemservice (v317): läxhjälp, hemkock, förskola, hemfrisör och massör. Barn som lämnas ensamma hemma leder till ett brev från socialtjänsten.
 - **2026-12-23** – Hundrastare och trädgårdsmästare i appen Hemservice (v316), en gång eller fast (hundrastaren varje vardag kl 12, trädgårdsmästaren varje lördag kl 10).
 - **2026-12-23** – Hemtjänster i appen Hemservice (v315): städaren kommer hem på riktigt och städar, barnvakten kan bokas i 3, 6 eller 10 timmar och tar hand om bebisen och barnen, och Ring service lagar allt som är trasigt och ger skydd mot trasiga saker i en vecka.
