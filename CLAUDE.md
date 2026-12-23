@@ -68,6 +68,7 @@
   - `node tools/test/flytt.js`: hus i två våningar behåller övervåningen, möblerna och trappan vid flytt och köp, och i alla grannhus och färdiga hus går varje möbel att nå
   - `node tools/test/fordon.js <sort> [col]`: fordon i 2D dag/natt med lamplägen (t.ex. `buss`, `post`, `car polis`)
   - `node tools/test/fordon3d.js <sort>`: fordon i 3D-vyn
+  - `node tools/test/handlingar.js ["möbel/handling ..."]`: varje handling vid sin riktiga möbel i 2D och 3D, med möbelns mått i figurens enheter (för att ställa in händerna i `rorelsedata.js`)
   - `node tools/test/sprites.js [commit]`: vilka bilars sprites och lampor som ändrats jämfört med en commit (standard HEAD)
 
 ## 7. Projektfakta

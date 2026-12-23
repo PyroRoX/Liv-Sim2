@@ -163,7 +163,7 @@ function rorVal(s, st, ut) {
   ut[0] = ut[1] = ut[2] = ut[3] = bas;
   let n = ROR_ANIM[s.anim]; if (n && sit && ROR_RORELSER[n + '_sitt']) n += '_sitt';
   const D = n && ROR_RORELSER[n];
-  if (D && !(D.par && !rorParPos(s, st))) { for (const L of D.lag) { const i = ROR_LAGER.indexOf(L); if (!(walk && i < 2) && !(sit && i === 0)) ut[i] = n; } }
+  if (D && !(D.par && !rorParPos(s, st)) && !(D.sitt && !sit)) { for (const L of D.lag) { const i = ROR_LAGER.indexOf(L); if (!(walk && i < 2) && !(sit && i === 0)) ut[i] = n; } }
   else if (s.pose === 'swing') ut[2] = 'gunga';   // händerna på repen
 }
 
@@ -237,6 +237,10 @@ function rorPose(s, z0 = 0, real = false) {
   J.wx = st.wx; J.wy = st.wy; J.wz = st.wz;
   // lager
   rorVal(s, st, st.val);
+  // fram: en rörelse vid en möbel flyttar hela figuren några enheter fram mot den, mjukt in och ut
+  const Dk = ROR_RORELSER[st.val[1]], fr = Dk && Dk.fram && st.real ? Dk.fram : 0;
+  st.fram = st.fram == null || !st.real ? fr : st.fram + (fr - st.fram) * Math.min(1, dt * 4);
+  if (st.fram > .01) { const d = s.dir || [0, 1], n = Math.hypot(d[0], d[1]) || 1, k = st.fram * St / 45 / n; J.wx += d[0] * k; J.wy += d[1] * k; }
   // golvet under figuren (fötternas höjd räknas från det): följer den mjuka förflyttningen, så att fötterna
   // står kvar på golvet när figuren sätter sig på eller reser sig från en stol
   const golv = s.pose === 'swing' ? -14 : ((s.pose === 'sit' ? 0 : z0) - st.wz) / St + (s.pose === 'sit' ? .5 : 0);

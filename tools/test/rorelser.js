@@ -40,7 +40,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
             const th = d3(i ? J.pel1 : J.pel0, i ? J.kn1 : J.kn0), sh = d3(i ? J.kn1 : J.kn0, i ? J.an1 : J.an0);
             if (th < B.thigh - .05 || th > B.thigh * 1.02 + .05 || (!J.sitBen && sh > B.shin * 1.02 + .05) || sh < B.shin - .05) fel.push(`benlängd ${th.toFixed(2)}/${sh.toFixed(2)} ` + tag);
             // händer som ska nå ett mål (vikt 1) och fötter som står i golvet
-            const hw = c[RK.h0w + i * 4]; if (hw > .99) { const T = [c[RK.h0x + i * 4], c[RK.h0y + i * 4] + (J.flyttY || 0), c[RK.h0z + i * 4]], miss = d3(T, i ? J.ha1 : J.ha0); maxMiss = Math.max(maxMiss, miss); if (miss > 1.5) fel.push(`handen missar ${miss.toFixed(1)} ` + tag); }
+            const hw = c[RK.h0w + i * 4], T = [c[RK.h0x + i * 4], c[RK.h0y + i * 4] + (J.flyttY || 0), c[RK.h0z + i * 4]]; if (hw > .99 && d3(T, i ? J.sh1 : J.sh0) < B.upper + B.fore - .3) { const miss = d3(T, i ? J.ha1 : J.ha0); maxMiss = Math.max(maxMiss, miss); if (miss > 1.5) fel.push(`handen missar ${miss.toFixed(1)} ` + tag); }
             const A = i ? J.an1 : J.an0; if (!J.sitBen && A[1] < J.golv + B.ankle - .6) fel.push(`foten under golvet ${A[1].toFixed(2)} ` + tag);
             if (J.sitBen && A[1] - B.ankle < J.golv - .6) fel.push('sittande fot under golvet ' + tag);
           }
@@ -67,7 +67,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
 
   // ---- 1b. varje anim i spelet (ROR_ANIM), stående och sittande, alla åldrar och kroppar: NaN, armar, händer ----
   const r1b = await p.evaluate(() => {
-    const fel = new Map(), d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let n = 0, maxMiss = 0, vMiss = '';
+    const fel = new Map(), uts = new Map(), d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let n = 0, maxMiss = 0, vMiss = '';
     for (const an of Object.keys(ROR_ANIM)) for (const sit of [false, true]) for (const st of ['barn', 'tonaring', 'vuxen', 'aldre']) for (const body of ['smal', 'rund']) {
       if (['hug', 'kiss'].includes(an)) continue;   // par: provas i del 1
       const f = provFig(st, 'm', 0); f.look.body = body; f.anim = an; f.dir = [0, 1]; if (sit) { f.pose = 'sit'; f.seatZ = 20; }
@@ -78,13 +78,17 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
         for (const i of [0, 1]) {
           const up = d3(i ? J.sh1 : J.sh0, i ? J.el1 : J.el0), fo = d3(i ? J.el1 : J.el0, i ? J.ha1 : J.ha0);
           if (Math.abs(up - B.upper) > .05 || Math.abs(fo - B.fore) > .05) ny('armlängd ' + tag, up.toFixed(2));
-          const hw = c[RK.h0w + i * 4]; if (k > 30 && hw > .99) { const T = [c[RK.h0x + i * 4], c[RK.h0y + i * 4] + (J.flyttY || 0), c[RK.h0z + i * 4]], miss = d3(T, i ? J.ha1 : J.ha0); if (miss > maxMiss) { maxMiss = miss; vMiss = tag + ' hand ' + i; } if (miss > 2) ny('handen når inte ' + tag + ' hand ' + i, miss.toFixed(1)); }
+          const hw = c[RK.h0w + i * 4], T = [c[RK.h0x + i * 4], c[RK.h0y + i * 4] + (J.flyttY || 0), c[RK.h0z + i * 4]], ut = d3(T, i ? J.sh1 : J.sh0) - B.upper - B.fore;
+          // mål utom räckhåll (möbeln längre bort än armen når) räknas, för vuxna, men är inget fel: armen sträcks mot målet
+          if (k > 30 && hw > .99 && ut > -.3) { if (st === 'vuxen' && ut > 1.5) uts.set(an + '/' + (sit ? 'sitter' : 'står') + ' hand ' + i, Math.max(uts.get(an + '/' + (sit ? 'sitter' : 'står') + ' hand ' + i) || 0, ut)); }
+          else if (k > 30 && hw > .99) { const miss = d3(T, i ? J.ha1 : J.ha0); if (miss > maxMiss) { maxMiss = miss; vMiss = tag + ' hand ' + i; } if (miss > 2) ny('handen når inte ' + tag + ' hand ' + i, miss.toFixed(1)); }
         }
       }
     }
-    return { n, maxMiss, vMiss, fel: [...fel].map(([a, b]) => a + ' (' + b + ')') };
+    return { n, maxMiss, vMiss, fel: [...fel].map(([a, b]) => a + ' (' + b + ')'), uts: [...uts].map(([a, b]) => a + ' ' + b.toFixed(1)) };
   });
   console.log(`1b. alla anim stående och sittande: ${r1b.n} poser, största handmiss ${r1b.maxMiss.toFixed(2)} (${r1b.vMiss})${r1b.fel.length ? '' : ', inga fel'}`);
+  if (r1b.uts.length) console.log('   vuxen, mål längre bort än armen når: ' + r1b.uts.join(', '));
   if (r1b.fel.length) { fail = true; for (const x of r1b.fel.slice(0, 25)) console.log('   ' + x); if (r1b.fel.length > 25) console.log(`   … och ${r1b.fel.length - 25} till`); }
 
   // ---- 2. övergångar: mjuka även när en handling avbryts, snabbspolning, paus och trappor ---------------
