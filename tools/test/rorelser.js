@@ -65,6 +65,28 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
   r1.fel.forEach(f => console.log('   ' + f));
   let fail = r1.nFel > 0 || r1.maxGlid > .35;
 
+  // ---- 1b. varje anim i spelet (ROR_ANIM), stående och sittande, alla åldrar och kroppar: NaN, armar, händer ----
+  const r1b = await p.evaluate(() => {
+    const fel = new Map(), d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let n = 0, maxMiss = 0, vMiss = '';
+    for (const an of Object.keys(ROR_ANIM)) for (const sit of [false, true]) for (const st of ['barn', 'tonaring', 'vuxen', 'aldre']) for (const body of ['smal', 'rund']) {
+      if (['hug', 'kiss'].includes(an)) continue;   // par: provas i del 1
+      const f = provFig(st, 'm', 0); f.look.body = body; f.anim = an; f.dir = [0, 1]; if (sit) { f.pose = 'sit'; f.seatZ = 20; }
+      for (let k = 0; k < 150; k++) {
+        R.time += 1 / 30; const J = rorPose(f, sit ? 20 : 0, true), c = J.ch, B = J.B; n++;
+        const tag = `${an}/${sit ? 'sitter' : 'står'}/${st}/${body}`, ny = (q, x) => { if (!fel.has(q)) fel.set(q, x); };
+        for (const k2 of ['hip', 'neck', 'head', 'el0', 'el1', 'ha0', 'ha1', 'kn0', 'kn1']) if (J[k2].some(v => !isFinite(v))) ny('NaN ' + tag, k2);
+        for (const i of [0, 1]) {
+          const up = d3(i ? J.sh1 : J.sh0, i ? J.el1 : J.el0), fo = d3(i ? J.el1 : J.el0, i ? J.ha1 : J.ha0);
+          if (Math.abs(up - B.upper) > .05 || Math.abs(fo - B.fore) > .05) ny('armlängd ' + tag, up.toFixed(2));
+          const hw = c[RK.h0w + i * 4]; if (k > 30 && hw > .99) { const T = [c[RK.h0x + i * 4], c[RK.h0y + i * 4] + (J.flyttY || 0), c[RK.h0z + i * 4]], miss = d3(T, i ? J.ha1 : J.ha0); if (miss > maxMiss) { maxMiss = miss; vMiss = tag + ' hand ' + i; } if (miss > 2) ny('handen når inte ' + tag + ' hand ' + i, miss.toFixed(1)); }
+        }
+      }
+    }
+    return { n, maxMiss, vMiss, fel: [...fel].map(([a, b]) => a + ' (' + b + ')') };
+  });
+  console.log(`1b. alla anim stående och sittande: ${r1b.n} poser, största handmiss ${r1b.maxMiss.toFixed(2)} (${r1b.vMiss})${r1b.fel.length ? '' : ', inga fel'}`);
+  if (r1b.fel.length) { fail = true; for (const x of r1b.fel.slice(0, 25)) console.log('   ' + x); if (r1b.fel.length > 25) console.log(`   … och ${r1b.fel.length - 25} till`); }
+
   // ---- 2. övergångar: mjuka även när en handling avbryts, snabbspolning, paus och trappor ---------------
   const r2 = await p.evaluate(() => {
     const ut = [], d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -95,7 +117,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
   });
   for (const [n, v, x, ok] of r2) { console.log(`2. ${n}: ${ok ? 'OK' : 'FEL'} ${v ? v.toFixed(2) : ''} ${x}`); if (!ok) fail = true; }
 
-  // ---- 3. varje anim i spelet har en rörelse (ny eller de gamla armarna); 2D och 3D har samma pose -----
+  // ---- 3. varje anim i spelet har en rörelse; 2D och 3D har samma pose -----
   const anims = new Set();
   for (const f of fs.readdirSync(path.join(ROOT, 'js'))) {
     if (!f.endsWith('.js') || /modeller3d|carsprites|pets|fp3pet/.test(f)) continue;   // husdjuren har egna rörelser
@@ -104,10 +126,8 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
   }
   const r3 = await p.evaluate(anims => {
     const nya = [], gamla = [], okand = [];
-    const g = new Set(Object.keys(ROR_ANIM)), kanda = new Set(['walk', 'sleep', 'idle', 'sit', 'shower', 'bath']);
-    // anim som rorGamlaVinklar känner till (de gamla armvinklarna, tills de byts ut)
-    const src = rorGamlaVinklar.toString() + 'ROR_HANDER ' + [...ROR_HANDER].join(' ');
-    for (const a of anims) { if (g.has(a)) nya.push(a); else if (kanda.has(a)) nya.push(a); else if (src.includes("'" + a + "'") || ROR_HANDER.has(a)) gamla.push(a); else okand.push(a); }
+    const g = new Set(Object.keys(ROR_ANIM)), kanda = new Set(['walk', 'sleep', 'idle', 'sit', 'shower', 'bath', 'swing']);   // swing: posen gunga
+    for (const a of anims) { if (g.has(a)) nya.push(a); else if (kanda.has(a)) nya.push(a); else okand.push(a); }
     // 2D och 3D läser samma pose: bygg en figur i 3D och jämför ledernas lägen
     let diff = 0;
     const keep = F3.scene; F3.scene = new THREE.Scene();
@@ -122,7 +142,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
     F3.scene = keep;
     return { nya, gamla, okand, diff };
   }, [...anims]);
-  console.log(`3. anim i koden: ${r3.nya.length} med ny rörelse, ${r3.gamla.length} med de gamla armarna (${r3.gamla.join(' ')})`);
+  console.log(`3. anim i koden: ${r3.nya.length} med rörelse`);
   if (r3.okand.length) { console.log('   utan rörelse: ' + r3.okand.join(' ')); fail = true; }
   console.log(`   2D och 3D: största skillnad i led ${r3.diff.toFixed(3)} ${r3.diff < .001 ? 'OK' : 'FEL (eller byggdes om)'}`); if (r3.diff >= .001) fail = true;
 

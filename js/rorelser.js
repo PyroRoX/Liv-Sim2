@@ -21,7 +21,7 @@ for (const k in ROR_VILA) ROR.vila[RK[k]] = ROR_VILA[k];
 // ---- rörelserna från data: spår per kanal (tid, värde) ------------------------------------------
 function rorKompilera(namn, D, inKeys) {
   const m = { namn, D, lag: D.lag || ROR_LAGER, inDur: 0, loop: D.loop || 1, spar: [], brus: [], bas: new Float32Array(ROR.vila) };
-  const fast = (arr, off, w) => { if (!arr) return; arr.forEach((p, i) => { const o = off + i * 4; m.bas[o] = w ?? 1; m.bas[o + 1] = p[0]; m.bas[o + 2] = p[1] === 'golv' ? 0 : p[1]; m.bas[o + 3] = p[2]; }); };
+  const fast = (arr, off, w) => { if (!arr) return; arr.forEach((p, i) => { if (!p) return; const o = off + i * 4; m.bas[o] = w ?? 1; m.bas[o + 1] = p[0]; m.bas[o + 2] = p[1] === 'golv' ? 0 : p[1]; m.bas[o + 3] = p[2]; }); };
   fast(D.fot, RK.f0w); fast(D.hand, RK.h0w, D.handw);
   const keys = [];
   const IN = inKeys || D.in;
@@ -107,47 +107,6 @@ function rorGangEval(ut, P, fas, lag, S, B = ROR_KROPP) {
     ut[RK.hp] = lugn ? 0 : P.huvud * Math.cos(fas * 2); ut[RK.hy] = lugn ? 0 : P.vrid * .5 * cosF; ut[RK.hr] = 0;
   }
 }
-// ---- de gamla armvinklarna (för de rörelser som inte är gjorda än): bara här, för både 2D och 3D ----
-const ROR_HANDER = new Set(['use', 'cook', 'type', 'paint', 'game', 'read', 'eat', 'guitar', 'piano', 'rock', 'cuddle', 'clay', 'garden', 'arcade']);
-function rorGamlaVinklar(s, t) {
-  const anim = s.anim, pose = s.pose; let aL = .12, aR = .12;
-  if (ROR_HANDER.has(anim)) { aL = -.55 + Math.sin(t * (anim === 'type' || anim === 'piano' ? 14 : 5)) * .12; aR = -.55 - Math.sin(t * (anim === 'cook' ? 6 : 14)) * .12; }
-  if (anim === 'eat') { aR = -1.9 + Math.max(0, Math.sin(t * 3)) * 1.2; aL = -.5; }
-  if (anim === 'talk') aR = -.3 + Math.sin(t * 4) * .4;
-  if (anim === 'dance') { aL = -2.4 + Math.sin(t * 6) * .5; aR = -2.4 - Math.sin(t * 6) * .5; }
-  if (anim === 'wave') aR = -2.6 + Math.sin(t * 10) * .3;
-  if (anim === 'watch') aL = aR = .3;
-  if (anim === 'lift') { const k = Math.sin(t * 3); aL = aR = -2.2 + k * .8; }
-  if (anim === 'box') { aL = -.75 - Math.max(0, Math.sin(t * 9)) * .9; aR = -.75 - Math.max(0, -Math.sin(t * 9)) * .9; }
-  if (anim === 'jump') aL = aR = -2.5 + Math.sin(t * 5) * .4;
-  if (anim === 'yoga') { const k = Math.sin(t * 1.1); aL = -2.75 + k * .2; aR = -2.75 - k * .2; }
-  if (anim === 'bike') aL = aR = -1.1;
-  if (anim === 'drum') { aL = -.9 + Math.sin(t * 16) * .35; aR = -.9 - Math.sin(t * 16) * .35; }
-  if (anim === 'sing') { aR = -2.3; aL = -.4 + Math.sin(t * 3) * .5; }
-  if (anim === 'scope') aL = aR = -1.3;
-  if (anim === 'cue') { aL = -1.2; aR = -.9 + Math.sin(t * 2.5) * .25; }
-  if (pose === 'swing') aL = aR = -2.8;
-  if (anim === 'hi5') { aR = -2.85; aL = .15; }
-  if (anim === 'armkrok') { aR = -.75; aL = .12; }
-  if (anim === 'laugh') { aL = .45 + Math.sin(t * 18) * .12; aR = .45 - Math.sin(t * 18) * .12; }
-  if (anim === 'cross') { aL = 1.2; aR = 1.05; }
-  if (anim === 'comfort') { aR = -1.25 + Math.sin(t * 2) * .05; aL = .12; }
-  if (anim === 'angry') { aR = -1.7 + Math.sin(t * 9) * .35; aL = .35; }
-  if (anim === 'shrug') aL = aR = -.6;
-  if (anim === 'splash') { aL = -1.6 + Math.sin(t * 7) * .9; aR = -1.6 - Math.sin(t * 7) * .9; }
-  return [aL, aR];
-}
-function rorGammalEval(ut, s, t) {
-  const v = rorGamlaVinklar(s, t);
-  for (let i = 0; i < 2; i++) {
-    const a = v[i], o = RK.a0p + i * 3;
-    // höjd arm = ut åt sidan och upp (som förut), framåt = framåt, positiv = in över bröstet
-    if (a <= -1.5) { ut[o] = .25; ut[o + 1] = Math.min(2.9, -a); ut[o + 2] = .15; }
-    else if (a <= .2) { ut[o] = Math.max(0, -a + .1); ut[o + 1] = .12; ut[o + 2] = .3 + Math.max(0, -a) * .3; }
-    else { ut[o] = .2; ut[o + 1] = -Math.min(a, 1.2) * .45; ut[o + 2] = Math.min(2.2, a * 1.6); }
-    ut[RK.h0w + i * 4] = 0;
-  }
-}
 // ---- två figurer: händernas mål på den andra (i den egna figurens koordinater) ------------------------
 function rorParPos(s, st) {
   const P = ROR.par.get(s); let o = P && P.o;
@@ -205,8 +164,7 @@ function rorVal(s, st, ut) {
   let n = ROR_ANIM[s.anim]; if (n && sit && ROR_RORELSER[n + '_sitt']) n += '_sitt';
   const D = n && ROR_RORELSER[n];
   if (D && !(D.par && !rorParPos(s, st))) { for (const L of D.lag) { const i = ROR_LAGER.indexOf(L); if (!(walk && i < 2) && !(sit && i === 0)) ut[i] = n; } }
-  else if (s.anim && s.anim !== 'walk' && s.anim !== 'sleep' && s.anim !== 'idle' && !walk && bas !== 'ligga') ut[2] = 'gammal';
-  else if (s.pose === 'swing') ut[2] = 'gammal';
+  else if (s.pose === 'swing') ut[2] = 'gunga';   // händerna på repen
 }
 
 // ---- tillståndet per figur (bara i minnet) ---------------------------------------------------------
@@ -288,12 +246,11 @@ function rorPose(s, z0 = 0, real = false) {
     const Lg = st.lag[n], namn = st.val[n];
     if (Lg.n !== namn) {
       const fran = Lg.n; Lg.prev.set(out); Lg.tb = Lg.n == null || s._ui ? -9 : now; Lg.n = namn; Lg.t0 = fran == null ? now - 30 : now;
-      Lg.m = namn === 'ga' || namn === 'spring' || namn === 'gammal' ? null : rorM(namn, fran);
+      Lg.m = namn === 'ga' || namn === 'spring' ? null : rorM(namn, fran);
     }
     ROR.lagNr = n;
     const tau = now - Lg.t0;
     if (namn === 'ga' || namn === 'spring') { for (const i of ROR_MASK[ROR_LAGER[n]]) tmp[i] = ROR.vila[i]; rorGangEval(tmp, rorGang(s.stage, namn, KB), st.fas, n, st.S || rorGang(s.stage, namn, KB).steg, KB); }
-    else if (namn === 'gammal') { for (const i of ROR_MASK.armar) tmp[i] = ROR.vila[i]; rorGammalEval(tmp, s, now + (s.id || 0) * .37); }
     else if (Lg.m) rorEval(Lg.m, tau, st.seed * 3, tmp, ROR_MASK[ROR_LAGER[n]], st.seed, golv, s, st);
     else for (const i of ROR_MASK[ROR_LAGER[n]]) tmp[i] = ROR.vila[i];
     const T = ROR.T, w = rorMjuk((now - Lg.tb) / T);

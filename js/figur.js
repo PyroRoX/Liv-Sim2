@@ -222,7 +222,7 @@ function figSaker(X) {
   if (carry === 'plate' || carry === 'pizza') { const hx = px, hy = py; c.beginPath(); c.ellipse(hx, hy - 1, 9, 3.5, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = FIG.OUT; c.lineWidth = OW; c.stroke(); c.fillStyle = s.carry.pizza ? '#f2a541' : '#e98a3f'; c.beginPath(); c.ellipse(hx, hy - 2.5, 6, 2.4, 0, 0, 7); c.fill(); }
   if (carry === 'book' || anim === 'read') { rr(hx - 8, hy - 9, 16, 11, 2, ['#e2553f', '#3fa7d6', '#5fbf6f', '#a05bd6'][(s.carry && s.carry.c) || 0]); c.fillStyle = '#fff'; c.fillRect(hx - .5, hy - 8, 1, 9); }
   if (anim === 'guitar') { c.save(); c.translate(hx + 1, hy - 1); c.rotate(-.5); c.fillStyle = '#e2553f'; c.beginPath(); c.ellipse(0, 0, 8, 6.5, 0, 0, 7); c.fill(); c.strokeStyle = FIG.OUT; c.lineWidth = OW; c.stroke(); c.fillStyle = '#5a3a20'; c.fillRect(6, -2, 16, 3.5); c.restore(); }
-  if (anim === 'paint') { c.save(); c.translate(H1x, H1y); c.rotate(-.8 + Math.sin(t * 5) * .3); c.fillStyle = '#c98d5a'; c.fillRect(-1, -12, 2, 12); c.fillStyle = '#e2553f'; c.fillRect(-1.5, -14, 3, 3); c.restore(); }
+  if (anim === 'paint') { c.save(); c.translate(H0x, H0y); c.rotate(-.8 + Math.sin(t * 5) * .3); c.fillStyle = '#c98d5a'; c.fillRect(-1, -12, 2, 12); c.fillStyle = '#e2553f'; c.fillRect(-1.5, -14, 3, 3); c.restore(); }
   if (anim === 'game') rr(hx - 7, hy - 4, 14, 7, 3, '#3b3b48');
   if (anim === 'cue') { c.strokeStyle = '#e8c48a'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(H0x - 6, H0y + 2); c.lineTo(H1x + 16 + Math.sin(t * 2.5) * 3, H1y - 2); c.stroke(); }
   if (anim === 'lift') { c.fillStyle = '#3b3b48'; c.fillRect(Math.min(H0x, H1x) - 6, hy - 1, Math.abs(H1x - H0x) + 12, 2); for (const x of [Math.min(H0x, H1x) - 6, Math.max(H0x, H1x) + 3]) rr(x, hy - 3, 3, 6, 1, '#3b3b48'); }

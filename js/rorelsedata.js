@@ -136,6 +136,88 @@ const ROR_RORELSER = {
     brus: { sr: [.015, .3] }
   }
 };
-// vilken rörelse en anim (från spelet) får i varje lager; det som saknas använder de gamla vinklarna
+// ---- handlingar, lekar, sport och gester --------------------------------------------------------------
+// KAH: armarna, kroppen och huvudet (benen står eller sitter som förut). Händer: [x (åt vänster), y, z (framåt)].
+const KAH = ['kropp', 'armar', 'huvud'];
+Object.assign(ROR_RORELSER, {
+  // vinka: höger arm upp, handen vinkar från armbågen
+  vinka: { lag: KAH, loop: 2, keys: [[0, { a0p: .25, a0r: 2.45, a0e: .55, hr: .06 }]], brus: { a0e: [.35, 2.2, 0, 1], a0r: [.1, 2.2, 1.57, 1] } },
+  // göra något med händerna (maskiner, dörrar, disk, verktyg): båda händerna framför sig och lite pill
+  pilla: { lag: KAH, loop: 4, hand: [[-4, 27, 10], [4, 27.5, 10]], keys: [[0, { hp: .28, sp: .06 }]], brus: { h0y: [.8, 1.3], h1y: [.6, 1.1, 2], h0x: [.8, .7], hy: [.1, .3] } },
+  // jubla och hoppa: armarna upp och ner i takt
+  jubla: { lag: KAH, loop: 1, keys: [[0, { a0p: .3, a1p: .3, a0r: 2.65, a1r: 2.65, a0e: .3, a1e: .3, hp: -.12 }]], brus: { a0r: [.25, 2.4, 0, 1], a1r: [.25, 2.4, 0, 1], a0e: [.25, 2.4, 1.57, 1], a1e: [.25, 2.4, 1.57, 1], sp: [.04, 2.4, 0, 1] } },
+  // dansa: böjda armar som pumpar omväxlande, kroppen gungar och vrider sig
+  dansa: { lag: KAH, loop: 2, keys: [[0, { a0p: .55, a1p: .55, a0r: .45, a1r: .45, a0e: 1.5, a1e: 1.5 }]], brus: { a0p: [.45, 1, 0, 1], a1p: [.45, 1, 3.14, 1], sr: [.1, 1, 0, 1], sy: [.16, .5, 0, 1], hr: [.1, 1, 1.57, 1], a0r: [.15, .5, 0, 1], a1r: [.15, .5, 1.57, 1] } },
+  // läsa: boken i båda händerna, huvudet ner; ibland vänder högerhanden blad
+  lasa: { lag: KAH, loop: 7, hand: [[-3.5, 30, 9], [3.5, 30, 9]], keys: [[0, { hp: .36, h0x: -3.5 }], [5.6, { h0x: -3.5, hp: .36 }], [6.1, { h0x: 2, hp: .4 }], [6.6, { h0x: -3.5 }]], brus: { hy: [.1, .25], h1y: [.4, .3] } },
+  // skriva på datorn: händerna på tangentbordet och snabba fingrar
+  skriva: { lag: KAH, loop: 5, hand: [[-4, 26.5, 12], [4, 26.5, 12]], keys: [[0, { hp: .16, sp: .05 }]], brus: { h0y: [.45, 6, 0, 1], h1y: [.45, 6, 1.7, 1], h0x: [.5, .6], h1x: [.5, .7, 1], hy: [.06, .3] } },
+  // spela gitarr: vänster hand på halsen, höger slår ackord över kroppen
+  gitarr: { lag: KAH, loop: 4, hand: [[-2, 25, 9], [8, 30, 8]], keys: [[0, { hp: .2, hr: .08 }]], brus: { h0y: [1.6, 3, 0, 1], h1x: [1, .5], sy: [.04, .5], hp: [.06, 1.5, 0, 1] } },
+  // spela piano: händerna över tangenterna, glider åt sidorna och slår an
+  piano: { lag: KAH, loop: 6, hand: [[-5, 27, 13], [5, 27, 13]], keys: [[0, { hp: .2, sp: .08 }]], brus: { h0x: [2.2, .35], h1x: [2.2, .45, 1], h0y: [.7, 4, 0, 1], h1y: [.7, 4, 2, 1], sr: [.04, .35], hy: [.12, .3] } },
+  // sjunga: mikrofonen vid munnen, andra armen gestikulerar, huvudet lite bakåt
+  sjunga: { lag: KAH, loop: 4, hand: [[-1.5, 39, 8], null], keys: [[0, { a1p: .4, a1r: .55, a1e: .7, hp: -.1 }], [2, { a1p: .7, a1r: .9, a1e: .4, hp: -.05 }]], brus: { a1r: [.2, .5], hr: [.08, .6], sp: [.03, 1] } },
+  // mysa (i soffan, med någon): lutar sig åt sidan med armarna om sig, huvudet på sned
+  mysa: { lag: KAH, loop: 8, keys: [[0, { sr: .1, hr: .22, a0p: .55, a1p: .55, a0e: 1.7, a1e: 1.6, a0r: .2, a1r: .2 }]], brus: { sr: [.03, .2], hr: [.05, .15] } },
+  // plaska (i poolen): armarna slår omväxlande ner i vattnet
+  plaska: { lag: KAH, loop: 1, keys: [[0, { a0p: .9, a1p: .9, a0r: .5, a1r: .5, a0e: .3, a1e: .3 }]], brus: { a0p: [.55, 1.2, 0, 1], a1p: [.55, 1.2, 3.14, 1], sr: [.06, 1.2, 0, 1] } },
+  // lyfta skivstång: från axlarna rakt upp och ner igen
+  lyfta: { lag: KAH, loop: 2.6, hand: [[-7, 36, 4], [7, 36, 4]], keys: [[0, { h0y: 36, h1y: 36, hp: -.05 }], [1.1, { h0y: 46, h1y: 46, hp: -.15 }], [1.6, { h0y: 46, h1y: 46 }], [2.4, { h0y: 36, h1y: 36, hp: -.05 }]] },
+  // cykla (motionscykel, cykel): framåtlutad med händerna på styret
+  styra: { lag: KAH, loop: 4, hand: [[-5, 32, 14], [5, 32, 14]], keys: [[0, { sp: .25, hp: -.15 }]], brus: { sy: [.06, .65, 0, 1], sr: [.04, .65, 1.57, 1] } },
+  // boxas: garden vid ansiktet, slag med höger och vänster om vartannat
+  boxas: { lag: KAH, loop: 1.4, keys: [
+    [0, { a0p: 1.2, a1p: 1.25, a0r: .25, a1r: .25, a0e: 2.1, a1e: 2.1, sy: 0, sp: .1 }],
+    [.25, { a0p: 1.55, a0e: .15, a0r: .1, sy: .22 }], [.5, { a0p: 1.2, a0e: 2.1, a0r: .25, sy: 0 }],
+    [.95, { a1p: 1.55, a1e: .15, a1r: .1, sy: -.22 }], [1.2, { a1p: 1.25, a1e: 2.1, a1r: .25, sy: 0 }]], brus: { hp: [.05, 1.4, 0, 1] } },
+  // trumma: händerna över trummorna, upp och ner
+  trumma: { lag: KAH, loop: 2, hand: [[-5, 29, 11], [5, 29, 11]], keys: [[0, { hp: .12, sp: .06 }]], brus: { h0y: [2.2, 4, 0, 1], h1y: [2.2, 4, 3.14, 1], h0x: [1.5, .5], h1x: [1.5, .6, 1], hp: [.08, 2, 0, 1] } },
+  // dreja: framåtlutad, händerna om leran på drejskivan
+  dreja: { lag: KAH, loop: 5, hand: [[-2.5, 25, 13], [2.5, 25, 13]], keys: [[0, { sp: .3, hp: .42 }]], brus: { h0y: [.8, .6], h1y: [.8, .6, 1], h0z: [.5, .5], h1z: [.5, .5, 2] } },
+  // arkadspel: höger hand på spaken, vänster trycker på knapparna
+  arkad: { lag: KAH, loop: 3, hand: [[-4, 29, 12], [4, 29, 12]], keys: [[0, { hp: .1, sp: .05 }]], brus: { h0x: [1.2, 2.5], h0z: [1, 2], h1y: [.6, 6, 0, 1], sy: [.05, .5] } },
+  // biljard: lutad fram över bordet, vänster hand är stöd och höger drar kön fram och tillbaka
+  biljard: { lag: KAH, loop: 3, hand: [[-3, 27, 4], [2, 24, 17]], keys: [[0, { sp: .55, hp: -.45, sy: -.1 }]], brus: { h0z: [3, .5, 0, 1] } },
+  // kikare/teleskop: båda händerna vid ögat
+  kikare: { lag: KAH, loop: 6, hand: [[-3, 42, 8], [3, 42, 9]], keys: [[0, { hp: -.08 }]], brus: { hy: [.2, .12], sy: [.06, .12] } },
+  // trädgård: böjd framåt med händerna nere i rabatten
+  rabatt: { lag: KAH, loop: 4, hand: [[-3, 16, 13], [3, 17, 12]], keys: [[0, { sp: .75, hp: .2 }]], brus: { h0y: [1.5, 1.1, 0, 1], h1y: [1, .7], h0x: [1, .5] } },
+  // yoga: armarna upp, ut åt sidorna och händerna mot bröstet, lugna andetag
+  yoga: { lag: KAH, loop: 12, keys: [
+    [0, { a0p: .1, a1p: .1, a0r: 2.75, a1r: 2.75, a0e: .1, a1e: .1, hp: -.1 }], [3.5, { a0r: 2.75, a1r: 2.75, hp: -.1 }],
+    [4.5, { a0p: 0, a1p: 0, a0r: 1.55, a1r: 1.55, a0e: .05, a1e: .05, hp: 0 }], [7.5, { a0r: 1.55, a1r: 1.55 }],
+    [8.5, { a0p: .9, a1p: .9, a0r: .25, a1r: .25, a0e: 2.2, a1e: 2.2, hp: .1 }], [11, { a0p: .9, a1p: .9, a0e: 2.2, a1e: 2.2 }]], brus: { sp: [.02, .2, 0, 1] } },
+  // skratta: händerna mot magen, kroppen skakar och huvudet åker bakåt
+  skratta: { lag: KAH, loop: 2, hand: [[-3, 24, 8], [3, 24.5, 8]], keys: [[0, { sp: .12, hp: -.18 }]], brus: { sp: [.06, 3, 0, 1], hp: [.08, 3, 0, 1], h0y: [.5, 3, 0, 1], h1y: [.5, 3, .5, 1] } },
+  // korsade armar: händerna vid den andra armens armbåge
+  korsa: { lag: KAH, loop: 8, hand: [[4.5, 28, 6.5], [-4.5, 29, 7]], keys: [[0, { hr: .05 }]], brus: { hy: [.12, .15], sp: [.015, .25] } },
+  // måla vid staffliet: höger hand penslar, vänster håller paletten
+  mala: { lag: KAH, loop: 5, hand: [[-2, 35, 13], [6, 27, 7]], keys: [[0, { hp: .05, hy: .1 }]], brus: { h0x: [2, .7], h0y: [2, .5, 1], h0z: [.5, .9], hr: [.06, .3] } },
+  // spela tv-spel: handkontrollen i båda händerna, tummarna trycker
+  spela: { lag: KAH, loop: 4, hand: [[-2.5, 27, 10], [2.5, 27, 10]], keys: [[0, { hp: .1 }]], brus: { h0y: [.3, 5, 0, 1], h1y: [.3, 4, 1, 1], sy: [.05, .4], h0x: [.4, .7] } },
+  // gunga: händerna uppe på repen (sittande)
+  gunga: { lag: ['armar'], loop: 1, hand: [[-7.5, 33, 1], [7.5, 33, 1]] },
+  // gester mellan två: high five, arm i arm, tröstande hand på axeln
+  highfive: { lag: KAH, loop: 1, keys: [[0, { a0p: .35, a0r: 2.75, a0e: .1, hp: -.08 }]] },
+  armkrok: { lag: KAH, loop: 4, keys: [[0, { a0p: .35, a0r: -.05, a0e: 1.5, a1p: .05, a1r: .1 }]], brus: { hy: [.1, .3] } },
+  trosta: { lag: KAH, loop: 6, keys: [[0, { a0p: 1.3, a0r: .1, a0e: .35, hr: .12, hp: .06 }]], brus: { a0e: [.05, .4] } },
+  // arg: höger näve skakar, vänster arm spänd
+  arg: { lag: KAH, loop: 2, keys: [[0, { a0p: .7, a0r: .8, a0e: 1.9, a1p: -.15, a1r: .25, a1e: .3, hp: .08 }]], brus: { a0e: [.25, 4.5, 0, 1], a0p: [.1, 4.5, 1, 1] } },
+  // rycka på axlarna: handflatorna upp och ut, och tillbaka
+  rycka: { lag: KAH, loop: 2.4, keys: [[0, { a0p: .25, a1p: .25, a0r: .15, a1r: .15, a0e: .3, a1e: .3, hr: 0 }], [.5, { a0p: .55, a1p: .55, a0r: .55, a1r: .55, a0e: 1.5, a1e: 1.5, hr: .12 }], [1.6, { a0p: .55, a1p: .55, a0r: .55, a1r: .55, a0e: 1.5, a1e: 1.5, hr: .12 }]] }
+});
+// samma rörelse sittande: händerna (och deras mål i nycklarna) 13 enheter lägre, för de rörelser som har händer
+for (const n of Object.keys(ROR_RORELSER)) {
+  const D = ROR_RORELSER[n]; if (!D.hand || ROR_RORELSER[n + '_sitt'] || n === 'gunga' || D.lag.includes('ben')) continue;
+  const ner = h => h && [h[0], h[1] - 13, h[2]];
+  ROR_RORELSER[n + '_sitt'] = { ...D, hand: D.hand.map(ner), keys: (D.keys || []).map(([t, v]) => [t, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, /^h[01]y$/.test(k) ? x - 13 : x]))]) };
+}
+// vilken rörelse en anim (från spelet) får i varje lager; anim utan rörelse har armarna i vila
 // (finns '<namn>_sitt' används den när figuren sitter)
-const ROR_ANIM = { cook: 'laga', talk: 'prata', hug: 'kram', kiss: 'kyss', eat: 'ata' };
+const ROR_ANIM = {
+  cook: 'laga', talk: 'prata', hug: 'kram', kiss: 'kyss', eat: 'ata', wave: 'vinka', use: 'pilla', rock: 'pilla', jump: 'jubla', dance: 'dansa',
+  read: 'lasa', type: 'skriva', guitar: 'gitarr', piano: 'piano', sing: 'sjunga', cuddle: 'mysa', splash: 'plaska', lift: 'lyfta', bike: 'styra',
+  box: 'boxas', drum: 'trumma', clay: 'dreja', arcade: 'arkad', cue: 'biljard', scope: 'kikare', garden: 'rabatt', yoga: 'yoga', laugh: 'skratta',
+  cross: 'korsa', paint: 'mala', game: 'spela', hi5: 'highfive', armkrok: 'armkrok', comfort: 'trosta', angry: 'arg', shrug: 'rycka'
+};
