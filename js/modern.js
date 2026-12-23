@@ -298,12 +298,10 @@ const MULTI = { on: false };
     <div><span>Grafik</span><button id="s-gfx" class="tog ${GFX.fx ? 'on' : ''}">${GFX.fx ? 'Snygg (skuggor och ljus)' : 'Enkel (snabbare)'}</button></div>
     <div><span>Miniatyrkänsla</span><button id="s-tilt" class="tog ${GFX.tilt ? 'on' : ''}">${GFX.tilt ? 'På' : 'Av'}</button></div>
     <div><span>Byggeffekter i 3D</span><button id="s-anim" class="tog ${GFX.anim ? 'on' : ''}">${GFX.anim ? 'På' : 'Av (snabbare)'}</button></div>
-    <div><span>Bakgrundsljud</span><button id="s-amb" class="tog ${AU.amb ? 'on' : ''}">${AU.amb ? 'På' : 'Av'}</button></div>
     ${navigator.vibrate ? `<div><span>Vibration</span><button id="s-hap" class="tog ${GFX.haptic ? 'on' : ''}">${GFX.haptic ? 'På' : 'Av'}</button></div>` : ''}`);
   $('#s-gfx').onclick = () => { GFX.fx = !GFX.fx; saveGFX(); mainMenu(); };
   $('#s-tilt').onclick = () => { GFX.tilt = !GFX.tilt; saveGFX(); mainMenu(); };
   $('#s-anim').onclick = () => { GFX.anim = !GFX.anim; saveGFX(); mainMenu(); };
-  $('#s-amb').onclick = () => { AU.amb = !AU.amb; saveAU(); mainMenu(); };
   const hp = $('#s-hap'); if (hp) hp.onclick = () => { GFX.haptic = !GFX.haptic; saveGFX(); if (GFX.haptic) try { navigator.vibrate(15); } catch (e) { } mainMenu(); };
 }; }
 

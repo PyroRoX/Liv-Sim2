@@ -420,8 +420,7 @@ function mainMenu() {
     <div><span>Livshändelser</span><button id="s-ev" class="tog ${st.evAuto !== 'alltid' ? 'on' : ''}">${st.evAuto === 'alltid' ? 'Figurerna väljer alltid själva' : 'Jag väljer (annars de själva)'}</button></div>
     <div><span>När du inte spelar</span><button id="s-bg" class="tog ${st.bg !== 'aktiv' ? 'on' : ''}">${(BG_MODES[st.bg] || BG_MODES.lever).n}</button></div>
     <p class="sub">${st.bg === 'aktiv' ? 'Tiden står still när du stänger spelet.' : 'Familjen fortsätter leva även när spelet är stängt (upp till två veckor). Pausa spelet innan du går så står tiden still.'}</p>
-    <div><span>Ljudeffekter</span><button id="s-sfx" class="tog ${AU.sfx ? 'on' : ''}">${AU.sfx ? 'På' : 'Av'}</button></div>
-    <div><span>Musik</span><button id="s-mus" class="tog ${AU.music ? 'on' : ''}">${AU.music ? 'På' : 'Av'}</button></div>
+    ${ljudInstHtml()}
     <div><span>Version</span><button id="s-upd" class="tog on">🔄 Uppdatera spelet</button></div>
     <p class="sub" id="s-ver">Kollar efter uppdateringar…</p>
     ${window.PWA ? `<div><span>Notiser</span><button id="s-not" class="tog ${st.notify ? 'on' : ''}">${st.notify ? 'På' : 'Av'}</button></div>` : ''}
@@ -447,8 +446,7 @@ function mainMenu() {
   $('#s-wall').onclick = () => { const L = ['kap', 'upp', 'ned', 'tak']; R.wallMode = st.walls = L[(L.indexOf(R.wallMode) + 1) % 4]; mainMenu(); };
   $('#s-ev').onclick = () => { st.evAuto = st.evAuto === 'alltid' ? 'borta' : 'alltid'; mainMenu(); };
   $('#s-bg').onclick = () => { const L = ['lever', 'snabb', 'aktiv']; st.bg = L[(L.indexOf(st.bg) + 1) % L.length]; mainMenu(); };
-  $('#s-sfx').onclick = () => { AU.sfx = !AU.sfx; saveAU(); ac(); sfx('click'); mainMenu(); };
-  $('#s-mus').onclick = () => { AU.music = !AU.music; saveAU(); music(AU.music); mainMenu(); };
+  ljudInstKoppla();
   const sn = $('#s-not'); if (sn) sn.onclick = async () => { await toggleNotify(); mainMenu(); };
   $('#s-upd').onclick = () => updateGame();
   checkUpdate();

@@ -164,19 +164,19 @@ function ambTick() {
   if (quiet) { if (AMB.nodes) for (const k in AMB.nodes) ambSet(AMB.nodes[k], 0); return; }
   const N = ambNodes(); if (!N) return;
   const hr = hourOf(), se = seasonOf()[0], z = R.cam.z, st = wxNow('storm');
-  ambSet(N.rain, G.weather === 'regn' ? .05 : 0);
+  ambSet(N.rain, G.weather === 'regn' ? (AMB.inne ? .012 : .05) : 0);   // inne hörs regnet på rutan (miljo.js)
   ambSet(N.wind, st ? .09 + Math.sin(R.time * .7) * .03 : G.weather === 'sno' ? .025 : .008);
-  ambSet(N.hum, hr > 6 && hr < 22 ? .02 * Math.min(1, 1.2 - z * .4) : .006);
+  ambSet(N.hum, (hr > 6 && hr < 22 ? .02 * Math.min(1, 1.2 - z * .4) : .006) * (G.weather === 'sno' ? .45 : 1));   // snön dämpar stan
   const now = ACX.currentTime;
   // fågelkvitter på morgonen och dagen
   if (now > AMB.nextBird) {
     const morning = hr >= 4.5 && hr < 10, day = hr >= 10 && hr < 19;
     if ((morning || day) && se !== 'vinter' && G.weather !== 'regn') { const f = 2200 + Math.random() * 1800, n = 2 + rnd(4); for (let i = 0; i < n; i++) tone(f * (1 + (Math.random() - .5) * .2), .06 + Math.random() * .05, 'sine', morning ? .035 : .02, i * .09, 1.2 + Math.random() * .4, 'amb'); }
-    AMB.nextBird = now + (hr >= 4.5 && hr < 10 ? 1.5 : 4) + Math.random() * 4;
+    AMB.nextBird = now + ((hr >= 4.5 && hr < 10 ? 1.5 : 4) + Math.random() * 4) * (se === 'var' ? .6 : 1);   // flest fåglar på våren
   }
   // syrsor sommarnätter
   if (now > AMB.nextCricket) {
-    if ((se === 'sommar' || se === 'var') && darkness() > .3 && G.weather !== 'regn') for (let i = 0; i < 3; i++) tone(4600, .025, 'square', .006, i * .05, 0, 'amb');
+    if (!AMB.nattFil && (se === 'sommar' || se === 'var') && darkness() > .3 && G.weather !== 'regn') for (let i = 0; i < 3; i++) tone(4600, .025, 'square', .006, i * .05, 0, 'amb');
     AMB.nextCricket = now + .4 + Math.random() * .6;
   }
   // kyrkklockor kl 12 och på söndagsmorgonen (weekday 0 = söndag)
@@ -185,6 +185,24 @@ function ambTick() {
 function ambThunder() {
   if (!AU.amb || !ACX || ljudTyst()) return; const a = ACX, N = ambNodes(); if (!N) return;
   const t = a.currentTime + .4 + Math.random() * 1.2, g = N.wind.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(.02, t); g.linearRampToValueAtTime(.35, t + .15); g.exponentialRampToValueAtTime(.02, t + 2.5);
+}
+
+// ---- Inställningar: huvudvolym, musik, effekter, miljö, pladder och tyst-knapp (hörs direkt) ----
+const LJUD_INST = [['master', 'Huvudvolym', null], ['musV', 'Musik', 'music'], ['sfxV', 'Effekter', 'sfx'], ['ambV', 'Miljö', 'amb']], LJUD_ID = { music: 's-mus', sfx: 's-sfx', amb: 's-amb' };
+function ljudInstHtml() {
+  const tog = (id, on, ja = 'På', nej = 'Av') => `<button id="${id}" class="tog ${on ? 'on' : ''}">${on ? ja : nej}</button>`;
+  return `<div><span>Ljud</span>${tog('s-mute', !AU.mute, 'På', 'Allt tyst')}</div>` +
+    LJUD_INST.map(([k, n, p]) => `<div><span>${n}</span><span class="ljr"><input type="range" min="0" max="100" step="5" id="s-v-${k}" value="${Math.round((AU[k] ?? .7) * 100)}" aria-label="${n}">${p ? tog(LJUD_ID[p], AU[p]) : ''}</span></div>`).join('') +
+    `<div><span>Pladder när folk pratar</span>${tog('s-prat', AU.prat !== false)}</div>`;
+}
+function ljudInstKoppla() {
+  const $i = id => document.getElementById(id);
+  $i('s-mute').onclick = () => { AU.mute = !AU.mute; saveAU(); ac(); mainMenu(); };
+  for (const [k, , p] of LJUD_INST) {
+    const r = $i('s-v-' + k); if (r) { r.oninput = () => { AU[k] = r.value / 100; mixApply(); }; r.onchange = () => { saveAU(); if (k !== 'musV' && k !== 'ambV') sfx('click'); }; }
+    const b = p && $i(LJUD_ID[p]); if (b) b.onclick = () => { AU[p] = !AU[p]; saveAU(); ac(); if (p === 'music') music(AU.music); if (p === 'sfx') sfx('click'); mainMenu(); };
+  }
+  $i('s-prat').onclick = () => { AU.prat = AU.prat === false; saveAU(); mainMenu(); };
 }
 
 // ---- appen göms och kommer tillbaka (låst skärm, samtal, byte av app) ----

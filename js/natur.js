@@ -187,13 +187,4 @@ if (typeof tidningModal === 'function') {
   };
 }
 
-// ---- ljudkulissen ligger i js/ljud.js ----
-{
-  const _mm = mainMenu;
-  mainMenu = function () {
-    _mm.apply(this, arguments);
-    const m = $('#s-mus'); if (!m || $('#s-amb')) return;
-    m.parentElement.insertAdjacentHTML('afterend', `<div><span>Naturljud</span><button id="s-amb" class="tog ${AU.amb ? 'on' : ''}">${AU.amb ? 'På' : 'Av'}</button></div>`);
-    $('#s-amb').onclick = () => { AU.amb = !AU.amb; saveAU(); ac(); mainMenu(); };
-  };
-}
+// ---- ljudkulissen och ljudreglagen ligger i js/ljud.js ----
