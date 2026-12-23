@@ -81,6 +81,8 @@ function figKroppen(X) {
       const bH = hipY - bTop + 3;
       figGammalDetalj(c, L, OF, K.cloth, K.pants, skin, bodyW, bTop, bH, hipY, back, X.S);
       outfitDeco(c, L.coat ? { ...L, coat: 0 } : L, OF, K.cloth, K.pants, skin, bodyW, bTop, bH, hipY, sit, back, X.S, t);
+      // flickor (barn och tonåringar) har alltid en bikiniöverdel till badbyxor och surfshorts
+      if ((OF === 'badbyxor' || OF === 'surfshorts') && s.g === 'k' && !FIG_VUXEN.has(s.stage)) figBikiniTop(c, K.cloth, bodyW, bTop, back, X.S);
     });
     // öppen jacka eller kappa: två framstycken (bakifrån en hel rygg)
     if (K.oppen) {
@@ -113,6 +115,13 @@ function figByst(c, s, L, f, Y, OF) {
     figYta(c, P, fDk(f, .34));
     c.beginPath(); c.moveTo(x - 3.4 * st, y - 4.6 * st); c.quadraticCurveTo(x - 1, y - 6.6 * st, x + 1.8 * st, y - 6 * st); figLinje(c, null, fLt(f, .3), 1.3, .7);
   }
+}
+// bikiniöverdelen (samma som till bikinin), i den gamla kroppens mått
+function figBikiniTop(c, cloth, bodyW, bTop, back, S) {
+  c.fillStyle = cloth; c.strokeStyle = OUT; c.lineWidth = 1.6 / S;
+  if (back) { c.fillRect(-bodyW / 2 + .5, bTop + 5, bodyW - 1, 2.2); return; }
+  for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(sd * 3.4, bTop + 6, 3.1, 2.6, 0, 0, 7); c.fill(); c.stroke(); }
+  c.beginPath(); c.moveTo(-4, bTop + 3.6); c.lineTo(-5.5, bTop); c.moveTo(4, bTop + 3.6); c.lineTo(5.5, bTop); c.strokeStyle = cloth; c.lineWidth = 1; c.stroke();
 }
 // detaljerna som de gamla figurerna ritade direkt i drawSim (den gamla kroppens mått)
 function figGammalDetalj(c, L, OF, cloth, pants, skin, bodyW, bTop, bH, hipY, back, S) {
