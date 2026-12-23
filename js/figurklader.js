@@ -17,6 +17,7 @@ const FIG_PLAGG = {
 };
 const FIG_UNDER = '#f3ede0';
 // klädernas färger och delar för en person
+function figPaToa(s) { return !!(s && (s._toa || s.pose === 'sit' && s.cur && s.cur.it === 'toa')); }   // _toa: 3D-texturen (ritas stående)
 function figKlader(s, L, kon, skin) {
   const OF = L.outfit || 'tshirt', P = FIG_PLAGG[OF] || {}, cloth = L._cloth || CLOTHC[L.oc % CLOTHC.length], pants = L._pants || CLOTHC[(L.pc ?? 8) % CLOTHC.length];
   const shorts = !!L.shorts || SHORTS_OF.has(OF), shortsC = OF === 'badbyxor' || OF === 'surfshorts' ? cloth : pants;
@@ -25,13 +26,15 @@ function figKlader(s, L, kon, skin) {
   const sleeve = oppen ? 'long' : NO_SLEEVE.has(OF) ? 'none' : SHORT_SLEEVE.has(OF) ? 'short' : 'long';
   const benBar = SKIN_LEGS.has(OF) || shorts, ben = CLOTH_LEGS.has(OF) ? cloth : pants;
   const top = typ === 'bar' ? skin : typ === 'oppen' ? FIG_UNDER : cloth;
+  // på toaletten: byxorna (eller shortsen) nere vid knäna, tröjan hänger ned över knät (inte kjolar och klänningar)
+  const nere = figPaToa(s) && typ !== 'lang' && !P.kjol && (!SKIN_LEGS.has(OF) || shorts) ? (shorts ? shortsC : ben) : null;
   return {
-    OF, P, typ, cloth, pants, top, oppen, jackC, coat, ben, benBar, shorts, shortsC, sko: shoeOf(OF, cloth, skin),
+    OF, P, typ, cloth, pants, top, oppen, jackC, coat, ben, benBar, shorts, shortsC, sko: shoeOf(OF, cloth, skin), nere,
     arm: sleeve, armC: oppen ? jackC : SLEEVE_COL[OF] || cloth, armVid: P.los === 2 ? 1.25 : P.los || oppen ? 1.08 : 1,
     mudd: coat ? fDk(coatC, .18) : CUFFS[OF] ? (OF === 'smoking' || OF === 'kostym' || OF === 'vast' ? '#fff' : OF === 'skjorta' || OF === 'fluga' ? fLt(cloth, .3) : fDk(cloth, .15)) : null,
     rand: OF === 'overall_tr' ? 'rgba(255,255,255,.85)' : null,
     kjolC: typ === 'lang' ? cloth : P.kjol ? pants : null,
-    hofC: CLOTH_LEGS.has(OF) ? cloth : shorts ? shortsC : P.kjol ? pants : typ === 'bar' && OF !== 'naken' ? cloth : benBar ? skin : pants
+    hofC: nere ? (oppen ? jackC : top === skin ? cloth : top) : CLOTH_LEGS.has(OF) ? cloth : shorts ? shortsC : P.kjol ? pants : typ === 'bar' && OF !== 'naken' ? cloth : benBar ? skin : pants
   };
 }
 // den gamla kroppens mått (stil.js och drawSim) → den nya överkroppen

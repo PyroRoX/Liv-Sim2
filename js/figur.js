@@ -127,12 +127,19 @@ function figRita(c, s, x, y, S) {
   const ben = i => {
     const Pl = i ? J.pel1 : J.pel0, Kn = i ? J.kn1 : J.kn0, A = i ? J.an1 : J.an0, far = i === farI;
     const p0 = Pt(Pl), p1 = Pt(Kn), p3 = Pt(A), p2 = [p1[0] + (p3[0] - p1[0]) * .58, p1[1] + (p3[1] - p1[1]) * .58];
-    const bar = K.benBar, wv = (bar ? M.bar : M.ben).map(v => v * k * F.lem * (K.vida && !bar ? 1.12 : 1)), col = bar ? skin : K.ben, mk = v => far ? fDk(v, .1) : v;
+    const bar = K.benBar || K.nere, wv = (bar ? M.bar : M.ben).map(v => v * k * F.lem * (K.vida && !bar ? 1.12 : 1)), col = bar ? skin : K.ben, mk = v => far ? fDk(v, .1) : v;
     const fx = ROR.FX, fy = FYs, ned = M.ankle * k * .55, a = [p3[0] - fx * 6 * k, p3[1] + ned - fy * 6 * k], b = [p3[0] + fx * 17 * k * (kon === 'n' ? .85 : 1), p3[1] + ned + fy * 17 * k];
     const sw = 9.6 * k * M.hand, skoR = () => figLemRita(c, [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b], [sw * .95, sw, sw * .82], mk(K.sko), lw, .45, enkel, true);
     if (!back) skoR();
     figLemRita(c, [p0, p1, p2, p3], wv, mk(col), lw, .24, enkel);
-    if (K.shorts) { const q = [p0[0] + (p1[0] - p0[0]) * .55, p0[1] + (p1[1] - p0[1]) * .55]; figLemRita(c, [p0, q], [M.ben[0] * k * F.lem * 1.06, M.ben[1] * k * F.lem * 1.1], mk(K.shortsC), lw, .24, enkel); }
+    if (K.nere) {
+      // byxorna nere: byxbenen kvar på underbenen (inte shorts) och en hopskrynklad vulst vid knäna
+      const bv = M.ben.map(v => v * k * F.lem);
+      if (!K.shorts) figLemRita(c, [p1, p2, p3], [bv[1], bv[2], bv[3]], mk(K.nere), lw, .24, enkel);
+      const q = [p1[0] + (p3[0] - p1[0]) * .3, p1[1] + (p3[1] - p1[1]) * .3];
+      figLemRita(c, [p1, q], [bv[1] * 1.25, bv[1] * 1.2], mk(fDk(K.nere, .08)), lw, .24, enkel);
+    }
+    else if (K.shorts) { const q = [p0[0] + (p1[0] - p0[0]) * .55, p0[1] + (p1[1] - p0[1]) * .55]; figLemRita(c, [p0, q], [M.ben[0] * k * F.lem * 1.06, M.ben[1] * k * F.lem * 1.1], mk(K.shortsC), lw, .24, enkel); }
     if (back) skoR();
   };
   // arm: axel–armbåge–handled och handen

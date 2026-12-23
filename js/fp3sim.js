@@ -67,7 +67,7 @@ function f3SPart(cv, s, back, sit, x0, y0, x1, y1) {
   const c = cv.getContext('2d'), kx = cv.width / (x1 - x0), ky = cv.height / (y1 - y0);
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   c.setTransform(kx, 0, 0, ky, -x0 * kx, -y0 * ky); c.lineJoin = c.lineCap = 'round';
-  try { drawSim(c, { ...s, _part: 'torso', _sitt: sit, _ror: 0, id: 1e7 + (+s.id || 0), role: 'tex', dir: back ? [-.7, -.7] : [.7, .7], pose: 'stand', anim: s.anim === 'shower' ? 'shower' : null, carry: null, gx: 0, gy: 0, expr: null }, 0, 0, 1); } catch (er) { tyst(er); }
+  try { drawSim(c, { ...s, _part: 'torso', _sitt: sit, _toa: figPaToa(s), _ror: 0, id: 1e7 + (+s.id || 0), role: 'tex', dir: back ? [-.7, -.7] : [.7, .7], pose: 'stand', anim: s.anim === 'shower' ? 'shower' : null, carry: null, gx: 0, gy: 0, expr: null }, 0, 0, 1); } catch (er) { tyst(er); }
 }
 
 // kroppens skal: framsida och baksida som möts vid kroppens sidor (kjolar och klänningar blir platta kort utanför)
@@ -220,6 +220,7 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   e.legs = []; e.toaBand = [];
   const legC = K.benBar ? A.skin : K.ben, topCol = K.shorts ? K.shortsC : legC, lb = K.benBar ? M.bar : M.ben;
   A.legC = legC; A.shorts = K.shorts; A.shC = K.shortsC;
+  A.nereC = figKlader({ ...s, pose: 'sit', cur: { it: 'toa' } }, A.L, A.kon, A.skin).nere;     // byxornas färg när de är nere på toaletten (null: kjol, klänning, bara ben)
   for (const sd of [-1, 1]) {
     const L = { thigh: lem(rr(lb[0]), topCol), shin: lem(rr(lb[2]), legC), knee: f3SMesh(f3SBall(), M3(topCol), 0, 0, 0, rr(lb[1]), rr(lb[1]), rr(lb[1])), shoe: f3SShoe(A, 0, 0, 0) };
     L.shoe.scale.setScalar(M.hand * .92);
@@ -319,6 +320,7 @@ function f3Sim(s, camX, camY) {
     // ångan i duschen rör sig
     // huvan när figuren sitter: spetsen plattas till mot ryggen (stolsryggen)
     if (e.hood && e.hoodSit !== sit) { const H = e.hood.userData; e.hoodSit = sit; H.tip.scale.z = sit ? H.sz * .45 : H.sz; H.tip.position.z = sit ? H.z + H.rz * .3 : H.z; }
+    const paToa = figPaToa(s); if (e.torsoF && e.torsoToa !== paToa) { e.torsoToa = paToa; e.torsoSit = null; }
     if (e.torsoF && (e.torsoSit !== sit || A.naken && R.time - e.torsoT > .2)) { e.torsoT = R.time; f3STorsoTex(e, s, sit); }
     // riktning (mjuk vridning)
     const d = s.dir || [0, 1], tgt = Math.atan2(d[0], d[1]);
@@ -346,14 +348,15 @@ function f3Sim(s, camX, camY) {
       e.hipG.position.set(J.hip[0], J.hip[1], J.hip[2]); e.hipG.rotation.set(J.sp[0], J.sp[1], J.sp[2]);
       e.headG.rotation.set(J.hd[0], J.hd[1], J.hd[2]);
       // ben
-      const toa = !!(s.cur && s.cur.it === 'toa'), syns = s.pose !== 'bath';
+      const EA = e.A || A, toa = figPaToa(s) && !!EA.nereC, syns = s.pose !== 'bath';      // EA: byggets mått (legC, nereC sätts i f3SBuild)
       e.legs.forEach((L, i) => {
         const P = i ? J.pel1 : J.pel0, K = i ? J.kn1 : J.kn0, An = i ? J.an1 : J.an0;
         L.thigh.visible = L.shin.visible = L.knee.visible = L.shoe.visible = syns; if (!syns) return;
         const lt = f3SLem(L.thigh, P, K); f3SLem(L.shin, K, An); L.knee.position.set(K[0], K[1], K[2]);
         if (L.short) L.short.scale.y = lt * .9;
-        L.band.visible = toa; L.band.position.y = -1.5;
-        if (L.toa !== toa) { L.toa = toa; const tc = A.shorts ? A.shC : A.legC; L.thigh.userData.m.material = L.knee.material = f3Mat(toa ? A.skin : tc); L.shin.userData.m.material = f3Mat(toa ? A.skin : A.legC); }
+        L.band.visible = toa; L.band.position.y = 0;
+        // på toaletten: låren bara, byxbenen kvar på underbenen (shorts: bara ben) och en vulst vid knäna
+        if (L.toa !== toa) { L.toa = toa; const tc = EA.shorts ? EA.shC : EA.legC; L.thigh.userData.m.material = L.knee.material = f3Mat(toa ? EA.skin : tc); L.shin.userData.m.material = f3Mat(toa && EA.shorts ? EA.skin : EA.legC); if (toa) { L.band.material = f3Mat(shade(EA.nereC, -.08)); L.band.scale.set(1.3, 1, 1.3); } }
         L.shoe.position.set(An[0], An[1] - J.B.ankle, An[2]);
       });
       // armar
