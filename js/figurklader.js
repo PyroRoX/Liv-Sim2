@@ -81,8 +81,8 @@ function figKroppen(X) {
       const bH = hipY - bTop + 3;
       figGammalDetalj(c, L, OF, K.cloth, K.pants, skin, bodyW, bTop, bH, hipY, back, X.S);
       outfitDeco(c, L.coat ? { ...L, coat: 0 } : L, OF, K.cloth, K.pants, skin, bodyW, bTop, bH, hipY, sit, back, X.S, t);
-      // flickor (barn och tonåringar) har alltid en bikiniöverdel till badbyxor och surfshorts
-      if ((OF === 'badbyxor' || OF === 'surfshorts') && s.g === 'k' && !FIG_VUXEN.has(s.stage)) figBikiniTop(c, K.cloth, bodyW, bTop, back, X.S);
+      // flickor och kvinnor har alltid en bikiniöverdel till badbyxor och surfshorts
+      if ((OF === 'badbyxor' || OF === 'surfshorts') && s.g === 'k') figBikiniTop(c, K.cloth, bodyW, bTop, back, X.S);
     });
     // öppen jacka eller kappa: två framstycken (bakifrån en hel rygg)
     if (K.oppen) {

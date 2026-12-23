@@ -625,6 +625,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Även vuxna kvinnor har alltid en bikiniöverdel när de bär badbyxor eller surfshorts (v302).
 - **2026-12-23** – Flickor (barn och tonåringar) har alltid en bikiniöverdel när de bär badbyxor eller surfshorts (v301).
 - **2026-12-23** – Händerna mot möblerna (v300): rörelserna är inställda mot de riktiga möblerna i 2D och 3D. Vid spisen, mikron, tvättmaskinen, arkadmaskinen, staffliet och boxsäcken kliver figuren närmare så att händerna når fram, vid datorn och pianot är händerna på tangenterna, i trädgården och vid teleskopet sitter man på huk och vid biljardbordet böjer man sig fram över bordet.
 - **2026-12-23** – Alla rörelser i det nya skelettet (v299): de 31 handlingar och gester som hade kvar de gamla armvinklarna har fått egna rörelser: vinka, jubla, dansa, läsa, skriva på datorn, gitarr, piano, sjunga, mysa, plaska, lyfta skivstång, cykla, boxas, trumma, dreja, arkadspel, biljard, kikare, trädgård, yoga, skratta, korsa armarna, måla, tv-spel, high five, arm i arm, trösta, vara arg, rycka på axlarna och att pilla med något. De som har händerna på något får en variant för sittande, och på gungan håller man i repen.
