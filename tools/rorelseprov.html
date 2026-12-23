@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liv Sim 2 – rörelseprov</title>
+<style>
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #f6f3ee; color: #2b2633; }
+  header { padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: #fff; border-bottom: 1px solid #e4ddd2; position: sticky; top: 0; z-index: 2; }
+  h1 { font-size: 17px; margin: 0 8px 0 0; }
+  label { display: flex; gap: 6px; align-items: center; }
+  select, button { font: inherit; padding: 5px 9px; border: 1px solid #cfc6b8; border-radius: 8px; background: #fff; }
+  button.pa { background: #6b4fa0; color: #fff; border-color: #6b4fa0; }
+  .rad { display: flex; gap: 4px; }
+  #rut { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+  figure { margin: 0; background: #fff; border: 1px solid #e4ddd2; border-radius: 10px; overflow: hidden; }
+  figcaption { padding: 6px 10px; font-weight: 600; font-size: 13px; color: #5a5266; }
+  canvas { display: block; width: 100%; height: auto; }
+  #info { padding: 0 14px 14px; color: #6a6276; font-size: 13px; }
+  iframe { position: absolute; width: 10px; height: 10px; left: -50px; top: 0; border: 0; }
+  @media (max-width: 700px) { #rut { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rörelseprov</h1>
+  <label>Rörelse <select id="m"></select></label>
+  <label>Ålder <select id="a"></select></label>
+  <span class="rad" id="d"></span>
+  <label>Hastighet <input id="v" type="range" min="0" max="2" step=".05" value="1"> <span id="vt">1×</span></label>
+  <button id="p">Paus</button>
+  <label>Visa <select id="vis"><option value="b">2D och 3D</option><option value="2">Bara 2D</option><option value="3">Bara 3D</option></select></label>
+</header>
+<div id="rut">
+  <figure data-k="2g"><figcaption>2D – gammal</figcaption><canvas width="480" height="360"></canvas></figure>
+  <figure data-k="2n"><figcaption>2D – ny</figcaption><canvas width="480" height="360"></canvas></figure>
+  <figure data-k="3g"><figcaption>3D – gammal</figcaption><canvas width="480" height="360"></canvas></figure>
+  <figure data-k="3n"><figcaption>3D – ny</figcaption><canvas width="480" height="360"></canvas></figure>
+</div>
+<p id="info">Laddar spelet …</p>
+<iframe id="spel" src="../index.html?prov=1" title="spelet"></iframe>
+<script>
+'use strict';
+// Spelet körs i en dold iframe; sidan ritar figurerna med spelets egna funktioner.
+// Den gamla ritningen (före rörelseskelettet) finns i tools/rorelseprov/gammal.js.
+const $ = q => document.querySelector(q), ifr = $('#spel');
+let W = null, fart = 1, paus = false, last = 0, dir = [1, 0];
+const cv = {}; document.querySelectorAll('figure').forEach(f => cv[f.dataset.k] = f.querySelector('canvas'));
+function ladda(src) { return new Promise((ok, fel) => { const s = W.document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fel; W.document.head.append(s); }); }
+ifr.onload = async () => {
+  W = ifr.contentWindow;
+  try {
+    const intro = W.document.getElementById('intro'); if (intro) intro.remove();
+    try { W.closeModal(); } catch (e) { }
+    await ladda('tools/rorelseprov/gammal.js'); await ladda('tools/rorelseprov/scen.js');
+  } catch (e) { $('#info').textContent = 'Kunde inte ladda spelet: ' + e; return; }
+  for (const [k, n] of Object.entries(W.PROV.RORELSER)) $('#m').add(new Option(n, k));
+  for (const [k, n] of Object.entries(W.PROV.ALDRAR)) $('#a').add(new Option(n, k));
+  $('#a').value = 'vuxen';
+  W.PROV.DIRS.forEach(([n, d], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { dir = d; [...$('#d').children].forEach(x => x.classList.toggle('pa', x === b)); satt(); }; if (!i) b.classList.add('pa'); $('#d').append(b); });
+  $('#m').onchange = $('#a').onchange = satt;
+  $('#v').oninput = () => { fart = +$('#v').value; $('#vt').textContent = fart.toFixed(2).replace(/\.?0+$/, '') + '×'; };
+  $('#p').onclick = () => { paus = !paus; $('#p').textContent = paus ? 'Spela' : 'Paus'; $('#p').classList.toggle('pa', paus); };
+  $('#vis').onchange = () => { const v = $('#vis').value; document.querySelectorAll('figure').forEach(f => f.hidden = v !== 'b' && f.dataset.k[0] !== v); };
+  W.f3Load();
+  satt(); $('#info').textContent = 'Vänster: som det var. Höger: det nya rörelseskelettet (samma pose i 2D och 3D). 3D-vyn laddas när three.js är klar.';
+  requestAnimationFrame(loop);
+};
+function satt() { W.provSatt($('#m').value, $('#a').value, dir); }
+function loop(ts) {
+  const dt = last ? Math.min(.1, (ts - last) / 1000) : 0; last = ts;
+  if (!paus) W.provSteg(dt * fart);
+  const z = W.PROV.alder === 'barn' ? 2.6 : 2.2;
+  for (const k of ['2g', '2n']) if (!cv[k].parentNode.hidden) W.provRita2D(cv[k].getContext('2d'), cv[k].width, cv[k].height, k === '2n', z);
+  for (const k of ['3g', '3n']) {
+    if (cv[k].parentNode.hidden) continue;
+    const src = W.provKlar3D() ? W.provRita3D(cv[k].width, cv[k].height, k === '3n', z) : null;
+    const c = cv[k].getContext('2d');
+    if (src) c.drawImage(src, 0, 0); else { c.fillStyle = '#efeae2'; c.fillRect(0, 0, cv[k].width, cv[k].height); c.fillStyle = '#8a8296'; c.fillText('3D laddas …', 20, 30); }
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

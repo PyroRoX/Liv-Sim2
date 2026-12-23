@@ -83,9 +83,10 @@ const GESTURE = { kram: 'hug', romkram: 'hug', kyss: 'kiss', highfive: 'hi5', ar
 }
 function gesture(a, b, an, dur) {
   let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
-  const close = an === 'hi5' ? .18 : an === 'armkrok' ? .3 : .34;
+  const close = rorNara(an, a, b, d) ?? (an === 'hi5' ? .18 : an === 'armkrok' ? .3 : .34);   // kram och kyss: så nära att armarna når runt och ansiktena möts
   a.gx = dx * close; a.gy = dy * close; b.gx = -dx * close; b.gy = -dy * close; a.gUntil = b.gUntil = G.t + dur + .2;
   b.lockUntil = G.t + dur; b.path = null; b.anim = an; a.anim = an;
+  rorPar(a, b);
   if (an === 'armkrok') { const fwd = [dy, -dx]; a.dir = fwd; b.dir = fwd; }
   else { a.dir = [dx, dy]; b.dir = [-dx, -dy]; }
   const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;

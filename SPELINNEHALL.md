@@ -106,6 +106,7 @@ Senast uppdaterad: 2026-12-23
   - **Olika reaktioner (33 st):** efter ett samtal reagerar den andra efter personlighet, ålder och humör – skrattar sig till hicka, blir rörd, kramar spontant, ställer följdfrågor, flörtar tillbaka, himlar med ögonen, gäspar, missförstår, skrattar åt en, börjar gråta, går därifrån eller skrattar bort en elakhet. Reaktionen ger en pratbubbla, ibland en notis, och kan ändra vänskap, humör och groll.
   - **Scenarion med val (12 st):** små situationer där man väljer hur man reagerar, med olika utfall beroende på personlighet och färdigheter: en vän är kär i någon, har haft sönder något man lånat ut, har en stor dröm, har bråkat med en annan vän, har ny stil, vill slå vad (100 eller 300 kr), bjuder på fest, vill ha kärleksråd, har goda nyheter eller känner sig ensam. Barnet i familjen kan vara rädd för monster under sängen och tonåringen kan vilja gå på fest. Scenarierna startar via 💭 "Fråga hur det är på riktigt", när grannar tar initiativ, eller när barn och tonåringar själva kommer med sina frågor.
   - **18 nya humör** för reaktioner och scenarion (t.ex. Blev rörd, Rädd för monster, Vann vadet, Riktigt bra fest, Blev hånad, Fick en kärleksdikt).
+- **Rörelser (`rorelser.js`, data i `rorelsedata.js`):** ett gemensamt skelett (38 kanaler, lager för ben, kropp, armar och huvud) som både 2D och 3D läser. Händer och fötter låses med IK, och övergångarna tar ca 0,2 s. Sju rörelser är nya: stå och vänta (viktförskjutning), gå och springa (fötterna sätts i marken utan att glida, och takten följer sträckan), sätta sig och resa sig, kramas (armarna om den andras rygg), kyssas, laga mat och prata. Övriga handlingar har kvar de gamla armvinklarna tills vidare. Provsida: `tools/rorelseprov.html`, test: `tools/test/rorelser.js`
 - Inga kläder i duschen och badet, och byxorna åker ner till knäna på toa
 
 ## 3. Utseende och stil
@@ -623,6 +624,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Rörelser, steg 1–2 (v293): nytt gemensamt skelett för 2D och 3D (`rorelser.js`, `rorelsedata.js`). Stå, gå, sätta sig och resa sig, kramas, kyssas, laga mat och prata är omgjorda, med fötter som står still i marken, mjuka övergångar och händer som når den andra i kram och kyss. I 3D byggs figuren inte längre om när posen ändras. Provsida `tools/rorelseprov.html` med gammalt och nytt bredvid varandra.
 - **2026-12-23** – Ljudet, steg 5–6 (v292): miljöljud per plats (park, kafé, regn inne, sommarnatt, klubb, kyrka, sjukhus) som följer tid, årstid och väder, och nya ljudreglage i Inställningar (huvudvolym, musik, effekter, miljö, allt tyst, pladder).
 - **2026-12-23** – Ljudet, steg 3–4 (v291): tio lo-fi-låtar och fyra händelseslingor i `ljud/musik/` med en ny spelare (`musik.js`), 25 ljudfiler för effekter och handlingar (`effekter.js`, `ljud/fx/`), dina valda knapp- och pengaljud, steg efter golvtyp, pladder vid samtal, panorering efter skärmläge och en egen offlinecache för ljudet. Ny musik är på från start för nya spelare (lägre volym). Bygg ljudet med `node tools/ljud/bygg.js`.
 Lägg till en rad överst för varje ny förändring.

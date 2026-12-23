@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-23
-Version: livet2-v290 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v293 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -31,6 +31,12 @@ Version: livet2-v290 (cache-versionen i `sw.js`, syns i Inställningar)
 - Före och efter: `node tools/test/mobjamfor.js id,id [commit] [namn]` (`ROT=2` visar baksidan). Prestanda: `node tools/test/mobperf.js [id,id|alla] [commit] [omgångar]`. Provet: 2D −8 %, byggläget −7 %, 3D-bildrutan −12 % (gräns +10 %).
 - Djupordningen i 2D: delar i samma möbel kan gå i cirkel (51 gamla möbler hade det). `cycleBreak` i `render.js` ritar först den del i cirkeln som täcker minst av det den borde ligga bakom. Detaljer på en sida (vred, handtag) ska ändå börja precis vid sidan.
 - Sitt- och liggytor mäts med en stråle i 3D. De är oförändrade (säng 19/21, soffa 19/24, stol 16/18).
+
+**Rörelserna (pågår, v293, steg 2 klart, väntar på användarens godkännande):** uppdraget i sex steg: 1) gemensamt skelett, 2) prov på sju rörelser (stanna och visa), 3) grundrörelser, 4) rörelser med två figurer, 5) alla 'use'-platser, 6) känslor, folk på gatan, hundar och katter.
+- Steg 1–2 klara: `js/rorelsedata.js` (mått, gångstilar, rörelser som keyframes, `ROR_ANIM` säger vilken anim som har ny rörelse) och `js/rorelser.js` (`rorPose(s, z0, real)` ger leder i figurens enheter, lagren ben/kropp/armar/huvud med övergång `ROR.T`, IK, gång med fotplacering, par-rörelser `ROR_PAR` och `rorPar`/`rorNara` från `gesture` i garderob.js). Läget finns bara i minnet (WeakMap per sim, kopior i `ROR.fake`). 2D (`drawSim` i render.js) och 3D (`f3SBuild`/`f3Sim` i fp3sim.js, leder som grupper som vrids per bild) läser samma pose.
+- Kvar med de gamla armvinklarna (`rorGamlaVinklar`, 26 anim): wave use jump dance eat read type guitar piano swing sing cuddle splash lift bike box drum clay arcade cue scope garden yoga laugh cross paint. De byts i steg 3–5.
+- Prov: `tools/rorelseprov.html` (öppna via http), gamla koden i `tools/rorelseprov/gammal.js`, scenerna i `tools/rorelseprov/scen.js`. Test: `node tools/test/rorelser.js` (alla rörelser × åldrar × kroppar × riktningar, avbrutna handlingar, snabbspolning, paus, trappa, sparfil, prestanda, bilderna `tools/test/ut/rorelser-*.png`).
+- Prestanda: hemmet +3–4 % rendertid (prestanda.js), staden oförändrad (stadsscenen ritar inga `drawSim`-figurer, skillnaden är brus). I mikrotestet med 300 figurer ca +20 %. Utzoomade små figurer räknar om posen högst 15 gånger i sekunden.
 
 **Ljudet (klart, v292, väntar på användarens lyssning):** uppdraget i sex steg: 1) grunden, 2) ljudprov att välja bland (vänta på användarens val), 3) musiken, 4) effekterna, 5) miljöljuden, 6) inställningarna.
 - Steg 1 klart: `js/ljud.js` (laddas direkt efter core.js) har AU, `ac()`, mixern `MIX` (bussar mus/sfx/ui/amb → `MIX.out` → limiter), `mixApply()`, `duck(db, håll)`, `tone(..., bus)`, `noiseHit(..., bus)`, `sfx`, musiken (`MZ`, `MOODS`, `music`), brasknastret och ljudkulissen (`AMB`, `ambTick`, `ambThunder`). Kvar i andra filer: knappklicket och rutans sus (modern.js), knappen Naturljud (natur.js) och reglaget i ui.js. Nya fält i `livssim2-audio`: master, musV, sfxV, ambV, mute (standardvärden i AU). Nivåer med standardvolym (topp, dBFS): klick -28, pop -26, önskan -18, pengar -23, musik -25.

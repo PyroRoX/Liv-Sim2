@@ -7,7 +7,6 @@
 // ============================================================================================
 const F3S_K = 6;                        // texturpixlar per enhet
 const F3S_BALD = new Set(['flint']);
-const F3S_HANDS = ['use', 'cook', 'type', 'paint', 'game', 'read', 'eat', 'guitar', 'piano', 'rock', 'cuddle', 'clay', 'garden', 'arcade'];
 
 function f3SGeo(k, mk) { let g = F3.geo.get(k); if (!g) { g = mk(); F3.geo.set(k, g); } return g; }
 const f3SCyl = (r, h) => f3SGeo(`sc${r}|${h}`, () => { const g = new THREE.CylinderGeometry(r, r, h, 14); g.translate(0, -h / 2, 0); return g; });   // hänger nedåt från toppen
@@ -128,109 +127,80 @@ function f3SBuild(s, A, sit, seatZ = 20) {
     e.head = f3SMesh(f3SBall(), e.headMat, 0, 22, 0, 8.5, 8.5, 8.5); e.head.userData.ol = true; body.add(e.head);
     f3SBabyTex(e, s, A); e.baby = true; f3SOutline(root, St); return e;
   }
-  const bw = A.bodyW / 2, dz = bw * .72, hipY = sit ? -5 : -18, shoulderY = hipY - 19, hy = shoulderY - 12 + (A.elder ? 1 : 0), hr = A.hr;
+  const bw = A.bodyW / 2, dz = bw * .72, hipY = -18, shoulderY = hipY - 19, hy = shoulderY - 12 + (A.elder ? 1 : 0), hr = A.hr;
   e.hipY = hipY; e.shoulderY = shoulderY; e.hy = hy;
-  // kropp: texturer framifrån och bakifrån
+  // ledernas grupper: höften (ryggen vrids här), kroppen i viloläge inuti, halsen och huvudet.
+  // Byggs en gång; posen (js/rorelser.js) flyttar och vrider dem varje bild.
+  const hipG = new THREE.Group(); hipG.rotation.order = 'YZX'; body.add(hipG); e.hipG = hipG;
+  const torso = new THREE.Group(); torso.position.y = hipY; hipG.add(torso); e.torso = torso;
+  const headG = new THREE.Group(); headG.rotation.order = 'YZX'; headG.position.y = ROR_KROPP.neck; hipG.add(headG); e.headG = headG;
+  const headIn = new THREE.Group(); headIn.position.y = hy + ROR_KROPP.head - (A.elder ? 1 : 0); headG.add(headIn);
+  // kropp: texturer framifrån och bakifrån (sittande ritas om på samma duk)
   const longGown = A.OF === 'festklanning' && !sit;
   const x0 = -(bw + 8), x1 = bw + 8, ty0 = shoulderY - 3, ty1 = longGown ? 0 : hipY + 12;
   const tw = Math.round((x1 - x0) * F3S_K), th = Math.round((ty1 - ty0) * F3S_K);
-  e.torsoF = f3SCanvas(tw, th); e.torsoB = f3SCanvas(tw, th);
-  f3SPart(e.torsoF, s, 'torso', false, sit, x0, ty0, x1, ty1); f3SPart(e.torsoB, s, 'torso', true, sit, x0, ty0, x1, ty1);
+  e.torsoF = f3SCanvas(tw, th); e.torsoB = f3SCanvas(tw, th); e.torsoBox = [x0, ty0, x1, ty1];
+  f3STorsoTex(e, s, sit);
   e.torsoMatF = f3STexMat(e.torsoF); e.torsoMatB = f3STexMat(e.torsoB);
-  body.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, 1), e.torsoMatF));
-  body.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, -1), e.torsoMatB));
-  e.torsoBox = [x0, ty0, x1, ty1];
+  torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, 1), e.torsoMatF));
+  torso.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, -1), e.torsoMatB));
   const topC = BARE_TORSO.has(A.OF) ? A.skin : A.naken ? '#f4f6fa' : A.cloth;
-  const cap = f3SMesh(f3SGeo('scap', () => new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), M(topC), 0, -(shoulderY + 1.2), 0, bw - 1, 1, dz - .8); cap.userData.noOl = true; body.add(cap);
+  const cap = f3SMesh(f3SGeo('scap', () => new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), M(topC), 0, -(shoulderY + 1.2), 0, bw - 1, 1, dz - .8); cap.userData.noOl = true; torso.add(cap);
   // fyllning inuti kroppen (syns om man tittar snett genom kanten)
-  { const fill = f3SMesh(f3SBall(), M(topC), 0, -(shoulderY + hipY) / 2, 0, bw - .6, (hipY - shoulderY) / 2 + 1, dz - .6); fill.userData.noOl = true; body.add(fill); }
+  { const fill = f3SMesh(f3SBall(), M(topC), 0, -(shoulderY + hipY) / 2, 0, bw - .6, (hipY - shoulderY) / 2 + 1, dz - .6); fill.userData.noOl = true; torso.add(fill); }
   // hals och huvud
-  body.add(f3SMesh(f3SCyl(3.2, 6), M(A.skin), 0, -(hy + hr - 4), 0));
+  headIn.add(f3SMesh(f3SCyl(3.2, 6), M(A.skin), 0, -(hy + hr - 4), 0));
   e.headCv = f3SCanvas(1024, 512); e.headMat = f3STexMat(e.headCv);
-  e.head = f3SMesh(f3SBall(), e.headMat, 0, -hy, 0, hr, hr, hr); e.head.userData.ol = true; body.add(e.head);
-  for (const sd of [-1, 1]) body.add(f3SMesh(f3SBall(), M(A.skin), sd * (hr - 1), -(hy + 1), -.5, 2.2, 3.6, 3));
+  e.head = f3SMesh(f3SBall(), e.headMat, 0, -hy, 0, hr, hr, hr); e.head.userData.ol = true; headIn.add(e.head);
+  for (const sd of [-1, 1]) headIn.add(f3SMesh(f3SBall(), M(A.skin), sd * (hr - 1), -(hy + 1), -.5, 2.2, 3.6, 3));
   // frisyr i 3D (fp3hair.js) och hatt
-  const hairG = f3HairBuild(s, A); hairG.position.set(0, -hy, 0); body.add(hairG); e.hair = hairG;
-  const hat = f3HatBuild(s, A); if (hat) { hat.position.set(0, -hy, 0); body.add(hat); }
+  const hairG = f3HairBuild(s, A); hairG.position.set(0, -hy, 0); headIn.add(hairG); e.hair = hairG;
+  const hat = f3HatBuild(s, A); if (hat) { hat.position.set(0, -hy, 0); headIn.add(hat); }
+  // en lem: en grupp vid leden, vriden mot nästa led, med en cylinder som sträcks till rätt längd
+  const lem = (r, col, olik) => { const g = new THREE.Group(); body.add(g); const m = f3SMesh(f3SCyl(r, 1), M(col)); g.add(m); g.userData.m = m; if (olik) m.userData.olik = 1; return g; };
   // ben och skor
-  const toa = !!(s.cur && s.cur.it === 'toa');
-  if (s.pose !== 'bath') for (const sd of [-1, 1]) {
-    const leg = new THREE.Group(); leg.position.set(sd * 4.2, -hipY, 0); body.add(leg);
-    const legCol = A.legC, topCol = A.shorts ? A.shC : A.legC;
-    if (sit) {
-      const knee = bw + 5, floor = seatZ / St - hipY;      // låren framåt, underbenen ned till golvet (lokalt y=0 är sitsen)
-      if (floor < 12) {
-        // sitter på golvet (eller nästan): benen rakt fram
-        const thigh = f3SMesh(f3SCyl(3.3, knee + 14), M(toa ? A.skin : topCol), 0, 0, -2); thigh.rotation.x = -Math.PI / 2; leg.add(thigh);
-        if (A.shorts) { const sh = f3SMesh(f3SCyl(3.6, 9), M(A.shC), 0, 0, -2); sh.rotation.x = -Math.PI / 2; leg.add(sh); }
-        leg.add(f3SShoe(A, 0, 2.5, knee + 12.5, true));
-        e.legs.push(leg); continue;
-      }
-      const thigh = f3SMesh(f3SCyl(3.3, knee + 2), M(toa ? A.skin : topCol), 0, 0, -2); thigh.rotation.x = -Math.PI / 2; leg.add(thigh);
-      const shin = f3SMesh(f3SCyl(3.1, floor - 2), M(toa ? A.skin : legCol), 0, 0, knee - 1); leg.add(shin);
-      leg.add(f3SMesh(f3SBall(), M(toa ? A.skin : topCol), 0, 0, knee - 1, 3.4, 3.4, 3.4));
-      if (toa) leg.add(f3SMesh(f3SCyl(3.7, 5), M(A.shorts ? A.shC : SKIN_LEGS.has(A.OF) ? '#f4f1ea' : A.pants), 0, -1, knee - 1));
-      leg.add(f3SShoe(A, 0, -floor, knee + 1.5));
-    } else {
-      const len = -hipY - 1;
-      leg.add(f3SMesh(f3SCyl(3.2, len), M(legCol)));
-      if (A.shorts) leg.add(f3SMesh(f3SCyl(3.6, 8.5), M(A.shC), 0, 1, 0));
-      leg.add(f3SShoe(A, 0, -(len + 1), 1.5));
-    }
-    e.legs.push(leg);
-  }
-  // armar (vrids runt axeln)
+  e.legs = []; e.toaBand = [];
+  const legCol = A.legC, topCol = A.shorts ? A.shC : A.legC;
   for (const sd of [-1, 1]) {
-    const arm = new THREE.Group(); arm.position.set(sd * (bw - 1), -(shoulderY + 3), 0); body.add(arm);
-    arm.add(f3SMesh(f3SCyl(3, 15), M(A.sleeve === 'long' ? A.slC : A.skin), 0, 2, 0));
-    if (A.sleeve === 'short') arm.add(f3SMesh(f3SCyl(3.3, 6), M(A.cloth), 0, 2.5, 0));
-    if (A.naken) arm.add(f3SMesh(f3SCyl(3.2, 4), M('#f4f6fa'), 0, 2.5, 0));
-    arm.add(f3SMesh(f3SBall(), M(A.skin), 0, -14, 0, 3.4, 3.4, 3.4));
-    arm.add(f3SMesh(f3SBall(), M(A.skin), sd * -1.6, -13, 2.2, 1.3, 1.9, 1.3));   // tumme
-    arm.add(f3SMesh(f3SBall(), M(A.sleeve === 'long' ? A.slC : A.sleeve === 'short' ? A.cloth : A.skin), 0, 0, 0, 3.2, 3.2, 3.2));
-    e.arms.push(arm);
+    const L = { thigh: lem(3.3, topCol), shin: lem(3.1, legCol), knee: f3SMesh(f3SBall(), M(topCol), 0, 0, 0, 3.3, 3.3, 3.3), shoe: f3SShoe(A, 0, 0, 0) };
+    if (A.shorts) { L.short = f3SMesh(f3SCyl(3.6, 1), M(A.shC)); L.thigh.add(L.short); }
+    L.band = f3SMesh(f3SCyl(3.7, 5), M(A.shorts ? A.shC : SKIN_LEGS.has(A.OF) ? '#f4f1ea' : A.pants), 0, -1, 0); L.shin.add(L.band); L.band.visible = false;
+    body.add(L.knee); body.add(L.shoe); e.legs.push(L);
   }
-  // täcke i sängen
-  if (s.pose === 'lie') {
-    const o = s.cur && objById(s.cur.obj);
-    if (o && OBJ[o.t].draw === 'bed') { const col = OBJ[o.t].cols[(o.c || 0) % 4] || '#7aa6e0'; body.add(f3SMesh(f3Box(A.bodyW + 14, 40, dz * 2 + 6), M(col), 0, -(shoulderY + 4) - 20, 1)); }
+  // armar: överarm, underarm, armbåge, hand och tumme
+  e.arms = [];
+  for (const sd of [-1, 1]) {
+    const slv = A.sleeve === 'long' ? A.slC : A.skin;
+    const Ar = { up: lem(3, slv), fore: lem(3, slv), sh: f3SMesh(f3SBall(), M(A.sleeve === 'long' ? A.slC : A.sleeve === 'short' ? A.cloth : A.skin), 0, 0, 0, 3.2, 3.2, 3.2), el: f3SMesh(f3SBall(), M(slv), 0, 0, 0, 3, 3, 3), sd };
+    if (A.sleeve === 'short') Ar.up.add(f3SMesh(f3SCyl(3.3, 4.5), M(A.cloth), 0, .5, 0));
+    if (A.naken) Ar.up.add(f3SMesh(f3SCyl(3.2, 3), M('#f4f6fa'), 0, .5, 0));
+    Ar.hand = f3SMesh(f3SBall(), M(A.skin), 0, 0, 0, 3.4, 3.4, 3.4); Ar.fore.add(Ar.hand);
+    Ar.thumb = f3SMesh(f3SBall(), M(A.skin), sd * -1.6, 0, 2.2, 1.3, 1.9, 1.3); Ar.fore.add(Ar.thumb);
+    body.add(Ar.sh); body.add(Ar.el); e.arms.push(Ar);
   }
-  // saker i händerna
-  const props = new THREE.Group(); body.add(props); e.props = props;
+  // saker i händerna (följer kroppen)
+  const props = new THREE.Group(); torso.add(props); e.props = props;
   f3SOutline(root, St);
   return e;
 }
-
-// armvinklar: samma regler som 2D-ritningen
-function f3SArms(s, t, walk, sw) {
-  const anim = s.anim, pose = s.pose; let aL = .12, aR = .12;
-  if (walk) { aL = .1 + sw * .45; aR = .1 - sw * .45; }
-  if (F3S_HANDS.includes(anim)) { aL = -.55 + Math.sin(t * (anim === 'type' || anim === 'piano' ? 14 : 5)) * .12; aR = -.55 - Math.sin(t * (anim === 'cook' ? 6 : 14)) * .12; }
-  if (anim === 'eat') { aR = -1.9 + Math.max(0, Math.sin(t * 3)) * 1.2; aL = -.5; }
-  if (anim === 'talk') aR = -.3 + Math.sin(t * 4) * .4;
-  if (anim === 'dance') { aL = -2.4 + Math.sin(t * 6) * .5; aR = -2.4 - Math.sin(t * 6) * .5; }
-  if (anim === 'wave') aR = -2.6 + Math.sin(t * 10) * .3;
-  if (anim === 'lift') { const k = Math.sin(t * 3); aL = aR = -2.2 + k * .8; }
-  if (anim === 'box') { aL = -.75 - Math.max(0, Math.sin(t * 9)) * .9; aR = -.75 - Math.max(0, -Math.sin(t * 9)) * .9; }
-  if (anim === 'jump') aL = aR = -2.5 + Math.sin(t * 5) * .4;
-  if (anim === 'yoga') { const k = Math.sin(t * 1.1); aL = -2.75 + k * .2; aR = -2.75 - k * .2; }
-  if (anim === 'bike') aL = aR = -1.1;
-  if (anim === 'drum') { aL = -.9 + Math.sin(t * 16) * .35; aR = -.9 - Math.sin(t * 16) * .35; }
-  if (anim === 'sing') { aR = -2.3; aL = -.4 + Math.sin(t * 3) * .5; }
-  if (anim === 'scope') aL = aR = -1.3;
-  if (anim === 'cue') { aL = -1.2; aR = -.9 + Math.sin(t * 2.5) * .25; }
-  if (pose === 'run') { aL = -.2 + sw * .9; aR = -.2 - sw * .9; }
-  if (pose === 'swing') aL = aR = -2.8;
-  if (anim === 'hug' || anim === 'kiss') { aL = .95 + Math.sin(t * 3) * .05; aR = -1.35; }
-  if (anim === 'hi5') { aR = -2.85; aL = .15; }
-  if (anim === 'armkrok') { aR = -.75; aL = .12; }
-  if (anim === 'laugh') { aL = .45 + Math.sin(t * 18) * .12; aR = .45 - Math.sin(t * 18) * .12; }
-  if (anim === 'cross') { aL = 1.2; aR = 1.05; }
-  if (anim === 'comfort') { aR = -1.25 + Math.sin(t * 2) * .05; aL = .12; }
-  if (anim === 'angry') { aR = -1.7 + Math.sin(t * 9) * .35; aL = .35; }
-  if (anim === 'shrug') { aL = -.6; aR = -.6; }
-  if (anim === 'splash') { aL = -1.6 + Math.sin(t * 7) * .9; aR = -1.6 - Math.sin(t * 7) * .9; }
-  return [aL, aR];
+// kroppens textur, stående eller sittande (sittande ritas 13 enheter lägre på samma duk)
+function f3STorsoTex(e, s, sit) {
+  const [a, b, c2, d] = e.torsoBox, k = sit && e.A.OF !== 'festklanning' ? 13 : 0;
+  f3SPart(e.torsoF, s, 'torso', false, sit, a, b + k, c2, d + k); f3SPart(e.torsoB, s, 'torso', true, sit, a, b + k, c2, d + k); e.torsoSit = sit;
+  if (e.torsoMatF) e.torsoMatF.map.needsUpdate = e.torsoMatB.map.needsUpdate = true;
+}
+// täcket i sängen (görs när det behövs)
+function f3SBlanket(e, s) {
+  const o = s.pose === 'lie' && s.cur && objById(s.cur.obj), k = o && OBJ[o.t].draw === 'bed' ? o.t + '|' + (o.c || 0) : '';
+  if (e.blanketKey === k) return; e.blanketKey = k;
+  if (e.blanket) { e.body.remove(e.blanket); e.blanket = null; }
+  if (k) { const col = OBJ[o.t].cols[(o.c || 0) % 4] || '#7aa6e0', dz = e.A.bodyW / 2 * .72; e.blanket = f3SMesh(f3Box(e.A.bodyW + 14, 40, dz * 2 + 6), f3Mat(col), 0, -(e.shoulderY + 4) - 20, 1); e.body.add(e.blanket); }
+}
+// en lem mellan två leder (a → b), utan nya objekt
+function f3SLem(g, a, b) {
+  const v = F3.v3a || (F3.v3a = new THREE.Vector3()), ned = F3.v3n || (F3.v3n = new THREE.Vector3(0, -1, 0));
+  v.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = v.length() || .001; v.multiplyScalar(1 / len);
+  g.position.set(a[0], a[1], a[2]); g.quaternion.setFromUnitVectors(ned, v); g.userData.m.scale.y = len; return len;
 }
 
 // saker i händerna (byggs om när de ändras)
@@ -271,11 +241,12 @@ function f3SeatZ(s) {
 function f3Sim(s, camX, camY) {
   try {
     const A = f3SLook(s), sit = s.pose === 'sit' || s.pose === 'swing', seatZ = f3SeatZ(s);
-    const key = [Math.round(seatZ / 2), JSON.stringify(A.L), s.stage, s.pose, s.g, s.cur && s.cur.it === 'toa' ? 1 : 0, s.pose === 'lie' && s.cur ? s.cur.obj : ''].join('|');
+    // byggs bara om när utseendet ändras; att sätta sig, lägga sig eller resa sig flyttar bara lederna
+    const key = [JSON.stringify(A.L), s.stage, s.g, A.OF === 'festklanning' && sit ? 1 : 0].join('|');
     let e = F3.sims.get(s.id);
     if (!e || e.key !== key) {
       if (e) { F3.scene.remove(e.root); F3.scene.remove(e.blob); f3Dispose(e.root); }
-      e = f3SBuild(s, A, sit, seatZ); e.key = key; e.headT = -1; e.torsoT = R.time;
+      e = f3SBuild(s, A, sit); e.key = key; e.headT = -1; e.torsoT = R.time;
       e.blob = new THREE.Mesh(F3.blobGeo, F3.blobMat); e.blob.scale.set(.55, 1, .55);
       F3.sims.set(s.id, e); F3.scene.add(e.root); F3.scene.add(e.blob);
     }
@@ -284,38 +255,55 @@ function f3Sim(s, camX, camY) {
     // ansiktet (blinkningar, miner) ritas om ofta när man är nära
     if (R.time - e.headT > (dist < 6 ? .12 : .5)) { e.headT = R.time; if (e.baby) f3SBabyTex(e, s, A); else f3SHeadTex(e, s, A, t); }
     // ångan i duschen rör sig
-    if (A.naken && e.torsoF && R.time - e.torsoT > .2) { e.torsoT = R.time; const [a, b, c2, d] = e.torsoBox; f3SPart(e.torsoF, s, 'torso', false, sit, a, b, c2, d); f3SPart(e.torsoB, s, 'torso', true, sit, a, b, c2, d); e.torsoMatF.map.needsUpdate = e.torsoMatB.map.needsUpdate = true; }
+    if (e.torsoF && (e.torsoSit !== sit || A.naken && R.time - e.torsoT > .2)) { e.torsoT = R.time; f3STorsoTex(e, s, sit); }
     // riktning (mjuk vridning)
     const d = s.dir || [0, 1], tgt = Math.atan2(d[0], d[1]);
     e.yaw = e.yaw == null ? tgt : angLerp(e.yaw, tgt, .25);
-    const z0 = (s.pose === 'sit' || s.pose === 'lie' || s.pose === 'swing' ? seatZ : s.pose === 'bath' ? 6 : 0) + (typeof simLv === 'function' ? simLv(s) * WALL_H + (s.ride && s.ride.stair ? s.rideZ || 0 : 0) : 0);
+    const lvZ = typeof simLv === 'function' ? simLv(s) * WALL_H + (s.ride && s.ride.stair ? s.rideZ || 0 : 0) : 0;
+    const zs = s.pose === 'sit' || s.pose === 'lie' || s.pose === 'swing' ? seatZ : s.pose === 'bath' ? 6 : 0;
+    // posen från skelettet (samma som 2D) och den mjuka förflyttningen
+    const J = e.baby ? null : rorPose(s, zs, !!s._ror || !!(G && simById(s.id) === s));
+    const wx = J ? J.wx : x, wy = J ? J.wy : y, z0 = (J ? J.wz : zs) + lvZ;
     const R0 = e.root; R0.scale.setScalar(St / TZ); R0.rotation.order = 'YXZ';
     if (s.pose === 'lie' && !e.baby) {
       // ligger på rygg med huvudet åt det håll simmen är vänd
       R0.rotation.set(-Math.PI / 2, Math.atan2(-d[0], -d[1]), 0);
-      R0.position.set(x - d[0] * 26 * .85 * St / TZ, z0 / TZ, y - d[1] * 26 * .85 * St / TZ);
+      R0.position.set(wx - d[0] * 26 * .85 * St / TZ, z0 / TZ, wy - d[1] * 26 * .85 * St / TZ);
     } else {
-      R0.rotation.set(0, e.yaw, 0); R0.position.set(x, z0 / TZ, y);
+      R0.rotation.set(0, e.yaw, 0); R0.position.set(wx, z0 / TZ, wy);
     }
-    // animation
-    const walk = s.anim === 'walk' || s.pose === 'run', sp = s.pose === 'run' ? 16 : 10, sw = walk ? Math.sin(t * sp) : 0;
-    let bob = walk ? Math.abs(Math.cos(t * sp)) * 2 : 0;
+    const walk = s.anim === 'walk' || s.pose === 'run', sp = s.pose === 'run' ? 16 : 10;
+    let bob = 0;
     if (s.anim === 'dance') bob = Math.abs(Math.sin(t * 6)) * 5;
     if (s.anim === 'jump') bob = Math.abs(Math.sin(t * 5)) * 18;
-    e.body.position.y = bob - (s.pose === 'bath' ? 8 : 0) + (e.baby ? 0 : 0);
+    e.body.position.y = bob - (s.pose === 'bath' ? 8 : 0);
     e.body.rotation.z = s.pose === 'swing' ? Math.sin(t * 2.5) * .35 : 0;
-    if (!e.baby) {
-      e.body.scale.y = walk ? 1 : 1 + Math.sin(t * 2.1) * .008;      // andning
-      if (!e.sit) e.legs.forEach((l, i) => { l.rotation.x = (i ? 1 : -1) * sw * .5; });
-      else if (s.anim === 'bike') e.legs.forEach((l, i) => { l.position.y = -e.hipY + Math.max(0, Math.sin(t * 8 + i * Math.PI)) * 3; });
-      const [aL, aR] = f3SArms(s, t, walk, sw);
-      // 2D-vinkeln (i bildplanet) blir framåt i 3D, med lite utåt
-      e.arms.forEach((a, i) => { const ang = i ? aR : aL; a.rotation.set((ang - .12) * (ang < -1.5 ? 1 : 1.15), 0, (i ? 1 : -1) * (ang < -1.5 ? .25 : .1)); });
-      f3SProps(e, s);
-      e.head.rotation.z = walk ? Math.sin(t * sp) * .04 : Math.sin(t * 1.1) * .02;
+    if (J) {
+      e.hipG.position.set(J.hip[0], J.hip[1], J.hip[2]); e.hipG.rotation.set(J.sp[0], J.sp[1], J.sp[2]);
+      e.headG.rotation.set(J.hd[0], J.hd[1], J.hd[2]);
+      // ben
+      const toa = !!(s.cur && s.cur.it === 'toa'), syns = s.pose !== 'bath';
+      e.legs.forEach((L, i) => {
+        const P = i ? J.pel1 : J.pel0, K = i ? J.kn1 : J.kn0, An = i ? J.an1 : J.an0;
+        L.thigh.visible = L.shin.visible = L.knee.visible = L.shoe.visible = syns; if (!syns) return;
+        const lt = f3SLem(L.thigh, P, K); f3SLem(L.shin, K, An); L.knee.position.set(K[0], K[1], K[2]);
+        if (L.short) L.short.scale.y = lt * .9;
+        L.band.visible = toa; L.band.position.y = -1.5;
+        if (L.toa !== toa) { L.toa = toa; const tc = A.shorts ? A.shC : A.legC; L.thigh.userData.m.material = L.knee.material = f3Mat(toa ? A.skin : tc); L.shin.userData.m.material = f3Mat(toa ? A.skin : A.legC); }
+        L.shoe.position.set(An[0], An[1] - ROR_KROPP.ankle, An[2]);
+      });
+      // armar
+      e.arms.forEach((Ar, i) => {
+        const Sh = i ? J.sh1 : J.sh0, El = i ? J.el1 : J.el0, H = i ? J.ha1 : J.ha0;
+        f3SLem(Ar.up, Sh, El); const lf = f3SLem(Ar.fore, El, H);
+        Ar.sh.position.set(Sh[0], Sh[1], Sh[2]); Ar.el.position.set(El[0], El[1], El[2]);
+        Ar.hand.position.y = -lf; Ar.thumb.position.y = -lf + 1;
+      });
+      f3SProps(e, s); f3SBlanket(e, s);
+      e.body.scale.y = walk || ROR.lugn ? 1 : 1 + Math.sin(t * 2.1) * .008;      // andning
       const tl = e.hair && e.hair.userData.tail; if (tl) { tl.rotation.x = walk ? -.15 - Math.abs(Math.sin(t * sp)) * .2 : Math.sin(t * 1.3) * .05; tl.rotation.z = walk ? Math.sin(t * sp) * .15 : 0; }
     }
-    e.blob.position.set(x, .006 + (typeof simLv === 'function' ? simLv(s) * WALL_H / TZ : 0), y); e.blob.scale.set(.55 * St, 1, .55 * St);
+    e.blob.position.set(wx, .006 + (typeof simLv === 'function' ? simLv(s) * WALL_H / TZ : 0), wy); e.blob.scale.set(.55 * St, 1, .55 * St);
     e.root.visible = true; e.blob.visible = s.pose !== 'lie' && s.pose !== 'bath'; e.used = true;
   } catch (er) { console.warn('f3Sim', er); }
 }
