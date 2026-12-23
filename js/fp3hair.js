@@ -43,6 +43,38 @@ function f3HLine(cf, lonDeg) {
   return cf.side + (32 - cf.side) * ((90 - a) / 90) ** 2;
 }
 
+// kalottens form: tunn vid hårfästet (ligger an mot pannan; huvudet trycks in under håret, f3SHeadGeo, så att
+// dess konturlinje inte syns igenom) och full volym en bit ovanför och bakåt. Ger [radie i sidled och djupled, radie i höjdled, lyft] för en punkt på kalotten (grader).
+const F3H_MIN = .3;
+function f3HCapR(cf, hr, latD, lonD) {
+  const L = f3HLine(cf, lonD), f = f3HSmooth(L - 4, L + 26, latD), t = cf.v * f;
+  return [hr + F3H_MIN + t, hr + F3H_MIN + t * 1.35, -(cf.cy ?? -1) * f];
+}
+// kalottens geometri: en sfär vars punkter flyttas ut efter f3HCapR där texturen har hår, och in i huvudet där
+// den är genomskinlig (ansiktet). Då får håret en kant vid hårfästet och en egen konturlinje, som i 2D.
+function f3HCapGeo(key, cf, hr, cv) {
+  return f3SGeo('hcap3' + key + '|' + hr, () => {
+    const alfa = f3HAlfa(cv), g = new THREE.SphereGeometry(1, 80, 48), p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), latD = Math.asin(clamp(y, -1, 1)) * 180 / Math.PI, lonD = Math.atan2(x, z) * 180 / Math.PI;
+      const [r, ry, dy] = f3HCapR(cf, hr, latD, lonD), a = f3HSmooth(.15, .6, alfa(uv.getX(i), uv.getY(i))), ri = hr - 2.5;
+      p.setXYZ(i, x * (ri + (r - ri) * a), y * (ri + (ry - ri) * a) + dy * a, z * (ri + (r - ri) * a));
+    }
+    g.computeVertexNormals(); f3HSomNorm(g); return g;
+  });
+}
+// samma normal för punkter på samma ställe (sfärens söm och polerna), annars spricker konturlinjen där
+function f3HSomNorm(g) {
+  const p = g.attributes.position, n = g.attributes.normal, M = new Map(), k = i => Math.round(p.getX(i) * 1e3) + ',' + Math.round(p.getY(i) * 1e3) + ',' + Math.round(p.getZ(i) * 1e3);
+  for (let i = 0; i < p.count; i++) { const q = k(i), v = M.get(q) || [0, 0, 0]; v[0] += n.getX(i); v[1] += n.getY(i); v[2] += n.getZ(i); M.set(q, v); }
+  for (let i = 0; i < p.count; i++) { const v = M.get(k(i)), l = Math.hypot(...v) || 1; n.setXYZ(i, v[0] / l, v[1] / l, v[2] / l); }
+}
+// hårets täckning (0–1) på kalottens textur vid uv (hårfästet och luggen), med lite marginal
+function f3HAlfa(cv) {
+  const W = cv.width, H = cv.height, D = cv.getContext('2d').getImageData(0, 0, W, H).data;
+  return (u, v) => { let m = 0; for (const [du, dv] of [[0, 0], [-4, 0], [4, 0], [0, -4], [0, 4]]) { const x = clamp(Math.round(u * W) + du, 0, W - 1), y = clamp(Math.round((1 - v) * H) + dv, 0, H - 1); m = Math.max(m, D[(y * W + x) * 4 + 3]); } return m / 255; };
+}
+
 // kalottens textur (ekvirektangulär som three.js-sfären: framsidan vid u=.25)
 function f3HCapTex(s, A, LH, cf, Rx, Ry, cyC) {
   const W = 1024, H = 512, cv = f3SCanvas(W, H), c = cv.getContext('2d');
@@ -75,8 +107,8 @@ function f3HCapTex(s, A, LH, cf, Rx, Ry, cyC) {
   for (let py = 0; py < y1; py++) {
     const lat = (90 - (py + .5) / H * 180) * Math.PI / 180, cl = Math.cos(lat), sl = Math.sin(lat);
     for (let px = 0; px < IW; px++) {
-      const lonD = (((u0 + px + .5) / W) - .25) * 360, wf = 1 - f3HSmooth(52, 80, Math.abs(lonD)); if (wf <= 0) continue;
-      const lon = lonD * Math.PI / 180, x2 = Rx * cl * Math.sin(lon), y2 = cyC - Ry * sl;
+      const lonD = (((u0 + px + .5) / W) - .25) * 360, wf = (1 - f3HSmooth(52, 80, Math.abs(lonD))) * f3HSmooth(.22, .5, cl * Math.cos(lonD * Math.PI / 180)); if (wf <= 0) continue;   // bara det som vetter framåt (inte hjässan)
+      const lon = lonD * Math.PI / 180, latD = lat * 180 / Math.PI, [rr, ry, dy] = f3HCapR(cf, A.hr, latD, lonD), x2 = rr * cl * Math.sin(lon), y2 = -(ry * sl + dy);
       const sx = Math.round((x2 + E) * K2), sy = Math.round((y2 - cyC + E) * K2); let fr = 0, fg = 0, fb = 0, fa = 0;
       if (sx >= 0 && sy >= 0 && sx < FW && sy < FH) { const j = (sy * FW + sx) * 4; fr = fd[j]; fg = fd[j + 1]; fb = fd[j + 2]; fa = fd[j + 3] / 255; }
       const i = (py * IW + px) * 4, pa = d[i + 3] / 255, oa = wf * fa + (1 - wf) * pa;
@@ -124,8 +156,7 @@ function f3HairBuild(s, A) {
   const Rx = hr + cf.v, Ry = hr + cf.v * 1.35, cyC = cf.cy ?? -1;
   // kalotten
   const capCv = f3HCapTex(s, A, LH, cf, Rx, Ry, cyC);
-  const capGeo = f3SGeo('hcap', () => new THREE.SphereGeometry(1, 36, 26));
-  g.add(f3SMesh(capGeo, f3STexMat(capCv), 0, -cyC, 0, Rx, Ry, Rx * .97));
+  { const m = new THREE.Mesh(f3HCapGeo(LH.hair + (A.L.hat ? 'h' : ''), cf, hr, capCv), f3STexMat(capCv)); m.userData.ol = true; g.add(m); g.userData.cap = [LH.hair + (A.L.hat ? 'h' : ''), capCv]; }
   // långt hår: en öppen cylinder runt bakhuvudet och sidorna
   if (cf.long) {
     const top = 2, len = cf.long + top, rb = Rx + (cf.curly ? 2.6 : cf.wavy ? 2 : 1.2), al = 1.95;

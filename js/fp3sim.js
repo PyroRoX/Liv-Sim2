@@ -30,6 +30,14 @@ function f3SLook(s) {
   const kant = kon === 'n' ? 38 : kon === 'k' || (kon === 't' && s.g === 'k') ? 34.5 : 36;
   return { ...A, kon, M, F, K, k, sH, hx: kant * sH, hy: 50 * sH, hz: 42 * sH, bw: (M.ax - 2) * F.w * k, shoeC: K.sko };
 }
+// huvudet under håret trycks in lite (så att huvudets konturlinje göms under den tunna hårkalotten)
+function f3SHeadGeo(key, cv) {
+  return f3SGeo('shead' + key, () => {
+    const alfa = f3HAlfa(cv), g = new THREE.SphereGeometry(1, 64, 40), p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) { const k = 1 - .17 * f3HSmooth(.15, .6, alfa(uv.getX(i), uv.getY(i))); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
+    g.computeVertexNormals(); f3HSomNorm(g); return g;
+  });
+}
 // huvudets textur: ekvirektangulär karta (framsida mitt på u=.25, baksida u=.75) med ansiktsdragen från figHuvud
 function f3SHeadTex(e, s, A, t) {
   const cv = e.headCv, c = cv.getContext('2d'), W = cv.width, H = cv.height, kx = W / (2 * Math.PI * A.hx / A.sH), ky = H / (Math.PI * A.hy / A.sH);
@@ -146,8 +154,10 @@ function f3SBuild(s, A, sit, seatZ = 20) {
   e.head = f3SMesh(f3SBall(), e.headMat, 0, 0, 0, A.hx, A.hy, A.hz); e.head.userData.ol = true; headIn.add(e.head);
   for (const sd of [-1, 1]) headIn.add(f3SMesh(f3SBall(), M3(A.skin), sd * (A.hx - .2), 5 * A.sH, -.3, 1.1, 1.9, 1.3));
   // frisyr i 3D (fp3hair.js) och hatt: byggda för det gamla runda huvudet (radie 12), skalade till det nya
-  const sk3 = g => { g.scale.set(A.hx / A.hr * 1.02, A.hy / A.hr * 1.06, A.hz / A.hr * 1.02); g.position.y = A.hy * .1; return g; };   // lite högre: pannan syns som i 2D
+  // (2D: det gamla huvudets mitt ligger 3 enheter under det nya huvudets mitt, figurhuvud.js FIG_HUV)
+  const sk3 = g => { g.scale.set(A.hx / A.hr, A.hy / A.hr, A.hz / A.hr); g.position.y = -(FIG_HUV.y + 50) / FIG_HUV.sy * A.hy / A.hr; return g; };
   const hairG = sk3(f3HairBuild(s, A)); headIn.add(hairG); e.hair = hairG;
+  if (hairG.userData.cap) e.head.geometry = f3SHeadGeo(...hairG.userData.cap);
   const hat = f3HatBuild(s, A); if (hat) headIn.add(sk3(hat));
   // en lem: en grupp vid leden, vriden mot nästa led, med en cylinder som sträcks till rätt längd
   const lem = (r, col, olik) => { const g = new THREE.Group(); body.add(g); const m = f3SMesh(f3SCyl(r, 1), M3(col)); g.add(m); g.userData.m = m; if (olik) m.userData.olik = 1; return g; };

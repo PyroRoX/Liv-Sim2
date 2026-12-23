@@ -146,6 +146,7 @@ Byggläge (`bygglage.js`, v196): fristående editor i helskärm (planritnings-ap
 - `js/figurgata.js`: `person()` (folk på gatan). Grannar via `lookCol(n)._n`, andra får `figGataLook(k)`. Små figurer ritas från sparade bilder (`figGataBild`, upp till 500), vilket håller stan inom ca 5 % av förut (`prestanda.js --cpu --broms 1`).
 - 3D: `fp3sim.js` bygger kroppen ur `figMatt`/`figKlader` (huvudet en ellipsoid, håret från fp3hair.js skalat till det), `fp3folk.js` fotgängare med de nya proportionerna.
 - Tester: `node tools/test/figurer.js [--bild]` (alla kombinationer från fyra håll, byst, neutrala barnkroppar, gamla sparfiler, prestanda), `figur3d.js` (3D bredvid 2D, närbild på huvudena), `rorelser.js` (2D och 3D samma pose).
-- Kvar att finslipa om det behövs: 3D-håret är det gamla, skalat (lockiga frisyrer ser klumpiga ut i 3D), och fotgängarna i 3D är enkla lådfigurer med de gamla frisyrerna.
+- 3D-håret (v297, `fp3hair.js`): kalotten formas av `f3HCapR`/`f3HCapGeo` (tunn vid hårfästet, `F3H_MIN`, volym upptill), och där texturen saknar hår dras den in i huvudet. Huvudet trycks in under håret (`f3SHeadGeo` i fp3sim.js) så att dess kontur göms. Prov: `figur3d.js` → `figur3d-frisyrer.png`.
+- Kvar att finslipa om det behövs: hårfästet blir lite taggigt där geometrin följer texturen, och fotgängarna i 3D är enkla lådfigurer.
 
 **Nästa:** provspela i riktiga spelet hur balansen känns (särskilt 1–2 valkort per dag och befordringarna), eller gå vidare till något nytt område.

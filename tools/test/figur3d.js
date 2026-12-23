@@ -1,5 +1,5 @@
 // De nya figurerna i 3D-vyn (js/fp3sim.js) bredvid samma figur i 2D: alla åldrar och kön, framifrån och bakifrån,
-// stående, gående och sittande. Letar konsolfel och NaN och sparar tools/test/ut/figur3d.png.
+// stående, gående och sittande, närbild på huvudena och alla frisyrer och hattar. Letar konsolfel och NaN.
 // Kör: node tools/test/figur3d.js
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), http = require('http');
 const ROOT = path.join(__dirname, '..', '..'), UT = path.join(__dirname, 'ut');
@@ -55,7 +55,31 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
     golv.forEach(n => { n.visible = true; });
     return { nan, url: out.toDataURL('image/png'), huv: H.toDataURL('image/png') };
   });
+  // alla frisyrer (och hattar) på samma huvud: 2D framifrån, 3D framifrån, från sidan och bakifrån
+  const fr = await p.evaluate(() => {
+    const hw = 120, hh = 120, lista = [...HAIRS.map(h => [h[0], '']), ['kort', 'mossa'], ['lang', 'keps'], ['hast', 'hatt'], ['lockigt', 'solhatt'], ['page', 'harband'], ['kort', 'basker'], ['lang', 'blomkrans']];
+    const per = 8, rader = Math.ceil(lista.length / per), H = document.createElement('canvas'); H.width = per * hw * 4; H.height = rader * (hh + 16); const hc = H.getContext('2d');
+    hc.fillStyle = '#fff'; hc.fillRect(0, 0, H.width, H.height); hc.font = '12px sans-serif';
+    const golv = PROV.sc3.children.filter(n => n.isMesh || n.type === 'GridHelper'); golv.forEach(n => { n.visible = false; });
+    const big = document.createElement('canvas'); big.width = 300; big.height = 600; const bc = big.getContext('2d', { willReadFrequently: true });
+    const topp = () => { const D = bc.getImageData(0, 0, 300, 600).data; for (let y = 0; y < 600; y++) for (let x = 0; x < 300; x++) { const i = (y * 300 + x) * 4; if (Math.abs(D[i] - 239) + Math.abs(D[i + 1] - 234) + Math.abs(D[i + 2] - 226) > 40) return y; } return 0; };
+    lista.forEach(([har, hatt], n) => {
+      const X = (n % per) * hw * 4, Y = Math.floor(n / per) * (hh + 16);
+      [[1, 0, 0], [1, 0, 1], [0, -1, 1], [-1, 0, 1]].forEach(([dx, dy, tre], j) => {
+        PROV.ny = []; PROV.mobler = []; const f = provFig('vuxen', n % 2 ? 'f' : 'm', 0); f.look.hair = har; f.look.hat = hatt; f.look.hc = 3; f.look.beard = ''; f.look.glasses = 0; f.dir = [dx, dy]; PROV.ny.push(f);
+        for (const e of F3.sims.values()) { e.root.visible = false; if (e.blob) e.blob.visible = false; }
+        bc.setTransform(1, 0, 0, 1, 0, 0); bc.fillStyle = '#efeae2'; bc.fillRect(0, 0, 300, 600);
+        if (!tre) { bc.setTransform(6, 0, 0, 6, 150, 560); bc.lineJoin = bc.lineCap = 'round'; drawSim(bc, f, 0, 0, 1); bc.setTransform(1, 0, 0, 1, 0, 0); }
+        else { const src = provRita3D(300, 600, true, 6); if (src) bc.drawImage(src, 0, 0); }
+        const y2 = topp(); hc.drawImage(big, 150 - hw / 2, Math.max(0, y2 - 6), hw, hh, X + j * hw, Y + 16, hw, hh);
+      });
+      hc.fillStyle = '#333'; hc.fillText(har + (hatt ? ' + ' + hatt : ''), X + 4, Y + 12);
+    });
+    golv.forEach(n => { n.visible = true; });
+    return H.toDataURL('image/png');
+  });
+  fs.writeFileSync(path.join(UT, 'figur3d-frisyrer.png'), Buffer.from(fr.split(',')[1], 'base64'));
   fs.writeFileSync(path.join(UT, 'figur3d.png'), Buffer.from(r.url.split(',')[1], 'base64')); fs.writeFileSync(path.join(UT, 'figur3d-huvud.png'), Buffer.from(r.huv.split(',')[1], 'base64'));
-  console.log(`NaN i 3D: ${r.nan ? r.nan + ' FEL' : 'inga'}`); console.log(errs.length ? 'Konsolfel:\n' + [...new Set(errs)].slice(0, 6).join('\n') : 'Inga konsolfel'); console.log('Bild: tools/test/ut/figur3d.png');
+  console.log(`NaN i 3D: ${r.nan ? r.nan + ' FEL' : 'inga'}`); console.log(errs.length ? 'Konsolfel:\n' + [...new Set(errs)].slice(0, 6).join('\n') : 'Inga konsolfel'); console.log('Bilder: tools/test/ut/figur3d.png, figur3d-huvud.png och figur3d-frisyrer.png');
   await b.close(); srv.close(); process.exit(errs.length || r.nan ? 1 : 0);
 })();
