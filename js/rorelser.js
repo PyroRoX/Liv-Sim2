@@ -66,11 +66,13 @@ ROR_LAGER.forEach((L, n) => { for (const i of ROR_MASK[L]) ROR.inMask[i] = n; })
 
 // ---- gång och spring (räknas fram, parametrarna i ROR_GANG) ----------------------------------------
 const ROR_GP = {};
-function rorGang(stage, sort) {
-  const k = sort + stage; if (ROR_GP[k]) return ROR_GP[k];
+// kroppens mått för en person (figur.js ger de nya figurerna egna mått). B.n skiljer måtten åt i minnet.
+function rorKropp(s) { return ROR_KROPP; }
+function rorGang(stage, sort, B = ROR_KROPP) {
+  const k = sort + stage + (B.n || ''); if (ROR_GP[k]) return ROR_GP[k];
   const P = { ...ROR_GANG[sort] }, mod = ROR_GANG[stage];
   if (mod) for (const q in mod) P[q] = q === 'luta' ? mod[q] : P[q] * mod[q];
-    const B = ROR_KROPP, L = B.thigh + B.shin; P.L = L * .985;
+  const L = B.thigh + B.shin; P.L = L * .985;
   // steglängden: kortast det som ser lugnt ut, längst det benen når (den går upp med farten)
   P.steg = 2 * L * Math.sin(P.utslag) / (2 * P.stod); P.max = 2 * L * Math.sin(P.maxUtslag) / (2 * P.stod);
   return ROR_GP[k] = P;
@@ -78,8 +80,8 @@ function rorGang(stage, sort) {
 // Fötterna sätts ut i marken och står still medan de bär (stödfas, andelen stod av varvet), och lyfts och
 // förs fram under svingfasen. Benen räknas med IK mot fötterna, så att de aldrig glider. S = steglängden.
 // Höften går upp mitt i steget och ner när benen står isär (som en pendel), aldrig högre än benen når.
-function rorGangEval(ut, P, fas, lag, S) {
-  const lugn = ROR.lugn, cosF = Math.cos(fas), u0 = (fas / (Math.PI * 2)) % 1, D = P.stod, B = ROR_KROPP;
+function rorGangEval(ut, P, fas, lag, S, B = ROR_KROPP) {
+  const lugn = ROR.lugn, cosF = Math.cos(fas), u0 = (fas / (Math.PI * 2)) % 1, D = P.stod;
   if (lag === 0) {
     let h = 99;
     for (let i = 0; i < 2; i++) {
@@ -91,7 +93,7 @@ function rorGangEval(ut, P, fas, lag, S) {
     }
     // ingen fot i marken (spring): flygfasen lyfter
     if (h > 98) h = Math.sqrt(P.L * P.L - (S * D) * (S * D)) + (lugn ? 0 : P.flyg * Math.sin(Math.PI * Math.min(1, Math.abs(((u0 + .25) % .5) - .25) * 4)));
-    ut[RK.hip] = B.hip; ut[RK.ry] = Math.min(h * P.sank + B.ankle - B.hip, P.flyg && !lugn ? P.flyg : 0); ut[RK.rz] = 0;
+    ut[RK.hip] = ROR_KROPP.hip; ut[RK.ry] = Math.min(h * P.sank + B.ankle - B.hip, P.flyg && !lugn ? P.flyg : 0); ut[RK.rz] = 0;
     // tyngden över den bärande foten
     ut[RK.rx] = lugn ? 0 : -P.vagg * Math.sin(fas + Math.PI / 2 - Math.PI * D);
   } else if (lag === 1) {
@@ -229,7 +231,7 @@ function rorSt(s, real) {
 // ---- huvudfunktionen: posen för en figur just nu --------------------------------------------------
 // z0 = höjden figuren står eller sitter på (z-enheter). real = figuren i spelet (inte en kopia).
 function rorPose(s, z0 = 0, real = false) {
-  let st = rorSt(s, real); const now = s._ui ? 0 : (typeof R !== 'undefined' ? R.time : 0), sig = (s.anim || '') + (s.pose || '') + s.stage + (s.look && s.look.body || '');
+  let st = rorSt(s, real); const now = s._ui ? 0 : (typeof R !== 'undefined' ? R.time : 0), sig = (s.anim || '') + (s.pose || '') + s.stage + (s.look && s.look.body || '') + (rorKropp(s).n || '');
   if (st.t === now && st.z0 === z0 && st.sig === sig && !s._ui) return st.J;
   // små figurer långt ut (utzoomat): räkna om posen högst 15 gånger i sekunden
   if (st.real && st.sig === sig && st.z0 === z0 && now - st.t < .066 && now > st.t && typeof R !== 'undefined' && R.cam && R.cam.z * ((STAGES[s.stage] || {}).s || 1) < .5) return st.J;
@@ -242,7 +244,7 @@ function rorPose(s, z0 = 0, real = false) {
   const St = (STAGES[s.stage] || {}).s || 1; st.St = St;
   const L = typeof wornLook === 'function' ? wornLook(s) : {}, bodyW = { smal: 14, mellan: 17, rund: 22 }[L.body] || 17;
   st.dz = bodyW / 2 * .72; st.hr = s.stage === 'barn' ? 13 : 12;
-  const J = st.J; J.bodyW = bodyW; J.hr = st.hr; J.kram = 0; J.kramO = null;
+  const J = st.J, KB = rorKropp(s); J.bodyW = bodyW; J.hr = st.hr; J.kram = 0; J.kramO = null; J.B = KB;
   // position: mjuk förflyttning när figuren hoppar (sätter sig, ställer sig nära någon), inte när den går
   const tx = (s.x || 0) + (s.gx || 0), ty = (s.y || 0) + (s.gy || 0);
   if (st.real) {
@@ -261,7 +263,7 @@ function rorPose(s, z0 = 0, real = false) {
     st.v = dt > 0 ? st.v * .8 + (gar && d < 3 ? d / dt * 45 / St : 0) * .2 : st.v;
     // steglängden växer med farten (upp till vad benen når), takten följer sträckan: fötterna glider inte
     if (gar || s.pose === 'run') {
-      const P = rorGang(s.stage, s.pose === 'run' ? 'spring' : 'ga'); st.S = Math.max(P.steg, Math.min(P.max, st.v / (2 * P.maxHz)));
+      const P = rorGang(s.stage, s.pose === 'run' ? 'spring' : 'ga', KB); st.S = Math.max(P.steg, Math.min(P.max, st.v / (2 * P.maxHz)));
       if (s.pose === 'run' && d < .001) st.fas += dt * Math.PI * 2 * 2.6;      // löpbandet: springer på stället
       else if (d < 3) st.fas += Math.min(Math.PI * d * 45 / St / st.S, Math.PI * 2 * 4 * Math.max(dt, .016));
     }
@@ -270,7 +272,7 @@ function rorPose(s, z0 = 0, real = false) {
     st.wx = tx + st.ox; st.wy = ty + st.oy; st.wz = z0 + st.oz;
   } else {
     st.wx = tx; st.wy = ty; st.wz = z0;
-    if (s.anim === 'walk' || s.pose === 'run') { const P = rorGang(s.stage, s.pose === 'run' ? 'spring' : 'ga'); st.S = P.steg * 1.15; st.fas += dt * Math.PI * 100 / st.S; }
+    if (s.anim === 'walk' || s.pose === 'run') { const P = rorGang(s.stage, s.pose === 'run' ? 'spring' : 'ga', KB); st.S = P.steg * 1.15; st.fas += dt * Math.PI * 100 / st.S; }
   }
   J.wx = st.wx; J.wy = st.wy; J.wz = st.wz;
   // lager
@@ -288,7 +290,7 @@ function rorPose(s, z0 = 0, real = false) {
     }
     ROR.lagNr = n;
     const tau = now - Lg.t0;
-    if (namn === 'ga' || namn === 'spring') { for (const i of ROR_MASK[ROR_LAGER[n]]) tmp[i] = ROR.vila[i]; rorGangEval(tmp, rorGang(s.stage, namn), st.fas, n, st.S || rorGang(s.stage, namn).steg); }
+    if (namn === 'ga' || namn === 'spring') { for (const i of ROR_MASK[ROR_LAGER[n]]) tmp[i] = ROR.vila[i]; rorGangEval(tmp, rorGang(s.stage, namn, KB), st.fas, n, st.S || rorGang(s.stage, namn, KB).steg, KB); }
     else if (namn === 'gammal') { for (const i of ROR_MASK.armar) tmp[i] = ROR.vila[i]; rorGammalEval(tmp, s, now + (s.id || 0) * .37); }
     else if (Lg.m) rorEval(Lg.m, tau, st.seed * 3, tmp, ROR_MASK[ROR_LAGER[n]], st.seed, golv, s, st);
     else for (const i of ROR_MASK[ROR_LAGER[n]]) tmp[i] = ROR.vila[i];
@@ -328,9 +330,10 @@ let _J = null;
 function rorAdd(o, base, x, y, z) { _v[0] = x; _v[1] = y; _v[2] = z; rorSpin(_J, _v); o[0] = base[0] + _v[0]; o[1] = base[1] + _v[1]; o[2] = base[2] + _v[2]; }
 function rorFK(J, c, s, golv) {
   _J = J;
-  const B = ROR_KROPP, elder = s.stage === 'aldre';
-  // höften och ryggens riktning
-  J.hip[0] = c[RK.rx]; J.hip[1] = c[RK.hip] + c[RK.ry]; J.hip[2] = c[RK.rz];
+  const B = J.B || ROR_KROPP, elder = s.stage === 'aldre';
+  // höften och ryggens riktning. Höftkanalen räknas i standardmåtten (stå 18, sitta 5) och följer benens längd.
+  const hk = c[RK.hip], hipY = B === ROR_KROPP || hk <= 5 ? hk : 5 + (hk - 5) * (B.hip - 5) / (ROR_KROPP.hip - 5);
+  J.hip[0] = c[RK.rx]; J.hip[1] = hipY + c[RK.ry]; J.hip[2] = c[RK.rz];
   J.sp[0] = c[RK.sp]; J.sp[1] = c[RK.sy]; J.sp[2] = c[RK.sr];
   rorAxel(J.ux, 1, 0, 0, c); rorAxel(J.uy, 0, 1, 0, c); rorAxel(J.uz, 0, 0, 1, c);
   const add = rorAdd;
@@ -340,7 +343,7 @@ function rorFK(J, c, s, golv) {
   J.head[0] = J.neck[0] + _w[0]; J.head[1] = J.neck[1] + _w[1]; J.head[2] = J.neck[2] + _w[2];
   J.hd[0] = c[RK.hp]; J.hd[1] = c[RK.hy]; J.hd[2] = c[RK.hr];
   // armar
-  const shx = J.bodyW / 2 - 1;
+  const shx = B.shx != null ? B.shx : J.bodyW / 2 - 1;
   for (let i = 0; i < 2; i++) {
     const sd = i ? 1 : -1, S = i ? J.sh1 : J.sh0, E = i ? J.el1 : J.el0, H = i ? J.ha1 : J.ha0, o = RK.a0p + i * 3, w = c[RK.h0w + i * 4];
     add(S, J.hip, sd * shx, B.armY, 0);

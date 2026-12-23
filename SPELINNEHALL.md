@@ -51,6 +51,7 @@ Senast uppdaterad: 2026-12-23
 ## 2. Familj och figurer
 - **Skapa familj:** namn, ålder, kön, hudfärg, frisyr, kläder och egenskaper (`ui.js`)
 - **Ladda gammal familj** i skaparen (`laddakod.js`): flyttkoden (LIV2:) eller synkkoden från molnsparningen. Spela vidare med hela familjen eller ta in upp till 4 personer i skaparen med utseende och egenskaper
+- **Nya figurer, prov (`figur.js`, v294):** en man och en kvinna i stil B (förlagan i `tools/karaktarer/`), ritade på samma skelett som rörelserna med egna mått (`rorKropp`). Syns bara med `?figur=A` (dagens höjd) eller `?figur=B` (12 % högre, huvudet 10 % större) och bara på vuxna. Prov: `node tools/test/figurprov.js`.
 - **Livsfaser (6):** bebis, barn, tonåring, ung vuxen, vuxen och äldre (`data.js`). Faserna följer åldern i år: bebis 0–2, barn 3–12, tonåring 13–19, ung vuxen 20–29, vuxen 30–66, äldre 67–84.
 - **Levnadsår (`alder.js`):** alla har en ålder i år, och ett levnadsår är en spelvecka (7 dagar). Ett liv på ca 85 år tar ca 600 dagar, och en hälsosam livsstil ger upp till ±5 år. `STAGES.days`: bebis 21, barn 70, tonåring 49, ung 70, vuxen 259, äldre 126. Inställningen för åldrande (kort/normal/lång/av) finns kvar. Gamla sparfiler räknas om automatiskt (flaggan `ay` på personer och husdjur).
   - **Födelsedagar:** man fyller år var 7:e dag, får en gratulation och humöret "Födelsedag!". Jämna år (10, 20, 30 …) och fasbyten ger kalas. Födelsedagarna syns i kalendern ("Anna fyller 34 år"), och fliken Om visar "34 år · Vuxen · fyller år om N dagar".
@@ -624,6 +625,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Nya figurer, steg 1 (v294): prov på den nya mannen och kvinnan i `figur.js`, från fyra håll, stående, gående och sittande, i två storlekar. Syns bara med `?figur=A` eller `?figur=B`. Skelettet kan nu ha egna mått per person (`rorKropp` i `rorelser.js`).
 - **2026-12-23** – Rörelser, steg 1–2 (v293): nytt gemensamt skelett för 2D och 3D (`rorelser.js`, `rorelsedata.js`). Stå, gå, sätta sig och resa sig, kramas, kyssas, laga mat och prata är omgjorda, med fötter som står still i marken, mjuka övergångar och händer som når den andra i kram och kyss. I 3D byggs figuren inte längre om när posen ändras. Provsida `tools/rorelseprov.html` med gammalt och nytt bredvid varandra.
 - **2026-12-23** – Ljudet, steg 5–6 (v292): miljöljud per plats (park, kafé, regn inne, sommarnatt, klubb, kyrka, sjukhus) som följer tid, årstid och väder, och nya ljudreglage i Inställningar (huvudvolym, musik, effekter, miljö, allt tyst, pladder).
 - **2026-12-23** – Ljudet, steg 3–4 (v291): tio lo-fi-låtar och fyra händelseslingor i `ljud/musik/` med en ny spelare (`musik.js`), 25 ljudfiler för effekter och handlingar (`effekter.js`, `ljud/fx/`), dina valda knapp- och pengaljud, steg efter golvtyp, pladder vid samtal, panorering efter skärmläge och en egen offlinecache för ljudet. Ny musik är på från start för nya spelare (lägre volym). Bygg ljudet med `node tools/ljud/bygg.js`.
