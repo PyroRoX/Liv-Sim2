@@ -189,83 +189,15 @@ function zoomTick(rdt) {
 
 { const _r = render; render = function (rdt) { try { zoomTick(rdt || 0); } catch (e) { tyst(e); } _r.apply(this, arguments); try { if (GFX.fx && G) screenGrade(); } catch (e) { tyst(e); } }; }
 
-// ---- 3. ljud --------------------------------------------------------------------------------
-// generativ musik som byter stämning efter tid på dygnet (inga ljudfiler)
-const MZ = { bus: null, next: 0, step: 0, timer: null, last: 0, mood: null };
-const NT = n => 440 * Math.pow(2, (n - 69) / 12);
-const MOODS = {
-  morgon: { sp: .42, ch: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]], sc: [72, 74, 76, 79, 81], mel: .55, bell: .1 },
-  dag: { sp: .36, ch: [[53, 57, 60, 64], [60, 64, 67], [55, 59, 62, 65], [57, 60, 64]], sc: [77, 79, 81, 84, 86], mel: .6, bell: .05 },
-  kvall: { sp: .5, ch: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 64]], sc: [69, 72, 74, 76, 79], mel: .45, bell: .08 },
-  natt: { sp: .7, ch: [[50, 53, 57, 60, 64], [46, 50, 53, 57], [48, 52, 55, 59], [45, 48, 52, 55]], sc: [74, 76, 77, 81, 84], mel: .25, bell: .2 }
-};
-function mzMood() { const h = mdHour(); return h >= 5 && h < 10 ? 'morgon' : h >= 10 && h < 17 ? 'dag' : h >= 17 && h < 22 ? 'kvall' : 'natt'; }
-function mzBus() {
-  const a = ACX; if (MZ.bus) return MZ.bus;
-  const g = a.createGain(), d = a.createDelay(1), fb = a.createGain(), lp = a.createBiquadFilter();
-  g.gain.value = 1; d.delayTime.value = .31; fb.gain.value = .3; lp.type = 'lowpass'; lp.frequency.value = 2200;
-  g.connect(a.destination); g.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(a.destination);
-  return MZ.bus = g;
-}
-function mzVoice(f, t, dur, vol, type = 'triangle', att = .02, cut = 3000) {
-  const a = ACX, o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
-  o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = cut;
-  const v = vol * (AU.vol || 1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + att); g.gain.setTargetAtTime(0, t + Math.max(att, dur * .6), dur * .25);
-  o.connect(lp).connect(g).connect(mzBus()); o.start(t); o.stop(t + dur * 1.6 + .1);
-}
-function mzStep() {
-  const a = ACX; if (!a) return;
-  const moodK = mzMood(), M = MOODS[moodK];
-  while (MZ.next < a.currentTime + .5) {
-    const t = Math.max(MZ.next, a.currentTime + .02), st = MZ.step, ch = M.ch[Math.floor(st / 16) % M.ch.length];
-    if (st % 16 === 0) for (const n of ch) { mzVoice(NT(n), t, M.sp * 16, .016, 'sine', M.sp * 3, 1400); mzVoice(NT(n) * 1.004, t, M.sp * 16, .01, 'triangle', M.sp * 4, 900); }
-    if (st % 8 === 0) mzVoice(NT(ch[0] - 12), t, M.sp * 7, .045, 'sine', .03, 600);
-    if (moodK === 'dag' && st % 4 === 2) mzVoice(NT(ch[st % ch.length] + 12), t, M.sp * 1.2, .018, 'triangle', .01, 2000);
-    if (Math.random() < M.mel && st % 2 === 0) { const n = M.sc[Math.floor(Math.random() * M.sc.length)]; mzVoice(NT(n), t, M.sp * (Math.random() < .3 ? 3 : 1.6), .03, 'triangle', .015, 2600); }
-    if (Math.random() < M.bell * .25) mzVoice(NT(M.sc[Math.floor(Math.random() * M.sc.length)] + 12), t + M.sp * .5, 1.4, .012, 'sine', .005, 6000);
-    MZ.step++; MZ.next = t + M.sp;
-  }
-}
-music = function (on) {
-  if (typeof musicT !== 'undefined' && musicT) { clearInterval(musicT); musicT = null; }
-  if (MZ.timer) { clearInterval(MZ.timer); MZ.timer = null; }
-  if (!on || !ac()) return;
-  MZ.next = ACX.currentTime + .1; MZ.step = 0;
-  MZ.timer = setInterval(() => { if (!AU.music || document.hidden || (typeof QUIET !== 'undefined' && QUIET)) { MZ.next = ACX ? ACX.currentTime + .1 : 0; return; } mzStep(); }, 150);
-};
-
-// knaster från brasor och eldstäder som syns på skärmen
-let NOISE = null;
-function noiseBuf() { if (NOISE) return NOISE; const a = ACX, b = a.createBuffer(1, a.sampleRate * .5, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return NOISE = b; }
-function noiseHit(t, dur, vol, f0, f1, q = 1.2) {
-  const a = ACX, s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
-  s.buffer = noiseBuf(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, t); if (f1) bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * (AU.vol || 1), t + Math.min(.01, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  s.connect(bp).connect(g).connect(ACX.destination); s.start(t, Math.random() * .3); s.stop(t + dur + .05);
-}
-const FIRE_DRAWS = new Set(['fireplace', 'stove2', 'firepit']);
-let fireNext = 0;
-setInterval(() => {
-  try {
-    if (!G || !AU.amb || !AU.sfx || !ACX || ACX.state !== 'running' || document.hidden || (typeof QUIET !== 'undefined' && QUIET) || UI.mode !== 'live') return;
-    if (typeof mbFireOn !== 'function') return;
-    const fires = G.objs.filter(o => FIRE_DRAWS.has(OBJ[o.t].draw) && !o.hidden && mbFireOn(o) && (() => { const [cx, cy] = objCenter(o), [sx, sy] = worldToScreen(cx, cy, 20); return sx > -50 && sy > -50 && sx < R.cw + 50 && sy < R.ch + 50; })());
-    if (!fires.length) return;
-    const t = ACX.currentTime; if (t < fireNext) return;
-    const v = Math.min(1, .6 + R.cam.z * .25) * .05;
-    noiseHit(t, .03 + Math.random() * .06, v * (.5 + Math.random()), 1500 + Math.random() * 3000, 0, 2);
-    if (Math.random() < .3) noiseHit(t + .04, .02, v * .6, 3500, 0, 3);
-    fireNext = t + .08 + Math.random() * .35;
-  } catch (e) { tyst(e); }
-}, 90);
+// ---- 3. ljud: musik och brasknaster ligger i js/ljud.js ----
 
 // mjukt klick på alla knappar, sus när rutor öppnas, vibration vid viktiga händelser
 document.addEventListener('click', e => {
   if (!e.target.closest || !e.target.closest('button') || !AU.sfx || !ACX || (typeof QUIET !== 'undefined' && QUIET)) return;
   const t0 = performance.now();
-  setTimeout(() => { const lastAny = Math.max(0, ...Object.values(lastSfx)); if (lastAny < t0 - 5) tone(1250, .035, 'sine', .035); }, 0);
+  setTimeout(() => { const lastAny = Math.max(0, ...Object.values(lastSfx)); if (lastAny < t0 - 5) tone(1250, .035, 'sine', .035, 0, 0, 'ui'); }, 0);
 }, true);
-{ const _m = modal; modal = function () { const was = $('#modal').hidden; const r = _m.apply(this, arguments); if (was && AU.sfx && ACX && !(typeof QUIET !== 'undefined' && QUIET)) noiseHit(ACX.currentTime, .22, .035, 500, 2200, .8); return r; }; }
+{ const _m = modal; modal = function () { const was = $('#modal').hidden; const r = _m.apply(this, arguments); if (was && AU.sfx && ACX && !(typeof QUIET !== 'undefined' && QUIET)) noiseHit(ACX.currentTime, .22, .035, 500, 2200, .8, 'ui'); return r; }; }
 const HAPT = { place: 12, money: [10, 30, 14], fail: [25, 40, 25], level: [12, 30, 12, 30, 20], wish: [15, 40, 15], sell: 10, build: 18, bell: [30, 60, 30] };
 { const _s = sfx; sfx = function (k) { _s.apply(this, arguments); if (GFX.haptic && HAPT[k] && navigator.vibrate && !(typeof QUIET !== 'undefined' && QUIET) && !document.hidden) { try { navigator.vibrate(HAPT[k]); } catch (e) { } } }; }
 

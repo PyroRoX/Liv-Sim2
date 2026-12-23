@@ -221,7 +221,7 @@ function fireworks() {
   for (let i = 0; i < 4; i++) {
     const per = 2.6 + i * .4, cyc = Math.floor((T + i * .9) / per), u = ((T + i * .9) % per) / per, x = W0 * (.15 + hash(cyc, i) * .7), y = H0 * (.12 + hash(i, cyc) * .2), col = ['#ff5a7a', '#f6d04d', '#5fd0ff', '#9dff7a', '#c38bff'][(cyc + i) % 5];
     if (u < .25) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y + (1 - u / .25) * H0 * .3, 2, 0, 7); c.fill(); continue; }
-    if (u > .25 && u < .3 && G.spar) { const key = cyc * 10 + i; if (G.spar.boom !== key && AU.amb && ACX && !quietNow()) { G.spar.boom = key; tone(90, .35, 'sawtooth', .04, .1); } }
+    if (u > .25 && u < .3 && G.spar) { const key = cyc * 10 + i; if (G.spar.boom !== key && AU.amb && ACX && !quietNow()) { G.spar.boom = key; tone(90, .35, 'sawtooth', .04, .1, 0, 'amb'); } }
     const p = (u - .25) / .75; c.globalAlpha = 1 - p; c.fillStyle = col;
     c.strokeStyle = col; c.lineWidth = 2.5; c.lineCap = 'round'; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, r = p * 110, ex = x + Math.cos(a) * r, ey = y + Math.sin(a) * r + p * p * 30; c.beginPath(); c.moveTo(x + Math.cos(a) * r * .7, y + Math.sin(a) * r * .7 + p * p * 22); c.lineTo(ex, ey); c.stroke(); c.beginPath(); c.arc(ex, ey, 3.2, 0, 7); c.fill(); }
     const g = c.createRadialGradient(x, y, 0, x, y, 120); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = (1 - p) * .25; c.fillStyle = g; c.beginPath(); c.arc(x, y, 120, 0, 7); c.fill();

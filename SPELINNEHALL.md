@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-22
+Senast uppdaterad: 2026-12-23
 
 ---
 
@@ -23,6 +23,7 @@ Senast uppdaterad: 2026-12-22
 - Stabilitet: ett fel i en enstaka bildruta kan inte frysa spelet, eftersom nästa bildruta alltid beställs först (`main.js`)
 - Mobilanpassat gränssnitt där menyerna inte täcker det man tryckte på (`ui.js`)
 - Modernare känsla med mjuka skuggor, solstrimmor, färgsättning efter tid på dygnet, animationer, ljud och nya menyer (`modern.js`)
+- **Ljud (`ljud.js`):** allt ljud går genom en mixer med fyra kanaler (Musik, Effekter, Miljö och Gränssnitt), en huvudvolym och en limiter sist. Musiken sänks mjukt vid viktiga ljud (önskan, nivå, klocka, pengar, fel) och höjs långsamt igen. Högst 16 effekter samtidigt, och färdiga ljud kopplas bort. Ljudet tystnar när appen göms och startar igen när man kommer tillbaka, även efter samtal och låst skärm på iPhone (nästa tryck). Kyrkklockorna ringer kl 10 på söndagar (förut lördagar).
 - **Glasgränssnitt** (`css/glas.css`):
   - **Utseende:** halvtransparent glas (glassmorphism) med oskärpa bakom, tunn ljus kant, mjuk skugga och rundade hörn på knappar, paneler, notiser och menyer. De tjocka mörka kanterna och 3D-skuggan under knapparna är borta, och aktiv knapp markeras med en tunn färgad glöd.
   - **Toppbar** (`js/glasui.js`): fristående glaschips utan stor glasplatta bakom – porträtt och namn på den valda personen, pengar, kompakt tid ("08:00 · Lör d6 · ☀️", tryck för hela texten och igen för kalendern), hastighet som segmenterad knapp, Hem och Inreda som små ikonknappar, väggar, zoom, fokusöga och meny. Ikonerna är enkla linjeikoner. Baren anpassar sig automatiskt: alltid två rader i stående läge och en rad i liggande. Får inte allt plats krymps den stegvis (snabbspolning blir bara ⚡, tätare avstånd, namnet bort, zoomen bort, mindre knappar, bara klockslaget, väggknappen bort).
@@ -619,6 +620,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ## Ändringslogg
 Lägg till en rad överst för varje ny förändring.
+- **2026-12-23** – Ljudet, steg 1 (v290): ny modul `ljud.js` med mixer (Musik, Effekter, Miljö, Gränssnitt → huvudvolym → limiter), nedtoning av musiken vid viktiga ljud, högst 16 effekter samtidigt, återstart efter samtal och låst skärm, ny nivåbalans (effekterna över musiken, knapptryck svagast) och kyrkklockorna på söndagar i stället för lördagar. Nytt test `tools/test/ljud.js`.
 - **2026-12-22** – Färdiga stilen Sportig ger kvinnor en huvtröja i stället för träningsoverall, så plagget syns som valt bland vardagskläderna (v289).
 - **2026-12-22** – Karaktärsskaparen lagad (v288): färgrutorna (hud, hår, ögon, kläder) syns igen, förhandsbilden står kvar överst på mobil, namnet byts när könet byts, och 📥 Ladda gammal familj läser in en familj med flyttkoden eller synkkoden. Flyttkoder med radbrytningar går nu att läsa.
 - **2026-12-22** – Android-appen letar efter en ny version av sig själv (v287): Inställningar → Appen visar 📦 Installera ny app när en nyare APK finns på GitHub. Appen kollar själv en gång om dagen, och nedladdningen kontrolleras innan Android installerar den.

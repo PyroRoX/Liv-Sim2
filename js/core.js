@@ -172,50 +172,7 @@ async function toggleNotify() {
   try { const r = await Notification.requestPermission(); G.set.notify = r === 'granted' ? !G.set.notify : false; if (r !== 'granted') toast('Notiser är blockerade i webbläsarens inställningar.', '🔕'); save(); } catch (e) { }
 }
 
-// ---- ljud (WebAudio, inga filer) --------------------------------------------------------------
-const AU = (() => { let o = { sfx: true, music: false, vol: 1 }; try { Object.assign(o, JSON.parse(localStorage.getItem('livssim2-audio') || '{}')); } catch (e) { } return o; })();
-function saveAU() { try { localStorage.setItem('livssim2-audio', JSON.stringify(AU)); } catch (e) { } }
-let ACX = null;
-function ac() { if (!ACX) { try { ACX = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (ACX && ACX.state === 'suspended') ACX.resume(); return ACX; }
-function tone(f, d = .12, type = 'sine', v = .12, when = 0, slide = 0) {
-  const a = ACX; if (!a) return; const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * (AU.vol || 1), t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .05);
-}
-let lastSfx = {};
-function sfx(k) {
-  if (typeof QUIET !== 'undefined' && (QUIET || document.hidden)) return;
-  if (!AU.sfx || !ac()) return; const now = performance.now(); if (now - (lastSfx[k] || 0) < 120) return; lastSfx[k] = now;
-  const S = {
-    click: () => tone(660, .06, 'triangle', .08),
-    pop: () => tone(520, .08, 'sine', .1, 0, 1.6),
-    social: () => { tone(523, .1, 'triangle', .08); tone(659, .12, 'triangle', .08, .08); },
-    fail: () => { tone(330, .14, 'sawtooth', .05); tone(262, .2, 'sawtooth', .05, .1); },
-    money: () => { tone(988, .08, 'square', .05); tone(1319, .14, 'square', .05, .07); },
-    level: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .14, 'triangle', .08, i * .08)),
-    wish: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, .18, 'sine', .09, i * .07)),
-    bell: () => { tone(880, .4, 'sine', .1); tone(660, .5, 'sine', .08, .25); },
-    build: () => tone(180, .09, 'square', .06, 0, .6),
-    sell: () => tone(400, .12, 'triangle', .08, 0, .5),
-    place: () => { tone(300, .07, 'triangle', .1); tone(450, .07, 'triangle', .07, .05); }
-  };
-  (S[k] || S.click)();
-}
-let musicT = null;
-function music(on) {
-  if (musicT) { clearInterval(musicT); musicT = null; }
-  if (!on || !ac()) return;
-  const prog = [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]]; let step = 0;
-  const play = () => {
-    if (!AU.music || document.hidden) return;
-    const ch = prog[Math.floor(step / 8) % 4], n = ch[step % 3] * (step % 8 > 3 ? 2 : 1);
-    tone(n, .35, 'triangle', .035); if (step % 4 === 0) tone(ch[0] / 2, .6, 'sine', .05);
-    if (step % 8 === 6) tone(ch[2] * 2, .2, 'sine', .025, .12);
-    step++;
-  };
-  musicT = setInterval(play, 260);
-}
+// ---- ljud: se js/ljud.js ----
 
 // ---- PWA ------------------------------------------------------------------------------------
 document.addEventListener('visibilitychange', () => { if (!G) return; if (document.hidden) { save(); cloudPush(true); } else cloudPull(); });

@@ -187,45 +187,7 @@ if (typeof tidningModal === 'function') {
   };
 }
 
-// ---- ljudkuliss (WebAudio, inga filer) -------------------------------------------------------------------------------
-if (AU.amb == null) AU.amb = true;
-const AMB = { on: false, nodes: null, nextBird: 0, nextCricket: 0, bellAt: -1 };
-function ambNodes() {
-  const a = ac(); if (!a) return null;
-  if (AMB.nodes) return AMB.nodes;
-  const buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const mk = (type, f, q) => { const src = a.createBufferSource(); src.buffer = buf; src.loop = true; const fl = a.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = a.createGain(); g.gain.value = 0; src.connect(fl).connect(g).connect(a.destination); src.start(); return { g, fl }; };
-  AMB.nodes = { rain: mk('bandpass', 1400, .6), wind: mk('lowpass', 380, 1), hum: mk('lowpass', 160, .7) };
-  return AMB.nodes;
-}
-function ambSet(node, v) { const a = ACX; if (!a || !node) return; node.g.gain.setTargetAtTime(v * (AU.vol || 1), a.currentTime, .6); }
-function ambTick() {
-  const quiet = !AU.amb || !G || document.hidden || (typeof QUIET !== 'undefined' && QUIET) || UI.mode !== 'live' || !ACX || ACX.state !== 'running';
-  if (quiet) { if (AMB.nodes) for (const k in AMB.nodes) ambSet(AMB.nodes[k], 0); return; }
-  const N = ambNodes(); if (!N) return;
-  const hr = hourOf(), se = seasonOf()[0], z = R.cam.z, st = wxNow('storm');
-  ambSet(N.rain, G.weather === 'regn' ? .05 : 0);
-  ambSet(N.wind, st ? .09 + Math.sin(R.time * .7) * .03 : G.weather === 'sno' ? .025 : .008);
-  ambSet(N.hum, hr > 6 && hr < 22 ? .02 * Math.min(1, 1.2 - z * .4) : .006);
-  const now = ACX.currentTime;
-  // fågelkvitter på morgonen och dagen
-  if (now > AMB.nextBird) {
-    const morning = hr >= 4.5 && hr < 10, day = hr >= 10 && hr < 19;
-    if ((morning || day) && se !== 'vinter' && G.weather !== 'regn') { const f = 2200 + Math.random() * 1800, n = 2 + rnd(4); for (let i = 0; i < n; i++) tone(f * (1 + (Math.random() - .5) * .2), .06 + Math.random() * .05, 'sine', morning ? .035 : .02, i * .09, 1.2 + Math.random() * .4); }
-    AMB.nextBird = now + (hr >= 4.5 && hr < 10 ? 1.5 : 4) + Math.random() * 4;
-  }
-  // syrsor sommarnätter
-  if (now > AMB.nextCricket) {
-    if ((se === 'sommar' || se === 'var') && darkness() > .3 && G.weather !== 'regn') for (let i = 0; i < 3; i++) tone(4600, .025, 'square', .006, i * .05);
-    AMB.nextCricket = now + .4 + Math.random() * .6;
-  }
-  // kyrkklockor kl 12 och på söndagsmorgonen
-  const m = minOfDay(); if ((m === 12 * 60 || (weekday(G.t) === 6 && m === 10 * 60) || (typeof kyrkaBells === 'function' && kyrkaBells(m))) && AMB.bellAt !== Math.floor(G.t)) { AMB.bellAt = Math.floor(G.t); for (let i = 0; i < 4; i++) { tone(392, 1.6, 'sine', .05, i * 1.1); tone(784, 1.2, 'sine', .015, i * 1.1); } }
-}
-function ambThunder() {
-  if (!AU.amb || !ACX || (typeof QUIET !== 'undefined' && QUIET)) return; const a = ACX, N = ambNodes(); if (!N) return;
-  const t = a.currentTime + .4 + Math.random() * 1.2, g = N.wind.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(.02, t); g.linearRampToValueAtTime(.35 * (AU.vol || 1), t + .15); g.exponentialRampToValueAtTime(.02, t + 2.5);
-}
+// ---- ljudkulissen ligger i js/ljud.js ----
 {
   const _mm = mainMenu;
   mainMenu = function () {
