@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liv Sim 2 – ljudprov</title>
+<style>
+  :root { --bg: #f4efe6; --kort: #fffaf2; --text: #2d2a26; --svag: #7a7166; --linje: #e2d8c8; --acc: #3f7d5a; --acc2: #b5643c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 80px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.15rem; margin: 32px 0 8px; padding-top: 8px; border-top: 1px solid var(--linje); }
+  p { margin: 6px 0; }
+  .svag { color: var(--svag); font-size: .88rem; }
+  .kort { background: var(--kort); border: 1px solid var(--linje); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .kort h3 { font-size: 1rem; margin: 0 0 4px; }
+  .rad { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  button { font: inherit; border: 1px solid var(--linje); background: #fff; color: var(--text); border-radius: 999px; padding: 7px 14px; cursor: pointer; min-height: 38px; }
+  button:active { transform: scale(.97); }
+  button.spelar { background: var(--acc); color: #fff; border-color: var(--acc); }
+  button.fore { border-style: dashed; }
+  label.val { display: inline-flex; align-items: center; gap: 6px; font-size: .92rem; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 4px; border-bottom: 1px solid var(--linje); vertical-align: top; }
+  td:first-child { width: 30%; }
+  td button { padding: 5px 11px; min-height: 34px; font-size: .9rem; margin: 2px 0; }
+  .namn { font-weight: 600; }
+  #volym { width: 160px; }
+  #sammanfattning { width: 100%; min-height: 90px; font: .9rem ui-monospace, monospace; border: 1px solid var(--linje); border-radius: 8px; padding: 8px; background: #fff; }
+  .topp { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--linje); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Liv Sim 2 – ljudprov</h1>
+  <p>Lyssna gärna i både telefonens högtalare och hörlurar. Kryssa i det du gillar, och kopiera ditt val längst ner.</p>
+  <div class="topp rad">
+    <button id="stopp">■ Stoppa allt</button>
+    <label>Volym <input id="volym" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+  </div>
+
+  <h2>1. Musikstil (ca 40 sekunder var)</h2>
+  <p class="svag">Alla tre är egna kompositioner, gjorda för spelet med mojulo (Apache-2.0, modellerade instrument utan inspelade samplingar). Musiken är vår egen och får användas fritt, även om spelet säljs. Alla tre har samma ljudstyrka (-18 LUFS).</p>
+
+  <div class="kort">
+    <div class="rad"><h3>1) Varm akustisk</h3><label class="val"><input type="radio" name="musik" value="1 Varm akustisk"> mitt val</label></div>
+    <p>Nylonsträngad gitarr med fingerplock, flygel med melodin och en mjuk cello under. G-dur, 84 slag/min. Intro, tema, variation, en svarande fras och ett lugnt slut.</p>
+    <div class="rad"><button data-fil="ljudprov/musik-akustisk.mp3">▶ Spela</button></div>
+    <p class="svag">Källa: egen komposition (Liv Sim 2), mojulo 3.3.0. Licens: egen, CC0.</p>
+  </div>
+  <div class="kort">
+    <div class="rad"><h3>2) Lugn lo-fi</h3><label class="val"><input type="radio" name="musik" value="2 Lugn lo-fi"> mitt val</label></div>
+    <p>Dämpad flygel med sjuackord, mjuk bas, trummor med vispar och ett lätt gungande (swing). Melodin på ren elgitarr kommer in efter intro. F-dur, 74 slag/min.</p>
+    <div class="rad"><button data-fil="ljudprov/musik-lofi.mp3">▶ Spela</button></div>
+    <p class="svag">Källa: egen komposition (Liv Sim 2), mojulo 3.3.0. Licens: egen, CC0.</p>
+  </div>
+  <div class="kort">
+    <div class="rad"><h3>3) Lätt nordisk folkton</h3><label class="val"><input type="radio" name="musik" value="3 Nordisk folkton"> mitt val</label></div>
+    <p>En gånglåt: fiol med melodin, harpa som komp och en låg bordun. Andra varvet får en flöjt en ters under. D-dur med en mixolydisk sjua (C), 92 slag/min.</p>
+    <div class="rad"><button data-fil="ljudprov/musik-folk.mp3">▶ Spela</button></div>
+    <p class="svag">Källa: egen komposition (Liv Sim 2), mojulo 3.3.0. Licens: egen, CC0.</p>
+  </div>
+
+  <h2>2. Ljudeffekter, före och efter</h2>
+  <p>"Före" är ljudet i spelet i dag. "Efter A" är en inspelad fil från Kenney. "Efter B" är ett nytt kodljud (ingen fil, mjukare och varmare). Välj A eller B per rad, eller skriv något eget i rutan längst ner.</p>
+  <p class="svag">Efter A: Kenney (www.kenney.nl), paketen Interface Sounds, RPG Audio och Casino Audio, CC0, hämtade från OpenGameArt.org. Efter B: egen kod, CC0. Spela flera gånger: B ändrar tonhöjden lite varje gång (högst 4 %), så vanliga ljud inte låter exakt likadant.</p>
+  <table id="effekter"></table>
+
+  <h2>3. Miljöljud (ca 40 sekunder var)</h2>
+  <p class="svag">Inspelningar från Freesound.org med licensen CC0 (kontrollerad på varje ljuds egen sida). I spelet läggs de som slingor utan skarv, och fåglar och liknande kommer oregelbundet ovanpå.</p>
+  <div id="miljo"></div>
+
+  <h2>Mitt val</h2>
+  <p>Tryck på knappen och skicka texten till mig i chatten.</p>
+  <div class="rad"><button id="kopiera">📋 Kopiera mitt val</button><span id="kopierat" class="svag"></span></div>
+  <p><textarea id="sammanfattning" placeholder="Egna kommentarer, till exempel: musik 1 men lite långsammare, klick B, pengar A …"></textarea></p>
+</main>
+
+<script>
+// ---- uppspelning ----
+let AC = null, UT = null, KOMP = null, spelar = null, VOL = .8;
+function ctx() {
+  if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); KOMP = AC.createDynamicsCompressor(); KOMP.threshold.value = -3; KOMP.ratio.value = 20; KOMP.knee.value = 0; KOMP.attack.value = .002; KOMP.release.value = .2; UT = AC.createGain(); UT.gain.value = VOL; UT.connect(KOMP); KOMP.connect(AC.destination); }
+  if (AC.state !== 'running') AC.resume();
+  return AC;
+}
+const BUF = {};
+async function buffer(fil) { if (!BUF[fil]) BUF[fil] = fetch(fil).then(r => r.arrayBuffer()).then(b => new Promise((ok, fel) => ctx().decodeAudioData(b, ok, fel))); return BUF[fil]; }
+// långa filer (musik och miljö) spelas med <audio>, så de startar direkt och kan stoppas
+function spelaLang(knapp) {
+  const fil = knapp.dataset.fil;
+  if (spelar && spelar.knapp === knapp) { stoppa(); return; }
+  stoppa(); ctx();
+  const a = new Audio(fil); a.volume = VOL; a.play();
+  a.onended = () => stoppa(); spelar = { a, knapp }; knapp.classList.add('spelar'); knapp.textContent = '■ Stoppa';
+}
+function stoppa() { if (spelar) { spelar.a.pause(); spelar.knapp.classList.remove('spelar'); spelar.knapp.textContent = '▶ Spela'; spelar = null; } }
+document.getElementById('stopp').onclick = stoppa;
+document.getElementById('volym').oninput = e => { VOL = +e.target.value; if (UT) UT.gain.value = VOL; if (spelar) spelar.a.volume = VOL; };
+document.querySelectorAll('button[data-fil]').forEach(b => b.onclick = () => spelaLang(b));
+async function spelaFil(fil, gain = .5) { const a = ctx(), b = await buffer(fil), s = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = gain; s.connect(g).connect(UT); s.start(); s.onended = () => { s.disconnect(); g.disconnect(); }; }
+
+// ---- "Före": ljuden som spelet har i dag (core.js före v290) ----
+function tone(f, d = .12, type = 'sine', v = .12, when = 0, slide = 0) {
+  const a = ctx(), t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 2.5, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(UT); o.start(t); o.stop(t + d + .05); o.onended = () => { o.disconnect(); g.disconnect(); };
+}
+const FORE = {
+  klick: () => tone(660, .06, 'triangle', .08),
+  oppna: () => tone(520, .08, 'sine', .1, 0, 1.6),
+  stang: () => tone(660, .06, 'triangle', .08),
+  lyckat: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, .18, 'sine', .09, i * .07)),
+  fel: () => { tone(330, .14, 'sawtooth', .05); tone(262, .2, 'sawtooth', .05, .1); },
+  pengarin: () => { tone(988, .08, 'square', .05); tone(1319, .14, 'square', .05, .07); },
+  pengarut: () => tone(400, .12, 'triangle', .08, 0, .5),
+  placera: () => { tone(300, .07, 'triangle', .1); tone(450, .07, 'triangle', .07, .05); },
+  niva: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .14, 'triangle', .08, i * .08)),
+  klocka: () => { tone(880, .4, 'sine', .1); tone(660, .5, 'sine', .08, .25); }
+};
+
+// ---- "Efter B": nya kodljud ----
+let NB = null;
+function brus() { if (NB) return NB; const a = ctx(), b = a.createBuffer(1, a.sampleRate, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return NB = b; }
+const vari = (k = .04) => 1 + (Math.random() * 2 - 1) * k;           // liten skillnad i tonhöjd
+const vol = () => Math.pow(10, (Math.random() * 2 - 1) * 1.5 / 20);   // högst ±1,5 dB
+// en ton med övertoner (delar = [förhållande, styrka, avklingning])
+function klang(f, t, delar, v, ut = UT, filter = 0) {
+  const a = ctx(); let mål = ut;
+  if (filter) { const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filter; lp.connect(ut); mål = lp; }
+  for (const [r, s, d] of delar) {
+    const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f * r;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * s, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(mål); o.start(t); o.stop(t + d + .02); o.onended = () => { o.disconnect(); g.disconnect(); };
+  }
+}
+function brusSlag(t, d, v, f0, f1, q = 1, typ = 'bandpass') {
+  const a = ctx(), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = brus(); f.type = typ; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.006, d / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(f).connect(g).connect(UT); s.start(t, Math.random() * .5); s.stop(t + d + .02); s.onended = () => { s.disconnect(); f.disconnect(); g.disconnect(); };
+}
+function svep(f0, f1, t, d, v, typ = 'sine') {
+  const a = ctx(), o = a.createOscillator(), g = a.createGain(); o.type = typ;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(UT); o.start(t); o.stop(t + d + .02); o.onended = () => { o.disconnect(); g.disconnect(); };
+}
+const MARIMBA = [[1, 1, .45], [3.93, .18, .12], [9.4, .05, .05]], KLOCKA = [[1, 1, 1.4], [2, .35, .9], [2.76, .25, .6], [4.07, .12, .35], [5.4, .06, .2]], MYNT = [[1, 1, .35], [2.76, .5, .25], [5.4, .25, .12]];
+const EFTER_B = {
+  klick: () => { const t = ctx().currentTime, v = .1 * vol(); svep(1500 * vari(), 1100, t, .03, v); brusSlag(t, .012, v * .5, 3800 * vari(), 0, 1.5); },
+  oppna: () => { const t = ctx().currentTime, v = .2 * vol(), f = 420 * vari(); svep(f, f * 1.9, t, .09, v); brusSlag(t, .05, v * .15, 2000, 4000, .7); },
+  stang: () => { const t = ctx().currentTime, v = .2 * vol(), f = 760 * vari(); svep(f, f * .52, t, .085, v); brusSlag(t, .04, v * .12, 3000, 1500, .7); },
+  lyckat: () => { const t = ctx().currentTime, v = .22 * vol(), k = vari(.02); [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => klang(f * k, t + i * .075, MARIMBA, v * (i === 3 ? 1.1 : 1))); },
+  fel: () => { const t = ctx().currentTime, v = .26 * vol(), k = vari(.02); klang(329.63 * k, t, [[1, 1, .22], [2, .25, .1]], v, UT, 1400); klang(261.63 * k, t + .13, [[1, 1, .32], [2, .2, .12]], v, UT, 1200); },
+  pengarin: () => { const t = ctx().currentTime, v = .16 * vol(), k = vari(.03); klang(2093 * k, t, MYNT, v); klang(2637 * k, t + .08, MYNT, v * 1.1); brusSlag(t, .03, v * .3, 6000, 0, 2); },
+  pengarut: () => { const t = ctx().currentTime, v = .18 * vol(), k = vari(.03); brusSlag(t, .18, v * .5, 3500, 900, .9); klang(1568 * k, t + .12, MYNT, v * .8, UT, 4000); },
+  placera: () => { const t = ctx().currentTime, v = .3 * vol(), k = vari(); brusSlag(t, .05, v * .7, 950 * k, 0, 3); svep(170 * k, 105 * k, t, .1, v); },
+  niva: () => { const t = ctx().currentTime, v = .2 * vol(); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => klang(f, t + i * .09, KLOCKA.map(([r, s, d]) => [r, s, d * .7]), v)); [261.63, 329.63, 392].forEach(f => klang(f, t + .36, [[1, .5, 1.2], [2, .1, .6]], v * .5, UT, 1800)); },
+  klocka: () => { const t = ctx().currentTime, v = .22 * vol(); klang(659.25, t, KLOCKA, v); klang(523.25, t + .42, KLOCKA, v * .95); }
+};
+const EFF = [
+  ['klick', 'Knapptryck', 'används 81 gånger i dag', 'click_002 (Interface Sounds)'],
+  ['oppna', 'Öppna (ruta, meny)', 'i dag "pop"', 'open_001 (Interface Sounds)'],
+  ['stang', 'Stäng', 'i dag samma som klick', 'close_001 (Interface Sounds)'],
+  ['lyckat', 'Lyckat (önskan uppfylld)', 'i dag "wish"', 'confirmation_001 (Interface Sounds)'],
+  ['fel', 'Fel, misslyckat', 'i dag "fail"', 'error_004 (Interface Sounds)'],
+  ['pengarin', 'Pengar in', 'i dag "money"', 'handleCoins (RPG Audio)'],
+  ['pengarut', 'Pengar ut (köp, räkning)', 'i dag "sell"', 'chip-lay-1 (Casino Audio)'],
+  ['placera', 'Ställa ut en möbel', 'i dag "place"', 'bookPlace1 (RPG Audio)'],
+  ['niva', 'Ny nivå', 'i dag "level"', 'confirmation_004 (Interface Sounds)'],
+  ['klocka', 'Dörrklocka, påminnelse', 'i dag "bell"', 'bong_001 (Interface Sounds)']
+];
+const tab = document.getElementById('effekter');
+for (const [id, namn, idag, kalla] of EFF) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><div class="namn">${namn}</div><div class="svag">${idag}</div></td>
+    <td><button class="fore" data-k="fore">Före</button> <button data-k="a">Efter A</button> <button data-k="b">Efter B</button>
+    <div class="svag">A: Kenney, ${kalla}, CC0</div>
+    <div class="rad" style="gap:12px"><label class="svag"><input type="radio" name="e-${id}" value="före"> behåll</label><label class="svag"><input type="radio" name="e-${id}" value="A"> A</label><label class="svag"><input type="radio" name="e-${id}" value="B"> B</label></div></td>`;
+  tr.querySelector('[data-k=fore]').onclick = () => { ctx(); FORE[id](); };
+  tr.querySelector('[data-k=a]').onclick = () => spelaFil(`ljudprov/sfx-${id}.mp3`, .3);
+  tr.querySelector('[data-k=b]').onclick = () => { ctx(); EFTER_B[id](); };
+  tr.dataset.namn = namn; tr.dataset.id = id; tab.appendChild(tr);
+}
+
+// ---- miljöljud ----
+const MILJO = [
+  ['park', 'Park', 'Hoglands park i Karlskrona en livlig dag: fåglar, folk och trafik långt bort.', 'AMBPark Hoglands park lively day ambience with birds, people, and traffic, Karlskrona, Sweden', 'vhio', 'https://freesound.org/people/vhio/sounds/795569/'],
+  ['kafe', 'Kafé', 'Ett kafé med sorl, porslin och kaffemaskin.', 'Cafe/Coffee shop', 'Ultra-Edward', 'https://freesound.org/people/Ultra-Edward/sounds/823831/'],
+  ['regn-ute', 'Regn ute', 'Regn utomhus.', 'Raining Outside', 'CarikaDarvall', 'https://freesound.org/people/CarikaDarvall/sounds/764487/'],
+  ['regn-inne', 'Regn inne', 'Regn mot fönstret, hört inifrån.', 'Rain on window', 'cb9382', 'https://freesound.org/people/cb9382/sounds/872403/'],
+  ['natt', 'Sommarnatt', 'Syrsor och insekter en sommarnatt vid en stuga.', 'Night, crickets, insects, summer, distant voices, cottage, Ontario', 'TRP', 'https://freesound.org/people/TRP/sounds/576945/']
+];
+const miljo = document.getElementById('miljo');
+for (const [id, namn, txt, titel, av, url] of MILJO) {
+  const d = document.createElement('div'); d.className = 'kort';
+  d.innerHTML = `<div class="rad"><h3>${namn}</h3><label class="val"><input type="checkbox" name="miljo" value="${namn}"> bra</label></div><p>${txt}</p>
+    <div class="rad"><button data-fil="ljudprov/miljo-${id}.mp3">▶ Spela</button></div>
+    <p class="svag">Källa: <a href="${url}" target="_blank" rel="noopener">${titel}</a> av ${av}, Freesound.org. Licens: CC0 1.0.</p>`;
+  miljo.appendChild(d); d.querySelector('button').onclick = e => spelaLang(e.target);
+}
+
+// ---- sammanfattning ----
+document.getElementById('kopiera').onclick = async () => {
+  const m = document.querySelector('input[name=musik]:checked');
+  const rader = ['Musik: ' + (m ? m.value : '–')];
+  const e = [...tab.querySelectorAll('tr')].map(tr => { const v = tr.querySelector(`input[name="e-${tr.dataset.id}"]:checked`); return `${tr.dataset.namn}: ${v ? v.value : '–'}`; });
+  rader.push('Effekter: ' + e.join(', '));
+  rader.push('Miljöljud som är bra: ' + ([...document.querySelectorAll('input[name=miljo]:checked')].map(x => x.value).join(', ') || '–'));
+  const egen = document.getElementById('sammanfattning').value.trim(); if (egen && !egen.startsWith('Musik:')) rader.push('Kommentar: ' + egen);
+  const txt = rader.join('\n'); document.getElementById('sammanfattning').value = txt;
+  try { await navigator.clipboard.writeText(txt); document.getElementById('kopierat').textContent = 'Kopierat!'; } catch (_) { document.getElementById('kopierat').textContent = 'Markera texten och kopiera själv.'; }
+};
+</script>
+</body>
+</html>
