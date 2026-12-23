@@ -14,6 +14,12 @@ const MODELS = [
   { id: 'buss', file: 'buss.glb', fit: 8.4, tex: true },
   // glassbilen Frostis: fronten längs +Z, texturer på kylskåpet, skylten och regskylten
   { id: 'glassbil', file: 'glassbil.glb', fit: 5.6, front: 'z', tex: true },
+  // fordon byggda i kod (tools/fordon/): lacken ('Lack', 'Lack2') kan bytas, så färgerna delar samma kropp (base + lack)
+  { id: 'kombi_bla', file: 'kombi.glb', fit: 4.7, ol: true, lack: { Lack: '#2D78C8' } },
+  { id: 'kombi_rod', base: 'kombi_bla', lack: { Lack: '#C8302A' } },
+  { id: 'sport_orange', file: 'sport.glb', fit: 4.5, ol: true, lack: { Lack: '#F07A12', Lack2: '#1E2126' } },
+  { id: 'sport_gul', base: 'sport_orange', lack: { Lack: '#F2C21B', Lack2: '#1E2126' } },
+  { id: 'brandbil', file: 'brandbil.glb', fit: 7.6, tex: true, ol: true },
 ];
 
 // texturer: 3D-läget har inga texturer, så materialet får texturens medelfärg.
@@ -125,6 +131,7 @@ function convert(M) {
         if (useTex) { G.t = imgOf(pbr.baseColorTexture.index); if (m.alphaMode === 'MASK') G.cut = m.alphaCutoff ?? .5; G.po = 2; } // dekaler ligger utanpå lacken
         if (win) { G.c = '#a9c4dd'; G.a = .8; G.clear = alpha <= .5; }
         if (M.skin && M.skin.test(m.name || '')) G.po = 1;
+        if (M.lack && M.lack[m.name] && !kind) { G.lk = m.name; G.c = M.lack[m.name]; } // utbytbar lack
         groups.set(key, G);
       }
       const base = G.P.length, I = I0;
@@ -157,7 +164,7 @@ function convert(M) {
     G.N.forEach((n, i) => { const g = toGN(n); for (let a = 0; a < 3; a++) nor[i * 3 + a] = Math.round(g[a] * 127); });
     const parts = [pos, nor, idx].map(t => Buffer.from(t.buffer, t.byteOffset, t.byteLength));
     const O = { c: G.c, e: G.e, lamp: G.lamp, n: G.P.length, i: G.I.length, o: off };
-    for (const k2 of ['t', 'cut', 'a', 'po']) if (G[k2] != null) O[k2] = G[k2];
+    for (const k2 of ['t', 'cut', 'a', 'po', 'lk']) if (G[k2] != null) O[k2] = G[k2];
     out.push(O);
     for (const p of parts) { chunks.push(p); off += p.length; }
     if (G.U) { // texturkoordinater (Float32, 4-justerade) direkt efter indexen
@@ -169,17 +176,20 @@ function convert(M) {
   }
   const data = Buffer.concat(chunks);
   console.log(M.id, 'grupper', out.length, 'hörn', out.reduce((s, g) => s + g.n, 0), 'trianglar', out.reduce((s, g) => s + g.i, 0) / 3, 'byte', data.length, 'mått (m)', half.map(h => h.toFixed(2)).join(' '));
-  return { q: Q.map(v => +v.toExponential(6)), g: out, b64: data.toString('base64'), tex: imgs };
+  return { q: Q.map(v => +v.toExponential(6)), g: out, b64: data.toString('base64'), tex: imgs, ol: M.ol };
 }
 
 const res = {};
-for (const M of MODELS) res[M.id] = convert(M);
-let js = '// Genererad av tools/modell3d.js – egna 3D-modeller (postbilen, lastbilen och polisbilen). Ändra inte för hand.\n' +
+for (const M of MODELS) if (!M.base) res[M.id] = convert(M);
+let js = '// Genererad av tools/modell3d.js – egna 3D-modeller av fordonen. Ändra inte för hand.\n' +
   '// Per modell: q = skala för Int16-positionerna (meter), g = grupper per material: c = färg, e = lysfärg, lamp = lampans sort,\n' +
   '// t = textur (index i tex), u = var texturkoordinaterna börjar (Float32), cut = urklipp, a = genomskinlighet, po = ligger utanpå (1 lack, 2 dekal),\n' +
+  '// lk = utbytbar lack (base/lack-poster byter dess färg), ol = konturskal även med texturer,\n' +
   '// n = antal hörn, i = antal index, o = var gruppen börjar i b64 (positioner Int16, normaler Int8, index Uint16).\n' +
   'const MODELS3D = {\n';
-for (const id in res) js += `  ${id}: { q: ${JSON.stringify(res[id].q)}, g: ${JSON.stringify(res[id].g)},${res[id].tex.length ? `\n    tex: ${JSON.stringify(res[id].tex)},` : ''}\n    b64: '${res[id].b64}' },\n`;
+for (const id in res) js += `  ${id}: { q: ${JSON.stringify(res[id].q)}, g: ${JSON.stringify(res[id].g)},${res[id].ol ? ' ol: 1,' : ''}${res[id].tex.length ? `\n    tex: ${JSON.stringify(res[id].tex)},` : ''}\n    b64: '${res[id].b64}' },\n`;
+// samma kropp i en annan färg: base = modellen vars geometri används, lack = nya färger för grupperna med lk
+for (const M of MODELS) if (M.base) js += `  ${M.id}: { base: '${M.base}', lack: ${JSON.stringify(M.lack)} },\n`;
 js += '};\n';
 fs.writeFileSync(path.join(ROOT, 'js', 'modeller3d.js'), js);
 console.log('js/modeller3d.js', (js.length / 1024).toFixed(0), 'kB');

@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-23
-Version: livet2-v295 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v311 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -31,6 +31,12 @@ Version: livet2-v295 (cache-versionen i `sw.js`, syns i Inställningar)
 - Före och efter: `node tools/test/mobjamfor.js id,id [commit] [namn]` (`ROT=2` visar baksidan). Prestanda: `node tools/test/mobperf.js [id,id|alla] [commit] [omgångar]`. Provet: 2D −8 %, byggläget −7 %, 3D-bildrutan −12 % (gräns +10 %).
 - Djupordningen i 2D: delar i samma möbel kan gå i cirkel (51 gamla möbler hade det). `cycleBreak` i `render.js` ritar först den del i cirkeln som täcker minst av det den borde ligga bakom. Detaljer på en sida (vred, handtag) ska ändå börja precis vid sidan.
 - Sitt- och liggytor mäts med en stråle i 3D. De är oförändrade (säng 19/21, soffa 19/24, stol 16/18).
+
+**Fordonen (pågår, v311, steg 2 klart, väntar på användarens godkännande):** alla fordon ska få samma nivå som polisbilen, bussen, postbilen, flyttbilen och glassbilen, i 2D och 3D. Steg: 1) verktygslåda, 2) prov på tre fordon (stanna och visa), 3) fem personbilskroppar med utbytbar lack, inredning, förare, smuts och glans, 4) taxi, ambulans, sopbil, snöplog, bärgningsbil, matbil (sju sorter) och skolbuss "Skolskjuts", 5) hjul som snurrar och styr i 3D, åtta riktningar i 2D om storleken räcker, krängning, bussdörrar och skylt, alla lampor, avgaser, stänk och snö.
+- Steg 1: `tools/fordon/verktyg.js` (loft av tvärsnitt, kupé, hjul med fälg och hjulhus, rutor, lampor `Lampa_*`, speglar, stötfångare, springor, svensk regskylt, dekaler via canvas, GLB-skrivare). `node tools/fordon/bygg.js [kombi|sport|brandbil]` → `tools/models/*.glb`, sedan `carsprites.js` och `modell3d.js`. Lacken heter `Lack`/`Lack2`: i 2D byts den med `body`, i 3D med en post `{ id, base, lack }` (samma kropp, `lk` på gruppen, `f3WModel` byter färgen).
+- Steg 2: Familjekombin (kombi_bla/kombi_rod, 4,7 m, 1 606 trianglar), Blixten/Gula faran (sport_orange/sport_gul, 4,5 m, 1 778) och brandbilen (7,6 m, 2 500, `TRUCKS.brand.L` 2,7, ritas med `vehSprite('brandbil')`, stegen ritas rest vid husbrand). `cars.png` är 2048 brett (2048×3534, 1,17 MB), `modeller3d.js` 2,27 MB.
+- Prestanda (prestanda.js, stan/stannatt/fp): skillnaderna i staden är brus (−11 % till +17 % beroende på vilken körning som går först), 3D-vyn ca +4 % rendertid.
+- Gamla Quaternius-modellerna 1190 och 1370 ligger kvar men används inte. Pyttan och Racer (1191, 1371) byts i steg 3.
 
 **Rörelserna (pågår, v293, steg 2 klart, väntar på användarens godkännande):** uppdraget i sex steg: 1) gemensamt skelett, 2) prov på sju rörelser (stanna och visa), 3) grundrörelser, 4) rörelser med två figurer, 5) alla 'use'-platser, 6) känslor, folk på gatan, hundar och katter.
 - Steg 1–2 klara: `js/rorelsedata.js` (mått, gångstilar, rörelser som keyframes, `ROR_ANIM` säger vilken anim som har ny rörelse) och `js/rorelser.js` (`rorPose(s, z0, real)` ger leder i figurens enheter, lagren ben/kropp/armar/huvud med övergång `ROR.T`, IK, gång med fotplacering, par-rörelser `ROR_PAR` och `rorPar`/`rorNara` från `gesture` i garderob.js). Läget finns bara i minnet (WeakMap per sim, kopior i `ROR.fake`). 2D (`drawSim` i render.js) och 3D (`f3SBuild`/`f3Sim` i fp3sim.js, leder som grupper som vrids per bild) läser samma pose.

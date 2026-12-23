@@ -449,7 +449,8 @@ function f3WTruck(kind) {
 // ---- egna modeller (js/modeller3d.js, från tools/modell3d.js): postbilen med lampor som tänds rätt ----
 const F3W_LAMP_ON = { sign: '#ffa52a', door: '#0b0e12', head: '#fffdf0', drl: '#f6fbff', pos: '#fffdf0', side: '#ffb030', blueL: '#4d9bff', blueR: '#4d9bff', flash: '#ffffff', tail: '#d0281f', brake: '#ff5a48', bl: '#ffc040', br: '#ffc040', roof: '#ffd060', rev: '#ffffff' };
 function f3WModel(id) {
-  const M = typeof MODELS3D !== 'undefined' && MODELS3D[id]; if (!M) return null;
+  let M = typeof MODELS3D !== 'undefined' && MODELS3D[id]; if (!M) return null;
+  if (M.base) { const B = MODELS3D[M.base]; if (!B) return null; M = { ...B, g: B.g.map(G => G.lk && M.lack[G.lk] ? { ...G, c: M.lack[G.lk] } : G) }; } // samma kropp, annan lack
   const raw = atob(M.b64), buf = new ArrayBuffer(raw.length), u8 = new Uint8Array(buf);
   for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
   // meter → spelets mått: i marken 0,72 rutor per meter (som bilderna i 2D), på höjden 40 px per meter
@@ -470,7 +471,7 @@ function f3WModel(id) {
     else if (G.lamp) { const off = G.lamp === 'door' || typeof shade !== 'function' ? G.c : shade(G.c, -.4); mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(off).convertSRGBToLinear() }); mat.userData = { off, on: F3W_LAMP_ON[G.lamp] || G.e }; } // släckt lampa: mörkare glas
     else mat = f3Mat(G.c);
     if (G.po) { mat = mat.userData.own || G.t != null ? mat : mat.clone(); mat.polygonOffset = true; mat.polygonOffsetFactor = -G.po; mat.polygonOffsetUnits = -G.po * 2; } // lack och dekaler vinner över delar strax innanför
-    const m = new THREE.Mesh(geo, mat); if (G.lamp) { m.userData.lamp = G.lamp; m.userData.noOl = true; } if (G.t != null || G.a != null || M.tex) m.userData.noOl = true; g.add(m); // modeller med texturer (förenklade): ingen konturskal, den lyser igenom
+    const m = new THREE.Mesh(geo, mat); if (G.lamp) { m.userData.lamp = G.lamp; m.userData.noOl = true; } if (G.t != null || G.a != null || M.tex && !M.ol) m.userData.noOl = true; g.add(m); // modeller med texturer (förenklade): ingen konturskal, den lyser igenom
   }
   f3SOutline(g, 1);
   g.userData.model = id;
@@ -545,11 +546,11 @@ function f3World(px, py) {
   for (const r of rec) {
     let key, x = r[1], y = r[2], dir;
     if (r[0] === 'carDraw') { key = (typeof MODELS3D !== 'undefined' && MODELS3D[r[4]] ? 'M:' : 'C:') + r[4]; const f = r[5] ? -1 : 1; dir = r[3] ? [0, f] : [f, 0]; }
-    else if (r[0] === 'truckDraw') { key = r[3] === 'glass' && typeof MODELS3D !== 'undefined' && MODELS3D.glassbil ? 'M:glassbil' : 'T:' + r[3]; dir = [r[4] ? -1 : 1, 0]; }
+    else if (r[0] === 'truckDraw') { { const mid = { glass: 'glassbil', brand: 'brandbil' }[r[3]]; key = mid && typeof MODELS3D !== 'undefined' && MODELS3D[mid] ? 'M:' + mid : 'T:' + r[3]; } dir = [r[4] ? -1 : 1, 0]; }
     else { key = (typeof MODELS3D !== 'undefined' && MODELS3D[r[5]] ? 'M:' : 'T:') + r[5]; const d = r[4] < 0 ? -1 : 1; dir = r[3] ? [0, d] : [d, 0]; }
     if (Math.abs(x - px) > 40 || Math.abs(y - py) > 40) continue;
     const m = f3WVehicle(key); m.position.set(x, 0, y); m.rotation.set(0, Math.atan2(dir[0], dir[1]), 0);
-    if (key.startsWith('M:')) f3WLamps3(m, r[0] === 'carDraw' ? { siren: r[6], pol: 1 } : r[0] === 'truckDraw' ? {} : r[6]);
+    if (key.startsWith('M:')) f3WLamps3(m, r[0] === 'carDraw' ? { siren: r[6], pol: 1 } : r[0] === 'truckDraw' ? (r[3] === 'brand' ? { siren: r[5], pol: 1 } : {}) : r[6]);
     const sb = m.userData.hasSiren === false ? null : m.getObjectByName('siren'); m.userData.hasSiren = !!sb; if (sb) sb.children.forEach(ch => { ch.visible = (Math.floor(R.time * 4) % 2 === 0) === (ch.userData.siren > 0); });
   }
 }

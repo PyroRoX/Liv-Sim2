@@ -11,13 +11,16 @@ const ZPX_PER_M = 40;             // höjd i px per meter (bilen blir ca 50 px h
 const RES = 2;                    // spritens upplösning (px per spel-px)
 const SS = 2;                     // översampling för mjuka kanter
 const OUT = [0x3b, 0x2f, 0x4a];
+const lin = h => require('./fordon/verktyg').hex2lin(h); // hex → linjär färg (som i GLB)
 const CARS = [
-  { id: 'kombi_bla', file: 'quaternius_cc0-normal-car-1190.glb' },
-  { id: 'kombi_rod', file: 'quaternius_cc0-normal-car-1190.glb', body: { Blue: [0.80, 0.16, 0.12] } },
+  // Familjekombin (tools/fordon/kombi.js): samma kropp, lacken byts
+  { id: 'kombi_bla', file: 'kombi.glb', fit: 4.7, lamps: true, body: { Lack: lin('#2D78C8') } },
+  { id: 'kombi_rod', file: 'kombi.glb', fit: 4.7, lamps: true, body: { Lack: lin('#C8302A') } },
   { id: 'liten_ljusbla', file: 'quaternius_cc0-normal-car-1191.glb' },
   { id: 'liten_gron', file: 'quaternius_cc0-normal-car-1191.glb', body: { LightBlue: [0.25, 0.62, 0.22] } },
-  { id: 'sport_orange', file: 'quaternius_cc0-sports-car-1370.glb' },
-  { id: 'sport_gul', file: 'quaternius_cc0-sports-car-1370.glb', body: { Orange: [0.85, 0.62, 0.06], 'DarkOrange.001': [0.72, 0.50, 0.05] } },
+  // lyxsportbilen Blixten och Gula faran (tools/fordon/sport.js): Lack = kaross, Lack2 = ränder, spoiler och kjolar
+  { id: 'sport_orange', file: 'sport.glb', fit: 4.5, lamps: true, body: { Lack: lin('#F07A12'), Lack2: lin('#1E2126') } },
+  { id: 'sport_gul', file: 'sport.glb', fit: 4.5, lamps: true, body: { Lack: lin('#F2C21B'), Lack2: lin('#1E2126') } },
   { id: 'sport_vit', file: 'quaternius_cc0-sports-car-1371.glb' },
   { id: 'sport_lila', file: 'quaternius_cc0-sports-car-1371.glb', body: { 'White.001': [0.38, 0.16, 0.62] } },
   // skalas om till rätt längd (fit), vänds vid behov (yaw i grader) och kan göras lägre (hk)
@@ -34,6 +37,8 @@ const CARS = [
   { id: 'buss', file: 'buss.glb', fit: 8.4, special: true, lamps: true },
   // glassbilen Frostis (egen modell, strålkastare och bakljus omdöpta till Lampa_Halvljus/Lampa_Bakljus)
   { id: 'glassbil', file: 'glassbil.glb', fit: 5.6, special: true, lamps: true },
+  // brandbilen (tools/fordon/brandbil.js): svensk räddningstjänst, 7,6 m
+  { id: 'brandbil', file: 'brandbil.glb', fit: 7.6, special: true, lamps: true },
 ];
 // lampans sort från materialets namn (bara material som lyser, dvs. har emissive)
 function lampKind(m) {
@@ -174,7 +179,7 @@ function render(tris, dir) {
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(q => q / nl);
     if (n[0] * VIEW[0] + n[1] * VIEW[1] + n[2] * VIEW[2] < 0) n = n.map(q => -q);
     const lit = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-    const glowMat = /Headlights|TailLights|^light/.test(t.mat), win = t.win || /^windows?\b/i.test(t.mat);
+    const glowMat = /Headlights|TailLights|^light/.test(t.mat), win = t.win || (/^windows?\b/i.test(t.mat) || /^Glas(Ljus)?$/.test(t.mat));
     let col = t.col.map(q => q * (glowMat ? 1.15 : .5 + .62 * lit));
     if (win) col = [.14 + .25 * lit, .22 + .3 * lit, .36 + .35 * lit]; // tecknade blåaktiga rutor
     const rgb = col.map(lin2s), shadeK = glowMat ? 1.15 : .5 + .62 * lit, T = t.tex, UV = t.uv;
@@ -275,8 +280,9 @@ for (const car of CARS) {
     sprites.push({ car: car.id, d, w, h, data, ax, ay });
   }
 }
-const SHEET_W = 1024; let x = 0, y = 0, rowH = 0;
-for (const s of sprites) { if (x + s.w > SHEET_W) { x = 0; y += rowH + 2; rowH = 0; } s.x = x; s.y = y; x += s.w + 2; rowH = Math.max(rowH, s.h); }
+// 2048 brett och packat efter höjd, så att ingen sida blir större än 4096 px
+const SHEET_W = 2048; let x = 0, y = 0, rowH = 0;
+for (const s of sprites.slice().sort((a, b) => b.h - a.h)) { if (x + s.w > SHEET_W) { x = 0; y += rowH + 2; rowH = 0; } s.x = x; s.y = y; x += s.w + 2; rowH = Math.max(rowH, s.h); }
 const SH = y + rowH, sheet = new Uint8ClampedArray(SHEET_W * SH * 4);
 for (const s of sprites) for (let r = 0; r < s.h; r++) sheet.set(s.data.subarray(r * s.w * 4, (r + 1) * s.w * 4), ((s.y + r) * SHEET_W + s.x) * 4);
 fs.writeFileSync(path.join(ROOT, 'img', 'cars.png'), png(SHEET_W, SH, sheet));
@@ -284,7 +290,7 @@ const meta = {}; for (const s of sprites) (meta[s.car] = meta[s.car] || {})[s.d]
 const lampMeta = {}; for (const s of sprites) if (s.lamps && s.lamps.length) (lampMeta[s.car] = lampMeta[s.car] || {})[s.d] = s.lamps;
 if (fs.existsSync(path.join(ROOT, 'js', 'carsprites.js'))) { const m = fs.readFileSync(path.join(ROOT, 'js', 'carsprites.js'), 'utf8').match(/const CAR_LAMPS = (\{.*\});/); if (m) for (const [k, v] of Object.entries(JSON.parse(m[1]))) if (!lampMeta[k]) lampMeta[k] = v; }
 fs.writeFileSync(path.join(ROOT, 'js', 'carsprites.js'),
-  `// Genererad av tools/carsprites.js – bilmodeller av Quaternius (CC0), postbilen, lastbilen, polisbilen, bussen och glassbilen (egna modeller). Ändra inte för hand.\n` +
+  `// Genererad av tools/carsprites.js – fordonens sprites (källor i tools/models/KALLOR.md). Ändra inte för hand.\n` +
   `const CAR_SPRITE_RES = ${RES};\nconst CAR_SPRITES = ${JSON.stringify(meta)};\n` +
   `// specialfordon som inte kör i vanliga trafiken av sig själva\nconst CAR_SPECIAL = ${JSON.stringify(CARS.filter(c => c.special).map(c => c.id))};\n` +
   `// synliga lampor per riktning: [sort, dx, dy, radie] i spel-px från bilens mittpunkt på marken\n` +

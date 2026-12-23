@@ -13,13 +13,21 @@ Object.assign(MOODLETS, {
 });
 
 // ---- ritning av lastbilar och skåpbilar (längs gatan, x-led) ---------------------------------------------------
-const TRUCKS = { brand: { L: 2.3, len: 2.4, z: 92 }, glass: { L: 1.9, len: 2, z: 92 }, mat: { L: 1.9, len: 2, z: 80 }, bargning: { L: 2.2, len: 2.3, z: 60 } };
+const TRUCKS = { brand: { L: 2.7, len: 2.8, z: 92 }, glass: { L: 1.9, len: 2, z: 92 }, mat: { L: 1.9, len: 2, z: 80 }, bargning: { L: 2.2, len: 2.3, z: 60 } };
 const FOODS = [['TACOS', '🌮', '#f2a541'], ['FALAFEL', '🥙', '#5fbf6f'], ['POKÉ', '🥗', '#2f8f83'], ['CRÊPES', '🥞', '#ff7eb6'], ['PIZZA', '🍕', '#3fa7d6'], ['THAI', '🍜', '#a05bd6'], ['BURGARE', '🍔', '#3b3b48']];
 function wheel(c, x, y, z = 8, r = 8) { const [sx, sy] = iso(x, y, z); c.beginPath(); c.ellipse(sx, sy, r, r, 0, 0, 7); c.fillStyle = '#2a2a33'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke(); c.beginPath(); c.arc(sx, sy, r * .4, 0, 7); c.fillStyle = '#b9c0cc'; c.fill(); }
 function faceY(c, x0, x1, y, z0, z1, col) { poly(c, [iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)], col); }
 function truckDraw(c, x, y, kind, flip, siren, opt = {}) {
   // glassbilen Frostis: förrenderad modell (varningsblinkers när den står och säljer)
   if (kind === 'glass' && typeof vehSprite === 'function' && vehSprite(c, x, y, false, flip ? -1 : 1, 'glassbil', { hl: 2, park: opt.open ? 1 : 0 })) return;
+  // brandbilen: förrenderad modell (blåljus under utryckning), stegen ritas rest mot huset när det brinner
+  if (kind === 'brand' && typeof vehSprite === 'function' && vehSprite(c, x, y, false, flip ? -1 : 1, 'brandbil', { hl: TRUCKS.brand.L, pol: 1, siren })) {
+    if (opt.ladder) { const f = flip ? -1 : 1, p0 = iso(x - TRUCKS.brand.L * f * .8, y, 64), tip = opt.ladderTip; c.save(); c.strokeStyle = '#d5dae1'; c.lineWidth = 3;
+      for (const dy of [-.22, .22]) { const a = iso(x - TRUCKS.brand.L * f * .8, y + dy, 64); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(tip[0], tip[1] + dy * 10); c.stroke(); }
+      c.lineWidth = 2; for (let k = 1; k < 9; k++) { const u = k / 9, mx = p0[0] + (tip[0] - p0[0]) * u, my = p0[1] + (tip[1] - p0[1]) * u; c.beginPath(); c.moveTo(mx - 3, my - 2); c.lineTo(mx + 3, my + 2); c.stroke(); }
+      c.restore(); }
+    return;
+  }
   const T = TRUCKS[kind], L = T.L, Wd = .68, f = flip ? -1 : 1, fx = x + L * f, cab = .95;
   // skugga
   c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath(); [[x - L - .1, y - .75], [x + L + .1, y - .75], [x + L + .1, y + .75], [x - L - .1, y + .75]].forEach(([a, b], i) => { const [u, v] = iso(a, b, 0); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); c.fill(); c.restore();
@@ -251,7 +259,7 @@ function cityFirePrims(list) {
     });
     // brandbil med rest stege och brandmän som sprutar vatten
     const tip = iso(mx, q.hy + q.hd / 2, q.H1 + 6);
-    P1(list, ref, tx - 2.4, sy0 - .75, tx + 2.4, sy0 + .75, 92, c => truckDraw(c, tx, sy0, 'brand', false, 1, { ladder: 1, ladderTip: tip }));
+    P1(list, ref, tx - TRUCKS.brand.L, sy0 - .75, tx + TRUCKS.brand.L, sy0 + .75, 92, c => truckDraw(c, tx, sy0, 'brand', false, 1, { ladder: 1, ladderTip: tip }));
     const ffy = f > 0 ? L.y1 - .4 : L.y0 + .4;
     for (const [k, dx] of [[0, -1.2], [1, 1.4]]) { const x = mx + dx; P1(list, ref, x - .2, ffy - .2, x + .2, ffy + .2, 42, c => firefighter(c, x, ffy, 30 + k, false, p < .9 ? iso(mx + dx * .3, wy, 40 + k * 10) : null)); }
     // nyfikna grannar på trottoaren
