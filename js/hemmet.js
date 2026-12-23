@@ -426,9 +426,6 @@ function homeOverlay() {
     const broken = G.objs.filter(o => o.broken);
     if (broken.length) { ph.insertAdjacentHTML('beforeend', `<button id="ph-fix"><span>🔧</span>Ring reparatören<small>400 kr · ${broken.length} trasig${broken.length > 1 ? 'a' : ''} sak${broken.length > 1 ? 'er' : ''}</small></button>`); $('#ph-fix').onclick = () => { callRepair(broken[0]); closeModal(); }; }
   };
-  // städhjälpen gör nu också rent föremålen
-  const _ps = phoneMenu;
-  phoneMenu = function () { _ps.apply(this, arguments); const b = $('#ph-clean'); if (b) { const f = b.onclick; b.onclick = () => { const m = G.money; f(); if (G.money < m) for (const o of G.objs) o.dirt = 0; }; } };
   const _ho = hobbyOptions;
   hobbyOptions = function (s, opts) {
     _ho.apply(this, arguments);

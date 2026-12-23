@@ -47,7 +47,7 @@ function save() {
 }
 function validSave(o) { return o && o.v === SAVE_V && o.app === 'livsim2' && Array.isArray(o.sims) && o.lot; }
 function fixState(s) {
-  const d = { food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], rels: {}, npcs: [], stats: { earned: 0 }, power: true, weather: 'sol', speed: 1 };
+  const d = { food: [], puddles: [], bills: [], arrivals: [], royalty: [], log: [], rels: {}, npcs: [], stats: { earned: 0 }, tjanst: { bv: null, svc: 0 }, power: true, weather: 'sol', speed: 1 };
   for (const k in d) if (s[k] == null) s[k] = d[k];
   s.set = Object.assign({ fw: true, fwl: 'full', aging: 'normal', notify: false, bg: 'lever', walls: 'kap', evAuto: 'borta' }, s.set || {});
   if (!s.ev) s.ev = { q: [], last: {} };

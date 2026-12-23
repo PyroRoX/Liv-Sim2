@@ -232,7 +232,7 @@ function phoneMenu() {
     <button id="ph-bank"><span>🏦</span>Banken<small>Spara, låna och flytta</small></button>
     <button id="ph-scratch"><span>🎟️</span>Köp en skraplott<small>30 kr – chans att vinna 25 000</small></button>
     <button id="ph-pet"><span>🐾</span>Adoptera husdjur<small>${(G.pets || []).length ? (G.pets || []).length + ' av ' + PET_MAX + ' husdjur' : 'Hund eller katt'}</small></button>
-    <button id="ph-clean"><span>🧹</span>Ring städhjälpen<small>250 kr · städar och vattnar</small></button>
+    <button id="ph-clean"><span>🧹</span>Ring städaren<small>${kr(TJ.stad.pr)} · städar, torkar och vattnar</small></button>
     <button id="ph-bill"><span>🧾</span>Betala räkningar<small>${G.bills.length ? kr(G.bills.reduce((a, b) => a + b.amt, 0)) : 'Inga obetalda'}</small></button>
   </div><div id="phx"></div><div class="row end"><button id="ok" class="primary">Lägg på</button></div>`);
   $('#ok').onclick = closeModal;
@@ -241,7 +241,7 @@ function phoneMenu() {
   $('#ph-party').onclick = () => partyModal();
   $('#ph-hood').onclick = () => hoodModal();
   $('#ph-job').onclick = () => { closeModal(); openJobPicker(s); };
-  $('#ph-clean').onclick = () => { if (!spend(250)) return; G.puddles = []; G.food = G.food.filter(f => !f.spoiled); for (const o of G.objs) if (o.water != null) o.water = 100; worldDirty = true; toast('Städhjälpen har gjort rent och vattnat växterna.', '🧹'); closeModal(); };
+  $('#ph-clean').onclick = () => { if (callCleaner()) closeModal(); }; // hemtjanst.js: städaren kommer på riktigt
   $('#ph-bill').onclick = () => { payBills(); closeModal(); };
   $('#ph-pet').onclick = () => { closeModal(); adoptModal(); };
   $('#ph-bank').onclick = () => bankModal();

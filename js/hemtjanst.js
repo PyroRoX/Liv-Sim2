@@ -1,0 +1,144 @@
+// ---- Hemtjänster: städaren, barnvakten och hemservicen (appen Hemservice i telefonen) ----
+// Tjänsterna kommer som riktiga besökare (role 'service', s.service = 'stad' | 'barnvakt' | 'hemservice') och går hem när de är klara.
+// Bokningar sparas i G.tjanst = { bv: { until, name } | null, svc: tid då hemservicens skydd tar slut }.
+// Besökarna sparas inte (core.js tar bort service-figurer), så barnvakten kommer tillbaka efter en laddning om bokningen gäller.
+const TJ = {
+  stad: { e: '🧹', pr: 450, namn: ['Städaren Saga', 'Städaren Milan', 'Städaren Fatima', 'Städaren Pelle'] },
+  bv: { e: '🧸', namn: ['Barnvakten Ella', 'Barnvakten Noah', 'Barnvakten Leila', 'Barnvakten Vera', 'Barnvakten Oskar'],
+    pass: [{ h: 3, pr: 450, n: 'Ett par timmar' }, { h: 6, pr: 800, n: 'Hela kvällen' }, { h: 10, pr: 1200, n: 'Hela dagen' }] },
+  svc: { e: '🛠️', pr: 700, dagar: 7, namn: ['Servicetekniker Rolf', 'Servicetekniker Rut', 'Servicetekniker Raj'] },
+};
+const tj = () => G.tjanst || (G.tjanst = { bv: null, svc: 0 });
+const tjHere = k => G.sims.find(x => x.service === k);
+const tjQ = (n, a) => { a.uid = ++G.nid; n.q.push(a); }; // telefonens kö har ett tak på 6, besökarnas lista får vara längre
+const tjKids = () => hh().filter(k => present(k) && (k.stage === 'bebis' || k.stage === 'barn'));
+function tjSpawn(k, name) {
+  const n = newSim({ stage: 'vuxen', role: 'service', name });
+  n.id = ++G.nid; n.x = .5; n.y = SIDEWALK + .5; n.service = k; G.sims.push(n); return n;
+}
+Object.assign(MOODLETS, {
+  stadat: { n: 'Någon annan städade', v: 5, emo: 'glad', dur: 360 },
+  barnvakt: { n: 'Kul med barnvakten', v: 5, emo: 'glad', dur: 300 },
+});
+
+// ---- städaren: gör rent möbler, torkar pölar, slänger skämd mat och vattnar ----
+A.stadklar = () => ({ k: 'stadklar', n: 'Städningen klar', e: '✨' });
+EXTRA_PH.stadklar = s => [{ k: 'do', dur: 3, anim: 'wave', e: '✨', end: () => {
+  G.food = G.food.filter(f => !f.spoiled);
+  for (const o of G.objs) { if (o.water != null) o.water = 100; if (!o.broken) o.dirt = Math.min(o.dirt || 0, 5); }
+  G.puddles = []; worldDirty = true;
+  for (const m of hh()) if (present(m) && stageIdx(m) >= 2) addMood(m, 'stadat');
+  toast('Städaren är klar: allt är rent och växterna är vattnade.', '🧹'); logEv('Städaren städade hemma.');
+} }];
+function callCleaner() {
+  if (tjHere('stad')) { toast('Städaren är redan här.', '🧹'); return false; }
+  if (!spend(TJ.stad.pr)) return false;
+  const n = tjSpawn('stad', pick(TJ.stad.namn));
+  const dirty = G.objs.filter(o => !o.hidden && !o.broken && (o.dirt || 0) >= 25).sort((a, b) => b.dirt - a.dirt).slice(0, 8);
+  for (const o of dirty) tjQ(n, A.cleanobj(o));
+  for (const p of G.puddles.slice(0, 4)) tjQ(n, A.mop(p));
+  tjQ(n, A.stadklar()); tjQ(n, A.leave());
+  toast(`${n.name} är på väg (${kr(TJ.stad.pr)}).`, '📞'); return true;
+}
+
+// ---- barnvakten: sköter bebisen och tar hand om barnen så länge bokningen gäller ----
+A.bvkid = (kid, typ) => ({ k: 'bvkid', kid: kid.id, typ, n: typ === 'mat' ? 'Mellanmål' : 'Leka', e: typ === 'mat' ? '🥪' : '🧩' });
+EXTRA_PH.bvkid = (s, a) => {
+  const k = simById(a.kid); if (!k || !present(k)) return null;
+  const x = Math.floor(k.x), y = Math.floor(k.y), goals = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
+  return [{ k: 'walk', goals }, { k: 'do', dur: a.typ === 'mat' ? 12 : 25, anim: a.typ === 'mat' ? 'use' : 'talk', e: a.e, faceTo: [k.x, k.y],
+    end: s2 => {
+      if (a.typ === 'mat') k.needs.hunger = clamp(k.needs.hunger + 45, 0, 100);
+      else { k.needs.noje = clamp(k.needs.noje + 30, 0, 100); k.needs.socialt = clamp(k.needs.socialt + 30, 0, 100); addMood(k, 'barnvakt'); }
+      const r = rel(s2, k); r.met = 1; r.f = clamp(r.f + 3, -100, 100); bubble(k, a.typ === 'mat' ? '😋' : '😄', 2);
+    } }];
+};
+A.bvvanta = () => ({ k: 'bvvanta', n: 'Håller koll', e: '👀' });
+EXTRA_PH.bvvanta = () => { // stannar nära barnen och håller koll
+  const k = tjKids()[0], ph = [{ k: 'do', dur: 15, anim: null, e: '👀' }];
+  if (k) { const x = Math.floor(k.x), y = Math.floor(k.y); ph.unshift({ k: 'walk', goals: [[x + 1, y + 1], [x - 1, y + 1], [x + 1, y - 1], [x - 1, y - 1], [x + 2, y], [x, y + 2]] }); }
+  return ph;
+};
+function bvBook(p) {
+  const T = tj(); if (T.bv && T.bv.until > G.t) { toast('Barnvakten är redan bokad.', '🧸'); return false; }
+  if (!tjKids().length) { toast('Det finns inga barn hemma att passa.', '🧸'); return false; }
+  if (!spend(p.pr)) return false;
+  T.bv = { until: G.t + p.h * 60, name: pick(TJ.bv.namn) };
+  tjSpawn('barnvakt', T.bv.name);
+  toast(`${T.bv.name} kommer och passar barnen i ${p.h} timmar (${kr(p.pr)}).`, '🧸'); logEv(`${T.bv.name} passade barnen.`); return true;
+}
+function bvNext(s) {
+  // bebisen först (det som är lägst), sedan barnen: hungriga får mellanmål, uttråkade får leka
+  let best = null, sc = 0;
+  for (const o of G.objs) if (o.baby) { const b = simById(o.baby); if (!b) continue;
+    for (const [k, id] of [['hunger', 'b_mata'], ['hygien', 'b_blojor'], ['socialt', 'b_gosa'], ['energi', 'b_vagga']]) if (b.needs[k] < 60 && 100 - b.needs[k] > sc) { sc = 100 - b.needs[k]; best = A.use(o, id); } }
+  for (const k of tjKids()) { if (k.stage === 'bebis' || asleep(k) || (k.cur && k.cur.k === 'eat')) continue;
+    if (k.needs.hunger < 45 && 90 - k.needs.hunger > sc) { sc = 90 - k.needs.hunger; best = A.bvkid(k, 'mat'); }
+    else if (Math.min(k.needs.noje, k.needs.socialt) < 55 && 70 - Math.min(k.needs.noje, k.needs.socialt) > sc) { sc = 70 - Math.min(k.needs.noje, k.needs.socialt); best = A.bvkid(k, 'lek'); } }
+  return best || A.bvvanta();
+}
+function bvMinute() {
+  const T = tj(), B = T.bv; if (!B) return;
+  const s = tjHere('barnvakt');
+  if (G.t >= B.until) { T.bv = null; if (s) { s.q = [A.leave()]; toast(`${s.name} har gått hem.`, '🧸'); } return; }
+  if (!s) tjSpawn('barnvakt', B.name);  // efter en laddning
+}
+{
+  // barnvakten får sköta bebisen, städaren får vattna
+  const _ia = itAllowed;
+  itAllowed = function (s, id, o) {
+    if (s.service === 'barnvakt' && IT[id] && IT[id].special === 'baby') return !!(o && o.baby && simById(o.baby)) && !(o && o.broken);
+    return _ia.apply(this, arguments);
+  };
+  const _ts = tickService;
+  tickService = function (s, dt) {
+    if (s.service === 'barnvakt' && !s.cur && !s.q.length) { const B = tj().bv; s.q.push(B && G.t < B.until ? bvNext(s) : A.leave()); }
+    return _ts.apply(this, arguments);
+  };
+}
+
+// ---- hemservicen: lagar allt som är trasigt och ser över hemmet (färre saker går sönder en vecka) ----
+A.svcklar = () => ({ k: 'svcklar', n: 'Service klar', e: '✅' });
+EXTRA_PH.svcklar = s => [{ k: 'do', dur: 10, anim: 'type', e: '📋', end: () => {
+  tj().svc = G.t + TJ.svc.dagar * 1440;
+  toast(`Hemservicen är klar. Det mesta håller bättre de närmaste ${TJ.svc.dagar} dagarna.`, '🛠️'); logEv('Hemservice: hemmet sågs över.');
+} }];
+function callService() {
+  if (tjHere('hemservice') || G.sims.some(x => x.service === 'repair')) { toast('Hemservicen är redan på väg.', '🛠️'); return false; }
+  if (!spend(TJ.svc.pr)) return false;
+  const n = tjSpawn('hemservice', pick(TJ.svc.namn));
+  for (const o of G.objs.filter(o => o.broken).slice(0, 6)) tjQ(n, A.repair(o));
+  const el = G.objs.filter(o => !o.broken && OBJ[o.t] && OBJ[o.t].el); if (el.length) tjQ(n, A.cleanobj(pick(el)));  // ser över en apparat
+  tjQ(n, A.svcklar()); tjQ(n, A.leave());
+  toast(`${n.name} är på väg (${kr(TJ.svc.pr)}).`, '📞'); return true;
+}
+{
+  // skyddet från hemservicen: tre av fyra saker som skulle gå sönder klarar sig
+  const _bo = breakObj;
+  breakObj = function (o) { if ((tj().svc || 0) > G.t && chance(.75)) { o.brokeAt = G.t; return; } return _bo.apply(this, arguments); };
+  const _mt = minuteTick;
+  minuteTick = function () { _mt.apply(this, arguments); if (G) try { bvMinute(); } catch (e) { console.warn(e); } };
+}
+
+// ---- telefonen: knapparna i appen Hemservice ----
+function bvModal() {
+  const T = tj(), B = T.bv && T.bv.until > G.t ? T.bv : null;
+  modal(`<h2>🧸 Barnvakt</h2>${B ? `<p class="sub">${B.name} är här till ${String(Math.floor(B.until % 1440 / 60)).padStart(2, '0')}:${String(Math.floor(B.until % 60)).padStart(2, '0')}.</p>` : '<p class="sub">Barnvakten matar, byter blöjor och nattar bebisen, och ger barnen mellanmål och leker med dem.</p>'}
+    <div class="phone">${B ? '<button id="bv-hem"><span>🏠</span>Skicka hem barnvakten<small>Ingen återbetalning</small></button>' : TJ.bv.pass.map((p, i) => `<button id="bv-${i}"${G.money < p.pr ? ' disabled' : ''}><span>🕒</span>${p.n}<small>${p.h} timmar · ${kr(p.pr)}</small></button>`).join('')}</div>
+    <div class="row end"><button id="ok" class="primary">Stäng</button></div>`);
+  $('#ok').onclick = closeModal;
+  if (B) $('#bv-hem').onclick = () => { T.bv.until = G.t; bvMinute(); closeModal(); };
+  else TJ.bv.pass.forEach((p, i) => { $('#bv-' + i).onclick = () => { if (bvBook(p)) closeModal(); }; });
+}
+{
+  const _pm = phoneMenu;
+  phoneMenu = function () {
+    _pm.apply(this, arguments);
+    const ph = $('.phone'); if (!ph || $('#ph-bv')) return;
+    const B = tj().bv && tj().bv.until > G.t, kids = tjKids().length, svc = (tj().svc || 0) > G.t, br = G.objs.filter(o => o.broken).length;
+    ph.insertAdjacentHTML('beforeend', `<button id="ph-bv"><span>🧸</span>Barnvakt<small>${B ? 'Passar barnen just nu' : kids ? 'Från ' + kr(TJ.bv.pass[0].pr) + ' · sköter barnen' : 'Inga barn hemma'}</small></button>
+      <button id="ph-svc"><span>🛠️</span>Ring service<small>${kr(TJ.svc.pr)} · ${br ? 'lagar ' + br + ' trasig' + (br > 1 ? 'a' : '') + ' och ' : ''}ser över hemmet${svc ? ' (skyddat nu)' : ''}</small></button>`);
+    $('#ph-bv').onclick = () => bvModal();
+    $('#ph-svc').onclick = () => { if (callService()) closeModal(); };
+  };
+}
