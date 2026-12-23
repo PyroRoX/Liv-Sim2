@@ -14,11 +14,13 @@ const MODELS = [
   { id: 'buss', file: 'buss.glb', fit: 8.4, tex: true },
   // glassbilen Frostis: fronten längs +Z, texturer på kylskåpet, skylten och regskylten
   { id: 'glassbil', file: 'glassbil.glb', fit: 5.6, front: 'z', tex: true },
-  // fordon byggda i kod (tools/fordon/): lacken ('Lack', 'Lack2') kan bytas, så färgerna delar samma kropp (base + lack)
-  { id: 'kombi_bla', file: 'kombi.glb', fit: 4.7, ol: true, lack: { Lack: '#2D78C8' } },
-  { id: 'kombi_rod', base: 'kombi_bla', lack: { Lack: '#C8302A' } },
-  { id: 'sport_orange', file: 'sport.glb', fit: 4.5, ol: true, lack: { Lack: '#F07A12', Lack2: '#1E2126' } },
-  { id: 'sport_gul', base: 'sport_orange', lack: { Lack: '#F2C21B', Lack2: '#1E2126' } },
+  // personbilarnas fem kroppar (tools/fordon/): lacken ('Lack') färgas i spelet (f3WModel 'kropp|#färg', CAR_LACK i carsprites.js),
+  // rutorna är genomskinliga (inredningen syns) och föraren (Forare_*) visas bara när bilen kör
+  { id: 'kropp_kombi', file: 'kombi.glb', fit: 4.7, ol: true, lack: { Lack: '#2D78C8' } },
+  { id: 'kropp_liten', file: 'liten.glb', fit: 3.8, ol: true, lack: { Lack: '#7FB8E0' } },
+  { id: 'kropp_sport', file: 'sport.glb', fit: 4.5, ol: true, lack: { Lack: '#F07A12' } },
+  { id: 'kropp_coupe', file: 'coupe.glb', fit: 4.5, ol: true, lack: { Lack: '#EEF0F0' } },
+  { id: 'kropp_sedan', file: 'sedan.glb', fit: 4.7, ol: true, lack: { Lack: '#8A9098' } },
   { id: 'brandbil', file: 'brandbil.glb', fit: 7.6, tex: true, ol: true },
 ];
 
@@ -107,6 +109,7 @@ function convert(M) {
       if (TX && m.alphaMode === 'BLEND' && TX.cover < .5) continue;
       // genomskinligt (med tex): rutor blir halvgenomskinliga, tunna kupor och lampglas hoppas över så att lamporna syns
       const alpha = (pbr.baseColorFactor || [1, 1, 1, 1])[3] ?? 1, win = M.tex && /glass/i.test(m.name || '') && !/^r_/i.test(m.name || '');
+      const kodGlas = M.ol && /^Glas(Ljus)?$/.test(m.name || ''); // fordon byggda i kod: halvgenomskinliga rutor
       if (M.tex && m.alphaMode === 'BLEND' && !win && alpha <= .5) continue;
       const useTex = M.tex && TX && pr.attributes.TEXCOORD_0 != null;
       const tf = ([x, y, z]) => [W[0] * x + W[4] * y + W[8] * z + W[12], W[1] * x + W[5] * y + W[9] * z + W[13], W[2] * x + W[6] * y + W[10] * z + W[14]];
@@ -130,6 +133,8 @@ function convert(M) {
         G = { c: TX && !useTex ? TX.c : lin2hex(pbr.baseColorFactor || [1, 1, 1]), e: m.emissiveFactor ? lin2hex(m.emissiveFactor) : null, lamp: kind, P: [], N: [], I: [], U: useTex ? [] : null };
         if (useTex) { G.t = imgOf(pbr.baseColorTexture.index); if (m.alphaMode === 'MASK') G.cut = m.alphaCutoff ?? .5; G.po = 2; } // dekaler ligger utanpå lacken
         if (win) { G.c = '#a9c4dd'; G.a = .8; G.clear = alpha <= .5; }
+        if (kodGlas) G.a = .45;
+        if (/^Forare/.test(m.name || '')) G.drv = 1;
         if (M.skin && M.skin.test(m.name || '')) G.po = 1;
         if (M.lack && M.lack[m.name] && !kind) { G.lk = m.name; G.c = M.lack[m.name]; } // utbytbar lack
         groups.set(key, G);
@@ -164,7 +169,7 @@ function convert(M) {
     G.N.forEach((n, i) => { const g = toGN(n); for (let a = 0; a < 3; a++) nor[i * 3 + a] = Math.round(g[a] * 127); });
     const parts = [pos, nor, idx].map(t => Buffer.from(t.buffer, t.byteOffset, t.byteLength));
     const O = { c: G.c, e: G.e, lamp: G.lamp, n: G.P.length, i: G.I.length, o: off };
-    for (const k2 of ['t', 'cut', 'a', 'po', 'lk']) if (G[k2] != null) O[k2] = G[k2];
+    for (const k2 of ['t', 'cut', 'a', 'po', 'lk', 'drv']) if (G[k2] != null) O[k2] = G[k2];
     out.push(O);
     for (const p of parts) { chunks.push(p); off += p.length; }
     if (G.U) { // texturkoordinater (Float32, 4-justerade) direkt efter indexen
@@ -184,7 +189,7 @@ for (const M of MODELS) if (!M.base) res[M.id] = convert(M);
 let js = '// Genererad av tools/modell3d.js – egna 3D-modeller av fordonen. Ändra inte för hand.\n' +
   '// Per modell: q = skala för Int16-positionerna (meter), g = grupper per material: c = färg, e = lysfärg, lamp = lampans sort,\n' +
   '// t = textur (index i tex), u = var texturkoordinaterna börjar (Float32), cut = urklipp, a = genomskinlighet, po = ligger utanpå (1 lack, 2 dekal),\n' +
-  '// lk = utbytbar lack (base/lack-poster byter dess färg), ol = konturskal även med texturer,\n' +
+  '// lk = utbytbar lack (base/lack-poster byter dess färg), drv = föraren, ol = konturskal även med texturer,\n' +
   '// n = antal hörn, i = antal index, o = var gruppen börjar i b64 (positioner Int16, normaler Int8, index Uint16).\n' +
   'const MODELS3D = {\n';
 for (const id in res) js += `  ${id}: { q: ${JSON.stringify(res[id].q)}, g: ${JSON.stringify(res[id].g)},${res[id].ol ? ' ol: 1,' : ''}${res[id].tex.length ? `\n    tex: ${JSON.stringify(res[id].tex)},` : ''}\n    b64: '${res[id].b64}' },\n`;

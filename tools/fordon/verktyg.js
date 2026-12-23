@@ -96,7 +96,8 @@ function modell(namn) {
   };
   // loft: tvärsnitt (lika många punkter [y, z]) vid olika x. matFn(seg, kant, normal, mitt) väljer material per yta.
   // sluten: tvärsnittet är en sluten slinga; annars en öppen kurva (kupén sitter på karossen och har ingen botten).
-  M.loft = (S, matFn, { sluten = true, lock = true } = {}) => {
+  // hal = [x0, x1, z]: karossens tak öppnas där kupén sitter, så att inredningen syns genom rutorna
+  M.loft = (S, matFn, { sluten = true, lock = true, hal = null } = {}) => {
     const n = S[0].p.length, E = sluten ? n : n - 1;
     const mid = s => { let y = 0, z = 0; for (const [a, b] of s.p) { y += a; z += b; } return [y / n, z / n]; };
     for (let i = 0; i < S.length - 1; i++) {
@@ -108,24 +109,25 @@ function modell(namn) {
         const Q = P.filter((q, qi) => qi === 0 || Math.hypot(...sub(q, P[qi - 1])) > 1e-6); if (Q.length > 3 && Math.hypot(...sub(Q[0], Q[Q.length - 1])) < 1e-6) Q.pop();
         if (Q.length < 3) continue;
         const C = mul(P.reduce((q, z) => add(q, z), [0, 0, 0]), .25);
+        if (hal && cy > .7 * Math.hypot(cy, cz) && C[0] > hal[0] && C[0] < hal[1] && Math.abs(C[2]) < hal[2]) continue;
         M.poly(matFn(i, j, [0, cy, cz], C), Q, [0, cy, cz]);
       }
     }
     if (lock && sluten) { M.poly(matFn(-1, -1, [-1, 0, 0]), S[0].p.map(([y, z]) => [S[0].x, y, z]), [-1, 0, 0]); const e = S[S.length - 1]; M.poly(matFn(S.length - 1, -1, [1, 0, 0]), e.p.map(([y, z]) => [e.x, y, z]), [1, 0, 0]); }
   };
-  // tvärsnitt för karossen: rundad rektangel (botten y0, topp y1, halva bredden nere wb och uppe wt, rundning r)
+  // tvärsnitt för karossen (punkterna [y, z], vinkeln a: sin = uppåt, cos = höger): rundad rektangel (botten y0, topp y1, halva bredden nere wb och uppe wt, rundning r)
   M.snitt = (y0, y1, wb, wt, r = .12, rb = .06) => {
     const p = [], q = (cy, cz, rr, a0, a1, k = 3) => { for (let i = 0; i <= k; i++) { const a = a0 + (a1 - a0) * i / k; p.push([cy + rr * Math.sin(a), cz + rr * Math.cos(a)]); } };
-    q(y0 + rb, wb - rb, rb, Math.PI, Math.PI / 2, 2);         // höger nere
-    q(y1 - r, wt - r, r, Math.PI / 2, 0, 3);                  // höger uppe
-    q(y1 - r, -wt + r, r, 0, -Math.PI / 2, 3);                // vänster uppe
-    q(y0 + rb, -wb + rb, rb, -Math.PI / 2, -Math.PI, 2);      // vänster nere
+    q(y0 + rb, wb - rb, rb, -Math.PI / 2, 0, 2);             // höger nere (nedåt → höger)
+    q(y1 - r, wt - r, r, 0, Math.PI / 2, 3);                  // höger uppe (höger → uppåt)
+    q(y1 - r, -wt + r, r, Math.PI / 2, Math.PI, 3);           // vänster uppe (uppåt → vänster)
+    q(y0 + rb, -wb + rb, rb, Math.PI, Math.PI * 1.5, 2);      // vänster nere (vänster → nedåt)
     return p;
   };
   // kupé: öppen kurva från vänster nere över taket till höger nere (wb/wt halva bredden nere/uppe)
   M.kupeSnitt = (y0, y1, wb, wt, r = .1) => {
     const p = [[y0, -wb]]; const q = (cy, cz, a0, a1) => { for (let i = 0; i <= 3; i++) { const a = a0 + (a1 - a0) * i / 3; p.push([cy + r * Math.sin(a), cz + r * Math.cos(a)]); } };
-    q(y1 - r, -wt + r, -Math.PI / 2, 0); q(y1 - r, wt - r, 0, Math.PI / 2); p.push([y0, wb]); return p;
+    q(y1 - r, -wt + r, Math.PI, Math.PI / 2); q(y1 - r, wt - r, Math.PI / 2, 0); p.push([y0, wb]); return p; // vänster → uppåt → höger
   };
   // hjul: däck, fälg med ekrar och nav. x och y = navets mitt, z = utsidans läge (med tecken = sida)
   M.hjul = (x, y, zUt, r, w, { ekrar = 5, falg = FARG.falg, falgR = .62, sport = false } = {}) => {
@@ -190,6 +192,36 @@ function modell(namn) {
     const idx = dekaler.length; dekaler.push({ namn, w: px[0], h: px[1], rita });
     const P = [o, add(o, u), add(add(o, u), v), add(o, v)];
     M.poly(M.mat('dekal_' + namn, '#FFFFFF', { tex: idx }), P, n, [[0, 1], [1, 1], [1, 0], [0, 0]]);
+  };
+  // inredning: instrumentbräda, framstolar, baksäte och ratt (syns genom rutorna). Föraren sitter till vänster (z < 0).
+  // o = { golv, dash: x för instrumentbrädan, fram: x för framstolarnas sits, bak: x för baksätet (null = inget), hw: halva bredden inne, h: sitthöjd }
+  M.inredning = (o) => {
+    const IN = M.mat('Inredning', FARG.inredning), SA = M.mat('Sate', FARG.sate), g = o.golv, h = o.h || .3, hw = o.hw;
+    M.box(IN, [o.dash, g + h + .2, 0], [.36, .22, hw * 2 - .04]);                       // instrumentbräda
+    M.box(M.mat('Golv', '#2A2C31'), [(o.dash + (o.bak ?? o.fram) - .4) / 2, g + .02, 0], [o.dash - (o.bak ?? o.fram) + .4, .04, hw * 2 - .04]);
+    for (const zs of [-1, 1]) {
+      const z = zs * hw * .5;
+      M.box(SA, [o.fram, g + h, z], [.5, .12, .48]);                                    // sits
+      M.box(SA, [o.fram - .26, g + h + .32, z], [.1, .6, .46]);                         // rygg
+      M.box(SA, [o.fram - .26, g + h + .7, z], [.08, .14, .24]);                        // nackstöd
+    }
+    if (o.bak != null) { M.box(SA, [o.bak, g + h, 0], [.5, .12, hw * 2 - .1]); M.box(SA, [o.bak - .26, g + h + .3, 0], [.1, .56, hw * 2 - .1]); }
+    // ratt: en ring av korta stänger, lutad mot föraren
+    const rc = [o.dash - .26, g + h + .36, -hw * .5], R = .17, N = 10, P = [];
+    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2; P.push([rc[0] + Math.sin(a) * R * .45, rc[1] + Math.sin(a) * R * .9, rc[2] + Math.cos(a) * R]); }
+    for (let i = 0; i < N; i++) M.stang(M.mat('Ratt', '#1A1C20'), P[i], P[(i + 1) % N], .035);
+    M.stang(M.mat('Ratt', '#1A1C20'), [rc[0] + .08, rc[1] - .05, rc[2]], [o.dash - .12, rc[1] - .12, rc[2]], .05);
+  };
+  // förare: enkel figur på förarplatsen (materialen heter Forare_*, så att spelet kan visa eller dölja föraren)
+  M.forare = (o) => {
+    const H = M.mat('Forare_Hud', '#E0AC86'), T = M.mat('Forare_Troja', o.troja || '#3F6FB0'), HA = M.mat('Forare_Har', o.har || '#4A3326');
+    const g = o.golv, h = o.h || .3, x = o.fram, z = -o.hw * .5, k = o.k || 1;
+    M.box(T, [x - .12, g + h + k * .36, z], [.24, .5, .4]);                                // bål
+    M.box(T, [x + .08, g + h + k * .5, z - .17], [.36, .1, .1]); M.box(T, [x + .08, g + h + k * .5, z + .17], [.36, .1, .1]); // armar mot ratten
+    M.box(H, [x + .28, g + h + k * .5, z - .14], [.07, .08, .08]); M.box(H, [x + .28, g + h + k * .5, z + .14], [.07, .08, .08]); // händer
+    M.box(H, [x - .1, g + h + k * .66, z], [.08, .08, .1]);                                 // hals
+    M.box(H, [x - .1, g + h + k * .8, z], [.2, .22, .18]);                                  // huvud
+    M.box(HA, [x - .14, g + h + k * .92, z], [.2, .07, .2]); M.box(HA, [x - .19, g + h + k * .82, z], [.06, .18, .19]); // hår
   };
   M.triangelAntal = () => parts.reduce((s, p) => s + p.I.length / 3, 0);
   M.skriv = async (fil) => {

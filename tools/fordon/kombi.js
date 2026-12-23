@@ -6,7 +6,7 @@ module.exports = function kombi(M, lack = '#2F7FC1') {
   // karossen upp till fönsterlinjen
   const S = [[0, .36, .9, .8, .78], [.06, .3, .98, .87, .85], [.4, .27, 1.0, .9, .87], [3.3, .27, 1.0, .9, .87], [4.2, .28, .9, .89, .85], [4.56, .3, .8, .85, .79], [4.7, .37, .7, .78, .7]]
     .map(([x, y0, y1, wb, wt]) => ({ x, p: M.snitt(y0, y1, wb, wt, .12, .07) }));
-  M.loft(S, (i, j, n, C) => n[1] < -.5 * Math.hypot(n[1], n[2]) ? BOT : C && C[1] < .4 && Math.abs(n[2]) > Math.abs(n[1]) ? PL : LACK);
+  M.loft(S, (i, j, n, C) => n[1] < -.5 * Math.hypot(n[1], n[2]) ? BOT : C && C[1] < .4 && Math.abs(n[2]) > Math.abs(n[1]) ? PL : LACK, { hal: [.1, 3.4, .8] });
   // kupén: bakluckans ruta, sidorutor, långt tak och vindrutan
   const K = [[.06, 1.0, 1.4, .85, .72, .08], [.24, 1.0, 1.5, .86, .74, .1], [2.55, 1.0, 1.52, .86, .74, .1], [3.42, 1.0, 1.03, .87, .86, .02]]
     .map(([x, y0, y1, wb, wt, r]) => ({ x, p: M.kupeSnitt(y0, y1, wb, wt, r) }));
@@ -22,6 +22,9 @@ module.exports = function kombi(M, lack = '#2F7FC1') {
     M.stang(M.mat('Takrail', '#3A3E45'), [.35, 1.56, s * .6], [2.4, 1.56, s * .6], .04);
     for (const x of [.4, 2.35]) M.box(M.mat('Takrail', '#3A3E45'), [x, 1.53, s * .6], [.06, .06, .04]);
   }
+  // inredning och förare
+  const IN = { golv: .3, h: .25, dash: 3.2, fram: 2.5, bak: 1.45, hw: .8 };
+  M.inredning(IN); M.forare({ ...IN, troja: '#3F6FB0' });
   // hjul och hjulhus
   for (const x of [.86, 3.76]) for (const s of [-1, 1]) { M.hjulhus(x, .34, s * .9, .43, .27); M.hjul(x, .34, s * .925, .34, .22, { ekrar: 5 }); }
   // dörrspringor, handtag och tanklock

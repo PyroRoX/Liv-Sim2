@@ -241,7 +241,7 @@ function shopFestive(list, i) {
     SHOP_UNITS.forEach((U, i) => P1(list, { k: 'place', id: 'butik' + (i + 1) }, U.x, U.y, U.x + U.w, U.y + U.d + 1.4, 110, c => shopDraw(c, i)));
     // parkering bakom och bänkar, lyktor och blomlådor framför
     const ref = { k: 'deco' }, L = HOME_SLOTS[SHOP_SLOT];
-    [[49, -21, '#3fa7d6'], [55, -21, '#e2553f'], [61, -19.5, '#5fbf6f']].forEach(([px, py, col], k) => P1(list, ref, px - .8, py - 1.7, px + .8, py + 1.7, 56, c => carDraw(c, px, py, true, col, k === 1, false)));
+    [[49, -21, '#3fa7d6'], [55, -21, '#e2553f'], [61, -19.5, '#5fbf6f']].forEach(([px, py, col], k) => P1(list, ref, px - .8, py - 1.7, px + .8, py + 1.7, 56, c => carDraw(c, px, py, true, col, k === 1, false, { park: 1, dirt: .2 + k * .15 })));
     for (const lx of [L.x0 + .3, 53.05, 58.95, L.x1 - .3]) P1(list, ref, lx - .1, -7.3, lx + .1, -7.1, 60, c => lamp(c, lx, -7.2));
     for (const fx of [49.2, 61.1]) P1(list, ref, fx - .6, -7.6, fx + .6, -7, 20, c => { drawBox(c, fx - .6, -7.6, 0, fx + .6, -7, 9, '#8a5a3b'); for (let k = 0; k < 4; k++) { const [px, py] = iso(fx - .45 + k * .3, -7.3, 13); c.beginPath(); c.arc(px, py, 3.5, 0, 7); c.fillStyle = seasonOf()[0] === 'vinter' ? '#eef3f7' : ['#ff7eb6', '#f6d04d', '#fff', '#e2553f'][k]; c.fill(); } });
     P1(list, ref, 54.4, -7.9, 55.8, -7.4, 24, c => { drawBox(c, 54.4, -7.9, 6, 55.8, -7.5, 8, '#b5734a'); drawBox(c, 54.4, -7.9, 8, 55.8, -7.8, 16, '#b5734a'); });

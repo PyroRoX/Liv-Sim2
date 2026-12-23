@@ -4,6 +4,9 @@ const path = require('path'), V = require('./verktyg');
 const FORDON = {
   kombi: { fil: 'kombi.glb', bygg: require('./kombi') },
   sport: { fil: 'sport.glb', bygg: require('./sport') },
+  liten: { fil: 'liten.glb', bygg: require('./liten') },
+  coupe: { fil: 'coupe.glb', bygg: require('./coupe') },
+  sedan: { fil: 'sedan.glb', bygg: require('./sedan') },
   brandbil: { fil: 'brandbil.glb', bygg: require('./brandbil') },
 };
 (async () => {

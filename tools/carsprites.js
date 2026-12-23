@@ -12,17 +12,19 @@ const RES = 2;                    // spritens upplösning (px per spel-px)
 const SS = 2;                     // översampling för mjuka kanter
 const OUT = [0x3b, 0x2f, 0x4a];
 const lin = h => require('./fordon/verktyg').hex2lin(h); // hex → linjär färg (som i GLB)
+// personbilarna: id → [kropp, lackfärg]. Ordningen är densamma som förut (sparfiler och trafikens färger), sedanerna är nya.
+const LACK = {
+  kombi_bla: ['kropp_kombi', '#2D78C8'], kombi_rod: ['kropp_kombi', '#C8302A'], liten_ljusbla: ['kropp_liten', '#7FB8E0'], liten_gron: ['kropp_liten', '#3E9E44'],
+  sport_orange: ['kropp_sport', '#F07A12'], sport_gul: ['kropp_sport', '#F2C21B'], sport_vit: ['kropp_coupe', '#EEF0F0'], sport_lila: ['kropp_coupe', '#6A2FA0'],
+  sedan_gra: ['kropp_sedan', '#8A9098'], sedan_svart: ['kropp_sedan', '#2A2D33'],
+};
 const CARS = [
-  // Familjekombin (tools/fordon/kombi.js): samma kropp, lacken byts
-  { id: 'kombi_bla', file: 'kombi.glb', fit: 4.7, lamps: true, body: { Lack: lin('#2D78C8') } },
-  { id: 'kombi_rod', file: 'kombi.glb', fit: 4.7, lamps: true, body: { Lack: lin('#C8302A') } },
-  { id: 'liten_ljusbla', file: 'quaternius_cc0-normal-car-1191.glb' },
-  { id: 'liten_gron', file: 'quaternius_cc0-normal-car-1191.glb', body: { LightBlue: [0.25, 0.62, 0.22] } },
-  // lyxsportbilen Blixten och Gula faran (tools/fordon/sport.js): Lack = kaross, Lack2 = ränder, spoiler och kjolar
-  { id: 'sport_orange', file: 'sport.glb', fit: 4.5, lamps: true, body: { Lack: lin('#F07A12'), Lack2: lin('#1E2126') } },
-  { id: 'sport_gul', file: 'sport.glb', fit: 4.5, lamps: true, body: { Lack: lin('#F2C21B'), Lack2: lin('#1E2126') } },
-  { id: 'sport_vit', file: 'quaternius_cc0-sports-car-1371.glb' },
-  { id: 'sport_lila', file: 'quaternius_cc0-sports-car-1371.glb', body: { 'White.001': [0.38, 0.16, 0.62] } },
+  // personbilarnas fem kroppar (tools/fordon/): ritas i lager, och spelet färgar lacken (CAR_LACK nedan)
+  { id: 'kropp_kombi', file: 'kombi.glb', fit: 4.7, lamps: true, lager: true, special: true },
+  { id: 'kropp_liten', file: 'liten.glb', fit: 3.8, lamps: true, lager: true, special: true },
+  { id: 'kropp_sport', file: 'sport.glb', fit: 4.5, lamps: true, lager: true, special: true },
+  { id: 'kropp_coupe', file: 'coupe.glb', fit: 4.5, lamps: true, lager: true, special: true },
+  { id: 'kropp_sedan', file: 'sedan.glb', fit: 4.7, lamps: true, lager: true, special: true },
   // skalas om till rätt längd (fit), vänds vid behov (yaw i grader) och kan göras lägre (hk)
   { id: 'taxi', file: 'arunangshubanerjee-taxi-2087.glb', fit: 4.5, yaw: 0, special: true },
   // polisbilen: egen modell (förenklad från originalet med glTF-Transform/meshoptimizer), lampor och blåljus från modellen.
@@ -161,8 +163,9 @@ function loadGLB(file, body = {}, opt = {}) {
 const lin2s = (v) => Math.round(255 * Math.min(1, Math.max(0, v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055)));
 const VIEW = (() => { const v = [1, 1, 2 * HHt / ZPX_PER_M * TILE_PER_M]; const l = Math.hypot(...v); return v.map(a => a / l); })();
 const LIGHT = (() => { const v = [-.45, .35, 1]; const l = Math.hypot(...v); return v.map(a => a / l); })();
+const HALF = (() => { const v = LIGHT.map((a, i) => a + VIEW[i]); const l = Math.hypot(...v); return v.map(a => a / l); })(); // glans (Blinn)
 
-function render(tris, dir) {
+function render(tris, dir, opt = {}) {
   const [fx, fy] = DIRS[dir], rx = -fy, ry = fx; // höger-vektor i marken (modellens +X är vänster sida)
   const K = RES * SS;
   // modell: X = vänster, Y = upp, Z = fram → spelvärld (gx, gy, gz i meter)
@@ -173,12 +176,14 @@ function render(tris, dir) {
   const pad = 4 * K, ox = Math.floor(x0) - pad, oy = Math.floor(y0) - pad;
   const w = Math.ceil((x1 - ox + pad) / SS) * SS, h = Math.ceil((y1 - oy + pad) / SS) * SS;
   const zb = new Float32Array(w * h).fill(-1e9), zt = new Float32Array(w * h).fill(-1e9), cb = new Uint8ClampedArray(w * h * 3), id = new Int32Array(w * h).fill(-1);
-  W3.forEach((t, ti) => {
+  // lager (personbilarna): höjd, ljus och glans per pixel för lack-, glans- och smutslagret
+  const LG = opt.lager, hb = LG ? new Float32Array(w * h) : null, sk = LG ? new Float32Array(w * h) : null, sp = LG ? new Float32Array(w * h) : null;
+  const drawTri = (t, ti, B) => {
     const [a, b, c] = t.w;
     const u = [b[0] - a[0], b[1] - a[1], (b[2] - a[2]) * TILE_PER_M], v = [c[0] - a[0], c[1] - a[1], (c[2] - a[2]) * TILE_PER_M];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(q => q / nl);
     if (n[0] * VIEW[0] + n[1] * VIEW[1] + n[2] * VIEW[2] < 0) n = n.map(q => -q);
-    const lit = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+    const lit = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]), spec = Math.pow(Math.max(0, n[0] * HALF[0] + n[1] * HALF[1] + n[2] * HALF[2]), 18);
     const glowMat = /Headlights|TailLights|^light/.test(t.mat), win = t.win || (/^windows?\b/i.test(t.mat) || /^Glas(Ljus)?$/.test(t.mat));
     let col = t.col.map(q => q * (glowMat ? 1.15 : .5 + .62 * lit));
     if (win) col = [.14 + .25 * lit, .22 + .3 * lit, .36 + .35 * lit]; // tecknade blåaktiga rutor
@@ -195,15 +200,25 @@ function render(tris, dir) {
       const w2 = 1 - w0 - w1;
       if (w0 < 0 || w1 < 0 || w2 < 0) continue;
       const d0 = w0 * P[0][2] + w1 * P[1][2] + w2 * P[2][2], d = d0 + t.zbias, k = y * w + x; // dekaler ligger alltid utanpå karossen (zt = riktigt djup för konturen)
-      if (d > zb[k]) {
+      if (d > B.zb[k]) {
         const tc = T && T.sample(w0 * UV[0][0] + w1 * UV[1][0] + w2 * UV[2][0], w0 * UV[0][1] + w1 * UV[1][1] + w2 * UV[2][1]);
         if (tc && t.cut >= 0 && tc[3] < t.cut) continue; // urklippt (dekaler)
-        zb[k] = d; zt[k] = d0; id[k] = ti;
+        B.zb[k] = d; B.zt[k] = d0; B.id[k] = ti; const cb = B.cb;
         if (T) { cb[k * 3] = lin2s(tc[0] * t.col[0] * shadeK); cb[k * 3 + 1] = lin2s(tc[1] * t.col[1] * shadeK); cb[k * 3 + 2] = lin2s(tc[2] * t.col[2] * shadeK); }
         else { cb[k * 3] = rgb[0]; cb[k * 3 + 1] = rgb[1]; cb[k * 3 + 2] = rgb[2]; }
+        if (B.hb) { B.hb[k] = w0 * t.w[0][2] + w1 * t.w[1][2] + w2 * t.w[2][2]; B.sk[k] = shadeK; B.sp[k] = spec; }
       }
     }
-  });
+  };
+  const glasT = t => LG && /^Glas(Ljus)?$/.test(t.mat), forT = t => LG && /^Forare/.test(t.mat);
+  W3.forEach((t, ti) => { if (!glasT(t) && !forT(t)) drawTri(t, ti, { zb, zt, id, cb, hb, sk, sp }); });
+  let FB = null, GB = null;
+  if (LG) { // med förare (egen buffert) och rutorna för sig (genomskinliga)
+    FB = { zb: zb.slice(), zt: zt.slice(), id: id.slice(), cb: cb.slice() };
+    W3.forEach((t, ti) => { if (forT(t)) drawTri(t, ti, FB); });
+    GB = { zb: new Float32Array(w * h).fill(-1e9), zt: new Float32Array(w * h).fill(-1e9), id: new Int32Array(w * h).fill(-1), cb: new Uint8ClampedArray(w * h * 3) };
+    W3.forEach((t, ti) => { if (glasT(t)) drawTri(t, ti, GB); });
+  }
   // synliga lampor: medelpunkt för lampans synliga pixlar (efter z-buffern)
   const lampAcc = new Map();
   for (let k = 0; k < w * h; k++) {
@@ -217,37 +232,74 @@ function render(tris, dir) {
     let kind = A.kind; if (kind === 'blink') kind = A.side > 0 ? 'bl' : 'br'; // modellens +X är vänster sida
     lamps.push([kind, +(((A.x / A.n + .5) - (-ox)) / SS / RES).toFixed(1), +(((A.y / A.n + .5) - (-oy)) / SS / RES).toFixed(1), +Math.max(1, Math.sqrt(A.n) / SS / RES * .6).toFixed(1)]);
   }
-  // kontur: silhuett (tjock) + djupsprång inuti (tunn)
-  const rgba = new Float32Array(w * h * 4);
+  // kontur: silhuett (tjock) + djupsprång inuti (tunn). Med lager ligger rutorna framför (genomskinliga, inredningen syns)
+  // och lacken lämnas tom i baslagret: spelet färgar lacklagret och lägger det under (CAR_LAGER).
+  const cov = k => id[k] >= 0 || (GB && GB.id[k] >= 0), zf = k => GB ? Math.max(zt[k], GB.zt[k]) : zt[k];
+  const rgba = new Float32Array(w * h * 4), Ln = ['lack', 'glans', 'smuts', 'forare'], L4 = LG ? Object.fromEntries(Ln.map(n => [n, new Float32Array(w * h * 4)])) : null;
+  const blend = (A, ka, Bc, kb, t) => [0, 1, 2].map(e => A[ka * 3 + e] * (1 - t) + Bc[kb * 3 + e] * t);
+  const hs = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
   const R = Math.round(1.6 * K), Ri = Math.max(1, Math.round(.6 * K));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x;
-    if (id[k] >= 0) {
+    if (cov(k)) {
       let edge = false;
       for (let dy = -Ri; dy <= Ri && !edge; dy++) for (let dx = -Ri; dx <= Ri; dx++) {
         const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-        const kk = yy * w + xx; if (id[kk] >= 0 && zt[kk] - zt[k] > .12) { edge = true; break; }
+        const kk = yy * w + xx; if (cov(kk) && zf(kk) - zf(k) > .12) { edge = true; break; }
       }
-      const c = edge ? OUT : [cb[k * 3], cb[k * 3 + 1], cb[k * 3 + 2]];
-      rgba.set([c[0], c[1], c[2], 255], k * 4);
+      if (edge) { rgba.set([OUT[0], OUT[1], OUT[2], 255], k * 4); continue; }
+      if (!LG) { rgba.set([cb[k * 3], cb[k * 3 + 1], cb[k * 3 + 2], 255], k * 4); continue; }
+      const gl = GB.id[k] >= 0 && GB.zb[k] > zb[k]; let c;
+      if (gl) { // bakom rutan: lack (insidan av dörrarna) visas som inredning, inte i modellens lackfärg
+        const bak = id[k] >= 0 ? (W3[id[k]].mat === 'Lack' ? [62, 65, 72].map(v => v * Math.min(1, sk[k])) : [cb[k * 3], cb[k * 3 + 1], cb[k * 3 + 2]]) : null;
+        c = bak ? [0, 1, 2].map(e => bak[e] * .45 + GB.cb[k * 3 + e] * .55) : [GB.cb[k * 3], GB.cb[k * 3 + 1], GB.cb[k * 3 + 2]];
+      }
+      else {
+        const t = W3[id[k]];
+        if (t.mat === 'Lack') {
+          const g = lin2s(Math.min(1, sk[k])); L4.lack.set([g, g, g, 255], k * 4); c = null;
+          const a = Math.min(.75, sp[k] * .5 + Math.max(0, sk[k] - 1) * 1.5); if (a > .02) L4.glans.set([255, 255, 255, a * 255], k * 4);
+        } else c = [cb[k * 3], cb[k * 3 + 1], cb[k * 3 + 2]];
+        if (/^(Lack|Plast|Svart|Hjulhus|Dack|DackSida|Botten|Falg|FalgMork)$/.test(t.mat) && hb[k] < .7) { // smuts nertill: fläckar och stänk
+          let a = Math.min(1, Math.max(0, (.66 - hb[k]) / .36)) * (.3 + .7 * hs(x / 7 | 0, y / 7 | 0));
+          if (hb[k] < .95 && hs(x, y) > .965) a = Math.max(a, .7);
+          if (a > .03) L4.smuts.set([104, 80, 52, a * 230], k * 4);
+        }
+      }
+      rgba.set(c ? [c[0], c[1], c[2], 255] : [0, 0, 0, 0], k * 4);
+      if (FB.id[k] >= 0 && forT(W3[FB.id[k]])) { const g2 = GB.id[k] >= 0 && GB.zb[k] > FB.zb[k], f = g2 ? blend(FB.cb, k, GB.cb, k, .45) : [FB.cb[k * 3], FB.cb[k * 3 + 1], FB.cb[k * 3 + 2]]; L4.forare.set([f[0], f[1], f[2], 255], k * 4); }
     } else {
       let near = false;
       for (let dy = -R; dy <= R && !near; dy++) for (let dx = -R; dx <= R; dx++) {
         if (dx * dx + dy * dy > R * R) continue; const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-        if (id[yy * w + xx] >= 0) { near = true; break; }
+        if (cov(yy * w + xx)) { near = true; break; }
       }
       if (near) rgba.set([OUT[0], OUT[1], OUT[2], 255], k * 4);
     }
   }
   // nedskalning
-  const W = w / SS, H = h / SS, out = new Uint8ClampedArray(W * H * 4);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    let r = 0, g = 0, b = 0, a = 0;
-    for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) { const k = ((y * SS + dy) * w + x * SS + dx) * 4, al = rgba[k + 3]; r += rgba[k] * al; g += rgba[k + 1] * al; b += rgba[k + 2] * al; a += al; }
-    const o = (y * W + x) * 4; if (a) { out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = a / (SS * SS); }
-  }
+  const W = w / SS, H = h / SS;
+  const down = (src) => {
+    const out = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) { const k = ((y * SS + dy) * w + x * SS + dx) * 4, al = src[k + 3]; r += src[k] * al; g += src[k + 1] * al; b += src[k + 2] * al; a += al; }
+      const o = (y * W + x) * 4; if (a) { out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = a / (SS * SS); }
+    }
+    return out;
+  };
+  const out = down(rgba), ax = -ox / SS, ay = -oy / SS;
+  // lagren beskärs till det som syns (ankaret flyttas med)
+  const crop = (d) => {
+    let a0 = W, b0 = H, a1 = -1, b1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 2) { a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); }
+    if (a1 < 0) return null;
+    const cw = a1 - a0 + 1, ch = b1 - b0 + 1, o = new Uint8ClampedArray(cw * ch * 4);
+    for (let y = 0; y < ch; y++) o.set(d.subarray(((b0 + y) * W + a0) * 4, ((b0 + y) * W + a0 + cw) * 4), y * cw * 4);
+    return { w: cw, h: ch, data: o, ax: ax - a0, ay: ay - b0 };
+  };
   // ankare: bilens mittpunkt på marken (spelvärld 0,0,0)
-  return { w: W, h: H, data: out, ax: -ox / SS, ay: -oy / SS, lamps };
+  return { w: W, h: H, data: out, ax, ay, lamps, lager: LG ? Object.fromEntries(Ln.map(n => [n, crop(down(L4[n]))]).filter(e => e[1])) : null };
 }
 
 // ---- PNG -----------------------------------------------------------------------------------------------
@@ -268,31 +320,44 @@ let OLD = null;
 const oldSprites = () => {
   if (OLD) return OLD;
   const src = fs.readFileSync(path.join(ROOT, 'js', 'carsprites.js'), 'utf8'), m = src.match(/const CAR_SPRITES = (\{.*\});/);
-  return (OLD = { meta: JSON.parse(m[1]), img: readPNG(fs.readFileSync(path.join(ROOT, 'img', 'cars.png')), true) });
+  const n = +((src.match(/const CAR_SHEETS = (\d+)/) || [0, 1])[1]);
+  return (OLD = { meta: JSON.parse(m[1]), imgs: Array.from({ length: n }, (_, i) => readPNG(fs.readFileSync(path.join(ROOT, 'img', i ? `cars${i + 1}.png` : 'cars.png')), true)) });
 };
 for (const car of CARS) {
-  if (fs.existsSync(path.join(__dirname, 'models', car.file))) { const tris = loadGLB(car.file, car.body, car); for (const d of Object.keys(DIRS)) sprites.push({ car: car.id, d, ...render(tris, d) }); continue; }
+  if (fs.existsSync(path.join(__dirname, 'models', car.file))) { const tris = loadGLB(car.file, car.body, car); for (const d of Object.keys(DIRS)) { const r = render(tris, d, car); sprites.push({ car: car.id, d, ...r }); for (const [ln, L] of Object.entries(r.lager || {})) sprites.push({ car: car.id, d, ln, ...L }); } continue; }
   const O = oldSprites(); if (!O.meta[car.id]) { console.warn('saknar både modell och gammal bild för', car.id); continue; }
   console.log(car.id, ': modellfilen saknas, återanvänder befintliga bilder');
   for (const d of Object.keys(DIRS)) {
-    const [x0, y0, w, h, ax, ay] = O.meta[car.id][d], data = new Uint8ClampedArray(w * h * 4);
-    for (let r = 0; r < h; r++) data.set(O.img.raw.subarray(((y0 + r) * O.img.w + x0) * 4, ((y0 + r) * O.img.w + x0 + w) * 4), r * w * 4);
+    const [x0, y0, w, h, ax, ay, si] = O.meta[car.id][d], data = new Uint8ClampedArray(w * h * 4), img = O.imgs[si || 0];
+    for (let r = 0; r < h; r++) data.set(img.raw.subarray(((y0 + r) * img.w + x0) * 4, ((y0 + r) * img.w + x0 + w) * 4), r * w * 4);
     sprites.push({ car: car.id, d, w, h, data, ax, ay });
   }
 }
-// 2048 brett och packat efter höjd, så att ingen sida blir större än 4096 px
-const SHEET_W = 2048; let x = 0, y = 0, rowH = 0;
-for (const s of sprites.slice().sort((a, b) => b.h - a.h)) { if (x + s.w > SHEET_W) { x = 0; y += rowH + 2; rowH = 0; } s.x = x; s.y = y; x += s.w + 2; rowH = Math.max(rowH, s.h); }
-const SH = y + rowH, sheet = new Uint8ClampedArray(SHEET_W * SH * 4);
-for (const s of sprites) for (let r = 0; r < s.h; r++) sheet.set(s.data.subarray(r * s.w * 4, (r + 1) * s.w * 4), ((s.y + r) * SHEET_W + s.x) * 4);
-fs.writeFileSync(path.join(ROOT, 'img', 'cars.png'), png(SHEET_W, SH, sheet));
-const meta = {}; for (const s of sprites) (meta[s.car] = meta[s.car] || {})[s.d] = [s.x, s.y, s.w, s.h, +s.ax.toFixed(1), +s.ay.toFixed(1)];
+// ark om 2048 px bredd, packat efter höjd; nytt ark (cars2.png ...) när ett blir högre än 4096 px
+const SHEET_W = 2048, SHEET_MAX = 4096, sheets = [{ h: 0 }]; let x = 0, y = 0, rowH = 0;
+for (const s of sprites.slice().sort((a, b) => b.h - a.h)) {
+  if (x + s.w > SHEET_W) { x = 0; y += rowH + 2; rowH = 0; }
+  if (y + s.h > SHEET_MAX) { sheets.push({ h: 0 }); x = 0; y = 0; rowH = 0; }
+  s.x = x; s.y = y; s.sheet = sheets.length - 1; x += s.w + 2; rowH = Math.max(rowH, s.h); sheets[s.sheet].h = Math.max(sheets[s.sheet].h, y + rowH);
+}
+sheets.forEach((S, si) => {
+  const sheet = new Uint8ClampedArray(SHEET_W * S.h * 4);
+  for (const s of sprites) if (s.sheet === si) for (let r = 0; r < s.h; r++) sheet.set(s.data.subarray(r * s.w * 4, (r + 1) * s.w * 4), ((s.y + r) * SHEET_W + s.x) * 4);
+  fs.writeFileSync(path.join(ROOT, 'img', si ? `cars${si + 1}.png` : 'cars.png'), png(SHEET_W, S.h, sheet));
+});
+for (let si = sheets.length; si < 6; si++) { const f = path.join(ROOT, 'img', `cars${si + 1}.png`); if (fs.existsSync(f)) fs.unlinkSync(f); }
+const rect = s => { const r = [s.x, s.y, s.w, s.h, +s.ax.toFixed(1), +s.ay.toFixed(1)]; if (s.sheet) r.push(s.sheet); return r; };
+const meta = {}, lagMeta = {};
+for (const s of sprites) if (!s.ln) (meta[s.car] = meta[s.car] || {})[s.d] = rect(s); else ((lagMeta[s.car] = lagMeta[s.car] || {})[s.d] = lagMeta[s.car][s.d] || {})[s.ln] = rect(s);
 const lampMeta = {}; for (const s of sprites) if (s.lamps && s.lamps.length) (lampMeta[s.car] = lampMeta[s.car] || {})[s.d] = s.lamps;
-if (fs.existsSync(path.join(ROOT, 'js', 'carsprites.js'))) { const m = fs.readFileSync(path.join(ROOT, 'js', 'carsprites.js'), 'utf8').match(/const CAR_LAMPS = (\{.*\});/); if (m) for (const [k, v] of Object.entries(JSON.parse(m[1]))) if (!lampMeta[k]) lampMeta[k] = v; }
+if (fs.existsSync(path.join(ROOT, 'js', 'carsprites.js'))) { const m = fs.readFileSync(path.join(ROOT, 'js', 'carsprites.js'), 'utf8').match(/const CAR_LAMPS = (\{.*\});/); if (m) for (const [k, v] of Object.entries(JSON.parse(m[1]))) if (!lampMeta[k] && meta[k]) lampMeta[k] = v; }
 fs.writeFileSync(path.join(ROOT, 'js', 'carsprites.js'),
   `// Genererad av tools/carsprites.js – fordonens sprites (källor i tools/models/KALLOR.md). Ändra inte för hand.\n` +
   `const CAR_SPRITE_RES = ${RES};\nconst CAR_SPRITES = ${JSON.stringify(meta)};\n` +
+  `const CAR_SHEETS = ${sheets.length};\n` +
+  `// personbilarna i lager: lack (gråskala, färgas i spelet), glans, smuts och förare per kropp och riktning\nconst CAR_LAGER = ${JSON.stringify(lagMeta)};\n` +
+  `// personbilarnas id → [kropp, lackfärg]\nconst CAR_LACK = ${JSON.stringify(LACK)};\n` +
   `// specialfordon som inte kör i vanliga trafiken av sig själva\nconst CAR_SPECIAL = ${JSON.stringify(CARS.filter(c => c.special).map(c => c.id))};\n` +
   `// synliga lampor per riktning: [sort, dx, dy, radie] i spel-px från bilens mittpunkt på marken\n` +
   `// sort: head, drl, pos, side, tail, brake, rev, bl/br (blinkers vänster/höger), roof, blueL/blueR (blåljus), flash\nconst CAR_LAMPS = ${JSON.stringify(lampMeta)};\n`);
-console.log('sheet', SHEET_W, 'x', SH, sprites.length, 'sprites', sprites.map(s => s.w + 'x' + s.h).slice(0, 4).join(' '));
+console.log('ark', sheets.map(S => SHEET_W + 'x' + S.h).join(', '), sprites.length, 'sprites', sprites.map(s => s.w + 'x' + s.h).slice(0, 4).join(' '));

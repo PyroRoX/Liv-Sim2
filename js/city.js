@@ -358,25 +358,29 @@ function tree(c, x, y, s = 1, kind = 0) {
 // bilmodeller (Quaternius, CC0) förrenderade till spriteark av tools/carsprites.js
 const CAR_IMG = typeof Image !== 'undefined' && typeof CAR_SPRITES !== 'undefined' ? Object.assign(new Image(), { src: 'img/cars.png' }) : null;
 // vanliga bilar; taxi, polis och ambulans (CAR_SPECIAL) väljs bara uttryckligen med sitt id
-const CAR_IDS = typeof CAR_SPRITES !== 'undefined' ? Object.keys(CAR_SPRITES).filter(k => !(typeof CAR_SPECIAL !== 'undefined' && CAR_SPECIAL.includes(k))) : [];
+const CAR_IDS = typeof CAR_SPRITES !== 'undefined' ? Object.keys(CAR_SPRITES).filter(k => !(typeof CAR_SPECIAL !== 'undefined' && CAR_SPECIAL.includes(k))).concat(typeof CAR_LACK !== 'undefined' ? Object.keys(CAR_LACK) : []) : [];
 const CAR_FALLBACK = { taxi: '#f6c02a', polis: '#3b3b48', ambulans: '#f4f1ea' };
 const CAR_COLMAP = { '#e2553f': 'kombi_rod', '#3fa7d6': 'kombi_bla', '#f2a541': 'sport_orange', '#5fbf6f': 'liten_gron', '#a05bd6': 'sport_lila', '#f4f1ea': 'sport_vit', '#3b3b48': 'liten_ljusbla', '#f6d02a': 'sport_gul' };
-function carSprite(c, x, y, vert, col, flip, siren) {
+function carSprite(c, x, y, vert, col, flip, siren, opt) {
   if (!CAR_IMG || !CAR_IMG.complete || !CAR_IMG.naturalWidth) return false;
-  const id = CAR_SPRITES[col] ? col : CAR_COLMAP[col] || CAR_IDS[Math.floor(hash(col.length, col.charCodeAt(1) || 0) * CAR_IDS.length)];
+  // personbilarna: kropp och lack (billack.js); övriga fordon har en egen bild per id
+  const LB = !CAR_SPRITES[col] && typeof carLackFor === 'function' ? carLackFor(col) : null;
+  const id = LB ? LB.kropp : CAR_SPRITES[col] ? col : CAR_COLMAP[col] || CAR_IDS[Math.floor(hash(col.length, col.charCodeAt(1) || 0) * CAR_IDS.length)];
   const S = CAR_SPRITES[id] && CAR_SPRITES[id][(flip ? 'n' : 'p') + (vert ? 'y' : 'x')]; if (!S) return false;
+  const img = typeof carImg === 'function' ? carImg(S) : CAR_IMG; if (!img) return false;
   const [sx, sy, w, h, ax, ay] = S, k = CAR_SPRITE_RES, [px, py] = iso(x, y, 0);
   // mjuk skugga under bilen
   c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath();
   const q = vert ? [[x - .7, y - 1.55], [x + .7, y - 1.55], [x + .7, y + 1.55], [x - .7, y + 1.55]] : [[x - 1.55, y - .7], [x + 1.55, y - .7], [x + 1.55, y + .7], [x - 1.55, y + .7]];
   q.forEach(([a, b], i) => { const [u, v] = iso(a, b, 0); i ? c.lineTo(u, v) : c.moveTo(u, v); }); c.closePath(); c.fill(); c.restore();
-  c.drawImage(CAR_IMG, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
-  if (typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id]) vehLamps(c, id, (flip ? 'n' : 'p') + (vert ? 'y' : 'x'), px, py, vehLampState({ siren, pol: 1 })); // polisbilen: lampor och blåljus från modellen
+  if (!(LB && carLagerDraw(c, LB, (flip ? 'n' : 'p') + (vert ? 'y' : 'x'), px, py, opt))) c.drawImage(img, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
+  if (opt && opt.park) { /* parkerad: lamporna är släckta */ }
+  else if (typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id]) vehLamps(c, id, (flip ? 'n' : 'p') + (vert ? 'y' : 'x'), px, py, vehLampState({ siren, pol: 1 })); // polisbilen: lampor och blåljus från modellen
   else if (siren && (id === 'polis' || id === 'ambulans')) { // blinkande blåljus på taket
     const f = flip ? -1 : 1, on = Math.floor(R.time * 6) % 2, zt = id === 'polis' ? 44 : 80, off = id === 'polis' ? -.1 : .9;
     for (const [k2, d] of [[0, -.35], [1, .35]]) { const [bx, by] = vert ? iso(x + d, y + off * f, zt) : iso(x + off * f, y + d, zt); c.save(); c.globalAlpha = (k2 === on) ? .9 : .25; c.beginPath(); c.arc(bx, by, 9, 0, 7); c.fillStyle = id === 'polis' || k2 ? '#4aa3ff' : '#ff5a5a'; c.fill(); c.restore(); }
   }
-  if (glow()) { const f = flip ? -1 : 1, [hx, hy] = vert ? iso(x, y + 2.3 * f, 4) : iso(x + 2.3 * f, y, 4); c.save(); c.globalAlpha = .3; c.beginPath(); c.ellipse(hx, hy, 24, 12, 0, 0, 7); c.fillStyle = '#fff3b0'; c.fill(); c.restore(); }
+  if (glow() && !(opt && opt.park)) { const f = flip ? -1 : 1, [hx, hy] = vert ? iso(x, y + 2.3 * f, 4) : iso(x + 2.3 * f, y, 4); c.save(); c.globalAlpha = .3; c.beginPath(); c.ellipse(hx, hy, 24, 12, 0, 0, 7); c.fillStyle = '#fff3b0'; c.fill(); c.restore(); }
   return true;
 }
 // ---- fordon med egen sprite och riktiga lampor (postbilen) ---------------------------------------------
@@ -409,16 +413,17 @@ function vehLamps(c, id, key, px, py, st) {
 function vehSprite(c, x, y, v, d, id, car) {
   if (!CAR_IMG || !CAR_IMG.complete || !CAR_IMG.naturalWidth || !CAR_SPRITES[id]) return false;
   const key = (d < 0 ? 'n' : 'p') + (v ? 'y' : 'x'), S = CAR_SPRITES[id][key]; if (!S) return false;
+  const img = typeof carImg === 'function' ? carImg(S) : CAR_IMG; if (!img) return false;
   const [sx, sy, w, h, ax, ay] = S, k = CAR_SPRITE_RES, [px, py] = iso(x, y, 0), hl = (car && car.hl) || 1.8, hw = .78;
   c.save(); c.globalAlpha = .22; c.fillStyle = '#1d1828'; c.beginPath();
   const q = v ? [[x - hw, y - hl], [x + hw, y - hl], [x + hw, y + hl], [x - hw, y + hl]] : [[x - hl, y - hw], [x + hl, y - hw], [x + hl, y + hw], [x - hl, y + hw]];
   q.forEach(([a, b], i) => { const [u, w2] = iso(a, b, 0); i ? c.lineTo(u, w2) : c.moveTo(u, w2); }); c.closePath(); c.fill(); c.restore();
-  c.drawImage(CAR_IMG, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
+  c.drawImage(img, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
   vehLamps(c, id, key, px, py, vehLampState(car));
   return true;
 }
-function carDraw(c, x, y, vert, col, flip, siren) {
-  if (carSprite(c, x, y, vert, col, flip, siren)) return;
+function carDraw(c, x, y, vert, col, flip, siren, opt) {
+  if (carSprite(c, x, y, vert, col, flip, siren, opt)) return;
   col = CAR_FALLBACK[col] || col;
   // bilarna är i figurernas skala: ca 3 rutor långa och 1,3 breda
   const L = 1.5, Wd = .62, f = flip ? -1 : 1;
@@ -564,7 +569,7 @@ function homePrims(list) {
     for (const [tx, ty, s, k] of trees) P1(list, ref, tx - .3, ty - .3, tx + .3, ty + .3, 80, c => tree(c, tx, ty, s, k));
     const mb = f > 0 ? [q.drive[0] - .5, L.y1 - .3] : [q.drive[0] - .5, L.y0 + .4];
     P1(list, ref, mb[0] - .15, mb[1] - .15, mb[0] + .15, mb[1] + .15, 30, c => { drawBox(c, mb[0] - .04, mb[1] - .04, 0, mb[0] + .04, mb[1] + .04, 18, '#5a3a20'); drawBox(c, mb[0] - .15, mb[1] - .12, 18, mb[0] + .15, mb[1] + .12, 26, ['#3fa7d6', '#e2553f', '#5fbf6f', '#f6d04d'][S.seed % 4]); sign(c, mb[0], mb[1], 40, h.sur, OUT, '#fff', 9); });
-    if (f > 0 && S.seed % 3 !== 0) { const cx = q.gx + q.gw / 2, cy = q.gy + q.gd + 1.9; P1(list, ref, cx - .7, cy - 1.6, cx + .7, cy + 1.6, 52, c => { const o = carOff(h, q); if (o == null) return; carDraw(c, cx, cy + o, true, ['#e2553f', '#3fa7d6', '#f2a541', '#f4f1ea', '#3b3b48', '#5fbf6f', '#a05bd6', '#f6d02a'][S.seed % 8]); }); }
+    if (f > 0 && S.seed % 3 !== 0) { const cx = q.gx + q.gw / 2, cy = q.gy + q.gd + 1.9; P1(list, ref, cx - .7, cy - 1.6, cx + .7, cy + 1.6, 52, c => { const o = carOff(h, q); if (o == null) return; carDraw(c, cx, cy + o, true, ['#e2553f', '#3fa7d6', '#f2a541', '#f4f1ea', '#3b3b48', '#5fbf6f', '#a05bd6', '#f6d02a'][S.seed % 8], false, 0, { park: 1, dirt: hash(S.seed, 7) * .5 }); }); }
   }
 }
 
@@ -652,7 +657,7 @@ function placePrims(list) {
     });
     // utegym och parkerade bilar
     P1(list, ref, x + w + .6, y + 2, x + w + 2.2, y + 6, 50, c => { const bx = x + w + .8; for (const by of [y + 2.4, y + 5.4]) drawBox(c, bx, by, 0, bx + .1, by + .1, 46, '#555'); drawBox(c, bx, y + 2.4, 44, bx + .1, y + 5.5, 47, '#9a9aa6'); for (const by of [y + 3.2, y + 4.4]) drawBox(c, bx + .6, by, 0, bx + 1.4, by + .6, 10, '#3b3b48', { top: '#e2553f' }); });
-    [[-21.5, 1], [-17.5, 0], [-15.5, 1], [-11.5, 1], [-9.5, 0]].forEach(([cx, k], i) => { if (!k && !isOpen(P)) return; const cy = 31.8; P1(list, ref, cx - .2, cy - 1.6, cx + 1.2, cy + 1.6, 32, c => carDraw(c, cx + .5, cy, true, ['#3fa7d6', '#f4f1ea', '#e2553f', '#3b3b48', '#f2a541'][i], true)); });
+    [[-21.5, 1], [-17.5, 0], [-15.5, 1], [-11.5, 1], [-9.5, 0]].forEach(([cx, k], i) => { if (!k && !isOpen(P)) return; const cy = 31.8; P1(list, ref, cx - .2, cy - 1.6, cx + 1.2, cy + 1.6, 32, c => carDraw(c, cx + .5, cy, true, ['#3fa7d6', '#f4f1ea', '#e2553f', '#3b3b48', '#f2a541'][i], true, 0, { park: 1, dirt: hash(i, 3) * .4 })); });
   }
   // Biblioteket
   {

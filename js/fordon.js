@@ -39,7 +39,7 @@ function truckDraw(c, x, y, kind, flip, siren, opt = {}) {
     drawBox(c, ca, W0, 7, cb, W1, 42, col);
     faceY(c, ca + .12, cb - .12, W1, 26, 39, '#bfe0ff');
     const [ax, ay] = iso(x - L * f * .7, y, 18), [bx, by] = iso(x - L * f * .2, y, 46); c.strokeStyle = '#3b3b48'; c.lineWidth = 4; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx, by + 18); c.stroke(); c.beginPath(); c.arc(bx + 3, by + 20, 3, Math.PI, 0, true); c.stroke();
-    if (opt.carry) { c.save(); c.translate(0, -12); carDraw(c, x - L * f * .35, y, false, opt.carry, flip); c.restore(); }
+    if (opt.carry) { c.save(); c.translate(0, -12); carDraw(c, x - L * f * .35, y, false, opt.carry, flip, 0, { park: 1, dirt: .5 }); c.restore(); }
     const [lx, ly] = iso((ca + cb) / 2, y, 46), on = Math.floor(R.time * 4) % 2; c.beginPath(); c.arc(lx, ly, 4, 0, 7); c.fillStyle = on ? '#ffb02a' : '#a86a10'; c.fill();
   } else {
     // skåp och hytt
@@ -353,8 +353,7 @@ function famCarPrims(list) {
   if (CARS.some(c => c.c === C.m && c.kind === 'car' && !c.left && c.x < CURB[0] - .1)) return;   // nyköpt bil på väg in
   const [x, y] = CURB;
   list.push({ x0: x - 1.7, x1: x + 1.7, y0: y - .7, y1: y + .7, z0: 0, z1: 56, ref: { k: 'famcar' }, draw: c => {
-    carDraw(c, x, y, false, C.m, true);
-    if (C.dirt > 20) { c.save(); c.globalAlpha = Math.min(.55, C.dirt / 160); for (let i = 0; i < Math.floor(C.dirt / 6); i++) { const [sx, sy] = iso(x - 1.4 + hash(i, 3) * 2.8, y + .66, 9 + hash(3, i) * 22); c.beginPath(); c.ellipse(sx, sy, 3 + hash(i, i) * 4, 2, 0, 0, 7); c.fillStyle = '#7a5a3a'; c.fill(); } c.restore(); }
+    carDraw(c, x, y, false, C.m, true, 0, { park: 1, dirt: C.dirt / 100 }); // smutsen och glansen är lager i bilden (billack.js)
     if (C.cond < 35) for (let i = 0; i < 3; i++) { const [sx, sy] = iso(x - 1.2 + i * .9, y + .67, 12 + hash(i, 9) * 8); c.beginPath(); c.arc(sx, sy, 2.4, 0, 7); c.fillStyle = '#a0562a'; c.fill(); }
     if (C.snow && seasonOf()[0] === 'vinter') { const [sx, sy] = iso(x + .2, y, 48); c.beginPath(); c.ellipse(sx, sy, 24, 9, 0, 0, 7); c.fillStyle = '#fbfdff'; c.fill(); }
     if (C.wash) for (let i = 0; i < 7; i++) { const ph = (R.time * .6 + i / 7) % 1, [sx, sy] = iso(x - 1.3 + hash(i, 5) * 2.6, y + .7, 14 + hash(5, i) * 20 + ph * 20); c.globalAlpha = 1 - ph; c.beginPath(); c.arc(sx, sy, 3 + ph * 3, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#9fd8ff'; c.lineWidth = 1; c.stroke(); c.globalAlpha = 1; }

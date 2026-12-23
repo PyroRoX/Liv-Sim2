@@ -1,4 +1,4 @@
-// Jämför bilarnas sprites (img/cars.png + js/carsprites.js) med en tidigare commit, pixel för pixel.
+// Jämför bilarnas sprites (img/cars*.png + js/carsprites.js, även personbilarnas lager) med en tidigare commit, pixel för pixel.
 // Visar vilka bilar och riktningar som ändrats, lagts till eller tagits bort, och om lamporna ändrats.
 // Kör: node tools/test/sprites.js [commit]   (standard: HEAD, dvs. jämför arbetskopian med senaste commit)
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { execSync } = require('child_process');
@@ -18,11 +18,17 @@ function png2(buf) {
   }
   return { w, bpp, px: out };
 }
-const meta = src => ({ S: JSON.parse(src.match(/const CAR_SPRITES = (\{.*?\});/)[1]), L: JSON.parse(src.match(/const CAR_LAMPS = (\{.*\});/)[1]) });
+const meta = src => {
+  const S = JSON.parse(src.match(/const CAR_SPRITES = (\{.*?\});/)[1]), Lg = src.match(/const CAR_LAGER = (\{.*?\});\n/);
+  // lagren räknas som egna bilder: kropp:lager
+  if (Lg) for (const [id, D] of Object.entries(JSON.parse(Lg[1]))) for (const [d, Ls] of Object.entries(D)) for (const [n, r] of Object.entries(Ls)) (S[id + ':' + n] = S[id + ':' + n] || {})[d] = r;
+  return { S, L: JSON.parse(src.match(/const CAR_LAMPS = (\{.*\});/)[1]), n: +((src.match(/const CAR_SHEETS = (\d+)/) || [0, 1])[1]) };
+};
 const git = f => execSync(`git show ${ref}:${f}`, { cwd: ROOT, maxBuffer: 1 << 28 });
 const O = meta(git('js/carsprites.js').toString()), N = meta(fs.readFileSync(path.join(ROOT, 'js/carsprites.js'), 'utf8'));
-const A = png2(git('img/cars.png')), B = png2(fs.readFileSync(path.join(ROOT, 'img/cars.png')));
-const crop = (I, [x, y, w, h]) => { const o = []; for (let r = 0; r < h; r++) o.push(I.px.slice(((y + r) * I.w + x) * I.bpp, ((y + r) * I.w + x + w) * I.bpp)); return Buffer.concat(o); };
+const ark = i => i ? `img/cars${i + 1}.png` : 'img/cars.png';
+const A = Array.from({ length: O.n }, (_, i) => png2(git(ark(i)))), B = Array.from({ length: N.n }, (_, i) => png2(fs.readFileSync(path.join(ROOT, ark(i)))));
+const crop = (Is, [x, y, w, h, , , si]) => { const I = Is[si || 0]; const o = []; for (let r = 0; r < h; r++) o.push(I.px.slice(((y + r) * I.w + x) * I.bpp, ((y + r) * I.w + x + w) * I.bpp)); return Buffer.concat(o); };
 const ändrade = [], nya = [], borta = [], lampor = [];
 for (const id of new Set([...Object.keys(O.S), ...Object.keys(N.S)])) {
   if (!N.S[id]) { borta.push(id); continue; } if (!O.S[id]) { nya.push(id); continue; }

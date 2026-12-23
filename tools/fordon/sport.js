@@ -6,7 +6,7 @@ module.exports = function sport(M, lack = '#F07A12', lack2 = '#1E2126') {
   // karossen: breda bakskärmar, låg nos
   const S = [[0, .34, .74, .84, .8], [.08, .27, .84, .93, .9], [.9, .23, .88, .98, .92], [1.6, .23, .86, .96, .9], [2.6, .23, .82, .93, .89], [3.6, .23, .76, .95, .88], [4.25, .24, .62, .92, .82], [4.5, .3, .5, .82, .68]]
     .map(([x, y0, y1, wb, wt]) => ({ x, p: M.snitt(y0, y1, wb, wt, .14, .06) }));
-  M.loft(S, (i, j, n, C) => n[1] < -.5 * Math.hypot(n[1], n[2]) ? BOT : C && C[1] < .34 && Math.abs(n[2]) > Math.abs(n[1]) ? L2 : LACK);
+  M.loft(S, (i, j, n, C) => n[1] < -.5 * Math.hypot(n[1], n[2]) ? BOT : C && C[1] < .34 && Math.abs(n[2]) > Math.abs(n[1]) ? L2 : LACK, { hal: [.5, 3.25, .82] });
   // kupén: fastback med lutande bakruta, kort tak och mycket lutande vindruta
   const K = [[.45, .86, .89, .88, .84, .02], [1.35, .87, 1.13, .87, .66, .1], [2.3, .87, 1.15, .87, .66, .1], [3.3, .82, .85, .9, .89, .02]]
     .map(([x, y0, y1, wb, wt, r]) => ({ x, p: M.kupeSnitt(y0, y1, wb, wt, r) }));
@@ -19,6 +19,9 @@ module.exports = function sport(M, lack = '#F07A12', lack2 = '#1E2126') {
     const z = s * .965; M.poly(SV, [[1.35, .42, z], [1.95, .42, z], [1.95, .6, z], [1.45, .7, z]], [0, 0, s]);
     for (let k = 0; k < 3; k++) M.springa([1.47 + k * .14, .45], [1.52 + k * .14, .62], z + s * .002, .01);
   }
+  // inredning (två säten) och förare, lågt och bakåtlutat
+  const IN = { golv: .26, h: .1, dash: 3.05, fram: 2.1, bak: null, hw: .8, k: .78 };
+  M.inredning(IN); M.forare({ ...IN, troja: '#2B2E35', har: '#1E1A18' });
   // huvrand (två ränder i Lack2) längs huven och taket
   for (const dz of [-.13, .13]) {
     M.poly(L2, [[3.6, .765, dz - .05], [4.25, .625, dz - .05], [4.25, .625, dz + .05], [3.6, .765, dz + .05]], [.2, 1, 0]);
