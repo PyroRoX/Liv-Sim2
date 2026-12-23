@@ -205,3 +205,112 @@ function fastModal(k) {
   $('#tj-nu').onclick = () => { if (hund ? callDogWalker() : callGardener()) closeModal(); };
   $('#tj-fast').onclick = () => { T[k] = !T[k]; toast(T[k] ? (hund ? 'Hundrastaren kommer varje vardag kl 12.' : 'Trädgårdsmästaren kommer varje lördag kl 10.') : 'Det fasta är uppsagt.', D.e); closeModal(); };
 }
+
+// ---- besök hos en person: läxhjälp, hemfrisör och massör ----
+// Personalen går fram till personen, som får en egen handling först i kön (står still och tar emot), och effekten kommer när den är klar.
+Object.assign(TJ, {
+  lax: { e: '📚', pr: 350, dur: 60, namn: ['Läraren Ingrid', 'Läraren Samir', 'Läraren Tove'], titel: 'Läxhjälp' },
+  frisor: { e: '💇', pr: 450, dur: 30, namn: ['Frisören Nora', 'Frisören Kalle', 'Frisören Yasmin'], titel: 'Hemfrisör' },
+  massor: { e: '💆', pr: 600, dur: 45, namn: ['Massören Lina', 'Massören Erik', 'Massören Sun'], titel: 'Massör' },
+  kock: { e: '👨‍🍳', pr: 650, namn: ['Kocken Anton', 'Kocken Mirja', 'Kocken Paolo'], titel: 'Hemkock' },
+  forskola: { e: '🏫', h: 90, namn: ['Dagbarnvakten Stina', 'Dagbarnvakten Hugo', 'Dagbarnvakten Amal'] },   // h: kr per timme
+});
+Object.assign(MOODLETS, {
+  laxhjalp: { n: 'Fattade äntligen', v: 5, emo: 'stolt', dur: 480 },
+  massage: { n: 'Avslappnande massage', v: 8, emo: 'glad', dur: 600 },
+  hemkock: { n: 'Lagad mat av en riktig kock', v: 6, emo: 'glad', dur: 480 },
+  socoro: { n: 'Brev från socialtjänsten', v: -8, emo: 'spand', dur: 1440 },
+});
+// tid för kunden: står still och tar emot
+A.tjkund = (k, dur) => ({ k: 'tjkund', kind: k, dur, n: TJ[k].titel, e: TJ[k].e, user: false });
+EXTRA_PH.tjkund = (s, a) => [{ k: 'do', dur: a.dur, anim: a.kind === 'lax' ? 'read' : null, e: a.kind === 'lax' ? '📝' : TJ[a.kind].e, eff: a.kind === 'massor' ? { komfort: 1.2, energi: .3 } : a.kind === 'lax' ? { noje: -.1 } : { komfort: .2 } }];
+A.tjgor = (k, t) => ({ k: 'tjgor', kind: k, who: t.id, n: TJ[k].titel, e: TJ[k].e });
+EXTRA_PH.tjgor = (s, a) => {
+  const t = simById(a.who); if (!t || !present(t)) return null;
+  const D = TJ[a.kind], x = Math.floor(t.x), y = Math.floor(t.y);
+  return [{ k: 'walk', goals: [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1], [x + 1, y + 1], [x - 1, y - 1]] },
+    { k: 'fn', fn: () => { if (t.cur) cancelCur(t); queue(t, A.tjkund(a.kind, D.dur), true); } },  // personen avbryter det hen gör och tar emot
+    { k: 'do', dur: D.dur, anim: a.kind === 'lax' ? 'talk' : 'use', e: D.e, faceTo: () => [t.x, t.y],
+      end: s2 => {
+        if (t.cur && t.cur.k === 'tjkund') cancelCur(t);
+        if (Math.hypot(t.x - s2.x, t.y - s2.y) > 3) { toast(`${t.name} gick därifrån, så ${s2.name} gick hem.`, D.e, t); return; }
+        if (a.kind === 'lax') { if (t.school) t.school.perf = clamp(t.school.perf + 18, 0, 100); gainSkill(t, 'logik', 30); t.hw = dayOf(); addMood(t, 'laxhjalp'); toast(`${t.name} har pluggat med ${s2.name}. Betyget nu: ${t.school ? grade(t.school.perf) : '–'}.`, '📚', t); }
+        if (a.kind === 'frisor') { const pool = HAIRS.map(h => h[0]).filter(h => h !== t.look.hair && h !== 'flint'); t.look.hair = pick(pool); UI.simsKey = ''; const hd = $('#phead'); if (hd) hd.dataset.k = ''; addMood(t, 'nyfrisyr'); toast(`${t.name} har fått en ny frisyr: ${HAIRS.find(h => h[0] === t.look.hair)[1].toLowerCase()}.`, '💇', t); }
+        if (a.kind === 'massor') { addMood(t, 'massage'); t.needs.komfort = 100; toast(`${t.name} är helt avslappnad efter massagen.`, '💆', t); }
+        const r = rel(s2, t); r.met = 1; r.f = clamp(r.f + 3, -100, 100); bubble(t, '😊', 2);
+      } }];
+};
+function callVisit(k, t) {
+  const D = TJ[k]; t = t || selSim();
+  if (!t || !present(t) || t.role !== 'hh') { toast('Välj någon i familjen som är hemma.', D.e); return false; }
+  if (k === 'lax' && !t.school) { toast(`${t.name} går inte i skolan. Välj ett barn eller en tonåring.`, '📚'); return false; }
+  if (t.stage === 'bebis') { toast('Det går inte med en bebis.', D.e); return false; }
+  if (tjHere(k)) { toast(`${D.titel} är redan här.`, D.e); return false; }
+  if (!spend(D.pr)) return false;
+  const n = tjSpawn(k, pick(D.namn)); tjQ(n, A.tjgor(k, t)); tjQ(n, A.leave());
+  toast(`${n.name} är på väg till ${t.name} (${kr(D.pr)}).`, '📞'); return true;
+}
+
+// ---- hemkocken: lagar en riktig middag till hela familjen vid spisen ----
+A.kocka = () => ({ k: 'kocka', n: 'Laga middag', e: '🍳' });
+EXTRA_PH.kocka = s => {
+  const st = G.objs.find(o => OBJ[o.t].stove && !o.broken); if (!st) return null; const t = freeAround(st); if (!t.length) return null;
+  return [{ k: 'walk', goals: t }, { k: 'do', dur: 45, anim: 'cook', e: '🍳', faceTo: objCenter(st), start: () => { st.on = 1; },
+    end: () => {
+      st.on = 0;
+      const n = Math.max(2, hh().filter(x => present(x) && x.stage !== 'bebis').length + 1), dish = pick(['Lax med dillpotatis', 'Hemlagad lasagne', 'Köttbullar med lingon', 'Thaicurry', 'Biff med bearnaise', 'Svamprisotto']);
+      const f = placeFood(st, { n, q: 85 + rnd(12), name: dish, kock: 1 });
+      for (const m of hh()) if (present(m) && m.stage !== 'bebis') addMood(m, 'hemkock');
+      toast(`Middagen är klar: ${dish} till ${n}!`, '🍽️'); logEv(`Hemkocken lagade ${dish.toLowerCase()}.`); if (f) worldDirty = true;
+    } }];
+};
+function callChef() {
+  if (tjHere('kock')) { toast('Kocken är redan här.', '👨‍🍳'); return false; }
+  if (!G.objs.some(o => OBJ[o.t].stove && !o.broken)) { toast('Kocken behöver en spis som fungerar.', '👨‍🍳'); return false; }
+  if (!spend(TJ.kock.pr)) return false;
+  const n = tjSpawn('kock', pick(TJ.kock.namn)); tjQ(n, A.kocka()); tjQ(n, A.leave());
+  toast(`${n.name} kommer och lagar middag (${kr(TJ.kock.pr)}).`, '📞'); return true;
+}
+
+// ---- förskolan: dagbarnvakt som kommer av sig själv på vardagar när alla vuxna är borta, och följden för ensamma barn ----
+const tjVuxenHemma = () => hh().some(x => present(x) && stageIdx(x) >= 2);
+function forskolaMinute() {
+  const T = tj(), kids = tjKids(); if (!kids.length || tjVuxenHemma()) { T.ensam = 0; return; }
+  if (T.bv && T.bv.until > G.t) return;   // barnvakten är här
+  const wd = weekday(), h = hourOf();
+  if (T.forskola && wd >= 1 && wd <= 5 && h >= 7 && h < 18) {
+    // bokas till den första vuxna kommer hem (högst 10 timmar), betalas per timme
+    const back = hh().filter(x => stageIdx(x) >= 2 && x.state === 'away' && x.awayUntil).map(x => x.awayUntil), until = Math.min(G.t + 600, back.length ? Math.min(...back) + 15 : G.t + 240);
+    const pr = Math.ceil((until - G.t) / 60) * TJ.forskola.h; spend(pr, false);
+    T.bv = { until, name: pick(TJ.forskola.namn) }; tjSpawn('barnvakt', T.bv.name); T.ensam = 0;
+    toast(`${T.bv.name} tar hand om barnen tills någon kommer hem (${kr(pr)}).`, '🏫'); return;
+  }
+  // ensamma barn: efter 1,5 timme ringer en granne socialtjänsten (högst en gång i veckan)
+  T.ensam = (T.ensam || 0) + 1;
+  if (T.ensam === 90 && G.t - (T.soc || -1e9) > 7 * 1440) {
+    T.soc = G.t; T.socN = (T.socN || 0) + 1; const H = home2();
+    H.mail.push({ k: 'soc', e: '📋', t: T.socN > 1 ? 'Brev från socialtjänsten: ”Vi har fått en ny orosanmälan om att barnen lämnas ensamma. Vi kommer på ett hembesök. Boka barnvakt eller förskola i appen Hemservice.”' : 'Brev från socialtjänsten: ”En granne har hört av sig om att barnen är ensamma hemma. Små barn behöver en vuxen hemma. Barnvakt och förskola finns i appen Hemservice.”' });
+    for (const m of hh()) if (stageIdx(m) >= 2) addMood(m, 'socoro');
+    toast('En granne såg att barnen är ensamma hemma och ringde socialtjänsten.', '📋'); logEv('Socialtjänsten fick en orosanmälan om att barnen var ensamma.');
+  }
+}
+{
+  const _mt = minuteTick;
+  minuteTick = function () { _mt.apply(this, arguments); if (G) try { forskolaMinute(); } catch (e) { console.warn(e); } };
+  const _pm = phoneMenu;
+  phoneMenu = function () {
+    _pm.apply(this, arguments);
+    const ph = $('.phone'); if (!ph || $('#ph-lax')) return;
+    const s = selSim(), T = tj();
+    ph.insertAdjacentHTML('beforeend', `<button id="ph-lax"><span>📚</span>Läxhjälp<small>${kr(TJ.lax.pr)} · en timme${s && s.school ? ' med ' + s.name + ' (betyg ' + grade(s.school.perf) + ')' : ' · välj ett skolbarn först'}</small></button>
+      <button id="ph-kock"><span>👨‍🍳</span>Hemkock<small>${kr(TJ.kock.pr)} · lagar middag till hela familjen</small></button>
+      <button id="ph-fsk"><span>🏫</span>Förskola<small>${T.forskola ? 'På · ' : ''}${kr(TJ.forskola.h)} i timmen när alla vuxna är borta på vardagar</small></button>
+      <button id="ph-frisor"><span>💇</span>Hemfrisör<small>${kr(TJ.frisor.pr)} · ny frisyr${s ? ' till ' + s.name : ''}</small></button>
+      <button id="ph-massor"><span>💆</span>Massör<small>${kr(TJ.massor.pr)} · avslappning${s ? ' för ' + s.name : ''}</small></button>`);
+    $('#ph-lax').onclick = () => { if (callVisit('lax')) closeModal(); };
+    $('#ph-kock').onclick = () => { if (callChef()) closeModal(); };
+    $('#ph-frisor').onclick = () => { if (callVisit('frisor')) closeModal(); };
+    $('#ph-massor').onclick = () => { if (callVisit('massor')) closeModal(); };
+    $('#ph-fsk').onclick = () => { T.forskola = !T.forskola; toast(T.forskola ? 'Förskolan är bokad: en dagbarnvakt kommer på vardagar när alla vuxna är borta.' : 'Förskolan är uppsagd.', '🏫'); closeModal(); };
+  };
+}

@@ -166,6 +166,12 @@ Senast uppdaterad: 2026-12-23
   - 🧸 **Barnvakten** (3 h 450 kr, 6 h 800 kr, 10 h 1 200 kr): matar, byter blöjor, gosar med och nattar bebisen, ger barnen mellanmål och leker med dem. Kan skickas hem i förtid, och kommer tillbaka efter en laddning så länge bokningen gäller.
   - 🦮 **Hundrastaren** (200 kr, eller fast varje vardag kl 12 för 150 kr per gång): hämtar hunden och går en timmes promenad, och hunden kommer hem glad med full lek.
   - 🌳 **Trädgårdsmästaren** (500 kr, eller fast varje lördag kl 10 för 400 kr per gång): klipper gräset, krattar löven (lövhög till barnen), skottar snö och vattnar växterna. Kommer bara om det finns något att göra.
+  - 🏫 **Förskola** (90 kr i timmen): slås på i appen. En dagbarnvakt kommer då av sig själv på vardagar (7–18) när alla vuxna är borta och stannar tills någon kommer hem.
+  - 📋 **Ensamma barn:** är bebisar eller barn ensamma hemma i 1,5 timme utan vuxen, tonåring, barnvakt eller förskola ringer en granne socialtjänsten. Ett brev kommer med posten (andra gången om hembesök), och de vuxna blir oroliga (Brev från socialtjänsten, −8). Högst en gång i veckan.
+  - 📚 **Läxhjälp** (350 kr): en lärare pluggar en timme med det valda skolbarnet. Skolbetyget går upp (+18), logiken ökar och dagens läxor är gjorda.
+  - 👨‍🍳 **Hemkock** (650 kr): lagar en riktig middag vid spisen (lax med dillpotatis, lasagne, biff med bearnaise …) till hela familjen, med hög kvalitet.
+  - 💇 **Hemfrisör** (450 kr): ger den valda personen en ny frisyr hemma.
+  - 💆 **Massör** (600 kr): 45 minuters massage som ger full komfort och ett bra humör (Avslappnande massage, +8).
   - 🛠️ **Ring service** (700 kr): en servicetekniker lagar allt som är trasigt och ser över hemmet, så att tre av fyra saker som skulle gå sönder klarar sig i en vecka.
 
 ## 5. Möbler (274 totalt)
@@ -651,6 +657,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-23** – Fler hemtjänster i appen Hemservice (v317): läxhjälp, hemkock, förskola, hemfrisör och massör. Barn som lämnas ensamma hemma leder till ett brev från socialtjänsten.
 - **2026-12-23** – Hundrastare och trädgårdsmästare i appen Hemservice (v316), en gång eller fast (hundrastaren varje vardag kl 12, trädgårdsmästaren varje lördag kl 10).
 - **2026-12-23** – Hemtjänster i appen Hemservice (v315): städaren kommer hem på riktigt och städar, barnvakten kan bokas i 3, 6 eller 10 timmar och tar hand om bebisen och barnen, och Ring service lagar allt som är trasigt och ger skydd mot trasiga saker i en vecka.
 - **2026-12-23** – Fordonen i rörelse (v314): mjuka svängar med snett fordon mitt i svängen (åtta riktningar i 2D), hjul som snurrar och styr i 3D, krängning och nigning, modellens broms- och blinkersljus på alla bilar i trafiken, avgaser, vattenstänk i regn, snörök i snö och plogbilen som kastar snö. Ny modul `fordonfx.js` och ett fjärde bilark (`cars4.png`).
