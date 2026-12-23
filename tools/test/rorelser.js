@@ -18,19 +18,20 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
   for (const f of ['tools/rorelseprov/gammal.js', 'tools/rorelseprov/scen.js']) await p.addScriptTag({ url: f });
   await p.evaluate(() => f3Load());
   await p.waitForFunction(() => provKlar3D(), null, { timeout: 30000 }).catch(() => errs.push('3D-vyn laddades inte'));
+  if (process.argv.includes('--gammal')) await p.evaluate(() => { FIG.av = true; });   // samma prov med de gamla figurerna
 
   // ---- 1. alla rörelser × åldrar × kroppar × riktningar: NaN, längder, mål, glidande fötter ----------
   const r1 = await p.evaluate(() => {
-    const fel = [], B = ROR_KROPP, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const fel = [], B0 = ROR_KROPP, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
     const STAGE = ['barn', 'tonaring', 'ung', 'vuxen', 'aldre'], BODY = ['smal', 'mellan', 'rund'], DIRS = [[1, 0], [0, 1], [0, -1], [-1, 0]];
-    let n = 0, maxGlid = 0, maxMiss = 0;
+    let n = 0, maxGlid = 0, maxMiss = 0, glidTag = '';
     for (const m of Object.keys(PROV.SCENER)) for (const st of STAGE) for (const body of BODY) for (const dir of DIRS) {
       provSatt(m, st, dir); for (const f of PROV.ny) f.look.body = body;
       const S = PROV.SCENER[m], fps = 60; let prevFoot = null;
       for (let k = 0; k < S.P * fps; k++) {
         provSteg(1 / fps);
         for (const f of PROV.ny) {
-          const sit = f.pose === 'sit', J = rorPose(f, sit ? 20 : 0, true), c = J.ch; n++;
+          const sit = f.pose === 'sit', J = rorPose(f, sit ? 20 : 0, true), c = J.ch; n++; const B = J.B || B0;
           const tag = `${m}/${st}/${body}/${dir} t=${(k / fps).toFixed(2)} id${f.id}`;
           for (const k2 of ['hip', 'neck', 'head', 'sh0', 'sh1', 'el0', 'el1', 'ha0', 'ha1', 'kn0', 'kn1', 'an0', 'an1']) if (J[k2].some(v => !isFinite(v))) { fel.push('NaN ' + k2 + ' ' + tag); break; }
           if (!isFinite(J.wx) || !isFinite(J.wy) || !isFinite(J.wz)) fel.push('NaN plats ' + tag);
@@ -40,7 +41,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
             const th = d3(i ? J.pel1 : J.pel0, i ? J.kn1 : J.kn0), sh = d3(i ? J.kn1 : J.kn0, i ? J.an1 : J.an0);
             if (th < B.thigh - .05 || th > B.thigh * 1.02 + .05 || (!J.sitBen && sh > B.shin * 1.02 + .05) || sh < B.shin - .05) fel.push(`benlängd ${th.toFixed(2)}/${sh.toFixed(2)} ` + tag);
             // händer som ska nå ett mål (vikt 1) och fötter som står i golvet
-            const hw = c[RK.h0w + i * 4]; if (hw > .99) { const T = [c[RK.h0x + i * 4], c[RK.h0y + i * 4], c[RK.h0z + i * 4]], miss = d3(T, i ? J.ha1 : J.ha0); maxMiss = Math.max(maxMiss, miss); if (miss > 1.5) fel.push(`handen missar ${miss.toFixed(1)} ` + tag); }
+            const hw = c[RK.h0w + i * 4]; if (hw > .99) { const T = [c[RK.h0x + i * 4], c[RK.h0y + i * 4] + (J.flyttY || 0), c[RK.h0z + i * 4]], miss = d3(T, i ? J.ha1 : J.ha0); maxMiss = Math.max(maxMiss, miss); if (miss > 1.5) fel.push(`handen missar ${miss.toFixed(1)} ` + tag); }
             const A = i ? J.an1 : J.an0; if (!J.sitBen && A[1] < J.golv + B.ankle - .6) fel.push(`foten under golvet ${A[1].toFixed(2)} ` + tag);
             if (J.sitBen && A[1] - B.ankle < J.golv - .6) fel.push('sittande fot under golvet ' + tag);
           }
@@ -51,7 +52,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
             const k3 = 45 / (STAGES[f.stage].s || 1), d = f.dir, nn = Math.hypot(d[0], d[1]) || 1, d0 = d[0] / nn, d1 = d[1] / nn;
             const fot = [0, 1].map(i => { const A = i ? J.an1 : J.an0; return [J.wx * k3 + A[2] * d0 + A[0] * d1, J.wy * k3 + A[2] * d1 - A[0] * d0, A[1]]; });
             if (prevFoot && Math.hypot(J.wx - prevFoot.wx, J.wy - prevFoot.wy) > .2) prevFoot = null;   // slingan börjar om
-            if (prevFoot) for (const i of [0, 1]) if (fot[i][2] < B.ankle + .4 && prevFoot[i][2] < B.ankle + .4) { const v = Math.hypot(fot[i][0] - prevFoot[i][0], fot[i][1] - prevFoot[i][1]) * fps / (PROV_FART[f.stage] || 2.5) / k3; maxGlid = Math.max(maxGlid, v); }
+            if (prevFoot) for (const i of [0, 1]) if (fot[i][2] < B.ankle + .4 && prevFoot[i][2] < B.ankle + .4) { const v = Math.hypot(fot[i][0] - prevFoot[i][0], fot[i][1] - prevFoot[i][1]) * fps / (PROV_FART[f.stage] || 2.5) / k3; if (v > maxGlid) { maxGlid = v; glidTag = tag; } }
             prevFoot = fot; fot.wx = J.wx; fot.wy = J.wy;
           }
         }
@@ -59,9 +60,9 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
     }
     // samma sorts fel i samma rörelse visas en gång, med antal och ett exempel
     const grp = new Map(); for (const f of fel) { const k = f.replace(/[-\d.]+(\/[-\d.]+)? /, '').replace(/\/.*/, ''); const g = grp.get(k); if (g) g.n++; else grp.set(k, { n: 1, ex: f }); }
-    return { fel: [...grp.values()].slice(0, 14).map(g => g.n + '× ' + g.ex), nFel: fel.length, n, maxGlid, maxMiss };
+    return { fel: [...grp.values()].slice(0, 14).map(g => g.n + "× " + g.ex), nFel: fel.length, n, maxGlid, glidTag, maxMiss };
   });
-  console.log(`1. ${r1.n} poser: ${r1.nFel ? r1.nFel + ' fel' : 'inga fel'}; största fotglidning ${(r1.maxGlid * 100).toFixed(0)} % av farten, största handmiss ${r1.maxMiss.toFixed(2)}`);
+  console.log(`1. ${r1.n} poser: ${r1.nFel ? r1.nFel + ' fel' : 'inga fel'}; största fotglidning ${(r1.maxGlid * 100).toFixed(0)} % av farten (${r1.glidTag}), största handmiss ${r1.maxMiss.toFixed(2)}`);
   r1.fel.forEach(f => console.log('   ' + f));
   let fail = r1.nFel > 0 || r1.maxGlid > .35;
 
@@ -113,7 +114,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
     const keep = F3.scene; F3.scene = new THREE.Scene();
     for (const a of ['cook', 'talk', null]) {
       const s = provFig('vuxen', 'f', 0); s.anim = a; R.time += .3;
-      f3Sim(s, 0, 0); const e = F3.sims.get(s.id), J = rorPose(s, 0, true);
+      f3Sim(s, 0, 0); ROR.i3d = true; const e = F3.sims.get(s.id), J = rorPose(s, 0, true); ROR.i3d = false;   // 3D har de gamla måtten tills vidare
       for (const [i, Ar] of e.arms.entries()) { const El = i ? J.el1 : J.el0; diff = Math.max(diff, Math.hypot(Ar.el.position.x - El[0], Ar.el.position.y - El[1], Ar.el.position.z - El[2])); }
       for (const [i, L] of e.legs.entries()) { const K = i ? J.kn1 : J.kn0; diff = Math.max(diff, Math.hypot(L.knee.position.x - K[0], L.knee.position.y - K[1], L.knee.position.z - K[2])); }
       // en ny pose bygger inte om kroppen

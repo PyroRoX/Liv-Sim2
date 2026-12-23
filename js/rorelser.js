@@ -73,6 +73,7 @@ function rorGang(stage, sort, B = ROR_KROPP) {
   const P = { ...ROR_GANG[sort] }, mod = ROR_GANG[stage];
   if (mod) for (const q in mod) P[q] = q === 'luta' ? mod[q] : P[q] * mod[q];
   const L = B.thigh + B.shin; P.L = L * .985;
+  if (B !== ROR_KROPP) P.lyft *= L / (ROR_KROPP.thigh + ROR_KROPP.shin);   // längre ben lyfter foten högre
   // steglängden: kortast det som ser lugnt ut, längst det benen når (den går upp med farten)
   P.steg = 2 * L * Math.sin(P.utslag) / (2 * P.stod); P.max = 2 * L * Math.sin(P.maxUtslag) / (2 * P.stod);
   return ROR_GP[k] = P;
@@ -157,7 +158,7 @@ function rorParPos(s, st) {
   const Lo = typeof wornLook === 'function' ? wornLook(o) : {};
   st.pp.z = (dx * d0 + dy * d1) * k; st.pp.x = (dx * d1 - dy * d0) * k;
   st.pp.nara = ox + oy > st.wx + st.wy;      // den andra står närmare kameran (ritas efter)
-  st.pp.k = ((STAGES[o.stage] || {}).s || 1) / st.St; st.pp.w = ({ smal: 14, mellan: 17, rund: 22 }[Lo.body] || 17) / 2; st.pp.o = o;
+  st.pp.k = ((STAGES[o.stage] || {}).s || 1) / st.St; const KO = rorKropp(o); st.pp.w = KO.halv ? KO.halv(Lo.body) : ({ smal: 14, mellan: 17, rund: 22 }[Lo.body] || 17) / 2; st.pp.o = o;
   return st.pp;
 }
 const ROR_PAR = {
@@ -171,7 +172,7 @@ const ROR_PAR = {
     // längre än den andra: böj på knäna och luta dig ner (en vuxen som kramar ett barn)
     if (k < .88) { ut[RK.hip] -= Math.min(7, (1 - k) * 22); ut[RK.sp] += (1 - k) * .6; }
     // 2D: den som står längst bort ritar sina händer efter den andra (de syns på ryggen), den närmaste döljer dem
-    st.J.kram = P.nara ? 1 : 2; st.J.kramO = P.o;
+    st.J.kram = P.nara ? 1 : 2; st.J.kramO = P.o; st.J.malNy = 1;   // målen räknas från den andras kropp
   },
   // kyss: huvudena möts, händerna håller varandra mellan dem
   kyss(ut, s, st, tau) {
@@ -243,8 +244,8 @@ function rorPose(s, z0 = 0, real = false) {
   const dt = st.t < 0 ? 0 : Math.max(0, Math.min(.25, now - st.t)); st.t = now; st.z0 = z0; st.sedd = now;
   const St = (STAGES[s.stage] || {}).s || 1; st.St = St;
   const L = typeof wornLook === 'function' ? wornLook(s) : {}, bodyW = { smal: 14, mellan: 17, rund: 22 }[L.body] || 17;
-  st.dz = bodyW / 2 * .72; st.hr = s.stage === 'barn' ? 13 : 12;
-  const J = st.J, KB = rorKropp(s); J.bodyW = bodyW; J.hr = st.hr; J.kram = 0; J.kramO = null; J.B = KB;
+  st.dz = bodyW / 2 * .72; const KB = rorKropp(s); st.hr = KB.hr || (s.stage === 'barn' ? 13 : 12);
+  const J = st.J; J.bodyW = bodyW; J.hr = st.hr; J.kram = 0; J.kramO = null; J.malNy = 0; J.B = KB;
   // position: mjuk förflyttning när figuren hoppar (sätter sig, ställer sig nära någon), inte när den går
   const tx = (s.x || 0) + (s.gx || 0), ty = (s.y || 0) + (s.gy || 0);
   if (st.real) {
@@ -344,6 +345,8 @@ function rorFK(J, c, s, golv) {
   J.hd[0] = c[RK.hp]; J.hd[1] = c[RK.hy]; J.hd[2] = c[RK.hr];
   // armar
   const shx = B.shx != null ? B.shx : J.bodyW / 2 - 1;
+  // handmålen i rörelsedatan gäller standardmåtten: andra kroppar (figur.js) flyttar dem lika mycket som axeln flyttats
+  const flyttY = B === ROR_KROPP || J.malNy ? 0 : (J.hip[1] + B.armY) - (hk + c[RK.ry] + ROR_KROPP.armY); J.flyttY = flyttY;
   for (let i = 0; i < 2; i++) {
     const sd = i ? 1 : -1, S = i ? J.sh1 : J.sh0, E = i ? J.el1 : J.el0, H = i ? J.ha1 : J.ha0, o = RK.a0p + i * 3, w = c[RK.h0w + i * 4];
     add(S, J.hip, sd * shx, B.armY, 0);
@@ -354,7 +357,7 @@ function rorFK(J, c, s, golv) {
     if (w > .001) {
       // handen mot målet: armbågen pekar bakåt, nedåt och utåt
       // målet blandas med handens fria läge (inte lederna), så att armen behåller sin längd
-      const T = _p, ww = Math.min(1, w); T[0] = H[0] + (c[RK.h0x + i * 4] - H[0]) * ww; T[1] = H[1] + (c[RK.h0y + i * 4] - H[1]) * ww; T[2] = H[2] + (c[RK.h0z + i * 4] - H[2]) * ww;
+      const T = _p, ww = Math.min(1, w), ty = c[RK.h0y + i * 4] + flyttY; T[0] = H[0] + (c[RK.h0x + i * 4] - H[0]) * ww; T[1] = H[1] + (ty - H[1]) * ww; T[2] = H[2] + (c[RK.h0z + i * 4] - H[2]) * ww;
       const pol = _q; pol[0] = S[0] + sd * 8; pol[1] = S[1] - 6; pol[2] = S[2] - 9;
       rorIK(S, T, B.upper, B.fore, pol, E, H);
     }

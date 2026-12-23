@@ -15,7 +15,7 @@ function startPregnancy(a, b) {
 function pregNewDay() {
   const S = G.stork; if (!S || S.d0 == null) return;
   const mor = S.mor && simById(S.mor), d = dayOf() - S.d0;
-  if (mor && d >= 2 && S.body == null) { S.body = mor.look.body; mor.look.body = 'rund'; }
+  // magen ritas som en egen form (figGravid i figur.js); kroppsformen ändras inte längre
   if (d === 2) { for (const s of S.p.map(simById).filter(Boolean)) addMood(s, 'glad'); toast(mor ? `Besök på BVC: ${mor.name} och bebisen mår bra. Hjärtat slår som det ska!` : 'Adoptionsbyrån hörde av sig: allt går enligt planen.', '🩺', mor || undefined); }
   if (d === PREG_DAYS - 1) toast(mor ? `${mor.name} kan föda vilken stund som helst nu.` : 'I morgon kommer bebisen hem!', '🍼', mor || undefined);
 }

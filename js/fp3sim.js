@@ -262,7 +262,7 @@ function f3Sim(s, camX, camY) {
     const lvZ = typeof simLv === 'function' ? simLv(s) * WALL_H + (s.ride && s.ride.stair ? s.rideZ || 0 : 0) : 0;
     const zs = s.pose === 'sit' || s.pose === 'lie' || s.pose === 'swing' ? seatZ : s.pose === 'bath' ? 6 : 0;
     // posen från skelettet (samma som 2D) och den mjuka förflyttningen
-    const J = e.baby ? null : rorPose(s, zs, !!s._ror || !!(G && simById(s.id) === s));
+    ROR.i3d = true; const J = e.baby ? null : rorPose(s, zs, !!s._ror || !!(G && simById(s.id) === s)); ROR.i3d = false;   // 3D har kvar de gamla måtten (steg 3)
     const wx = J ? J.wx : x, wy = J ? J.wy : y, z0 = (J ? J.wz : zs) + lvZ;
     const R0 = e.root; R0.scale.setScalar(St / TZ); R0.rotation.order = 'YXZ';
     if (s.pose === 'lie' && !e.baby) {

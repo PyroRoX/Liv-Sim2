@@ -803,6 +803,7 @@ function portrait(s, size = 56, full = false) {
   const fake = { ...s, pose: 'stand', anim: null, dir: s._cas ? LOOK_DIRS[LOOKV.dir] : [1, 1], carry: null, bub: null, crying: false, sleepUntil: 0, emo: s.emo || 'glad', _ui: 1, _fit: s._cas ? LOOKV.fit : null, gx: 0, gy: 0 };
   const old = R.time; R.time = 0;
   if (s.stage === 'bebis') { const S = full ? size / 40 : size / 30; drawSim(c, fake, size / 2, size * .5 + 18 * S, S); }
+  else if (typeof figNy === 'function' && figNy(fake)) figPortratt(c, fake, size, full);
   else if (full) { const st = STAGES[s.stage || 'ung'].s, S = size / 80; drawSim(c, fake, size / 2, size * .5 + 34 * S * st, S * st); }
   else { const S = size / 38 * (s.stage === 'barn' ? 1.05 : 1), st = STAGES[s.stage || 'ung'].s; drawSim(c, fake, size / 2, size * .56 + 49 * S * st, S); }
   R.time = old;
