@@ -8,10 +8,14 @@ const ROOT = path.join(__dirname, '..', '..'), SEK = +process.argv[2] || 60, fel
 const LJUD = path.join(ROOT, 'ljud'), KALLOR = fs.existsSync(path.join(ROOT, 'LJUDKALLOR.md')) ? fs.readFileSync(path.join(ROOT, 'LJUDKALLOR.md'), 'utf8') : '';
 const filer = []; (function gå(d) { if (!fs.existsSync(d)) return; for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) gå(p); else if (/\.(mp3|m4a|ogg|wav)$/i.test(f)) filer.push(p); } })(LJUD);
 let storlek = 0;
+// utan ffmpeg (t.ex. i GitHub Actions) kollas bara licenser och storlek
+const FFMPEG = !spawnSync('ffmpeg', ['-version']).error;
+if (!FFMPEG) varn.push('ffmpeg saknas: filernas nivåer kollas inte');
 for (const f of filer) {
   const n = path.relative(ROOT, f).replace(/\\/g, '/'); storlek += fs.statSync(f).size;
   if (!KALLOR.includes(path.basename(f))) fel.push(`${n}: saknas i LJUDKALLOR.md`);
   if (/\.(ogg|wav)$/i.test(f)) varn.push(`${n}: använd MP3 eller M4A`);
+  if (!FFMPEG) continue;
   const r = spawnSync('ffmpeg', ['-hide_banner', '-i', f, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' });
   const max = +((r.stderr.match(/max_volume: (-?[\d.]+) dB/) || [])[1]), mean = +((r.stderr.match(/mean_volume: (-?[\d.]+) dB/) || [])[1]);
   if (isNaN(max)) fel.push(`${n}: går inte att läsa`);
