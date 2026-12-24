@@ -401,6 +401,24 @@ function petStryk(s) {
       } };
   }
 }
+// inbrott: hunden vaknar, springer mot tjuven och skäller (anropas från brottDetect i brott.js)
+function petSkall(th) {
+  if (!G.pets || !th) return;
+  for (const p of G.pets) {
+    if (p.kind !== 'hund' || p.state !== 'here' || p.ride) continue;
+    p.path = null; p.lockUntil = 0;
+    p.act = { k: 'skalla', who: th.id, run: true, anim: null, dur: 25, started: true, t: 0, nasta: 0,
+      tick: (q, a) => {
+        const t = simById(a.who); if (!t || !G.sims.includes(t)) { a.t = Math.max(a.t, a.dur - 2); return; }
+        const d = Math.hypot(t.x - q.x, t.y - q.y), inne = roomAt(Math.floor(t.x), Math.floor(t.y)) > 0;
+        q.dir = [t.x - q.x, t.y - q.y];
+        // springer efter tjuven inne i huset, men stannar en bit ifrån och skäller
+        if (inne && d > 2.2 && (a.re = (a.re || 0) + 1) % 3 === 1) { const tx = Math.floor(t.x), ty = Math.floor(t.y); if (petGo(q, [[tx + 2, ty], [tx - 2, ty], [tx, ty + 2], [tx, ty - 2], [tx + 1, ty + 1], [tx - 1, ty - 1]])) return; }
+        a.anim = 'skalla';
+        if (a.t >= a.nasta) { a.nasta = a.t + .7 + Math.random() * .6; petBubble(q, Math.random() < .5 ? '💢' : '🐕', .9); try { const pos = efPos(q.x, q.y); if (pos) efSpela('hund', { pan: pos.pan, vol: pos.vol }); } catch (e) { } }
+      } };
+  }
+}
 // gäster: djuren hälsar när gästen släpps in (anropas från letIn i door.js)
 function petGast(g) { try { petHalsa(g); petStryk(g); } catch (e) { tyst(e); } }
 {
@@ -450,6 +468,8 @@ function drawPet(c, p, x, y, S, still) {
   c.lineWidth = 1.6; c.strokeStyle = OUT; c.lineJoin = 'round'; c.lineCap = 'round';
   const fillS = (f) => { c.fillStyle = f; c.fill(); c.stroke(); };
   const happy = ['happy', 'play', 'beg', 'hoppa', 'stryka'].includes(anim) || (anim === 'walk' && !cat);
+  // skälla: kroppen fram och huvudet rycker till vid varje skall
+  if (anim === 'skalla') { const h = Math.abs(Math.sin(t * 9)); c.translate(h * 1.5, 0); }
   // hoppa (hälsar): studsar upp på bakbenen med framtassarna i luften
   if (anim === 'hoppa') { const h = Math.abs(Math.sin(t * 7)); c.translate(0, -h * 9); c.translate(-6, -8); c.rotate(-.35 - h * .25); c.translate(6, 8); }
   if (anim === 'sleep' || anim === 'loaf') {
@@ -503,7 +523,7 @@ function drawPet(c, p, x, y, S, still) {
   if (sit) { leg(bw - 3, Math.PI, false); c.beginPath(); c.ellipse(-bw + 5, bodyY + bh - 1, 6, 3.5, 0, 0, 7); fillS(col); } else { ben(-bw + 7, 2, false); ben(bw - 2, 3, false); }
   // huvud
   const eat = anim === 'eat', scratch = anim === 'scratch';
-  const hx = bw - 1 + (sit ? -2 : 0), hy = bodyY - (sit ? 14 : 9) + GG.nick - (GG.tipp ? GG.tipp * bw : 0) + (eat ? 9 : 0) + (anim === 'play' ? Math.sin(t * 9) * 1.5 : 0) + (scratch ? -2 : 0);
+  const hx = bw - 1 + (sit ? -2 : 0), hy = bodyY - (sit ? 14 : 9) + GG.nick - (GG.tipp ? GG.tipp * bw : 0) + (eat ? 9 : 0) - (anim === 'skalla' ? Math.abs(Math.sin(t * 9)) * 3 : 0) + (anim === 'play' ? Math.sin(t * 9) * 1.5 : 0) + (scratch ? -2 : 0);
   const hr = cat ? 7 : 8.2;
   if (!cat) { c.beginPath(); c.ellipse(hx - 4, hy - 1, 3.4, 6.5, .35 + (walk ? Math.sin(t * sp) * .15 : 0), 0, 7); fillS(shade(p.pat === 'enf' ? col : col2, -.15)); }
   c.beginPath(); c.arc(hx, hy, hr, 0, 7); fillS(col);

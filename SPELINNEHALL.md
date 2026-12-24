@@ -624,6 +624,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Katten hälsar på sitt sätt: kommer fram och stryker sig runt benen på den den tycker om (moodlet "Katten strök sig mot benen")
 - Familjen klappar tillbaka: den som blir hälsad går ner på huk och klappar hunden eller katten
 - Djuren hälsar på gäster: hunden nosar försiktigt och katten tittar på avstånd, och efter några besök hälsar de som på familjen
+- Hunden skäller på inbrottstjuven: springer mot tjuven och skäller tills tjuven är borta
 
 ## 13. Livet och händelser
 - **Livshändelser med val (47):** händelsekort och milstolpar. Valen görs automatiskt i bakgrunden om man inte svarar (`events.js`).
@@ -662,6 +663,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Hunden skäller på inbrottstjuven (v328): när ett inbrott upptäcks springer hunden mot tjuven och skäller, med ljud, tills tjuven är gripen eller borta.
 - **2026-12-24** – Djuren hälsar på gäster (v327): hunden nosar och viftar på nya gäster och katten tittar på avstånd; efter några besök hoppar hunden och katten stryker sig, och gästen klappar tillbaka.
 - **2026-12-24** – Familjen klappar tillbaka (v326): när hunden hoppar upp eller katten stryker sig går personen ner på huk och klappar djuret en stund.
 - **2026-12-24** – Katten hälsar (v325): när någon katten tycker om kommer hem stryker den sig i en åtta runt benen, och personen blir glad.

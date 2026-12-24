@@ -119,6 +119,7 @@ function f3Pet(p, camX, camY) {
       const hy = anim === 'eat' ? -9 : anim === 'play' ? Math.sin(t * 9) * 1.5 : anim === 'scratch' ? 2 : 0;
       e.head.position.y = (e.pose === 'sit' ? e.bodyY + 14 : e.bodyY + 9) + hy + GG.nick;
       e.head.rotation.set(anim === 'eat' ? .6 : 0, anim === 'eat' || walk ? 0 : Math.sin(t * .7) * .35, anim === 'beg' ? Math.sin(t * 3) * .15 : 0);
+      if (anim === 'skalla') { const h = Math.abs(Math.sin(t * 9)); e.head.position.y += h * 3; e.head.rotation.x = -h * .35; }
     }
     // svansen viftar
     const wag = happy ? Math.sin(t * (cat ? 4 : 16)) * (cat ? .3 : .6) : (cat ? Math.sin(t * 1.5) * .2 : 0);

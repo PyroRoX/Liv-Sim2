@@ -75,6 +75,7 @@ function brottDetect(th) {
   const [e, msg] = detectWhy(); toast(msg, e); notify(`${e} Inbrott hemma!`); sfx('wish');
   logEv('Någon försökte bryta sig in i huset.');
   bubble(th, '😨', 3);
+  if (typeof petSkall === 'function') petSkall(th);       // hunden springer mot tjuven och skäller
   for (const s of hh()) if (s.state !== 'away' && s.stage !== 'bebis') { addMood(s, 'inbrott'); if (asleep(s) && chance(.6)) { cancelCur(s); bubble(s, '😱', 3); } }
   // en polis i familjen som är hemma och vaken tar tjuven själv
   const fp = famPolice();
