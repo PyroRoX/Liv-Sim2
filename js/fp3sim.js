@@ -132,7 +132,7 @@ function f3SOlMat(St) {
   F3.olMats = F3.olMats || new Map(); const k = Math.round(St * 100); let m = F3.olMats.get(k); if (m) return m;
   m = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { th: { value: .75 * St / TZ }, col: { value: new THREE.Color(OUT).convertSRGBToLinear() } }]),
-    vertexShader: 'uniform float th;\n#include <fog_pars_vertex>\nvoid main(){ vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mvPosition.xyz += n * th; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+    vertexShader: 'uniform float th;\n#include <fog_pars_vertex>\nvoid main(){ vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mvPosition.xyz += n * th * clamp(-mvPosition.z / 2.5, 0.08, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
     fragmentShader: 'uniform vec3 col;\n#include <fog_pars_fragment>\nvoid main(){ gl_FragColor = vec4(col, 1.0);\n#include <fog_fragment>\n}',
     side: THREE.BackSide, fog: true
   });

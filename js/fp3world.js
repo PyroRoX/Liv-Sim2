@@ -24,12 +24,13 @@ function f3WRecord(prims, names, near) {
   return rec;
 }
 
-// konturer även för instansierade modeller
+// konturer även för instansierade modeller. Nära kameran blir konturen tunnare (annars blir en buske precis framför
+// kameran ett tjockt svart streck), och står kameran inne i en (buskkrona, trädkrona) ritas inte dess kontur alls
 function f3WOlMat() {
   if (F3W.olMat) return F3W.olMat;
   F3W.olMat = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { th: { value: .016 }, col: { value: new THREE.Color(OUT).convertSRGBToLinear() } }]),
-    vertexShader: 'uniform float th;\n#include <fog_pars_vertex>\nvoid main(){ vec4 p = vec4(position, 1.0); vec3 n = normal;\n#ifdef USE_INSTANCING\n p = instanceMatrix * p; n = mat3(instanceMatrix) * n;\n#endif\n vec4 mvPosition = modelViewMatrix * p; vec3 vn = normalize(mat3(modelViewMatrix) * n); mvPosition.xyz += vn * th; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+    vertexShader: 'uniform float th;\n#include <fog_pars_vertex>\nvoid main(){ vec4 p = vec4(position, 1.0); vec3 n = normal;\n#ifdef USE_INSTANCING\n p = instanceMatrix * p; n = mat3(instanceMatrix) * n;\n#endif\n vec4 mvPosition = modelViewMatrix * p; vec3 vn = normalize(mat3(modelViewMatrix) * n); mvPosition.xyz += vn * th * clamp(-mvPosition.z / 2.5, 0.08, 1.0); gl_Position = projectionMatrix * mvPosition;\n#ifdef USE_INSTANCING\n vec3 c = (modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float r = length(mat3(modelViewMatrix) * mat3(instanceMatrix) * vec3(1.0, 0.0, 0.0));\n if (length(c) < r * 1.15) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);\n#endif\n#include <fog_vertex>\n}',
     fragmentShader: 'uniform vec3 col;\n#include <fog_pars_fragment>\nvoid main(){ gl_FragColor = vec4(col, 1.0);\n#include <fog_fragment>\n}',
     side: THREE.BackSide, fog: true
   });
@@ -464,13 +465,14 @@ function f3WModel(id) {
   const raw = atob(M.b64), buf = new ArrayBuffer(raw.length), u8 = new Uint8Array(buf);
   for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
   // meter → spelets mått: i marken 0,72 rutor per meter (som bilderna i 2D), på höjden 40 px per meter
-  const sc = [.72, 40 / TZ, .72], g = new THREE.Group();
+  const sc = [.72, 40 / TZ, .72], g = new THREE.Group(), dorrP = [];
   for (const G of M.g) {
     const pos = new Int16Array(buf, G.o, G.n * 3), nOff = G.o + G.n * 6, nor = new Int8Array(buf, nOff, G.n * 3);
     const iOff = nOff + G.n * 3 + (G.n * 3) % 2, idx = new Uint16Array(buf, iOff, G.i);
     const P = new Float32Array(G.n * 3), N = new Float32Array(G.n * 3);
     const W = G.wh != null && M.wh && M.wh[G.wh]; // hjul: i meter kring navet (snurrar och styr i en egen grupp, se f3WHjul)
     for (let i = 0; i < G.n * 3; i++) { P[i] = W ? pos[i] * M.q[i % 3] - W[i % 3] : pos[i] * M.q[i % 3] * sc[i % 3]; N[i] = nor[i] / 127; }
+    if (G.lamp === 'door') dorrP.push(P);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
     if (G.u != null) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(buf.slice(G.u, G.u + G.n * 8)), 2));
     let mat;
@@ -485,9 +487,37 @@ function f3WModel(id) {
     if (G.po) { mat = mat.userData.own || G.t != null ? mat : mat.clone(); mat.polygonOffset = true; mat.polygonOffsetFactor = -G.po; mat.polygonOffsetUnits = -G.po * 2; } // lack och dekaler vinner över delar strax innanför
     const m = new THREE.Mesh(geo, mat); if (W) { f3WHjul(g, M.wh, G.wh, sc).add(m); m.userData.hjul = 1; } if (G.drv) m.userData.drv = 1; if (G.lk && M.ol) m.userData.lack = 1; if (G.lamp) { m.userData.lamp = G.lamp; m.userData.noOl = true; } if (G.t != null || G.a != null || M.tex && !M.ol) m.userData.noOl = true; if (!W) g.add(m); // modeller med texturer (förenklade): ingen konturskal, den lyser igenom
   }
+  if (dorrP.length) f3WDorrar(g, dorrP, sc);
   f3SOutline(g, 1);
   g.userData.model = id;
   return g;
+}
+// bussdörrar: dörröppningarna (lampsorten door) delas i dörrar längs bussen, och varje dörr får två dörrblad
+// med gångjärn i ytterkanterna. Stängd: bladen är dolda (öppningen har bladens färg). Öppen: öppningen blir mörk och bladen svänger ut (f3WDorrAnim).
+function f3WDorrar(g, list, sc) {
+  const pts = []; for (const P of list) for (let i = 0; i < P.length; i += 3) pts.push([P[i], P[i + 1], P[i + 2]]);
+  pts.sort((a, b) => a[2] - b[2]);
+  const dorrar = []; let cur = null;
+  for (const p of pts) { if (!cur || p[2] - cur.z1 > .25 * sc[2]) { cur = { z0: p[2], z1: p[2], y0: p[1], y1: p[1], x: 0, n: 0 }; dorrar.push(cur); } cur.z1 = p[2]; cur.y0 = Math.min(cur.y0, p[1]); cur.y1 = Math.max(cur.y1, p[1]); cur.x += p[0]; cur.n++; }
+  const mat = f3Mat('#1D2830'), glas = f3Mat('#5d7488', .55);
+  dorrar.forEach((D, k) => {
+    const x = D.x / D.n, ut = Math.sign(x) || 1, w = (D.z1 - D.z0) / 2, h = D.y1 - D.y0, t = .035 * sc[0];
+    for (const [z, dir] of [[D.z0, 1], [D.z1, -1]]) {
+      const pv = new THREE.Group(); pv.position.set(x + ut * t, D.y0, z); pv.name = 'dorr' + k + (dir > 0 ? 'a' : 'b'); pv.userData.dorr = dir * ut; pv.visible = false;
+      const blad = new THREE.Mesh(new THREE.BoxGeometry(t, h, w - .01), mat); blad.position.set(0, h / 2, dir * w / 2); pv.add(blad);
+      const ruta = new THREE.Mesh(new THREE.BoxGeometry(t * 1.4, h * .55, (w - .01) * .7), glas); ruta.position.set(0, h * .62, dir * w / 2); ruta.userData.noOl = true; pv.add(ruta);
+      g.add(pv);
+    }
+  });
+}
+// dörrbladen svänger mjukt ut när dörren öppnas och in igen när den stängs (ca en halv sekund)
+function f3WDorrAnim(m, open) {
+  const U = m.userData;
+  if (!U.dorrar) { U.dorrar = []; m.traverse(n => { if (n.userData.dorr) U.dorrar.push(n); }); }
+  if (!U.dorrar.length) return;
+  const now = R.time, dt = U.dt0 != null ? Math.min(.2, Math.max(0, now - U.dt0)) : 1; U.dt0 = now;
+  const mal = open ? 1 : 0; U.dv = U.dv == null ? mal : U.dv + Math.max(-dt * 2.2, Math.min(dt * 2.2, mal - U.dv));
+  for (const n of U.dorrar) { n.visible = U.dv > .02; n.rotation.y = n.userData.dorr * U.dv * 1.35; }
 }
 // personbil: föraren syns bara när bilen kör, och smutsen gör lacken mattare och brunare (familjens bil)
 function f3WPersonbil(m, o) {
@@ -501,6 +531,7 @@ function f3WPersonbil(m, o) {
 // lampor på en modell: samma regler som i 2D (vehLampState i city.js)
 function f3WLamps3(m, car) {
   const st = car && car.av ? { av: 1 } : typeof vehLampState === 'function' ? vehLampState(car) : {}, U = m.userData; // av: parkerad, allt släckt
+  f3WDorrAnim(m, !!st.door);
   const k = (st.brake ? 1 : 0) + (st.bl ? 2 : 0) + (st.br ? 4 : 0) + (st.park ? 8 : 0) + (st.bL ? 16 : 0) + (st.bR ? 32 : 0) + (st.fl ? 64 : 0) + (st.door ? 128 : 0) + (st.av ? 256 : 0) + (st.wn ? 512 : 0); if (U.lk === k) return; U.lk = k;
   for (const n of U.lamps || (U.lamps = (() => { const a = []; m.traverse(x => { if (x.userData.lamp) a.push(x); }); return a; })())) {
     const L = n.userData.lamp, on = st.av ? false : typeof vehLampOn === 'function' ? vehLampOn(L, st) : L === 'head' || L === 'tail';

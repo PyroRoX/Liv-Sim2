@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-23
+Senast uppdaterad: 2026-12-24
 
 ---
 
@@ -380,6 +380,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Skolbussen Skolskjuts:** gul buss, 8,8 m, med mörkt fönsterband, lysande linjeskylt SKOLSKJUTS, skolbusskylt med barn fram och bak, dubbeldörr fram (mörk när den står öppen), säten och förare som syns genom rutorna i 3D.
   - **Orange varningsljus** (sopbil, plogbil, bärgningsbil) blinkar dubbelt som en roterande lampa, i 2D och 3D. Lamporna på matbilen är släckta när den står och säljer.
   - **Fordonen i rörelse (`fordonfx.js`):** svängarna i korsningar är mjuka. I 2D visas fordonet snett mitt i svängen (åtta riktningar för personbilar, taxi, polis, ambulans, post, bussar, sopbil, plogbil och glassbil, arket `cars4.png`), i 3D vrids det steglöst. I 3D snurrar hjulen efter sträckan, framhjulen styr i svängen, karossen kränger utåt och nigar när fordonet bromsar.
+  - **Bussdörrar i 3D:** när stadsbussen eller skolbussen står vid hållplatsen blir dörröppningarna mörka och dörrbladen (med glasruta) svänger mjukt ut, och de stängs igen när bussen kör.
   - **Lampor i trafiken:** alla personbilar i trafiken har modellens bromsljus och blinkers (i 2D och 3D), också polisen och ambulansen när de inte kör på utryckning.
   - **Avgaser, stänk och snö:** fordonen släpper ut avgaser (mer i kyla, inte elbussen), hjulen kastar upp vattenstänk i regn och snörök i snö, och plogbilen kastar snö åt sidan, i både 2D och 3D.
   - **Brandbilen:** svensk räddningstjänst, 7,6 m, med besättningshytt, rulljalusier, stege och slangkorg på taket, blåljusramp och blåljus i grillen, vitt reflexband, gul-röda chevroner bak och texten RÄDDNINGSTJÄNST 112. Blåljusen blinkar under utryckning, och vid en husbrand är stegen rest mot huset.
@@ -657,6 +658,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Bussdörrarna öppnas i 3D vid hållplatsen (v319). Rättat: konturerna i 3D var lika tjocka i rummet oavsett avstånd, så en buske precis framför kameran blev ett tjockt svart streck. Nu blir konturen tunnare nära kameran, och en kontur som kameran står inne i ritas inte.
 - **2026-12-23** – Rättat (v318): spisen kunde visa bara två plattor i 2D när något i närheten (flugor över smutsiga möbler, kylskåpet) fick ritordningen att gå i cirkel. Plattorna ritas nu direkt på hällen i 2D, så de syns alltid; i 3D är de oförändrade.
 - **2026-12-23** – Fler hemtjänster i appen Hemservice (v317): läxhjälp, hemkock, förskola, hemfrisör och massör. Barn som lämnas ensamma hemma leder till ett brev från socialtjänsten.
 - **2026-12-23** – Hundrastare och trädgårdsmästare i appen Hemservice (v316), en gång eller fast (hundrastaren varje vardag kl 12, trädgårdsmästaren varje lördag kl 10).
