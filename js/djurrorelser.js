@@ -19,7 +19,7 @@ const djMjuk = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 function djurGang(p, still) {
   const U = DJ.ut;
   if (still) { U.w = 0; for (const b of U.ben) { b.dx = 0; b.lyft = 0; } U.guppa = U.nick = U.tipp = 0; return U; }
-  const now = typeof R !== 'undefined' ? R.time : 0, cat = p.kind === 'katt', run = !!(p.act && p.act.run), gar = p.anim === 'walk';
+  const now = typeof R !== 'undefined' ? R.time : 0, cat = p.kind === 'katt', run = !!(p.act && p.act.run), gar = p.anim === 'walk' || p.anim === 'stryka';
   const P = DJUR_GANG[run ? 'galopp' : cat ? 'skritt' : 'trav'];
   let st = DJ.st.get(p); if (!st) { st = { fas: (p.id || 0) * .37 % 1, lx: p.x, ly: p.y, t: now, w: 0 }; DJ.st.set(p, st); }
   if (st.t !== now) {

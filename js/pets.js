@@ -356,9 +356,35 @@ function petHalsa(s) {
     }, inne);
   }
 }
+// katten hälsar på sitt sätt: kommer fram när personen är inne och stryker sig runt benen (bara om den tycker om personen)
+Object.assign(MOODLETS, { kattstryk: { n: 'Katten strök sig mot benen', e: '🐱', v: 5, emo: 'glad', dur: 120 } });
+function petStryk(s) {
+  if (!G.pets || s.stage === 'bebis' || !hh().includes(s)) return;
+  for (const p of G.pets) {
+    if (p.kind !== 'katt' || p.state !== 'here' || p.ride || (p.lv | 0) !== 0 || (p.lockUntil && G.t < p.lockUntil)) continue;
+    if (p.act && ['stryka', 'eat', 'follow'].includes(p.act.k)) continue;
+    if (((p.bond || {})[s.id] || 0) < 30 && p.needs.karlek > 40) continue;      // gillar inte personen nog (eller saknar inte kärlek)
+    if (p.anim === 'sleep' && p.needs.energi < 50) continue;
+    p.path = null;
+    p.act = { k: 'stryka', who: s.id, anim: null, dur: 40, started: true, t: 0,
+      tick: (q, a, dt) => {
+        const w = simById(a.who); if (!w || w.state !== 'here') { a.t = a.dur; return; }
+        const inne = roomAt(Math.floor(w.x), Math.floor(w.y)) > 0, d = Math.hypot(w.x - q.x, w.y - q.y);
+        if (!a.nara) {
+          if (!inne) { q.anim = 'sit'; return; }
+          if (d > 1.6) { if ((a.re = (a.re || 0) + 1) % 3 === 1) { const tx = Math.floor(w.x), ty = Math.floor(w.y); petGo(q, [[tx + 1, ty], [tx - 1, ty], [tx, ty + 1], [tx, ty - 1], [tx, ty]]); } return; }
+          // framme: stryk runt benen i en åtta en stund
+          a.nara = true; a.t = 0; a.dur = 5; a.v = Math.atan2(q.y - w.y, q.x - w.x); petBubble(q, '😻', 2.5); petBond(q, w, 2); petNeed(q, 'karlek', 20);
+          addMood(w, 'kattstryk'); if (typeof bubble === 'function') bubble(w, '🥰', 2, 'say');
+        }
+        a.v += dt * 2.4; const r = .34, x = w.x + r * Math.sin(a.v), y = w.y + r * Math.sin(a.v) * Math.cos(a.v);
+        q.dir = [x - q.x || .001, y - q.y]; q.x = x; q.y = y; a.anim = 'stryka';
+      } };
+  }
+}
 {
   const _rh = returnHome;
-  returnHome = function (s) { const r = _rh.apply(this, arguments); try { petHalsa(s); } catch (e) { tyst(e); } return r; };
+  returnHome = function (s) { const r = _rh.apply(this, arguments); try { petHalsa(s); petStryk(s); } catch (e) { tyst(e); } return r; };
 }
 function petOptions(s, opts, isGuest) { // fri vilja: familjen tar hand om djuren
   if (!G.pets || !G.pets.length || s.stage === 'bebis' || stageIdx(s) < 1) return;
@@ -402,7 +428,7 @@ function drawPet(c, p, x, y, S, still) {
   c.scale(flip ? -S : S, S);
   c.lineWidth = 1.6; c.strokeStyle = OUT; c.lineJoin = 'round'; c.lineCap = 'round';
   const fillS = (f) => { c.fillStyle = f; c.fill(); c.stroke(); };
-  const happy = ['happy', 'play', 'beg', 'hoppa'].includes(anim) || (anim === 'walk' && !cat);
+  const happy = ['happy', 'play', 'beg', 'hoppa', 'stryka'].includes(anim) || (anim === 'walk' && !cat);
   // hoppa (hälsar): studsar upp på bakbenen med framtassarna i luften
   if (anim === 'hoppa') { const h = Math.abs(Math.sin(t * 7)); c.translate(0, -h * 9); c.translate(-6, -8); c.rotate(-.35 - h * .25); c.translate(6, 8); }
   if (anim === 'sleep' || anim === 'loaf') {
