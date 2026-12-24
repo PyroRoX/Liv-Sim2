@@ -108,9 +108,10 @@ function rorGangEval(ut, P, fas, lag, S, B = ROR_KROPP) {
   }
 }
 // ---- två figurer: händernas mål på den andra (i den egna figurens koordinater) ------------------------
-function rorParPos(s, st) {
+// annan: den andra gör något annat (en tröstande hand på någon som bara står där)
+function rorParPos(s, st, annan) {
   const P = ROR.par.get(s); let o = P && P.o;
-  if (!o || o.anim !== s.anim) { o = null; if (typeof G !== 'undefined' && G && G.sims) { let bd = 1.6; for (const x of G.sims) { if (x === s || x.anim !== s.anim || !present(x)) continue; const d = Math.hypot(x.x - s.x, x.y - s.y); if (d < bd) { bd = d; o = x; } } } }
+  if (!o || (o.anim !== s.anim && !(annan && present(o) && Math.hypot(o.x - s.x, o.y - s.y) < 2))) { o = null; if (typeof G !== 'undefined' && G && G.sims) { let bd = 1.6; for (const x of G.sims) { if (x === s || x.anim !== s.anim || !present(x)) continue; const d = Math.hypot(x.x - s.x, x.y - s.y); if (d < bd) { bd = d; o = x; } } } }
   if (!o) return null;
   const so = ROR.st.get(o), ox = so && so.wx != null ? so.wx : o.x + (o.gx || 0), oy = so && so.wx != null ? so.wy : o.y + (o.gy || 0);
   const d = s.dir || [0, 1], n = Math.hypot(d[0], d[1]) || 1, d0 = d[0] / n, d1 = d[1] / n, dx = ox - st.wx, dy = oy - st.wy, k = 45 / st.St;
@@ -142,12 +143,40 @@ const ROR_PAR = {
     const y = (ROR_KROPP.hip + 9) * (1 + k) / 2 - (k < .88 ? 4 : 0);
     ut[RK.h0x] = P.x - 3.5; ut[RK.h0y] = y; ut[RK.h0z] = P.z / 2 - .5;
     ut[RK.h1x] = P.x + 3.5; ut[RK.h1y] = y; ut[RK.h1z] = P.z / 2 - .5;
+  },
+  // high five: högerhänderna möts mitt emellan, i höjd med den kortares huvud
+  highfive(ut, s, st, tau) {
+    const P = rorParPos(s, st); if (!P) { ut[RK.h0w] = 0; return; }
+    // höjden: över den kortares axel (ledernas läge från förra bilden, i den egna figurens enheter)
+    const so = rorStAv(P.o), egen = st.J.ch ? st.J.sh0[1] : 34, an = so && so.J.ch ? so.J.sh0[1] * P.k : egen * P.k;
+    ut[RK.h0x] = P.x * .5; ut[RK.h0y] = Math.min(egen, an) + 10; ut[RK.h0z] = P.z / 2 - .6 + ut[RK.h0z];
+    st.J.malNy = 1;
+  },
+  // arm i arm: bredvid varandra. Den ena (lägst id) böjer den inre armen med handen mot magen, den andra
+  // stoppar in sin inre hand i armkroken och lägger den på underarmen. Den yttre armen hänger fritt.
+  armkrok(ut, s, st) {
+    const P = rorParPos(s, st); if (!P) { ut[RK.h0w] = ut[RK.h1w] = 0; return; }
+    const i = P.x > 0 ? 1 : 0, sd = i ? 1 : -1, o = i ? 0 : 1, k = P.k, so = rorStAv(P.o), J = st.J;
+    const h = RK.h0w + i * 4, axel = J.ch ? J.sh0[1] : 34; ut[h] = 1; ut[RK.h0w + o * 4] = 0;
+    const E = so && so.J.ch ? (o ? so.J.el1 : so.J.el0) : null, H = so && so.J.ch ? (o ? so.J.ha1 : so.J.ha0) : null;
+    if ((s.id || 0) < (P.o.id || 0) || !E) { ut[h + 1] = sd * 1.5; ut[h + 2] = axel - 11; ut[h + 3] = 7; }
+    else { ut[h + 1] = P.x + (E[0] * .45 + H[0] * .55) * k; ut[h + 2] = (E[1] * .45 + H[1] * .55) * k + 1; ut[h + 3] = P.z + (E[2] * .45 + H[2] * .55) * k + 1; }
+    ut[RK.a0p + o * 3] = .05; ut[RK.a0r + o * 3] = .1; ut[RK.a0e + o * 3] = .2;
+    ut[RK.sr] += sd * .04; ut[RK.hr] += sd * .08;      // lutar sig lite mot den andra
+    st.J.malNy = 1;
+  },
+  // trösta: handen på den andras närmaste axel, huvudet på sned
+  trosta(ut, s, st) {
+    const P = rorParPos(s, st, true); if (!P) { ut[RK.h0w] = 0; return; }
+    const k = P.k, so = rorStAv(P.o), axel = so && so.J.ch ? Math.max(so.J.sh0[1], so.J.sh1[1]) : ROR_KROPP.hip + ROR_KROPP.armY;
+    ut[RK.h0w] = 1; ut[RK.h0x] = P.x - P.w * k * .6; ut[RK.h0y] = (axel + 1.5) * k; ut[RK.h0z] = P.z - P.w * k * .45;
+    st.J.malNy = 1;
   }
 };
 // läget (bara i minnet) för en annan figur, om det finns
 function rorStAv(o) { return o ? ROR.st.get(o) || ROR.fake.get(o.id + '|' + (o.role || '')) : null; }
 // avståndet (figurens enheter) mellan två som kramas eller kysser varandra; gesture() räknar om det till rutor
-const ROR_NARA = { hug: 12.5, kiss: 22 };
+const ROR_NARA = { hug: 12.5, kiss: 22, hi5: 21, armkrok: 19 };
 function rorNara(an, a, b, d) {
   const D = ROR_NARA[an]; if (!D) return null;
   const St = (((STAGES[a.stage] || {}).s || 1) + ((STAGES[b.stage] || {}).s || 1)) / 2;
@@ -164,7 +193,7 @@ function rorVal(s, st, ut) {
   ut[0] = ut[1] = ut[2] = ut[3] = bas;
   let n = ROR_ANIM[s.anim]; if (n && sit && ROR_RORELSER[n + '_sitt']) n += '_sitt';
   const D = n && ROR_RORELSER[n];
-  if (D && !(D.par && !rorParPos(s, st)) && !(D.sitt && !sit)) { for (const L of D.lag) { const i = ROR_LAGER.indexOf(L); if (!(walk && i < 2) && !(sit && i === 0)) ut[i] = n; } }
+  if (D && !(D.par && !D.parAnnan && !rorParPos(s, st)) && !(D.sitt && !sit)) { for (const L of D.lag) { const i = ROR_LAGER.indexOf(L); if (!(walk && i < 2) && !(sit && i === 0)) ut[i] = n; } }
   else if (s.pose === 'swing') ut[2] = 'gunga';   // händerna på repen
   // bära: händerna håller saken framför sig (gående, stående och sittande), om inte rörelsen redan styr armarna
   if (s.carry && ROR_BARA[s.carry.k] && (ut[2] === 'ga' || ut[2] === 'spring' || ut[2] === 'sta' || ut[2] === 'sitta')) ut[2] = sit ? 'bara_sitt' : 'bara';

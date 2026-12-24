@@ -119,11 +119,12 @@ function sxGestFor(D, ok, b) {
       const g = s2._sxG; s2._sxG = null;
       if (!g || g.t !== t.id || !present(t) || asleep(t)) { p.dur = 0; return; }
       if (g.a) s2.anim = g.a;
+      if (g.a === 'comfort') trostNara(s2, t, p.dur);
       if (g.b && (!t.cur || ['walk', 'idle', 'talk'].includes(t.anim) || t.cur.k === 'go')) { t.anim = g.b; t.lockUntil = G.t + p.dur; t.path = null; t._sxGU = G.t + p.dur + .5; t.dir = [s2.x - t.x, s2.y - t.y]; }
       if (g.b === 'laugh') setExpr(t, 'skrattar', 3); if (g.a === 'laugh') setExpr(s2, 'skrattar', 3);
       if (g.b === 'cross' && t.role !== 'walker') bubble(t, '😒', 2, 'say');
     };
-    p.end = (s2) => { for (const x of [s2, t]) if (x && SX_GEST.has(x.anim)) x.anim = null; };
+    p.end = (s2) => { for (const x of [s2, t]) if (x && SX_GEST.has(x.anim)) x.anim = null; if (s2.gUntil) { s2.gx = 0; s2.gy = 0; } };
     return [...ph, p];
   };
 }

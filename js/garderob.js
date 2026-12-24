@@ -93,6 +93,12 @@ function gesture(a, b, an, dur) {
   if (an === 'hi5') { for (let i = 0; i < 12; i++) fx('conf', mx, my, 70, { life: .9, vx: (Math.random() - .5) * 2, vy: (Math.random() - .5) * 2, vz: 30 + Math.random() * 30, c: pick(['#f6d04d', '#ffffff', '#ff9b5a']) }); sfx('social'); }
   if (an === 'kiss' || an === 'hug') fx('note', mx, my, 70, { life: 1.8, vz: 18, e: an === 'kiss' ? '💋' : '💗' });
 }
+// trösta: kliv fram så att handen når den andras axel (den andra står kvar)
+function trostNara(a, b, dur) {
+  let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+  const St = (((STAGES[a.stage] || {}).s || 1) + ((STAGES[b.stage] || {}).s || 1)) / 2, k = Math.max(0, Math.min(.8, d - 17 * St / 45));
+  a.gx = dx * k; a.gy = dy * k; a.gUntil = G.t + dur + .2; a.dir = [dx, dy]; rorPar(a, b);
+}
 // kom ihåg om den senaste sociala handlingen lyckades, och visa ansiktsuttryck
 {
   const _ds = doSocial;

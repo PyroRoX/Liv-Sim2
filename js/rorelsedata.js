@@ -208,9 +208,15 @@ Object.assign(ROR_RORELSER, {
   // gunga: händerna uppe på repen (sittande)
   gunga: { lag: ['armar'], loop: 1, hand: [[-7.5, 33, 1], [7.5, 33, 1]] },
   // gester mellan två: high five, arm i arm, tröstande hand på axeln
-  highfive: { lag: KAH, loop: 1, keys: [[0, { a0p: .35, a0r: 2.75, a0e: .1, hp: -.08 }]] },
-  armkrok: { lag: KAH, loop: 4, keys: [[0, { a0p: .35, a0r: -.05, a0e: 1.5, a1p: .05, a1r: .1 }]], brus: { hy: [.1, .3] } },
-  trosta: { lag: KAH, loop: 6, keys: [[0, { a0p: 1.3, a0r: .1, a0e: .35, hr: .12, hp: .06 }]], brus: { a0e: [.05, .4] } },
+  // high five (par): handen upp och bakåt, sedan fram mot den andras hand (smäll) och ett litet studs efteråt
+  // (utan någon att möta: armen rakt upp)
+  highfive: { lag: KAH, loop: 1.2, par: 'highfive',
+    in: [[0, { a0p: .35, a0r: 2.75, a0e: .1, hp: -.08, h0w: 0, h0z: 0 }], [.35, { h0w: .9, h0z: -4, sp: -.05 }], [.55, { h0w: 1, h0z: 0, sp: .04 }]],
+    keys: [[0, { a0p: .35, a0r: 2.75, a0e: .1, hp: -.08, h0w: 1, h0z: 0, sp: .02 }], [.6, { h0w: 1, h0z: -1.2 }]] },
+  // arm i arm (par): motorn väljer den inre armen och lägger handen om den andras armbåge
+  armkrok: { lag: KAH, loop: 4, par: 'armkrok', keys: [[0, { hy: 0 }]], brus: { hy: [.1, .3], h0y: [.3, .5], h1y: [.3, .5] } },
+  // trösta (par, den andra behöver inte göra något): handen på axeln, huvudet på sned, en lugn klapp
+  trosta: { lag: KAH, loop: 6, par: 'trosta', parAnnan: 1, keys: [[0, { a0p: 1.3, a0r: .1, a0e: .35, hr: .12, hp: .06 }]], brus: { h0y: [.5, 1.2, 0, 1], hp: [.03, .3] } },
   // arg: höger näve skakar, vänster arm spänd
   arg: { lag: KAH, loop: 2, keys: [[0, { a0p: .7, a0r: .8, a0e: 1.9, a1p: -.15, a1r: .25, a1e: .3, hp: .08 }]], brus: { a0e: [.25, 4.5, 0, 1], a0p: [.1, 4.5, 1, 1] } },
   // rycka på axlarna: handflatorna upp och ut, och tillbaka
