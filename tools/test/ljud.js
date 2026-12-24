@@ -58,9 +58,11 @@ console.log(`Filer: ${filer.length} st, ${(storlek / 1e6).toFixed(2)} MB`);
     await p.evaluate(async () => { for (const n of Object.keys(LJUD_FILER)) efLadda(n); for (let i = 0; i < 50 && Object.keys(LJUD_FILER).some(n => EF.buf[n] === undefined); i++) await new Promise(r => setTimeout(r, 100)); });
     const saknas = await p.evaluate(() => Object.keys(LJUD_FILER).filter(n => !EF.buf[n]));
     if (saknas.length) fel.push('ljudfiler laddas inte: ' + saknas.join(', '));
-    for (const k of ['click', 'pop', 'money', 'fail', 'wish', 'level', 'bell']) nivå[k] = (await mät(900, `lastSfx={};sfx('${k}')`)).top;
+    // effekterna har flera varianter (olika starka) som väljs slumpvis: de som jämförs med musiken mäts tre gånger
+    for (const k of ['click', 'pop', 'money', 'fail', 'wish', 'level', 'bell']) { nivå[k] = -99; for (let i = 0; i < (['money', 'fail', 'wish'].includes(k) ? 3 : 1); i++) nivå[k] = Math.max(nivå[k], (await mät(900, `lastSfx={};sfx('${k}')`)).top); }
     nivå['pengar ut'] = (await mät(900, `lastSfx={};EF.pengar=G.money+100;sfx('money')`)).top;
-    await p.evaluate(() => { AU.music = true; music(true); });
+    // en fast låt (dagens), så att jämförelsen inte beror på vilken låt slumpen väljer
+    await p.evaluate(() => { AU.music = true; music(true); if (MUSIK_FILER.dag) musSpela('dag'); });
     nivå.musik = (await mät(8000)).top;
     const lat = await p.evaluate(() => MUS.namn);
     if (!lat) fel.push('ingen låt startar'); else console.log('Låt: ' + lat);
