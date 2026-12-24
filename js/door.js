@@ -70,6 +70,7 @@ function letIn(g, host, quiet) {
   g.q = []; cancelCur(g);
   const d = frontDoor(); queue(g, A.go(d[0], d[1] - 1));
   if (host) { const r = rel(host, g); r.met = 1; bubble(host, '👋', 2); }
+  if (typeof petGast === 'function') petGast(g);
   if (!quiet && !quietNow()) toast(`${g.name} kommer in. Välkommen!`, '🚪');
 }
 function sendAway(g) { g.door = 'gone'; g.q = []; cancelCur(g); queue(g, A.leave()); }
