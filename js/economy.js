@@ -31,7 +31,7 @@ function ecoDay() {
   } else E.inkasso = 0;
   for (const s of hh()) if (s.akassa) {
     if (s.job) { s.akassa = null; continue; }
-    earn(s.akassa.amt); s.akassa.left--;
+    earn(typeof skattErs === 'function' ? skattErs(s.akassa.amt) : s.akassa.amt); s.akassa.left--;
     if (s.akassa.left <= 0) { s.akassa = null; toast(`${s.name}s a-kassa har tagit slut. Dags att hitta ett nytt jobb!`, '📉', s); }
   }
 }

@@ -784,7 +784,7 @@ function returnHome(s) {
   if (s.awayKind === 'work' && s.job) {
     const C = CAREERS[s.job.c], eff = s.job.effort || 'normal';
     const pay = Math.round(C.pay[s.job.lvl] * hrs * (1 + s.job.perf / 400) * (1 + (s.job.raise || 0)));
-    earn(pay);
+    earn(typeof skattLon === 'function' ? skattLon(pay) : pay);      // skatten dras vid utbetalningen (skatt.js)
     let gain = (m > 25 ? 15 : m > -10 ? 10 : m > -35 ? 3 : -6) * (eff === 'hard' ? 1.5 : eff === 'lugn' ? .4 : 1);
     if (hasTrait(s, 'ambitios')) gain *= 1.3; if (hasRew(s, 'r_raket')) gain *= 1.4;
     const sk = C.sk.reduce((a, k) => a + s.skills[k], 0) / C.sk.length; gain += sk * .8;
@@ -1234,7 +1234,7 @@ function newDay() {
       if (C) s.pension = Math.max(s.pension, penOf(C, C.t.indexOf(s.topJob)));
     }
     if (s.stage === 'aldre' && !s.job && !s.pension) { s.pension = PEN_GARANTI; s.pen2 = 1; notify(`${s.name} får garantipension, ${kr(PEN_GARANTI)} om dagen.`); }   // äldre utan jobb (t.ex. nytt spel som pensionär)
-    if (s.pension) { earn(s.pension); }
+    if (s.pension) { earn(typeof skattErs === 'function' ? skattErs(s.pension) : s.pension); }
   }
   if (typeof petNewDay === 'function') petNewDay();
   if (typeof ageNewDay === 'function') ageNewDay();

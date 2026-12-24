@@ -209,7 +209,7 @@ function lanPayday() {
   const L = lan(); if (!L.loans.length) { L.miss = 0; return; }
   const due = L.loans.map(l => [l, lanDue(l)]), sum = due.reduce((a, [, x]) => a + x.sum, 0);
   if (G.money >= sum) {
-    spend(sum, false);
+    spend(sum, false); if (typeof skattRanta === 'function') skattRanta(due.reduce((a, [, x]) => a + x.int, 0));      // ränteavdraget i april
     for (const [l, x] of due) { l.left -= x.am; if (!['bo', 'tomt', 'bygg'].includes(l.typ)) l.n = Math.max(1, l.n - 1); }
     lanLog('🏦', `Dragning: ${kr(sum)} (ränta ${kr(due.reduce((a, [, x]) => a + x.int, 0))}, amortering ${kr(due.reduce((a, [, x]) => a + x.am, 0))})`, -sum);
     if (L.miss) lanNote('✅', 'Betalningen gick igenom. Bra jobbat!');

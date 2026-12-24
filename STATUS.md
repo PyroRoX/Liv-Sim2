@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-24
-Version: livet2-v338 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v339 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -112,7 +112,7 @@ Version: livet2-v338 (cache-versionen i `sw.js`, syns i Inställningar)
 - Kvar att se över: humöret med slösstil i par och fattig (48–50) beror delvis på testspelaren. Den fattiga familjen med slösstil somnar på golvet ca 35 gånger på 60 dagar, för att testspelarens möbler stänger in sängen. Med sparstil händer det aldrig, och en riktig spelare får varningen 🚧. Sparsamma familjer går plus ca 1 000 kr/dag. I stället för att sänka det kostar de stora köpen mer (`PRIS` i `data.js`, v260), så ett eget hus tar några månader. Ryktestexterna är omgjorda (v259). Detaljerna från delarna finns i ändringsloggen i `SPELINNEHALL.md`.
 
 **Kända brister:**
-- Faktagranskning (v338): textfelen är rättade. Kvar som vägval: lönen saknar skatt och det finns inga bidrag (barnbidrag, golv för låg inkomst), vilket gör ekonomin lätt. Grannar dör vid 72–96 år, familjen vid 85 (troligen avsiktligt).
+- Faktagranskning (v338): textfelen är rättade. Skatt och bidrag är byggda (v339, `js/skatt.js`, sparas i `G.skatt` som skapas vid behov; `p.fl` = id på bebisen en föräldraledig är hemma med). Skatten dras i `returnHome` (lön), dagsslutet (pension) och `ecoDay` (a-kassa); ränteavdraget samlas i `lanPayday`. Kvar att se över: balansen efter skatten (humöret över tid) och ett golv för den med låg inkomst (försörjningsstöd). Grannar dör vid 72–96 år, familjen vid 85 (troligen avsiktligt).
 - Provspelad vecka (v249, `node tools/test/provspel.js`): inga fel. Att se över:
   - Färdigheterna: klart (v250). Nivå 5 tar ca ett flitigt levnadsår, toppen av karriären ca 9–12 levnadsår med bara fri vilja.
   - Notiserna: klart (v251). Högst två i stående läge, småprat bara när inget annat syns (`TOAST_LAG` i ui.js).

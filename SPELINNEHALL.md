@@ -541,6 +541,11 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Ekonomi:** sparkonto, fond, skraplotter, lönesamtal, varsel, a-kassa och Kronofogden (`economy.js`)
 - **Pension:** när en vuxen blir äldre frågar jobbet om det är dags att gå i pension. Pensionen är halva den genomsnittliga dagslönen (lönen för en arbetsvecka delad på sju dagar) och betalas varje dag, t.ex. ca 155 kr för en diskare och ca 1 000 kr för en VD. Äldre som aldrig haft tjänstepension (t.ex. ett nytt spel som pensionärer) får garantipension, 270 kr om dagen (`PEN_GARANTI` i `sim.js`).
 
+- **Skatt (`skatt.js`):** dras när lönen, pensionen, a-kassan och föräldrapenningen betalas ut. 30 % kommunalskatt (20 % på Lätt, 32 % på Realistisk) efter ett grundavdrag, och 20 % statlig skatt på den del av en dagslön som är över 2 000 kr. Varje fredag kommer ett besked om veckans inkomster, skatt och vad som blev kvar, och skatten syns i budgeten.
+- **Barnbidrag:** 250 kr i veckan per barn (bebis, barn och tonåring) med flerbarnstillägg, utbetalt varje fredag.
+- **Föräldrapenning:** när ett barn föds kan en förälder med jobb bli föräldraledig. Hen stannar hemma så länge barnet är bebis och får 80 % av lönen.
+- **Skatteåterbäring:** den 15 april får familjen tillbaka 30 % av räntorna på lånen (ränteavdrag).
+
 ## 9a. Räkningar och budget (`rakningar.js`, inställningar i `rakdata.js`)
 - **Återkommande räkningar (6):** boendeavgift (Ekbacken Bostäder AB), el (Nordel Energi, dyrare på vintern), mobilabonnemang (Ringo Mobil, per person från tonåren), bredband (Fiberlina), hemförsäkring (Trygga Försäkringar) och streaming (Flimmer, bara med tv). De kommer i brevlådan varje måndag kl 9 och förfaller på fredagen. De ersätter den gamla räkningen var tredje dag.
 - **Engångsräkningar (6 typer):** tandläkare, reparation, böter, parkeringsavgift, köp på faktura och gamla räkningar. Händelser som skickar räkningar: Tandvärk, Vattenläcka, Parkeringsavgift och Fortkörning.
@@ -670,6 +675,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Skatt och bidrag (v339): skatt på lön, pension och a-kassa med veckobesked, barnbidrag med flerbarnstillägg, föräldrapenning för den som är hemma med en bebis och skatteåterbäring (ränteavdrag) i april.
 - **2026-12-24** – Faktafel rättade (v338): vuxna fyller 30 (inte 40) när de blir vuxna, barn under 6 går på förskolan, Hjärtsvep gäller från 20 år och betalningsanmärkningen syns 1–3 år beroende på svårighetsgrad. Möbelantalet är 275.
 - **2026-12-24** – Bortresta grannar är borta på riktigt (v337): hela grannfamiljen reser, syns inte på gatan eller i parken och kan inte bjudas hem förrän de kommer tillbaka.
 - **2026-12-24** – Grannvakt (v336): grannar som reser bort ber familjen hålla ett öga på huset. Familjen tittar till det varje kväll och får tack och en present, eller en besviken granne om de glömmer.
