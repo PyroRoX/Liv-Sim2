@@ -106,3 +106,64 @@ function bpRad(npc, s) {
     } catch (e) { console.warn(e); }
   };
 }
+
+// ---- grannvakt: en god vän bland grannarna ska resa bort och ber familjen hålla ett öga på huset ----
+// n.resa = { till, vakt (sim-id), koll (kvällar familjen tittat till), d (dagar) } (nytt fält på grannen, saknas = hemma), n.resaT = senaste resan
+Object.assign(MOODLETS, { grannvakt: { n: 'Grannen var tacksam', e: '🏡', v: 4, emo: 'glad', dur: 240 } });
+function bpResa(npc, s) {
+  if (QUIET || npc.resa || (npc.resaT && npc.resaT > G.t - 20 * 1440) || rel(s, npc).f < 15 || !$('#modal').hidden || !chance(.12)) return false;
+  const d = 2 + rnd(3); npc.resaT = G.t;
+  modal(`<h2>🧳 ${esc(npc.name)} ska resa bort</h2>
+    <p class="sub">"Vi åker bort i ${d} dagar. Kan ni hålla ett öga på huset medan vi är borta? Det har ju varit inbrott i kvarteret."</p>
+    <div class="row end"><button id="bp-nej">Nej, tyvärr</button><button id="bp-ja" class="primary">Ja, vi vaktar</button></div>`);
+  $('#bp-ja').onclick = () => { npc.resa = { till: G.t + d * 1440, vakt: s.id, koll: 0, d }; addMood(s, 'gavrad'); toast(`${s.name} lovade att titta till huset hos ${npc.name} varje kväll.`, '🏡', s); closeModal(); };
+  $('#bp-nej').onclick = () => { const r = rel(s, npc); r.f = clamp(r.f - 2, -100, 100); closeModal(); };
+  return true;
+}
+// varje kväll kl 19: den som lovat (eller någon annan vuxen hemma) går över och tittar till huset
+function bpVaktKvall() {
+  for (const n of G.npcs) {
+    const V = n.resa; if (!V) continue;
+    if (G.t >= V.till) { bpResaHem(n); continue; }
+    const w = [simById(V.vakt), ...hh().filter(isAdult)].find(x => x && hh().includes(x) && present(x) && !asleep(x));
+    if (!w) continue;
+    V.koll++; bubble(w, '🏡', 2);
+    if (chance(.08)) {      // en tjuv smög runt grannens hus
+      V.tjuv = 1; if (typeof crime === 'function') { crime().solved++; safeAdd(2); }
+      toast(`${w.name} såg en tjuv smyga runt huset hos ${n.name} och ringde polisen. Tjuven greps!`, '🚔', w);
+      nlLog('🚔', `${w.name} stoppade ett inbrott hos ${n.name} medan de var bortresta.`, [w.id, n.id], 'kedja');
+    } else if (!QUIET) toast(`${w.name} tittade till huset hos ${n.name}. Allt ser lugnt ut.`, '🏡', w);
+  }
+}
+function bpResaHem(n) {
+  const V = n.resa; n.resa = null;
+  const w = simById(V.vakt) || hh().find(isAdult); if (!w) return;
+  const r = rel(w, n);
+  if (V.koll >= Math.ceil(V.d / 2)) {
+    const gava = 200 + rnd(4) * 100 + (V.tjuv ? 500 : 0);
+    r.f = clamp(r.f + (V.tjuv ? 15 : 8), -100, 100); earn(gava);
+    for (const x of hh()) if (present(x) && x.stage !== 'bebis') addMood(x, 'grannvakt');
+    toast(`${n.name} är hemma igen och tackar för att ni vaktade huset${V.tjuv ? ' och stoppade tjuven' : ''}! Ni fick ${kr(gava)} och en ask choklad.`, '🎁', w);
+    nlLog('🏡', `${n.name} tackade familjen ${G.name} för att de vaktade huset.`, [n.id, w.id], 'kedja');
+  } else {
+    r.f = clamp(r.f - 5, -100, 100);
+    if (chance(.3)) { n.inbrott = G.t; nlLog('🚨', `Det var inbrott hos ${n.name} medan de var bortresta. Ingen hade tittat till huset.`, [n.id], 'kedja'); }
+    toast(`${n.name} är hemma igen och är lite besviken: ni tittade nästan aldrig till huset.`, '😕', w);
+  }
+}
+{
+  const _mt = minuteTick;
+  minuteTick = function () {
+    _mt.apply(this, arguments);
+    try { if (Math.floor(minOfDay()) === 19 * 60 && G.npcs) bpVaktKvall(); } catch (e) { console.warn(e); }
+  };
+  const _af = sxAfter;
+  sxAfter = function (a, b, D, r, ok) {
+    _af.apply(this, arguments);
+    try {
+      if (!D || !ok || D.mean) return;
+      const npc = nlIsNpc(b) ? b : nlIsNpc(a) ? a : null, s = npc === b ? a : b;
+      if (npc && s && s.role === 'hh' && isAdult(s) && isAdult(npc)) bpResa(npc, s);
+    } catch (e) { console.warn(e); }
+  };
+}
