@@ -169,6 +169,8 @@ function petSet(p, a, goals, opt) {
 }
 function petChoose(p) {
   const n = p.needs, night = isNight();
+  // efter ett inbrott (ett dygn): hunden vaktar vid dörren på kvällen och kollar dörren då och då på dagen
+  if (p.kind === 'hund' && p.vaktTill > G.t && n.energi > 15 && petVakta(p)) return;
   // sova
   if (n.energi < 22 || (night && n.energi < 75) || (petHas(p, 'lat') && n.energi < 45 && chance(.3))) {
     const bed = nearestPetObj(p, (D, o) => D.petbed && (!D.dog || p.kind === 'hund') && !(G.pets || []).some(q => q !== p && q.act && q.act.bed === o.id));
@@ -408,7 +410,7 @@ function petSkall(th) {
   if (!G.pets || !th) return;
   for (const p of G.pets) {
     if (p.kind !== 'hund' || p.state !== 'here' || p.ride) continue;
-    p.path = null; p.lockUntil = 0;
+    p.path = null; p.lockUntil = 0; p.vaktTill = G.t + 1440;      // orolig ett dygn: vaktar vid dörren på kvällen
     p.act = { k: 'skalla', who: th.id, run: true, anim: null, dur: 25, started: true, t: 0, nasta: 0,
       tick: (q, a) => {
         const t = simById(a.who); if (!t || !G.sims.includes(t) || (HB && HB.arrested)) { if (!a.berom) { a.berom = true; petBerom(q); } a.t = a.dur; return; }
@@ -420,6 +422,13 @@ function petSkall(th) {
         if (a.t >= a.nasta) { a.nasta = a.t + .7 + Math.random() * .6; petBubble(q, Math.random() < .5 ? '💢' : '🐕', .9); try { const pos = efPos(q.x, q.y); if (pos) efSpela('hund', { pan: pos.pan, vol: pos.vol }); } catch (e) { } }
       } };
   }
+}
+function petVakta(p) {
+  const h = hourOf(), kvall = h >= 18 && h < 23, d = frontDoor(), inne = [[d[0], d[1] - 1], [d[0] - 1, d[1] - 1], [d[0] + 1, d[1] - 1]];
+  if (kvall && chance(.6)) return petSet(p, { k: 'vakta', anim: 'sit', face: [0, 1], dur: 30 + rnd(30), e: '👀',
+    tick: (q, a) => { q.dir = [0, 1]; if (Math.random() < .004) petBubble(q, chance(.7) ? '👂' : '🐕', 1.5); } }, inne);
+  if (!kvall && chance(.12)) return petSet(p, { k: 'kolla', anim: null, face: [0, 1], dur: 2, e: '👀' }, inne);
+  return false;
 }
 // efter inbrottet: hunden som skällde får beröm, familjen klappar den och den blir glad
 Object.assign(MOODLETS, { vakthund: { n: 'Hunden vaktade huset', e: '🐕', v: 4, emo: 'glad', dur: 240 } });

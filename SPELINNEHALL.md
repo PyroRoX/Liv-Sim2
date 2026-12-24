@@ -624,7 +624,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Katten hälsar på sitt sätt: kommer fram och stryker sig runt benen på den den tycker om (moodlet "Katten strök sig mot benen")
 - Familjen klappar tillbaka: den som blir hälsad går ner på huk och klappar hunden eller katten
 - Djuren hälsar på gäster: hunden nosar försiktigt och katten tittar på avstånd, och efter några besök hälsar de som på familjen
-- Hunden skäller på inbrottstjuven: springer mot tjuven och skäller tills tjuven är borta, och får beröm efteråt (familjen klappar den, moodlet "Hunden vaktade huset")
+- Hunden skäller på inbrottstjuven: springer mot tjuven och skäller tills tjuven är borta, och får beröm efteråt (familjen klappar den, moodlet "Hunden vaktade huset"). Dygnet efter vaktar den vid ytterdörren på kvällen och kollar dörren då och då
 - Katten gömmer sig vid inbrott: springer så långt bort som möjligt och kryper ihop och darrar
 
 ## 13. Livet och händelser
@@ -664,6 +664,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Hunden vaktar efter inbrottet (v331): ett dygn efteråt sitter hunden vid ytterdörren på kvällen och lyssnar, och på dagen går den och kollar dörren då och då.
 - **2026-12-24** – Hunden får beröm efter inbrottet (v330): när tjuven är gripen eller borta får hunden en medalj, viftar, och familjen går fram och klappar den.
 - **2026-12-24** – Katten gömmer sig vid inbrott (v329): springer till hörnet längst från tjuven, helst i ett annat rum, och kryper ihop och darrar tills tjuven är borta.
 - **2026-12-24** – Hunden skäller på inbrottstjuven (v328): när ett inbrott upptäcks springer hunden mot tjuven och skäller, med ljud, tills tjuven är gripen eller borta.
