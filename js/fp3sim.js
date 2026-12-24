@@ -341,7 +341,6 @@ function f3Sim(s, camX, camY) {
     const walk = s.anim === 'walk' || s.pose === 'run', sp = s.pose === 'run' ? 16 : 10;
     let bob = 0;
     if (s.anim === 'dance') bob = Math.abs(Math.sin(t * 6)) * 5;
-    if (s.anim === 'jump') bob = Math.abs(Math.sin(t * 5)) * 18;
     e.body.position.y = bob - (s.pose === 'bath' ? 8 : 0);
     e.body.rotation.z = s.pose === 'swing' ? Math.sin(t * 2.5) * .35 : 0;
     if (J) {

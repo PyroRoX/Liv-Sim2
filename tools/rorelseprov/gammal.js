@@ -198,8 +198,8 @@ function f3SBuildGammal(s, A, sit, seatZ = 20) {
   e.torsoF = f3SCanvas(tw, th); e.torsoB = f3SCanvas(tw, th);
   f3SPart(e.torsoF, s, 'torso', false, sit, x0, ty0, x1, ty1); f3SPart(e.torsoB, s, 'torso', true, sit, x0, ty0, x1, ty1);
   e.torsoMatF = f3STexMat(e.torsoF); e.torsoMatB = f3STexMat(e.torsoB);
-  body.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, 1), e.torsoMatF));
-  body.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, -1), e.torsoMatB));
+  body.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, 1, {}), e.torsoMatF));
+  body.add(new THREE.Mesh(f3STorsoGeo(x1, bw + .4, dz, ty0, ty1, -1, {}), e.torsoMatB));
   e.torsoBox = [x0, ty0, x1, ty1];
   const topC = BARE_TORSO.has(A.OF) ? A.skin : A.naken ? '#f4f6fa' : A.cloth;
   const cap = f3SMesh(f3SGeo('scap', () => new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), M(topC), 0, -(shoulderY + 1.2), 0, bw - 1, 1, dz - .8); cap.userData.noOl = true; body.add(cap);

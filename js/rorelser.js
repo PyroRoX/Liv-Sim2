@@ -156,6 +156,7 @@ function rorNara(an, a, b, d) {
 // gesture() i garderob.js ställer två figurer mot varandra: kom ihåg paret (bara i minnet)
 function rorPar(a, b) { const t = typeof R !== 'undefined' ? R.time : 0; ROR.par.set(a, { o: b, t0: t }); ROR.par.set(b, { o: a, t0: t }); }
 
+const ROR_BARA = { plate: 1, pizza: 1, book: 1, ingred: 1 };
 // ---- vilken rörelse i varje lager ------------------------------------------------------------------
 function rorVal(s, st, ut) {
   const sit = s.pose === 'sit' || s.pose === 'swing', walk = !sit && (s.anim === 'walk' || s.pose === 'run') && (st.v > 4 || !st.real);
@@ -165,6 +166,8 @@ function rorVal(s, st, ut) {
   const D = n && ROR_RORELSER[n];
   if (D && !(D.par && !rorParPos(s, st)) && !(D.sitt && !sit)) { for (const L of D.lag) { const i = ROR_LAGER.indexOf(L); if (!(walk && i < 2) && !(sit && i === 0)) ut[i] = n; } }
   else if (s.pose === 'swing') ut[2] = 'gunga';   // händerna på repen
+  // bära: händerna håller saken framför sig (gående, stående och sittande), om inte rörelsen redan styr armarna
+  if (s.carry && ROR_BARA[s.carry.k] && (ut[2] === 'ga' || ut[2] === 'spring' || ut[2] === 'sta' || ut[2] === 'sitta')) ut[2] = sit ? 'bara_sitt' : 'bara';
 }
 
 // ---- tillståndet per figur (bara i minnet) ---------------------------------------------------------

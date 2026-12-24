@@ -216,6 +216,58 @@ Object.assign(ROR_RORELSER, {
   // rycka på axlarna: handflatorna upp och ut, och tillbaka
   rycka: { lag: KAH, loop: 2.4, keys: [[0, { a0p: .25, a1p: .25, a0r: .15, a1r: .15, a0e: .3, a1e: .3, hr: 0 }], [.5, { a0p: .55, a1p: .55, a0r: .55, a1r: .55, a0e: 1.5, a1e: 1.5, hr: .12 }], [1.6, { a0p: .55, a1p: .55, a0r: .55, a1r: .55, a0e: 1.5, a1e: 1.5, hr: .12 }]] }
 });
+// ---- grundrörelser (steg 3): bära, hoppa, duscha, bada, sova och vagga ----------------------------------------
+Object.assign(ROR_RORELSER, {
+  // bära (tallrik, pizza, bok, matvaror): båda händerna framför magen, saken gungar lite i takt med stegen
+  bara: { lag: ['armar'], loop: 2, hand: [[-4, 27.5, 10], [4, 27.5, 10]], keys: [[0, {}]], brus: { h0y: [.35, 1.6, 0, 1], h1y: [.35, 1.6, 0, 1] } },
+  // hoppa: sjunka ner på knäna, trycka ifrån med armarna upp, flyga och landa mjukt
+  // (fötterna följer kroppen upp, så benen är raka i luften och böjs vid landningen)
+  hoppa: {
+    lag: ['ben', 'kropp', 'armar', 'huvud'], loop: .9,
+    fot: [[-4, 'golv', .5], [4, 'golv', .5]],
+    keys: [
+      [0, { hip: 14.5, ry: 0, f0y: 0, f1y: 0, sp: .18, hp: .1, a0p: .35, a1p: .35, a0r: .25, a1r: .25, a0e: .7, a1e: .7 }],
+      [.22, { hip: 18, ry: 7, f0y: 6.5, f1y: 6.5, sp: -.04, hp: -.12, a0p: .3, a1p: .3, a0r: 2.6, a1r: 2.6, a0e: .2, a1e: .2 }],
+      [.42, { hip: 18, ry: 10, f0y: 9.5, f1y: 9.5, sp: -.06, hp: -.15, a0r: 2.75, a1r: 2.75 }],
+      [.64, { hip: 17.5, ry: 2, f0y: 1.5, f1y: 1.5, sp: .04, a0r: 1.2, a1r: 1.2, a0e: .4, a1e: .4 }],
+      [.76, { hip: 14, ry: 0, f0y: 0, f1y: 0, sp: .2, hp: .08, a0p: .4, a1p: .4, a0r: .3, a1r: .3, a0e: .8, a1e: .8 }]
+    ]
+  },
+  // duscha: tvålar in håret med båda händerna, sedan armarna och magen, och huvudet bakåt under strålen
+  duscha: {
+    lag: KAH, loop: 7, hand: [[-4.5, 47, 2.5], [4.5, 47, 2.5]],
+    keys: [
+      [0, { h0x: -4.5, h0y: 47, h0z: 2.5, h1x: 4.5, h1y: 47, h1z: 2.5, hp: .18 }],
+      [2.4, { h0x: -4.5, h0y: 47, h0z: 2.5, h1x: 4.5, h1y: 47, h1z: 2.5, hp: .18 }],
+      [3, { h0x: 5, h0y: 33, h0z: 6, h1x: 3, h1y: 27, h1z: 7, hp: .3 }],
+      [4.6, { h0x: -2, h0y: 26, h0z: 7, h1x: -5, h1y: 33, h1z: 6, hp: .3 }],
+      [5.4, { h0x: -4, h0y: 40, h0z: 4, h1x: 4, h1y: 40, h1z: 4, hp: -.25 }],
+      [6.4, { h0x: -4.5, h0y: 46, h0z: 3, h1x: 4.5, h1y: 46, h1z: 3, hp: -.2 }]
+    ],
+    brus: { h0x: [.8, 3.2, 0, 1], h1x: [.8, 3.2, 3.14, 1], h0y: [.5, 2.1], h1y: [.5, 2.3, 1], sr: [.03, .4] }
+  },
+  // bada: armarna vilar på badkarets kanter och huvudet lutar bakåt; då och då plaskar ena handen
+  bada: {
+    lag: KAH, loop: 11, hand: [[-9, 24, 2], [9, 24, 2]], handw: 1,
+    keys: [
+      [0, { h0x: -9, h0y: 24, h0z: 2, hp: -.22, hr: .08, sp: -.15 }],
+      [7.2, { h0x: -9, h0y: 24, h0z: 2, hp: -.22, hr: .08 }],
+      [7.6, { h0x: -6, h0y: 28, h0z: 8, hp: .05, hr: 0 }],
+      [8, { h0x: -5, h0y: 20, h0z: 9, hp: .08 }],
+      [8.4, { h0x: -6, h0y: 27, h0z: 8 }],
+      [8.8, { h0x: -5, h0y: 20, h0z: 9 }],
+      [9.8, { h0x: -9, h0y: 24, h0z: 2, hp: -.22, hr: .08 }]
+    ],
+    brus: { sp: [.012, .18], hy: [.15, .07] }
+  },
+  // sova: huvudet på sned mot kudden och långsamma, djupa andetag (armarna ligger kvar under täcket)
+  sova: { lag: ['kropp', 'huvud'], loop: 1, keys: [[0, { hr: .3, hp: .08 }]], brus: { sp: [.025, .16, 0, 1], hr: [.03, .03] } },
+  // vagga: händerna på vaggans kant puttar den fram och tillbaka, och kroppen följer med
+  vagga: {
+    lag: KAH, loop: 2.2, fram: 12, hand: [[-4.5, 20, 11], [4.5, 20, 11]], keys: [[0, { sp: .22, hp: .45 }]],
+    brus: { h0z: [2.2, .45, 0, 1], h1z: [2.2, .45, 0, 1], sp: [.06, .45, 0, 1], hr: [.08, .22] }
+  }
+});
 // samma rörelse sittande: händerna (och deras mål i nycklarna) 13 enheter lägre, för de rörelser som har händer
 // (sitt: 1 = rörelsen görs bara sittande och är redan gjord för det)
 for (const n of Object.keys(ROR_RORELSER)) {
@@ -226,7 +278,8 @@ for (const n of Object.keys(ROR_RORELSER)) {
 // vilken rörelse en anim (från spelet) får i varje lager; anim utan rörelse har armarna i vila
 // (finns '<namn>_sitt' används den när figuren sitter)
 const ROR_ANIM = {
-  cook: 'laga', talk: 'prata', hug: 'kram', kiss: 'kyss', eat: 'ata', wave: 'vinka', use: 'pilla', rock: 'pilla', jump: 'jubla', dance: 'dansa',
+  cook: 'laga', talk: 'prata', hug: 'kram', kiss: 'kyss', eat: 'ata', wave: 'vinka', use: 'pilla', rock: 'vagga', jump: 'hoppa', dance: 'dansa',
+  shower: 'duscha', bath: 'bada', sleep: 'sova',
   read: 'lasa', type: 'skriva', guitar: 'gitarr', piano: 'piano', sing: 'sjunga', cuddle: 'mysa', splash: 'plaska', lift: 'lyfta', bike: 'styra',
   box: 'boxas', drum: 'trumma', clay: 'dreja', arcade: 'arkad', cue: 'biljard', scope: 'kikare', garden: 'rabatt', yoga: 'yoga', laugh: 'skratta',
   cross: 'korsa', paint: 'mala', game: 'spela', hi5: 'highfive', armkrok: 'armkrok', comfort: 'trosta', angry: 'arg', shrug: 'rycka'
