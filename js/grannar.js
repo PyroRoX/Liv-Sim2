@@ -27,7 +27,7 @@ function nbInit(n) {
   if (n.stage === 'aldre' && n.wk) n.wk.ret = 1;
 }
 function nbJob(n) {
-  if (n.stage === 'barn' || n.stage === 'bebis') return n.stage === 'barn' ? 'går i skolan' : '';
+  if (n.stage === 'barn' || n.stage === 'bebis') return n.stage === 'barn' ? (ageY(n) < 6 ? 'går på förskolan' : 'går i skolan') : '';
   if (n.stage === 'tonaring') return 'går på högstadiet';
   if (!n.wk) return '';
   const C = CAREERS[n.wk.c]; if (!C) return '';
@@ -107,7 +107,7 @@ function nbDiff(B) {
       continue;
     }
     if (b.stage !== n.stage) {
-      const T = { barn: ['👣', 'blev stor nog att börja skolan'], tonaring: ['🎒', 'började högstadiet'], ung: ['🎓', 'tog studenten'], vuxen: ['🎂', 'fyllde 40'], aldre: ['🌅', 'gick i pension'] }[n.stage];
+      const T = { barn: ['👣', 'började på förskolan'], tonaring: ['🎒', 'började högstadiet'], ung: ['🎓', 'tog studenten'], vuxen: ['🎂', 'fyllde 30'], aldre: ['🌅', 'gick i pension'] }[n.stage];
       if (T) fh(n.sur, T[0], `${n.name} ${T[1]}.`);
       if (n.stage === 'aldre' && n.wk) n.wk.ret = 1;
     }

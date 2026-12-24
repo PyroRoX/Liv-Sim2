@@ -53,7 +53,7 @@ function memory(sims, e, txt, o = {}) {
     if (ev === 'promo' && s.job) { const C = CAREERS[s.job.c]; memory(s, s.job.lvl === C.t.length - 1 ? '🏆' : '📈', s.job.lvl === C.t.length - 1 ? `${s.name} nådde toppen av karriären: ${C.t[s.job.lvl].toLowerCase()}!` : `${s.name} blev befordrad till ${C.t[s.job.lvl].toLowerCase()}.`, { k: 'jobb' }); }
     if (ev === 'skill' && (data.lvl === 5 || data.lvl === 10)) { const S = SKILLS.find(x => x[0] === data.k); if (S) memory(s, S[2], data.lvl === 10 ? `${s.name} blev mästare i ${S[1].toLowerCase()}!` : `${s.name} blev riktigt duktig på ${S[1].toLowerCase()}.`, { k: 'skill' }); }
   };
-  const GROW = { barn: ['👣', n => `${n} tog sina första stapplande steg och blev ett barn.`], tonaring: ['🎒', n => `${n} blev tonåring.`], ung: ['🎓', n => `${n} tog studenten!`], vuxen: ['🎂', n => `${n} fyllde 40 och blev vuxen.`], aldre: ['🌅', n => `${n} gick i pension och blev pensionär.`] };
+  const GROW = { barn: ['👣', n => `${n} tog sina första stapplande steg och blev ett barn.`], tonaring: ['🎒', n => `${n} blev tonåring.`], ung: ['🎓', n => `${n} tog studenten!`], vuxen: ['🎂', n => `${n} fyllde 30 och blev vuxen.`], aldre: ['🌅', n => `${n} gick i pension och blev pensionär.`] };
   const _grow = growUp;
   growUp = function (s) { _grow(s); if (s && s.role === 'hh' && GROW[s.stage]) memory(s, GROW[s.stage][0], GROW[s.stage][1](s.name), { k: 'liv' }); };
   const _baby = deliverBaby;

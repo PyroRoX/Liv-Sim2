@@ -38,7 +38,7 @@ function hsCandidates(s) {
 // ---- appen ---------------------------------------------------------------------------------------------
 function hsApp(tab) {
   const s = hsWho(); if (!s) { toast('Ingen i familjen är gammal nog för Hjärtsvep.', '💘'); return; }
-  if (!isAdult(s)) { toast(`${s.name} är för ung för Hjärtsvep. Appen är från 18 år.`, '💘'); return; }
+  if (!isAdult(s)) { toast(`${s.name} är för ung för Hjärtsvep. Appen är för vuxna från 20 år.`, '💘'); return; }
   const H = hs(), P = H.reg[s.id]; UI.hsTab = tab || UI.hsTab || 'svep';
   if (!P) return hsRegister(s);
   const mine = H.m.filter(m => m.sid === s.id && !m.gone), tabs = [['svep', '💘 Svep'], ['match', `💬 Matchningar${mine.length ? ' (' + mine.length + ')' : ''}`], ['profil', '🙂 Profil']];
