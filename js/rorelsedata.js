@@ -321,6 +321,9 @@ Object.assign(ROR_RORELSER, {
   gunghast: { lag: KAH, sitt: 1, loop: 2, hand: [[-4, 13, 11], [4, 13, 11]], keys: [[0, { hp: -.1 }]], brus: { sp: [.12, .9, 0, 1], hp: [.08, .9, 3.14, 1] } },
   // gungstol: lutad bakåt, gungar lugnt
   gungstol: { lag: ['kropp', 'huvud'], sitt: 1, loop: 3, keys: [[0, { sp: -.15, hp: .05 }]], brus: { sp: [.08, .45, 0, 1], hp: [.05, .45, 3.14, 1] } },
+  // klappa ett djur: på huk, höger hand stryker över ryggen och vänster vilar på knät
+  klappa: { lag: ['ben', 'kropp', 'armar', 'huvud'], loop: 2, hand: [[-2, 12, 17], [4, 15, 9]], fot: [[-4.5, 'golv', 3], [4.5, 'golv', 0]],
+    keys: [[0, { hip: 9.5, sp: .45, hp: .45, hr: .1 }]], brus: { h0z: [2.5, .6, 0, 1], h0y: [.8, 1.2, 1.57, 1], hr: [.06, .3] } },
   // moppa: båda händerna på skaftet, moppen svepar fram och tillbaka
   moppa: { lag: KAH, loop: 2, hand: [[-1.5, 31, 9], [-2.5, 22, 12]], keys: [[0, { sp: .15, hp: .4 }]], brus: { h0x: [3, .5, 0, 1], h1x: [4, .5, 0, 1], sy: [.15, .5, 0, 1] } }
 });
@@ -375,5 +378,5 @@ const ROR_ANIM = {
   shower: 'duscha', bath: 'bada', sleep: 'sova',
   read: 'lasa', type: 'skriva', guitar: 'gitarr', piano: 'piano', sing: 'sjunga', cuddle: 'mysa', splash: 'plaska', lift: 'lyfta', bike: 'styra',
   box: 'boxas', drum: 'trumma', clay: 'dreja', arcade: 'arkad', cue: 'biljard', scope: 'kikare', garden: 'rabatt', yoga: 'yoga', laugh: 'skratta',
-  cross: 'korsa', paint: 'mala', game: 'spela', hi5: 'highfive', armkrok: 'armkrok', comfort: 'trosta', angry: 'arg', shrug: 'rycka'
+  cross: 'korsa', paint: 'mala', klappa: 'klappa', game: 'spela', hi5: 'highfive', armkrok: 'armkrok', comfort: 'trosta', angry: 'arg', shrug: 'rycka'
 };

@@ -345,16 +345,26 @@ function petHalsa(s) {
       tick: (q, a) => {
         const w = simById(a.who); if (!w || w.state !== 'here') { a.t = a.dur; return; }
         q.dir = [w.x - q.x, w.y - q.y];
+        if (a.hopp) { if (a.t > 2.5) a.anim = 'happy'; return; }
         // redan inne och längre bort (hann före hunden): spring efter
         if (!a.hopp && Math.hypot(w.x - q.x, w.y - q.y) >= 1.5 && roomAt(Math.floor(w.x), Math.floor(w.y)) > 0 && (a.re = (a.re || 0) + 1) % 3 === 1) { const tx = Math.floor(w.x), ty = Math.floor(w.y); petGo(q, [[tx + 1, ty], [tx - 1, ty], [tx, ty + 1], [tx, ty - 1], [tx, ty]]); return; }
         if (!a.hopp && Math.hypot(w.x - q.x, w.y - q.y) < 1.5) {
           // personen är inne: hoppa och vifta en stund
-          a.hopp = true; a.anim = 'hoppa'; a.t = 0; a.dur = 4; petBubble(q, '❤️', 2.5); petBond(q, w, 3); petNeed(q, 'karlek', 15);
+          a.hopp = true; a.anim = 'hoppa'; a.t = 0; a.dur = 7; petKlappas(w, q); petBubble(q, '❤️', 2.5); petBond(q, w, 3); petNeed(q, 'karlek', 15);
           addMood(w, 'hundhalsning'); if (typeof setExpr === 'function') setExpr(w, 'skrattar', 3); if (typeof sfx === 'function') sfx('social');
         }
       }
     }, inne);
   }
+}
+// familjen klappar tillbaka: böjer sig ner mot djuret och klappar det en stund
+A.klappa = p => ({ k: 'klappa', pet: p.id, n: 'Klappa ' + p.name, e: '🐾', user: false });
+EXTRA_PH.klappa = (s, a) => { const p = petById(a.pet); if (!p) return null;
+  return [{ k: 'do', dur: 3, anim: 'klappa', e: '🐾', faceTo: () => [p.x, p.y], eff: { socialt: .4, noje: .4 }, end: s2 => { petBond(p, s2, 1); } }]; };
+function petKlappas(w, p) {
+  if (!w || w.stage === 'bebis' || w.pose === 'lie' || w.pose === 'bath' || (w.cur && (w.cur.k === 'klappa' || w.cur.user !== false))) return;
+  if (w.cur) cancelCur(w, true);      // en egen handling (sitter vid datorn) fortsätter efteråt om den går att återuppta
+  queue(w, A.klappa(p), true);
 }
 // katten hälsar på sitt sätt: kommer fram när personen är inne och stryker sig runt benen (bara om den tycker om personen)
 Object.assign(MOODLETS, { kattstryk: { n: 'Katten strök sig mot benen', e: '🐱', v: 5, emo: 'glad', dur: 120 } });
@@ -375,7 +385,7 @@ function petStryk(s) {
           if (d > 1.6) { if ((a.re = (a.re || 0) + 1) % 3 === 1) { const tx = Math.floor(w.x), ty = Math.floor(w.y); petGo(q, [[tx + 1, ty], [tx - 1, ty], [tx, ty + 1], [tx, ty - 1], [tx, ty]]); } return; }
           // framme: stryk runt benen i en åtta en stund
           a.nara = true; a.t = 0; a.dur = 5; a.v = Math.atan2(q.y - w.y, q.x - w.x); petBubble(q, '😻', 2.5); petBond(q, w, 2); petNeed(q, 'karlek', 20);
-          addMood(w, 'kattstryk'); if (typeof bubble === 'function') bubble(w, '🥰', 2, 'say');
+          addMood(w, 'kattstryk'); petKlappas(w, q); if (typeof bubble === 'function') bubble(w, '🥰', 2, 'say');
         }
         a.v += dt * 2.4; const r = .34, x = w.x + r * Math.sin(a.v), y = w.y + r * Math.sin(a.v) * Math.cos(a.v);
         q.dir = [x - q.x || .001, y - q.y]; q.x = x; q.y = y; a.anim = 'stryka';

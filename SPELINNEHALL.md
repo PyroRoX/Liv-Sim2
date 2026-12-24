@@ -622,6 +622,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Upp till 3 husdjur, och egna möbler i kategorin Husdjur
 - Hunden hälsar när någon i familjen kommer hem: springer till dörren, viftar och hoppar upp (moodlet "Välkommen hem av hunden")
 - Katten hälsar på sitt sätt: kommer fram och stryker sig runt benen på den den tycker om (moodlet "Katten strök sig mot benen")
+- Familjen klappar tillbaka: den som blir hälsad går ner på huk och klappar hunden eller katten
 
 ## 13. Livet och händelser
 - **Livshändelser med val (47):** händelsekort och milstolpar. Valen görs automatiskt i bakgrunden om man inte svarar (`events.js`).
@@ -660,6 +661,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Familjen klappar tillbaka (v326): när hunden hoppar upp eller katten stryker sig går personen ner på huk och klappar djuret en stund.
 - **2026-12-24** – Katten hälsar (v325): när någon katten tycker om kommer hem stryker den sig i en åtta runt benen, och personen blir glad.
 - **2026-12-24** – Hunden hälsar (v324): när någon i familjen kommer hem springer hunden till dörren, viftar och hoppar upp mot personen, som blir glad ("Välkommen hem av hunden").
 - **2026-12-24** – Rörelser steg 6 (v323): känslorna syns i hållningen och gången (ledsen, trött, glad, arg, spänd, generad, gråt), var och en har en egen gångstil, och hundar och katter går på riktigt: trav, skritt och galopp med tassarna i marken, i 2D och 3D.
