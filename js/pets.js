@@ -363,7 +363,9 @@ function petHalsa(s) {
 // familjen klappar tillbaka: böjer sig ner mot djuret och klappar det en stund
 A.klappa = p => ({ k: 'klappa', pet: p.id, n: 'Klappa ' + p.name, e: '🐾', user: false });
 EXTRA_PH.klappa = (s, a) => { const p = petById(a.pet); if (!p) return null;
-  return [{ k: 'do', dur: 3, anim: 'klappa', e: '🐾', faceTo: () => [p.x, p.y], eff: { socialt: .4, noje: .4 }, end: s2 => { petBond(p, s2, 1); } }]; };
+  // står djuret en bit bort (beröm efter inbrottet): gå fram till det först
+  const fx = Math.floor(p.x), fy = Math.floor(p.y), ga = Math.hypot(p.x - s.x, p.y - s.y) > 1.5 ? [{ k: 'walk', goals: [[fx + 1, fy], [fx - 1, fy], [fx, fy + 1], [fx, fy - 1]] }] : [];
+  return [...ga, { k: 'do', dur: 3, anim: 'klappa', e: '🐾', faceTo: () => [p.x, p.y], eff: { socialt: .4, noje: .4 }, end: s2 => { petBond(p, s2, 1); } }]; };
 function petKlappas(w, p) {
   if (!w || w.stage === 'bebis' || w.pose === 'lie' || w.pose === 'bath' || (w.cur && w.cur.k === 'klappa') || w.q.some(a => a.k === 'klappa')) return;
   if (w.role === 'guest') { if (w.q.length < 4) queue(w, A.klappa(p)); return; }       // gästen klappar när den kommit in
@@ -409,7 +411,7 @@ function petSkall(th) {
     p.path = null; p.lockUntil = 0;
     p.act = { k: 'skalla', who: th.id, run: true, anim: null, dur: 25, started: true, t: 0, nasta: 0,
       tick: (q, a) => {
-        const t = simById(a.who); if (!t || !G.sims.includes(t)) { a.t = Math.max(a.t, a.dur - 2); return; }
+        const t = simById(a.who); if (!t || !G.sims.includes(t) || (HB && HB.arrested)) { if (!a.berom) { a.berom = true; petBerom(q); } a.t = a.dur; return; }
         const d = Math.hypot(t.x - q.x, t.y - q.y), inne = roomAt(Math.floor(t.x), Math.floor(t.y)) > 0;
         q.dir = [t.x - q.x, t.y - q.y];
         // springer efter tjuven inne i huset, men stannar en bit ifrån och skäller
@@ -418,6 +420,17 @@ function petSkall(th) {
         if (a.t >= a.nasta) { a.nasta = a.t + .7 + Math.random() * .6; petBubble(q, Math.random() < .5 ? '💢' : '🐕', .9); try { const pos = efPos(q.x, q.y); if (pos) efSpela('hund', { pan: pos.pan, vol: pos.vol }); } catch (e) { } }
       } };
   }
+}
+// efter inbrottet: hunden som skällde får beröm, familjen klappar den och den blir glad
+Object.assign(MOODLETS, { vakthund: { n: 'Hunden vaktade huset', e: '🐕', v: 4, emo: 'glad', dur: 240 } });
+function petBerom(p) {
+  petNeed(p, 'karlek', 30); petNeed(p, 'lek', 10); petBubble(p, '🏅', 3);
+  const fam = hh().filter(s => s.state !== 'away' && s.stage !== 'bebis' && !asleep(s) && (typeof simLv !== 'function' || simLv(s) === (p.lv | 0)));
+  fam.forEach(s => { addMood(s, 'vakthund'); petBond(p, s, 5); });
+  fam.slice(0, 2).forEach(s => petKlappas(s, p));
+  if (fam.length) { toast(`${p.name} var en duktig vakthund! ${fam[0].name}${fam.length > 1 ? ' och de andra' : ''} ger beröm.`, '🐕'); logEv(`${p.name} skällde på en inbrottstjuv och fick beröm.`); }
+  // står kvar och viftar en stund medan familjen kommer och klappar
+  p.path = null; p.act = { k: 'berom', anim: 'happy', dur: 6, started: true, t: 0 };
 }
 // inbrott: katten springer så långt bort från tjuven den kan och trycker sig mot golvet (anropas från brottDetect)
 function petGom(th) {
