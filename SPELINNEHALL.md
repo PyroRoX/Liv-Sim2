@@ -631,7 +631,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Katten gömmer sig vid inbrott: springer så långt bort som möjligt och kryper ihop och darrar
 - Grannarna pratar om inbrottet: ett rykte sprids i kvarteret (om hunden skällde berömmer de den), och några grannar skaffar larm. Grannar som hört ryktet frågar hur familjen mår när de pratar (moodlet "Grannen brydde sig")
 - Inbrott hos grannarna: ibland bryter sig tjuvar in hos en granne, som sedan ber familjen om råd (larm, hund eller vad de själva lärt sig) och ofta följer det
-- Grannvakt: en god vän bland grannarna kan be familjen vakta huset när de reser bort. Familjen tittar till huset varje kväll, kan stoppa en tjuv och får tack och en present när grannen kommer hem
+- Grannvakt: en god vän bland grannarna kan be familjen vakta huset när de reser bort. Familjen tittar till huset varje kväll, kan stoppa en tjuv och får tack och en present när grannen kommer hem. Grannfamiljen är borta på riktigt under resan: de syns inte på gatan och kan inte bjudas hem
 
 ## 13. Livet och händelser
 - **Livshändelser med val (47):** händelsekort och milstolpar. Valen görs automatiskt i bakgrunden om man inte svarar (`events.js`).
@@ -670,6 +670,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Bortresta grannar är borta på riktigt (v337): hela grannfamiljen reser, syns inte på gatan eller i parken och kan inte bjudas hem förrän de kommer tillbaka.
 - **2026-12-24** – Grannvakt (v336): grannar som reser bort ber familjen hålla ett öga på huset. Familjen tittar till det varje kväll och får tack och en present, eller en besviken granne om de glömmer.
 - **2026-12-24** – Grannar med inbrott ber familjen om råd (v335): ibland blir en granne bestulen på natten, frågar familjen vad de ska göra, och rådet beror på familjens larm, hund och egna erfarenheter.
 - **2026-12-24** – Grannarna frågar om inbrottet (v334): en granne som hört ryktet frågar hur familjen mår eller berömmer hunden när de pratar, och relationen blir lite bättre.

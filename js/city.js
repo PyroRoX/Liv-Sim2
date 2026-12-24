@@ -876,7 +876,7 @@ function peopleFor(p, s) {
     bibliotek: n => .4 + hasTrait(n, 'bokmal') * 2.5 + hasTrait(n, 'genialisk') * 2 + hasTrait(n, 'enstoring'),
     torg: n => 1 + hasTrait(n, 'matalskare') + hasTrait(n, 'social') * .5 }[p] || (() => 1);
   const h = hourOf(), busy = p === 'klubb' ? (h >= 21 || h < 2 ? 7 : 4) : p === 'park' ? 5 : 4;
-  const pool = G.npcs.filter(n => n.stage !== 'bebis' && !atHouse(n) && !taken.has(n.id)).map(n => [n, pref(n) * (.6 + Math.random())]).filter(([, w]) => w > .3).sort((a, b) => b[1] - a[1]);
+  const pool = G.npcs.filter(n => n.stage !== 'bebis' && !atHouse(n) && !bortrest(n) && !taken.has(n.id)).map(n => [n, pref(n) * (.6 + Math.random())]).filter(([, w]) => w > .3).sort((a, b) => b[1] - a[1]);
   return pool.slice(0, Math.min(busy, 2 + rnd(busy - 1))).map(([n]) => n);
 }
 function refreshPeople(s, full) {

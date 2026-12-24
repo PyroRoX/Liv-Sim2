@@ -14,7 +14,7 @@ function kvPrims(list) {
   KV.glow = [];
   if (!G || !kvDark()) return;
   const ref = { k: 'deco' }, h = hourOf(), T = R.time, se = seasonOf()[0], wx = G.weather, dry = wx === 'sol' || wx === 'moln' || wx === 'dimma', d = dayOf();
-  const pool = (G.npcs || []).filter(n => isAdult(n) && n.stage !== 'aldre' && !atHouse(n));
+  const pool = (G.npcs || []).filter(n => isAdult(n) && n.stage !== 'aldre' && !atHouse(n) && !bortrest(n));
 
   // 1. hem från klubben: små gäng som vinglar längs trottoaren och sjunger
   if (kvClubNight() && pool.length >= 2 && wx !== 'storm') {

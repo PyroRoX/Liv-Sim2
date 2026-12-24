@@ -116,14 +116,16 @@ function bpResa(npc, s) {
   modal(`<h2>🧳 ${esc(npc.name)} ska resa bort</h2>
     <p class="sub">"Vi åker bort i ${d} dagar. Kan ni hålla ett öga på huset medan vi är borta? Det har ju varit inbrott i kvarteret."</p>
     <div class="row end"><button id="bp-nej">Nej, tyvärr</button><button id="bp-ja" class="primary">Ja, vi vaktar</button></div>`);
-  $('#bp-ja').onclick = () => { npc.resa = { till: G.t + d * 1440, vakt: s.id, koll: 0, d }; addMood(s, 'gavrad'); toast(`${s.name} lovade att titta till huset hos ${npc.name} varje kväll.`, '🏡', s); closeModal(); };
+  $('#bp-ja').onclick = () => { npc.resa = { till: G.t + d * 1440, vakt: s.id, koll: 0, d }; bpHushall(npc).forEach(m => { m.resa = { till: npc.resa.till, med: npc.id }; }); addMood(s, 'gavrad'); toast(`${s.name} lovade att titta till huset hos ${npc.name} varje kväll.`, '🏡', s); closeModal(); };
   $('#bp-nej').onclick = () => { const r = rel(s, npc); r.f = clamp(r.f - 2, -100, 100); closeModal(); };
   return true;
 }
+// de som bor ihop med grannen reser med
+function bpHushall(n) { return G.npcs.filter(m => m !== n && (typeof nlSameHome === 'function' ? nlSameHome(m, n) : m.sur === n.sur)); }
 // varje kväll kl 19: den som lovat (eller någon annan vuxen hemma) går över och tittar till huset
 function bpVaktKvall() {
   for (const n of G.npcs) {
-    const V = n.resa; if (!V) continue;
+    const V = n.resa; if (!V || V.med) { if (V && G.t >= V.till) n.resa = null; continue; }      // familjen följer med (med = vems resa)
     if (G.t >= V.till) { bpResaHem(n); continue; }
     const w = [simById(V.vakt), ...hh().filter(isAdult)].find(x => x && hh().includes(x) && present(x) && !asleep(x));
     if (!w) continue;
@@ -136,7 +138,7 @@ function bpVaktKvall() {
   }
 }
 function bpResaHem(n) {
-  const V = n.resa; n.resa = null;
+  const V = n.resa; n.resa = null; bpHushall(n).forEach(m => { m.resa = null; });
   const w = simById(V.vakt) || hh().find(isAdult); if (!w) return;
   const r = rel(w, n);
   if (V.koll >= Math.ceil(V.d / 2)) {

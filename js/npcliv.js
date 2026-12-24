@@ -54,7 +54,7 @@ function nl() {
 }
 function nlLog(e, txt, ids, k) { const L = nl().log; L.unshift({ t: G.t, e, txt, ids, k }); if (L.length > 200) L.length = 200; }
 const nlName = n => `${n.name} ${n.sur}`;
-const nlAgents = () => G.npcs.filter(n => stageIdx(n) >= 2 && !atHouse(n));
+const nlAgents = () => G.npcs.filter(n => stageIdx(n) >= 2 && !atHouse(n) && !bortrest(n));
 const nlIsNpc = x => x && G.npcs.includes(x);
 const nlHome = n => 'hem:' + n.sur;
 // samma hushåll (efternamn och familj): syskon, föräldrar och barn blir inte "vänner" eller kära i varandra

@@ -83,7 +83,7 @@ function bubbleAt(c, x, y, z, e, big) { const [bx, by] = iso(x, y, z); const r =
 // ---- skolgården -------------------------------------------------------------------------------------------------
 function schoolPrims(list) {
   const ref = { k: 'place', id: 'skola' }, hr = hourOf(), T = R.time, wd = workday();
-  const kids = G.npcs.filter(n => (n.stage === 'barn' || n.stage === 'tonaring') && !atHouse(n));
+  const kids = G.npcs.filter(n => (n.stage === 'barn' || n.stage === 'tonaring') && !atHouse(n) && !bortrest(n));
   const mine = hh().filter(s => s.state === 'away' && s.awayKind === 'school');
   const pool = [...mine, ...kids]; const kid = i => i < pool.length ? pool[i] : null;
   const X = SKOLHUS.x, Y = SKOLHUS.y + SKOLHUS.d;   // skolgården ligger framför skolan (y 50–57)
@@ -212,7 +212,7 @@ const CHAT_SPOTS = [[-36, 12.5], [-12, 12.5], [30, 12.5], [54, 12.5], [-42, 35.5
 const TOPICS = { prat: ['☀️', '🌧️', '🐕', '⚽', '😂', '🍰', '📰', '👶', '🚗', '🌻', '💬', '🎣'], brak: ['😠', '💢', '🙄', '😤'], par: ['❤️', '😍', '🥰', '💕'] };
 function chatPrims(list) {
   const hr = hourOf(); if (hr < 7.5 || hr > 21.5 || G.weather === 'regn') return;
-  const pool = G.npcs.filter(n => isAdult(n) || n.stage === 'tonaring').filter(n => !atHouse(n)); if (pool.length < 2) return;
+  const pool = G.npcs.filter(n => isAdult(n) || n.stage === 'tonaring').filter(n => !atHouse(n) && !bortrest(n)); if (pool.length < 2) return;
   const slot = Math.floor(G.t / 40), ref = { k: "deco" }, T = R.time || 0;
   CHAT_SPOTS.forEach(([x, y], i) => {
     if (hash(slot, i * 5 + 1) > (hr > 16 ? .6 : .4)) return;
@@ -234,7 +234,7 @@ function chatPrims(list) {
   });
   // dejt på parkbänken på kvällen
   if (hr >= 18 && hr < 21.5 && dryNow()) {
-    const pairs = []; for (const n of G.npcs) { const p = npcPartner(n); if (p && p[0].id > n.id && !atHouse(n) && !atHouse(p[0]) && n.stage !== 'aldre') pairs.push([n, p[0]]); }
+    const pairs = []; for (const n of G.npcs) { const p = npcPartner(n); if (p && p[0].id > n.id && !atHouse(n) && !atHouse(p[0]) && !bortrest(n) && !bortrest(p[0]) && n.stage !== 'aldre') pairs.push([n, p[0]]); }
     if (pairs.length) { const [a, b] = pairs[dayOf() % pairs.length], P = PLACES.park, bx = P.x + 6.9, by = P.y + 5.9;
       personAt(list, ref, bx - .1, by - .35, a.id, { ...lookCol(a), dir: [.2, .7] }); personAt(list, ref, bx + .1, by + .35, b.id, { ...lookCol(b), dir: [-.2, -.7] }); pedAdd(bx, by - .35, 14, a, `På dejt med ${b.name}`); pedAdd(bx, by + .35, 14, b, `På dejt med ${a.name}`);
       P1(list, ref, bx - .1, by - .1, bx + .1, by + .1, 130, c => { for (let k = 0; k < 3; k++) { const ph = (R.time * .5 + k / 3) % 1, [hx, hy] = iso(bx, by, 80 + ph * 50); c.globalAlpha = 1 - ph; c.font = '13px sans-serif'; c.textAlign = 'center'; c.fillText('❤️', hx + Math.sin(R.time * 2 + k) * 6, hy); } c.globalAlpha = 1; }); }

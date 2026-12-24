@@ -77,7 +77,7 @@ function kqLekPrims(list, ref) {
 // ---- grannfest i parken --------------------------------------------------------------------------------
 function kqFestPrims(list, ref) {
   if (!evNow('grannfest')) return;
-  const P = PLACES.park, fx = P.x + 13.8, fy = P.y + 13, T = R.time, pool = (G.npcs || []).filter(n => n.stage !== 'bebis' && !(typeof atHouse === 'function' && atHouse(n)));
+  const P = PLACES.park, fx = P.x + 13.8, fy = P.y + 13, T = R.time, pool = (G.npcs || []).filter(n => n.stage !== 'bebis' && !(typeof atHouse === 'function' && atHouse(n)) && !bortrest(n));
   const tables = [[fx - 2.2, fx + .6, fy - .9], [fx - 2.2, fx + .6, fy + .9]];
   tables.forEach(([a, b, y], ti) => {
     P1(list, ref, a - .1, y - .6, b + .1, y + .6, 22, c => {

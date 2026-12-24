@@ -31,7 +31,7 @@ function pedPool() {
   if (FL.poolT === Math.floor(G.t / 30) && FL.pool) return FL.pool;
   FL.poolT = Math.floor(G.t / 30);
   const h = hourOf(), school = h >= 8 && h < 14;
-  FL.pool = (G.npcs || []).filter(n => n.stage !== 'bebis' && !atHouse(n) && !(school && ['barn', 'tonaring'].includes(n.stage)) && !(n.stage === 'barn' && (h < 7 || h >= 20)));
+  FL.pool = (G.npcs || []).filter(n => n.stage !== 'bebis' && !atHouse(n) && !bortrest(n) && !(school && ['barn', 'tonaring'].includes(n.stage)) && !(n.stage === 'barn' && (h < 7 || h >= 20)));
   return FL.pool;
 }
 function pedWhat(n, kind) {
@@ -243,7 +243,7 @@ function folkPrims(list) {
     if (se !== 'vinter') P1(list, ref, fx - 3.2, fy - 1.6, fx + 3.2, fy + 1.6, 1, c => { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5; poly(c, [iso(fx - 3, fy - 1.5, 0), iso(fx + 3, fy - 1.5, 0), iso(fx + 3, fy + 1.5, 0), iso(fx - 3, fy + 1.5, 0)], null, 'rgba(255,255,255,.75)', 1.5); const a = iso(fx, fy - 1.5, 0), b = iso(fx, fy + 1.5, 0); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); const [cx, cy] = iso(fx, fy, 0); c.beginPath(); c.ellipse(cx, cy, 16, 8, 0, 0, 7); c.stroke(); });
     const busyField = typeof evNow === 'function' && ['midsommar', 'valborg', 'tivoli'].some(evNow);
     if (h >= 9 && h < 20 && wx !== 'regn' && !busyField) {
-      const kids = (G.npcs || []).filter(n => ['barn', 'tonaring'].includes(n.stage) && !atHouse(n)).slice(0, 4), school = h < 14 && weekday() < 5;
+      const kids = (G.npcs || []).filter(n => ['barn', 'tonaring'].includes(n.stage) && !atHouse(n) && !bortrest(n)).slice(0, 4), school = h < 14 && weekday() < 5;
       const nk = school ? 0 : 4;
       if (se === 'vinter') {
         P1(list, ref, fx - .5, fy - .5, fx + .5, fy + .5, 40, c => { const [sx, sy] = iso(fx, fy, 0); for (const [r, z] of [[10, 9], [7, 24], [5, 35]]) { c.beginPath(); c.arc(sx, sy - z, r, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); } c.fillStyle = '#f2913f'; c.beginPath(); c.moveTo(sx, sy - 36); c.lineTo(sx + 7, sy - 35); c.lineTo(sx, sy - 34); c.fill(); });

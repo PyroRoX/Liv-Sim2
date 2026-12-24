@@ -5,7 +5,8 @@
 function hood() { if (!G.hood) G.hood = { news: [], party: null }; return G.hood; }
 const npcById = id => G.npcs.find(n => n.id === id);
 const npcName = id => { const n = npcById(id); return n ? n.name : 'grannen'; };
-const visible = n => n.stage !== 'bebis';
+const bortrest = n => !!(n && n.resa && n.resa.till > G.t);      // grannen är bortrest (grannvakt i brottprat.js)
+const visible = n => n.stage !== 'bebis' && !bortrest(n);
 const atHouse = n => G.sims.some(s => s.id === n.id);
 function news(e, t) { const H = hood(); H.news.unshift({ d: dayOf(), e, t }); if (H.news.length > 40) H.news.length = 40; }
 // välj en variant men undvik de senast använda för samma slags nyhet
