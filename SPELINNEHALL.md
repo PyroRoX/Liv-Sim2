@@ -629,6 +629,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Hunden skäller på inbrottstjuven: springer mot tjuven och skäller tills tjuven är borta, och får beröm efteråt (familjen klappar den, moodlet "Hunden vaktade huset"). Dygnet efter vaktar den vid ytterdörren på kvällen och kollar dörren då och då
 - Vakthundskurs i Hemservice (1 200 kr): instruktören kommer hem och tränar hunden, som sedan märker tjuvar mycket lättare
 - Katten gömmer sig vid inbrott: springer så långt bort som möjligt och kryper ihop och darrar
+- Grannarna pratar om inbrottet: ett rykte sprids i kvarteret (om hunden skällde berömmer de den), och några grannar skaffar larm
 
 ## 13. Livet och händelser
 - **Livshändelser med val (47):** händelsekort och milstolpar. Valen görs automatiskt i bakgrunden om man inte svarar (`events.js`).
@@ -667,6 +668,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Grannarna pratar om inbrottet (v333): grannar som såg polisen startar ett rykte, hunden som skällde får beröm i Grannar-nyheterna och oroliga grannar skaffar larm.
 - **2026-12-24** – Inbrottslarm och vakthundskurs i appen Hemservice (v332): larmteknikern installerar larmet, och hundinstruktören tränar hunden till vakthund som märker tjuvar lättare.
 - **2026-12-24** – Hunden vaktar efter inbrottet (v331): ett dygn efteråt sitter hunden vid ytterdörren på kvällen och lyssnar, och på dagen går den och kollar dörren då och då.
 - **2026-12-24** – Hunden får beröm efter inbrottet (v330): när tjuven är gripen eller borta får hunden en medalj, viftar, och familjen går fram och klappar den.
