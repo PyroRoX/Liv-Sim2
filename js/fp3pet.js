@@ -108,12 +108,14 @@ function f3Pet(p, camX, camY) {
     const anim = p.anim, walk = anim === 'walk', run = p.act && p.act.run, sp = run ? 22 : 13, happy = ['happy', 'play', 'beg'].includes(anim) || (walk && !cat);
     if (e.curl) { e.body.scale.y = 1 + (anim === 'sleep' ? Math.sin(t * 2) * .04 : 0); }
     else {
-      e.body.position.y = walk ? Math.abs(Math.cos(t * sp)) * 1.5 : 0;
-      e.legs.forEach((L, i) => { L.rotation.x = walk ? Math.sin(t * sp + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI : 0)) * .55 : 0; });
+      // gången (djurrorelser.js): benen i ordningen vänster fram, höger fram, vänster bak, höger bak
+      const GG = djurGang(p, e.pose === 'sit'), LL = e.bodyY - 2;
+      e.body.position.y = -GG.guppa; e.body.rotation.x = -GG.tipp;
+      e.legs.forEach((L, i) => { const B = GG.ben[[1, 3, 0, 2][i]]; if (!B) return; L.rotation.x = -Math.atan2(B.dx, LL); L.scale.y = Math.max(.6, (LL - B.lyft) / LL); });
       if (anim === 'scratch' && e.legs[0]) e.legs[0].rotation.x = -1.2 + Math.sin(t * 14) * .4;
       // huvudet: äter (ned), leker (guppar), tittar runt
       const hy = anim === 'eat' ? -9 : anim === 'play' ? Math.sin(t * 9) * 1.5 : anim === 'scratch' ? 2 : 0;
-      e.head.position.y = (e.pose === 'sit' ? e.bodyY + 14 : e.bodyY + 9) + hy;
+      e.head.position.y = (e.pose === 'sit' ? e.bodyY + 14 : e.bodyY + 9) + hy + GG.nick;
       e.head.rotation.set(anim === 'eat' ? .6 : 0, anim === 'eat' || walk ? 0 : Math.sin(t * .7) * .35, anim === 'beg' ? Math.sin(t * 3) * .15 : 0);
     }
     // svansen viftar

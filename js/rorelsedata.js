@@ -339,6 +339,28 @@ const ROR_USE = {
   leka: 'leka', tittut: 'tittut', b_mata: 'flaska', b_blojor: 'krubba', b_gosa: 'krubba',
   ta_medicin: 'piller', vitaminer: 'piller', schack: 'schack', gunghast: 'gunghast', vagga: 'gungstol', mop: 'moppa'
 };
+// ---- känslor (steg 6): läggs ovanpå rörelsen (s.emo från sim.js, gråt från setExpr) ------------------------------
+// Värdena läggs till kanalerna (bara när figuren står, går, springer eller sitter utan att göra något med händerna).
+// arm: armsvingen i gången gånger detta. brus: {kanal: [storlek, Hz]}. Byts mjukt på ca en halv sekund.
+const ROR_KANSLA = {
+  glad: { sp: -.03, hp: -.06, arm: 1.15 },
+  'strålande': { sp: -.05, hp: -.1, arm: 1.3, brus: { hr: [.05, .5] } },
+  ledsen: { sp: .14, hp: .36, a0r: -.04, a1r: -.04, a0e: .05, a1e: .05, arm: .4 },
+  trott: { sp: .1, hp: .26, hr: .1, hip: -.4, arm: .5, brus: { sr: [.03, .3], hp: [.05, .2] } },
+  arg: { sp: .06, hp: .08, a0e: .55, a1e: .55, a0r: .15, a1r: .15, arm: 1.2 },
+  spand: { a0e: .3, a1e: .3, arm: .9, brus: { a0p: [.08, 1.5], a1p: [.06, 1.3], hy: [.18, .4] } },
+  generad: { hp: .26, hr: .12, a0r: -.06, a1r: -.06, arm: .7, brus: { hy: [.1, .3] } },
+  uttrakad: { sp: .05, hp: .1, arm: .6, brus: { sr: [.04, .15], hy: [.2, .12] } },
+  obekvam: { sp: .05, arm: .8, brus: { sr: [.05, .6], rx: [.5, .6] } },
+  flortig: { hp: -.05, hr: .15, arm: 1.1 },
+  avslappnad: { sp: -.02, arm: .9 },
+  energisk: { hp: -.05, arm: 1.3 },
+  inspirerad: { hp: -.08, arm: 1.1 },
+  fokuserad: { hp: .1 },
+  // ansiktsuttryck som tar över en stund: gråta (axlarna skakar) och vara kär
+  grater: { sp: .18, hp: .42, a0r: -.05, a1r: -.05, arm: .3, brus: { sp: [.03, 3.5], sr: [.02, 3.1] } },
+  kar: { hp: -.08, hr: .12, arm: 1.15 }
+};
 // samma rörelse sittande: händerna (och deras mål i nycklarna) 13 enheter lägre, för de rörelser som har händer
 // (sitt: 1 = rörelsen görs bara sittande och är redan gjord för det)
 for (const n of Object.keys(ROR_RORELSER)) {

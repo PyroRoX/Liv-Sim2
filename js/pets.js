@@ -393,7 +393,9 @@ function drawPet(c, p, x, y, S, still) {
   const walk = anim === 'walk', run = p.act && p.act.run;
   const sp = run ? 22 : 13, sw = walk ? Math.sin(t * sp) : 0;
   const sit = anim === 'sit' || anim === 'beg' || anim === 'eat' && false;
-  const bodyY = sit ? -12 : -15 + (walk ? Math.abs(Math.cos(t * sp)) * -1.5 : 0);
+  // gången (djurrorelser.js): tassarna i marken, kroppen guppar och lutar
+  const GG = djurGang(p, still || sit);
+  const bodyY = sit ? -12 : -15 - GG.guppa;
   const bw = cat ? 12 : 15, bh = cat ? 6.5 : 8;
   const legH = young ? 6 : 8;
   // svans
@@ -403,20 +405,26 @@ function drawPet(c, p, x, y, S, still) {
   c.lineWidth = cat ? 4.2 : 5; c.stroke(); c.lineWidth = cat ? 2.6 : 3.4; c.strokeStyle = p.pat === 'rand' ? shade(col, -.15) : col; c.stroke(); c.restore();
   c.lineWidth = 1.6; c.strokeStyle = OUT;
   // ben (bortre par)
-  const leg = (lx, ph, far) => { const off = walk ? Math.sin(t * sp + ph) * 3 : 0; c.beginPath(); c.roundRect(lx - 2 + off * .5, bodyY + bh - 3, 4, legH + 3 - (sit && lx < 0 ? 3 : 0), 2); fillS(far ? shade(col, -.18) : col); };
-  if (sit) { leg(bw - 6, 0, true); } else { leg(-bw + 4, Math.PI, true); leg(bw - 5, 0, true); }
+  const leg = (lx, ph, far) => { c.beginPath(); c.roundRect(lx - 2, bodyY + bh - 3, 4, legH + 3 - (sit && lx < 0 ? 3 : 0), 2); fillS(far ? shade(col, -.18) : col); };
+  // stående och gående: två delar per ben, tassen där gången sätter den (i = vänster bak, vänster fram, höger bak, höger fram)
+  const mark = -15 + bh + legH, ben = (lx, i, far) => {
+    const B = GG.ben[i], hy = bodyY + bh - 3 + (GG.tipp ? (lx > 0 ? -1 : 1) * GG.tipp * bw * .5 : 0), L = mark + 1 - (-15 + bh - 3);
+    const [kx, ky, tx, ty] = djurBen2D(lx, hy, lx + B.dx, mark - B.lyft, L * .515, L * .515, 1);
+    c.beginPath(); c.moveTo(lx, hy); c.lineTo(kx, ky); c.lineTo(tx, ty); c.lineWidth = 7.2; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 4; c.strokeStyle = far ? shade(col, -.18) : col; c.stroke(); c.lineWidth = 1.6; c.strokeStyle = OUT;
+  };
+  if (sit) { leg(bw - 6, 0, true); } else { ben(-bw + 4, 0, true); ben(bw - 5, 1, true); }
   // kropp
-  c.save(); if (sit) { c.translate(0, bodyY); c.rotate(-.45); c.translate(0, -bodyY); }
+  c.save(); if (sit) { c.translate(0, bodyY); c.rotate(-.45); c.translate(0, -bodyY); } else if (GG.tipp) { c.translate(0, bodyY); c.rotate(-GG.tipp); c.translate(0, -bodyY); }
   c.beginPath(); c.ellipse(0, bodyY, bw, bh, 0, 0, 7); fillS(col);
   if (p.pat === 'flack') { c.save(); c.clip(); c.fillStyle = col2; for (const [fx0, fy0, r0] of [[-5, -3, 4], [4, 1, 3], [-9, 2, 2.5]]) { c.beginPath(); c.ellipse(fx0, bodyY + fy0, r0, r0 * .8, 0, 0, 7); c.fill(); } c.restore(); c.beginPath(); c.ellipse(0, bodyY, bw, bh, 0, 0, 7); c.stroke(); }
   if (p.pat === 'rand') { c.save(); c.beginPath(); c.ellipse(0, bodyY, bw, bh, 0, 0, 7); c.clip(); c.strokeStyle = shade(col, -.32); c.lineWidth = 1.8; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * 3.6, bodyY - bh); c.lineTo(i * 3.6 - 2, bodyY + 1); c.stroke(); } c.restore(); c.strokeStyle = OUT; c.lineWidth = 1.6; }
   if (p.pat === 'brost') { c.fillStyle = col2; c.beginPath(); c.ellipse(bw - 4, bodyY + 2, 4, bh - 2.5, 0, 0, 7); c.fill(); }
   c.restore();
   // ben (närmre par)
-  if (sit) { leg(bw - 3, Math.PI, false); c.beginPath(); c.ellipse(-bw + 5, bodyY + bh - 1, 6, 3.5, 0, 0, 7); fillS(col); } else { leg(-bw + 7, 0, false); leg(bw - 2, Math.PI, false); }
+  if (sit) { leg(bw - 3, Math.PI, false); c.beginPath(); c.ellipse(-bw + 5, bodyY + bh - 1, 6, 3.5, 0, 0, 7); fillS(col); } else { ben(-bw + 7, 2, false); ben(bw - 2, 3, false); }
   // huvud
   const eat = anim === 'eat', scratch = anim === 'scratch';
-  const hx = bw - 1 + (sit ? -2 : 0), hy = bodyY - (sit ? 14 : 9) + (eat ? 9 : 0) + (anim === 'play' ? Math.sin(t * 9) * 1.5 : 0) + (scratch ? -2 : 0);
+  const hx = bw - 1 + (sit ? -2 : 0), hy = bodyY - (sit ? 14 : 9) + GG.nick - (GG.tipp ? GG.tipp * bw : 0) + (eat ? 9 : 0) + (anim === 'play' ? Math.sin(t * 9) * 1.5 : 0) + (scratch ? -2 : 0);
   const hr = cat ? 7 : 8.2;
   if (!cat) { c.beginPath(); c.ellipse(hx - 4, hy - 1, 3.4, 6.5, .35 + (walk ? Math.sin(t * sp) * .15 : 0), 0, 7); fillS(shade(p.pat === 'enf' ? col : col2, -.15)); }
   c.beginPath(); c.arc(hx, hy, hr, 0, 7); fillS(col);

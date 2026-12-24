@@ -295,6 +295,7 @@ function rorPose(s, z0 = 0, real = false) {
     const T = ROR.T, w = rorMjuk((now - Lg.tb) / T);
     for (const i of ROR_MASK[ROR_LAGER[n]]) out[i] = w >= 1 ? tmp[i] : Lg.prev[i] + (tmp[i] - Lg.prev[i]) * w;
   }
+  rorKansla(s, st, out, dt, now);
   rorFK(J, out, s, golv);
   J.ch = out;
   // städa kopiornas läge då och då
@@ -302,6 +303,24 @@ function rorPose(s, z0 = 0, real = false) {
   return J;
 }
 
+// ---- känslorna (ROR_KANSLA) och var och ens egen gångstil ------------------------------------------------
+const ROR_KBAS = new Set(['sta', 'ga', 'spring', 'sitta']), ROR_KFRI = ['hip', 'sp', 'sr', 'hp', 'hy', 'hr', 'rx', 'a0p', 'a0r', 'a0e', 'a1p', 'a1r', 'a1e'].map(k => RK[k]);
+function rorKansla(s, st, out, dt, now) {
+  if (s.pose === 'lie' || s.pose === 'bath' || s.stage === 'bebis') return;
+  const X = typeof exprOf === 'function' ? exprOf(s) : null, K = ROR_KANSLA[X === 'grater' || X === 'kar' ? X : s.emo] || null;
+  const v = st.val, gar0 = v[2] === 'ga' || v[2] === 'spring';
+  if (!K && st.kTom && !gar0) return;      // ingen känsla och inget kvar att tona ut
+  const bas = [ROR_KBAS.has(v[0]), ROR_KBAS.has(v[1]), ROR_KBAS.has(v[2]), ROR_KBAS.has(v[3])];
+  const ny = !st.ko, ko = st.ko || (st.ko = new Float32Array(RN)), w = ny ? 1 : Math.min(1, dt * 2.5);
+  let tom = !K; for (const i of ROR_KFRI) { const L = ROR.inMask[i], mal = K && bas[L] && K[ROR_NAMN[i]] || 0; ko[i] += (mal - ko[i]) * w; out[i] += ko[i]; if (Math.abs(ko[i]) > 1e-3) tom = false; }
+  st.kTom = tom;
+  // armsvingen i gången (känslan och personen: ett frö per figur ger lite olika gång)
+  const gar = gar0;
+  const egen = .85 + (st.seed * 7.13 % 1) * .3, ka = st.ka == null ? 1 : st.ka, maA = (K && K.arm || 1) * egen; st.ka = ka + (maA - ka) * w;
+  if (gar) { out[RK.a0p] *= st.ka; out[RK.a1p] *= st.ka; out[RK.sp] += ((st.seed * 3.71 % 1) - .5) * .06; }
+  if (K && K.brus && !ROR.lugn) for (const k in K.brus) { const i = RK[k]; if (i == null || !bas[ROR.inMask[i]]) continue; const [a, hz] = K.brus[k]; out[i] += a * Math.sin(now * hz * 6.283 + st.seed + i); }
+}
+const ROR_NAMN = []; for (const k in RK) ROR_NAMN[RK[k]] = k;
 // ---- framåtkinematik och IK -----------------------------------------------------------------------
 const _v = new Float32Array(3), _w = new Float32Array(3), _p = new Float32Array(3), _q = new Float32Array(3);
 function rotX(v, a) { const c = Math.cos(a), s = Math.sin(a), y = v[1], z = v[2]; v[1] = y * c - z * s; v[2] = y * s + z * c; }
