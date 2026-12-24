@@ -630,6 +630,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Vakthundskurs i Hemservice (1 200 kr): instruktören kommer hem och tränar hunden, som sedan märker tjuvar mycket lättare
 - Katten gömmer sig vid inbrott: springer så långt bort som möjligt och kryper ihop och darrar
 - Grannarna pratar om inbrottet: ett rykte sprids i kvarteret (om hunden skällde berömmer de den), och några grannar skaffar larm. Grannar som hört ryktet frågar hur familjen mår när de pratar (moodlet "Grannen brydde sig")
+- Inbrott hos grannarna: ibland bryter sig tjuvar in hos en granne, som sedan ber familjen om råd (larm, hund eller vad de själva lärt sig) och ofta följer det
 
 ## 13. Livet och händelser
 - **Livshändelser med val (47):** händelsekort och milstolpar. Valen görs automatiskt i bakgrunden om man inte svarar (`events.js`).
@@ -668,6 +669,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Grannar med inbrott ber familjen om råd (v335): ibland blir en granne bestulen på natten, frågar familjen vad de ska göra, och rådet beror på familjens larm, hund och egna erfarenheter.
 - **2026-12-24** – Grannarna frågar om inbrottet (v334): en granne som hört ryktet frågar hur familjen mår eller berömmer hunden när de pratar, och relationen blir lite bättre.
 - **2026-12-24** – Grannarna pratar om inbrottet (v333): grannar som såg polisen startar ett rykte, hunden som skällde får beröm i Grannar-nyheterna och oroliga grannar skaffar larm.
 - **2026-12-24** – Inbrottslarm och vakthundskurs i appen Hemservice (v332): larmteknikern installerar larmet, och hundinstruktören tränar hunden till vakthund som märker tjuvar lättare.

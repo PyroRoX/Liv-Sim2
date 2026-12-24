@@ -55,3 +55,54 @@ function bpFraga(npc, s) {
     } catch (e) { console.warn(e); }
   };
 }
+
+// ---- inbrott hos grannarna: ibland bryter sig tjuvar in hos en granne på natten, och grannen ber familjen om råd ----
+// n.inbrott = när det hände (nytt fält på grannen, saknas = aldrig), n.radT = när grannen senast fick råd
+Object.assign(MOODLETS, { gavrad: { n: 'Hjälpte en granne', e: '💡', v: 3, emo: 'glad', dur: 180 } });
+function bpGrannInbrott() {
+  const C = typeof crime === 'function' ? crime() : null;
+  if (!chance(.06 * (C ? clamp(130 - C.safe, 30, 110) / 70 : 1))) return;      // otryggare stad → fler inbrott
+  const pool = G.npcs.filter(n => isAdult(n) && !G.sims.includes(n) && !(n.inbrott > G.t - 10 * 1440));
+  if (!pool.length) return;
+  const n = pick(pool); n.inbrott = G.t;
+  nlLog('🚨', `Det var inbrott hos ${n.name} i natt. Tjuven kom undan.`, [n.id], 'kedja');
+}
+// vad familjen kan tipsa om, efter vad de själva har varit med om
+function bpRadText() {
+  const egen = typeof crime === 'function' && (crime().cases || []).some(c => c.kind === 'inbrott') || nlRys().some(R => (R.k === 'inbrott' || R.k === 'vakthund') && hh().some(x => x.id === R.a));
+  const hund = (G.pets || []).find(p => p.kind === 'hund' && p.vakthund) || (egen && (G.pets || []).find(p => p.kind === 'hund'));
+  const o = [];
+  if (typeof hasAlarm === 'function' && hasAlarm()) o.push({ t: 'Skaffa ett larm. Sedan vi satte upp vårt sover vi mycket lugnare.', larm: 1 });
+  if (hund) o.push({ t: `Skaffa en hund! ${hund.name} skäller så fort någon smyger runt huset.` + (hund.vakthund ? ' Gå en vakthundskurs också.' : ''), hund: 1 });
+  if (egen) o.push({ t: 'Vi hade också inbrott. Ring polisen direkt och gör en lista på allt som saknas, det hjälper.', egen: 1 });
+  if (!o.length) o.push({ t: 'Lås alltid ytterdörren och be grannarna hålla ett öga på huset när ni är borta.' }, { t: 'Ett larm brukar skrämma bort tjuvar. Det finns att beställa i Hemservice.', larm: 1 });
+  return { ...pick(o), egen };
+}
+function bpRad(npc, s) {
+  if (!(npc.inbrott > G.t - 7 * 1440) || npc.radT > npc.inbrott) return false;
+  const R = bpRadText(); npc.radT = G.t;
+  bubble(npc, '😟', 2.5); bubble(s, '💡', 2.5, 'say');
+  const r = rel(s, npc); r.f = clamp(r.f + (R.egen ? 6 : 4), -100, 100);
+  addMood(s, 'gavrad');
+  if (!QUIET) toast(`${npc.name}: "Vi hade inbrott ${G.t - npc.inbrott < 1440 ? 'i natt' : 'häromnatten'}… Vad ska vi göra?" ${s.name}: "${R.t}"`, '💡', s);
+  // grannen följer rådet (oftare om familjen själv har varit med om det)
+  if (R.larm && chance(R.egen ? .8 : .5)) nlLog('🔒', `${npc.name} skaffade inbrottslarm på inrådan av ${s.name}.`, [npc.id, s.id], 'kedja');
+  else if (R.hund && chance(.4)) nlLog('🐕', `${npc.name} funderar på att skaffa hund efter ett samtal med ${s.name}.`, [npc.id, s.id], 'kedja');
+  return true;
+}
+{
+  const _mt = minuteTick;
+  minuteTick = function () {
+    _mt.apply(this, arguments);
+    try { if (Math.floor(minOfDay()) === 3 * 60 && G.npcs) bpGrannInbrott(); } catch (e) { console.warn(e); }
+  };
+  const _af = sxAfter;
+  sxAfter = function (a, b, D, r, ok) {
+    _af.apply(this, arguments);
+    try {
+      if (!D || !ok || D.mean) return;
+      const npc = nlIsNpc(b) ? b : nlIsNpc(a) ? a : null, s = npc === b ? a : b;
+      if (npc && s && s.role === 'hh' && isAdult(s) && npc.inbrott && chance(.7)) bpRad(npc, s);
+    } catch (e) { console.warn(e); }
+  };
+}
