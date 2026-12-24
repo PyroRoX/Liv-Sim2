@@ -105,12 +105,14 @@ function f3Pet(p, camX, camY) {
     const d = p.dir || [1, 0], tgt = Math.atan2(d[0], d[1]); e.yaw = e.yaw == null ? tgt : angLerp(e.yaw, tgt, .25);
     const x = p.x, y = p.y, z0 = ((p.z || 0) + (p.lv | 0) * WALL_H + (p.ride && p.ride.stair ? p.rideZ || 0 : 0)) / TZ;
     e.root.scale.setScalar(S / TZ); e.root.position.set(x, z0, y); e.root.rotation.set(0, e.yaw, 0);
-    const anim = p.anim, walk = anim === 'walk', run = p.act && p.act.run, sp = run ? 22 : 13, happy = ['happy', 'play', 'beg'].includes(anim) || (walk && !cat);
+    const anim = p.anim, walk = anim === 'walk', run = p.act && p.act.run, sp = run ? 22 : 13, happy = ['happy', 'play', 'beg', 'hoppa'].includes(anim) || (walk && !cat);
     if (e.curl) { e.body.scale.y = 1 + (anim === 'sleep' ? Math.sin(t * 2) * .04 : 0); }
     else {
       // gången (djurrorelser.js): benen i ordningen vänster fram, höger fram, vänster bak, höger bak
       const GG = djurGang(p, e.pose === 'sit'), LL = e.bodyY - 2;
-      e.body.position.y = -GG.guppa; e.body.rotation.x = -GG.tipp;
+      const hopp = anim === 'hoppa' ? Math.abs(Math.sin(t * 7)) : -1;       // hälsar: studsar på bakbenen
+      const vr = hopp >= 0 ? .4 + hopp * .25 : 0;      // lutningen sänker bakdelen: lyft kroppen lika mycket
+      e.body.position.y = hopp >= 0 ? hopp * 7 + 13 * Math.sin(vr) : -GG.guppa; e.body.rotation.x = hopp >= 0 ? -vr : -GG.tipp;
       e.legs.forEach((L, i) => { const B = GG.ben[[1, 3, 0, 2][i]]; if (!B) return; L.rotation.x = -Math.atan2(B.dx, LL); L.scale.y = Math.max(.6, (LL - B.lyft) / LL); });
       if (anim === 'scratch' && e.legs[0]) e.legs[0].rotation.x = -1.2 + Math.sin(t * 14) * .4;
       // huvudet: äter (ned), leker (guppar), tittar runt

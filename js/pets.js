@@ -330,6 +330,36 @@ function petWalkHome(s) { // anropas från returnHome
   if (p) { p.state = 'here'; p.walker = null; p.x = s.x + .7; p.y = s.y; petNeed(p, 'lek', 60); petNeed(p, 'karlek', 25); petNeed(p, 'energi', -15); petBond(p, s, 10); p.act = { k: 'follow', who: s.id, until: G.t + 10 }; }
   toast(`${s.name}${p ? ' och ' + p.name : ''} är hemma från promenaden.`, '🦮', s); logEv(`${s.name}${p ? ' och ' + p.name : ''} var ute på promenad.`);
 }
+// ---- hunden hälsar: när någon i familjen kommer hem springer hunden till dörren, väntar,
+// och hoppar och viftar när personen kommer in --------------------------------------------------------
+Object.assign(MOODLETS, { hundhalsning: { n: 'Välkommen hem av hunden', e: '🐶', v: 6, emo: 'glad', dur: 120 } });
+function petHalsa(s) {
+  if (!G.pets || s.stage === 'bebis' || !hh().includes(s)) return;
+  const d = frontDoor(), inne = [[d[0], d[1] - 1], [d[0] - 1, d[1] - 1], [d[0] + 1, d[1] - 1], [d[0], d[1] - 2]];
+  for (const p of G.pets) {
+    if (p.kind !== 'hund' || p.state !== 'here' || p.ride || (p.lv | 0) !== 0 || (p.lockUntil && G.t < p.lockUntil)) continue;
+    if (p.act && ['halsa', 'eat', 'follow'].includes(p.act.k)) continue;
+    if (p.anim === 'sleep' && p.needs.energi < 30) continue;          // sover för djupt
+    petSet(p, {
+      k: 'halsa', who: s.id, run: true, anim: 'happy', dur: 45, e: '🐾',
+      tick: (q, a) => {
+        const w = simById(a.who); if (!w || w.state !== 'here') { a.t = a.dur; return; }
+        q.dir = [w.x - q.x, w.y - q.y];
+        // redan inne och längre bort (hann före hunden): spring efter
+        if (!a.hopp && Math.hypot(w.x - q.x, w.y - q.y) >= 1.5 && roomAt(Math.floor(w.x), Math.floor(w.y)) > 0 && (a.re = (a.re || 0) + 1) % 3 === 1) { const tx = Math.floor(w.x), ty = Math.floor(w.y); petGo(q, [[tx + 1, ty], [tx - 1, ty], [tx, ty + 1], [tx, ty - 1], [tx, ty]]); return; }
+        if (!a.hopp && Math.hypot(w.x - q.x, w.y - q.y) < 1.5) {
+          // personen är inne: hoppa och vifta en stund
+          a.hopp = true; a.anim = 'hoppa'; a.t = 0; a.dur = 4; petBubble(q, '❤️', 2.5); petBond(q, w, 3); petNeed(q, 'karlek', 15);
+          addMood(w, 'hundhalsning'); if (typeof setExpr === 'function') setExpr(w, 'skrattar', 3); if (typeof sfx === 'function') sfx('social');
+        }
+      }
+    }, inne);
+  }
+}
+{
+  const _rh = returnHome;
+  returnHome = function (s) { const r = _rh.apply(this, arguments); try { petHalsa(s); } catch (e) { tyst(e); } return r; };
+}
 function petOptions(s, opts, isGuest) { // fri vilja: familjen tar hand om djuren
   if (!G.pets || !G.pets.length || s.stage === 'bebis' || stageIdx(s) < 1) return;
   for (const p of petsHere()) {
@@ -372,7 +402,9 @@ function drawPet(c, p, x, y, S, still) {
   c.scale(flip ? -S : S, S);
   c.lineWidth = 1.6; c.strokeStyle = OUT; c.lineJoin = 'round'; c.lineCap = 'round';
   const fillS = (f) => { c.fillStyle = f; c.fill(); c.stroke(); };
-  const happy = ['happy', 'play', 'beg'].includes(anim) || (anim === 'walk' && !cat);
+  const happy = ['happy', 'play', 'beg', 'hoppa'].includes(anim) || (anim === 'walk' && !cat);
+  // hoppa (hälsar): studsar upp på bakbenen med framtassarna i luften
+  if (anim === 'hoppa') { const h = Math.abs(Math.sin(t * 7)); c.translate(0, -h * 9); c.translate(-6, -8); c.rotate(-.35 - h * .25); c.translate(6, 8); }
   if (anim === 'sleep' || anim === 'loaf') {
     // hopkrupen
     const br = anim === 'sleep' ? Math.sin(t * 2) * .6 : 0;

@@ -620,6 +620,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ## 12. Husdjur
 - **Hundar och katter** med 4 behov (mat, lek, energi och kärlek), egenskaper, mönster, livsfaser (unge 1 år, vuxen 8 år, senior 4 år, alltså 7/56/28 dagar), trick och promenader (`pets.js`)
 - Upp till 3 husdjur, och egna möbler i kategorin Husdjur
+- Hunden hälsar när någon i familjen kommer hem: springer till dörren, viftar och hoppar upp (moodlet "Välkommen hem av hunden")
 
 ## 13. Livet och händelser
 - **Livshändelser med val (47):** händelsekort och milstolpar. Valen görs automatiskt i bakgrunden om man inte svarar (`events.js`).
@@ -658,6 +659,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Hunden hälsar (v324): när någon i familjen kommer hem springer hunden till dörren, viftar och hoppar upp mot personen, som blir glad ("Välkommen hem av hunden").
 - **2026-12-24** – Rörelser steg 6 (v323): känslorna syns i hållningen och gången (ledsen, trött, glad, arg, spänd, generad, gråt), var och en har en egen gångstil, och hundar och katter går på riktigt: trav, skritt och galopp med tassarna i marken, i 2D och 3D.
 - **2026-12-24** – Rörelser steg 5, vid möblerna (v322): 20 nya rörelser så att varje möbel används på sitt sätt (tvätta händerna, borsta tänderna, öppna kylen, lasta tvättmaskinen, spegeln, vattna, leka, tittut, sköta bebisen, schack, rita, gunghäst med flera). Att sitta, gå på toa och ligga ger inte längre pillande händer.
 - **2026-12-24** – Rörelser steg 4, två figurer (v321): high five där händerna möts på riktigt (även med barn), arm i arm med handen i den andras armkrok, och att trösta lägger handen på den andras axel.
