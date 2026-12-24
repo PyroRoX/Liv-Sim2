@@ -274,6 +274,71 @@ Object.assign(ROR_RORELSER, {
     brus: { h0z: [2.2, .45, 0, 1], h1z: [2.2, .45, 0, 1], sp: [.06, .45, 0, 1], hr: [.08, .22] }
   }
 });
+// ---- vid möblerna (steg 5): handlingar som annars bara pillar med händerna ------------------------------------
+Object.assign(ROR_RORELSER, {
+  // titta på något (tv, fiskar, foton, pokalen): händerna knäppta bakom ryggen, huvudet följer med
+  titta: { lag: KAH, loop: 10, hand: [[-1.5, 21, -4.5], [1.5, 21, -4.5]], keys: [[0, { hp: .06, hy: 0 }], [4, { hp: .1, hy: .18 }], [7, { hp: .04, hy: -.12 }]], brus: { sp: [.015, .2], hr: [.05, .15] } },
+  titta_sitt: { lag: ['kropp', 'huvud'], loop: 10, keys: [[0, { sp: -.1, hp: .02 }], [5, { sp: -.12, hp: .06, hy: .1 }]], brus: { hy: [.12, .1], hr: [.04, .12] } },
+  // minnas: handen under hakan, den andra armen stöder armbågen, blicken ner
+  fundera: { lag: KAH, loop: 9, hand: [[-.5, 40.5, 6.5], [3.5, 28, 7]], keys: [[0, { hp: .2, hr: .06 }], [5, { hp: .28, hr: .1 }]], brus: { hy: [.08, .12], h0y: [.3, .3] } },
+  // värma sig vid brasan: handflatorna fram mot elden, gnider dem ibland
+  varma: { lag: KAH, loop: 6, hand: [[-3.5, 29, 14], [3.5, 29, 14]], keys: [[0, { hp: .12, sp: .06 }], [3.6, { h0x: -3.5, h1x: 3.5 }], [4.2, { h0x: -.8, h1x: .8 }], [5.2, { h0x: -.8, h1x: .8 }], [5.8, { h0x: -3.5, h1x: 3.5 }]], brus: { h0y: [.4, .4], h1y: [.4, .5, 1] } },
+  // tvätta händerna: händerna ihop under kranen och gnids mot varandra
+  tvatta: { lag: KAH, loop: 3, fram: 12, hand: [[-1.2, 30, 12.5], [1.2, 30, 12.5]], keys: [[0, { sp: .2, hp: .45 }]], brus: { h0x: [.9, 3, 0, 1], h1x: [.9, 3, 3.14, 1], h0z: [.8, 3, 1.57, 1], h1z: [.8, 3, 4.71, 1] } },
+  // borsta tänderna: höger hand vid munnen fram och tillbaka, vänster på handfatet
+  borsta: { lag: KAH, loop: 4, fram: 10, hand: [[-1, 40.5, 7], [4.5, 30, 12]], keys: [[0, { sp: .12, hp: .12 }], [2, { hy: .08 }]], brus: { h0x: [1.3, 4.5, 0, 1], h0y: [.3, 9, 0, 1] } },
+  // öppna kylen eller garderoben: vänster hand håller dörren, höger letar där inne
+  oppna: { lag: KAH, loop: 4, fram: 8, hand: [[-2, 30, 15], [9.5, 33, 10]], keys: [[0, { sp: .22, hp: .12, hy: -.06 }], [2, { hy: .1 }]], brus: { h0x: [1.5, .6], h0y: [1.5, .5, 1], h0z: [.8, .7] } },
+  // lasta tvättmaskinen och fylla på djurmat: på huk, händerna nere vid luckan
+  lasta: { lag: ['ben', 'kropp', 'armar', 'huvud'], loop: 4, fram: 9, hand: [[-3, 11, 15], [3, 12, 15]], fot: [[-4.5, 'golv', 2], [4.5, 'golv', 1]],
+    keys: [[0, { hip: 10, sp: .5, hp: .3 }]], brus: { h0z: [1.5, .7, 0, 1], h1z: [1.2, .6, 2, 1], h0x: [1, .5] } },
+  // spegeln: rättar till kragen, slätar till tröjan och vänder på huvudet
+  spegel: { lag: KAH, loop: 7, keys: [
+    [0, { h0w: 1, h1w: 1, h0x: -3, h0y: 39, h0z: 5.5, h1x: 3, h1y: 39, h1z: 5.5, hy: .15, hp: -.04 }], [2.6, { h0x: -3, h0y: 39, h1x: 3, h1y: 39, hy: -.12 }],
+    [3.4, { h0x: -4, h0y: 27, h0z: 7.5, h1x: 4, h1y: 27, h1z: 7.5, hy: 0, hp: .1 }], [4.6, { h0y: 23, h1y: 23 }], [5.6, { h0x: -4, h0y: 27, h1x: 4, h1y: 27 }]], brus: { hr: [.06, .3] } },
+  // sminka sig (sittande vid sminkbordet): höger hand vid ansiktet, vänster håller en spegel
+  sminka: { lag: KAH, sitt: 1, loop: 5, hand: [[-1, 28, 7.5], [4, 21, 12]], keys: [[0, { hp: -.05, hr: .1 }], [2.5, { hr: -.08 }]], brus: { h0x: [.6, 3], h0y: [.5, 2.5, 1] } },
+  // vattna: kannan i höger hand lutas fram och ner, vänster stöder, blicken på växten
+  vattna: { lag: KAH, loop: 4, fram: 6, hand: [[-2.5, 24, 15], [2, 27, 11]], keys: [[0, { sp: .18, hp: .5, h0y: 24 }], [2, { h0y: 22.5 }]], brus: { h0x: [.6, .4] } },
+  // leka med leksaker: på huk med händerna nere, livligt
+  leka: { lag: ['ben', 'kropp', 'armar', 'huvud'], loop: 3, fram: 9, hand: [[-3.5, 9, 15], [3.5, 9.5, 14]], fot: [[-4.5, 'golv', 2], [4.5, 'golv', 2]],
+    keys: [[0, { hip: 9.5, sp: .45, hp: .3 }]], brus: { h0y: [2, 1.6, 0, 1], h1y: [1.6, 1.3, 2, 1], h0x: [1.5, .8], h1x: [1.5, .9, 1], hy: [.15, .5] } },
+  // tittut: händerna för ansiktet, sedan ut åt sidorna
+  tittut: { lag: KAH, loop: 3, keys: [
+    [0, { h0w: 1, h1w: 1, h0x: -2, h0y: 41, h0z: 7.5, h1x: 2, h1y: 41, h1z: 7.5, hp: .05 }], [1.2, { h0x: -2, h0y: 41, h1x: 2, h1y: 41 }],
+    [1.45, { h0x: -10, h0y: 38, h0z: 8, h1x: 10, h1y: 38, h1z: 8, hp: -.1 }], [2.3, { h0x: -10, h0y: 38, h1x: 10, h1y: 38, hp: -.1 }]] },
+  // sköta bebisen i spjälsängen: lutad över kanten, händerna nere hos bebisen
+  krubba: { lag: KAH, loop: 5, fram: 10, hand: [[-3, 21, 13], [3, 21, 13]], keys: [[0, { sp: .42, hp: .5 }]], brus: { h0x: [1.4, .6], h1x: [1.2, .7, 1], h0y: [.6, 1.1], h1z: [.8, .5] } },
+  // ge flaskan: höger hand håller flaskan stilla, vänster vilar på kanten
+  flaska: { lag: KAH, loop: 6, fram: 10, hand: [[-1, 22.5, 13], [5, 25, 10]], keys: [[0, { sp: .38, hp: .5, hr: .12 }]], brus: { hr: [.05, .2], h0y: [.3, .3] } },
+  // ta medicin: handen från skåpet till munnen, vattenglaset i den andra
+  piller: { lag: KAH, loop: 4, hand: [[-2, 34, 13], [3, 30, 9]], keys: [[0, { h0x: -2, h0y: 34, h0z: 13, hp: .1 }], [1, { h0x: -1, h0y: 40.5, h0z: 6.5, hp: -.12 }], [1.6, { h0x: -1, h0y: 40.5, h0z: 6.5 }], [1.9, { h1y: 39, h1z: 7 }], [2.6, { h1y: 39, h1z: 7, hp: -.2 }], [3, { h1y: 30, h1z: 9, h0x: -2, h0y: 34, h0z: 13, hp: .1 }]] },
+  // schack (sittande): handen under hakan, och ibland flyttas en pjäs
+  schack: { lag: KAH, sitt: 1, loop: 8, hand: [[-3, 8, 15], [1, 27.5, 7.5]], keys: [[0, { h0y: 8, h0z: 15, hp: .35, sp: .25 }], [5.4, { h0y: 8, h0z: 15 }], [6, { h0y: 10, h0z: 21, hp: .45 }], [6.6, { h0y: 10, h0z: 21 }], [7.2, { h0y: 8, h0z: 15, hp: .35 }]], brus: { hy: [.1, .2] } },
+  // rita och göra läxor (sittande): pennan i höger hand ritar små cirklar, vänster håller pappret
+  rita: { lag: KAH, sitt: 1, loop: 4, hand: [[-2, 6.5, 17], [4.5, 6.5, 16]], keys: [[0, { hp: .45, sp: .4, hr: .08 }]], brus: { h0x: [1.2, 1.4, 0, 1], h0z: [1, 1.4, 1.57, 1], hy: [.08, .3] } },
+  // gunghäst: händerna på handtagen och kroppen gungar med
+  gunghast: { lag: KAH, sitt: 1, loop: 2, hand: [[-4, 13, 11], [4, 13, 11]], keys: [[0, { hp: -.1 }]], brus: { sp: [.12, .9, 0, 1], hp: [.08, .9, 3.14, 1] } },
+  // gungstol: lutad bakåt, gungar lugnt
+  gungstol: { lag: ['kropp', 'huvud'], sitt: 1, loop: 3, keys: [[0, { sp: -.15, hp: .05 }]], brus: { sp: [.08, .45, 0, 1], hp: [.05, .45, 3.14, 1] } },
+  // moppa: båda händerna på skaftet, moppen svepar fram och tillbaka
+  moppa: { lag: KAH, loop: 2, hand: [[-1.5, 31, 9], [-2.5, 22, 12]], keys: [[0, { sp: .15, hp: .4 }]], brus: { h0x: [3, .5, 0, 1], h1x: [4, .5, 0, 1], sy: [.15, .5, 0, 1] } }
+});
+// vilken rörelse en 'use'-handling får: '<handling>/<möbelns ritning>' går före '<handling>'. Tom sträng = ingen
+// armrörelse (figuren bara sitter eller ligger). Handlingar som inte står här pillar med händerna (pilla).
+const ROR_USE = {
+  sitta: '', toa: '', barn_skaffa: '', sola: '',
+  tv: 'titta', titta_fisk: 'titta', teckningar: 'titta', foton: 'titta', beundra_pokal: 'titta', faglar_hem: 'titta', mata_langd: 'titta',
+  minnas: 'fundera', minnas_arv: 'fundera', minnas_resa: 'fundera', brasa: 'varma',
+  tvspel: 'spela', las: 'lasa', las_kok: 'lasa', mala: 'mala', yoga: 'yoga', grilla: 'laga',
+  dator_spela: 'skriva', surfa: 'skriva', programmera: 'skriva', skriva: 'skriva', jobb_sok: 'skriva', laxor: 'rita', rita: 'rita',
+  tvatta_hander: 'tvatta', borsta: 'borsta', ova_tal: 'prata',
+  snack: 'oppna', 'snack/vending': 'pilla', 'snack/pastrycase': 'pilla', 'laga/fridge': 'oppna', 'grupp/fridge': 'oppna',
+  'klader/wardrobe': 'oppna', 'klader/lockers': 'oppna', 'klader/mirror': 'spegel',
+  tvatta_klader: 'lasta', fyll_skal: 'lasta', sminka: 'sminka', vattna: 'vattna',
+  leka: 'leka', tittut: 'tittut', b_mata: 'flaska', b_blojor: 'krubba', b_gosa: 'krubba',
+  ta_medicin: 'piller', vitaminer: 'piller', schack: 'schack', gunghast: 'gunghast', vagga: 'gungstol', mop: 'moppa'
+};
 // samma rörelse sittande: händerna (och deras mål i nycklarna) 13 enheter lägre, för de rörelser som har händer
 // (sitt: 1 = rörelsen görs bara sittande och är redan gjord för det)
 for (const n of Object.keys(ROR_RORELSER)) {
