@@ -3,7 +3,7 @@
 // Husdjur (hund och katt) i 3D för förstapersonsvyn. Samma mått, färger, mönster och rörelser
 // som 2D-ritningen (drawPet): 2D-x (nosen framåt) blir z framåt, 2D-y nedåt blir y uppåt.
 // ============================================================================================
-function f3PetPose(p) { const a = p.anim; return a === 'sleep' || a === 'loaf' ? 'curl' : a === 'sit' || a === 'beg' ? 'sit' : 'stand'; }
+function f3PetPose(p) { const a = p.anim; return a === 'sleep' || a === 'loaf' || a === 'gomma' ? 'curl' : a === 'sit' || a === 'beg' ? 'sit' : 'stand'; }
 
 function f3PetBuild(p) {
   const K = PET_KINDS[p.kind], col = K.cols[p.col % K.cols.length], c2r = K.cols[p.col2 % K.cols.length], col2 = c2r === col ? '#f4f1ea' : c2r;

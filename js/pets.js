@@ -419,6 +419,21 @@ function petSkall(th) {
       } };
   }
 }
+// inbrott: katten springer så långt bort från tjuven den kan och trycker sig mot golvet (anropas från brottDetect)
+function petGom(th) {
+  if (!G.pets || !th) return;
+  for (const p of G.pets) {
+    if (p.kind !== 'katt' || p.state !== 'here' || p.ride || (p.lv | 0) !== 0) continue;
+    // gömstället: den lediga rutan inne i huset längst från tjuven (helst i ett annat rum)
+    let best = null, bd = -1; const rt = roomAt(Math.floor(th.x), Math.floor(th.y));
+    for (const k in ROOMINFO) { const r = +k, I = ROOMINFO[k]; if (!r || !I || !I.tiles) continue;
+      for (const [x, y] of I.tiles) { if (!inWalk(x, y) || OCC[y][x]) continue; const d = Math.hypot(x + .5 - th.x, y + .5 - th.y) + (r !== rt ? 4 : 0); if (d > bd) { bd = d; best = [x, y]; } } }
+    p.path = null; p.lockUntil = 0; petBubble(p, '🙀', 2);
+    const a = { k: 'gomma', who: th.id, run: true, anim: 'gomma', dur: 40, e: null,
+      tick: (q, a2) => { if (!HB || !G.sims.includes(simById(a2.who))) { if (!a2.slut) { a2.slut = true; a2.t = Math.max(a2.t, a2.dur - 5); } } } };
+    if (!best || !petSet(p, a, [best])) { p.act = { ...a, started: true, t: 0 }; }
+  }
+}
 // gäster: djuren hälsar när gästen släpps in (anropas från letIn i door.js)
 function petGast(g) { try { petHalsa(g); petStryk(g); } catch (e) { tyst(e); } }
 {
@@ -472,7 +487,9 @@ function drawPet(c, p, x, y, S, still) {
   if (anim === 'skalla') { const h = Math.abs(Math.sin(t * 9)); c.translate(h * 1.5, 0); }
   // hoppa (hälsar): studsar upp på bakbenen med framtassarna i luften
   if (anim === 'hoppa') { const h = Math.abs(Math.sin(t * 7)); c.translate(0, -h * 9); c.translate(-6, -8); c.rotate(-.35 - h * .25); c.translate(6, 8); }
-  if (anim === 'sleep' || anim === 'loaf') {
+  if (anim === 'sleep' || anim === 'loaf' || anim === 'gomma') {
+    // gömmer sig: hopkrupen, darrar och tittar
+    if (anim === 'gomma') { c.translate(Math.sin(t * 34) * .35, 0); c.scale(1.04, .86); }
     // hopkrupen
     const br = anim === 'sleep' ? Math.sin(t * 2) * .6 : 0;
     c.beginPath(); c.ellipse(-2, -8, cat ? 13 : 15, (cat ? 7.5 : 8.5) + br, 0, 0, 7); fillS(col);
