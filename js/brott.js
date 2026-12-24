@@ -51,7 +51,7 @@ A.brott = (step, extra = {}) => ({ k: 'brott', step, n: 'Brott', e: '🕵️', u
 function detectChance(stage) {
   const miss = [];
   if (stage === 'door' && hasAlarm()) miss.push(.15);
-  for (const p of G.pets || []) if (p.kind === 'hund' && p.state !== 'away') miss.push(p.anim === 'sleep' ? .75 : .4);
+  for (const p of G.pets || []) if (p.kind === 'hund' && p.state !== 'away') miss.push(p.vakthund ? (p.anim === 'sleep' ? .5 : .15) : p.anim === 'sleep' ? .75 : .4);      // en utbildad vakthund märker mer
   for (const s of hh()) {
     if (s.state === 'away' || s.stage === 'bebis') continue;
     if (!asleep(s)) miss.push(isAdult(s) ? .3 : .55); else miss.push(stage === 'door' ? .94 : .9);
@@ -83,7 +83,7 @@ function brottDetect(th) {
   if (fp && fp.state !== 'away' && !asleep(fp) && chance(.85)) {
     HB.caught = 1; HB.famCatch = fp.id;
     toast(`${fp.name} är polis och brottade ner tjuven direkt! Kollegorna kommer och hämtar honom.`, '👮', fp);
-  } else HB.caught = chance(clamp(.3 + crime().safe / 250 + (hasAlarm() ? .25 : 0), .2, .85)) ? 1 : 0;
+  } else HB.caught = chance(clamp(.3 + crime().safe / 250 + (hasAlarm() ? .25 : 0) + ((G.pets || []).some(p => p.vakthund && p.state === 'here') ? .15 : 0), .2, .9)) ? 1 : 0;
   clearQueue(th);
   if (HB.caught) queue(th, A.brott('freeze')); else queue(th, A.brott('flee'));
   callPolice();

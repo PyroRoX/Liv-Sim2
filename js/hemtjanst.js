@@ -145,6 +145,11 @@ function bvModal() {
       <button id="ph-trad"><span>🌳</span>Trädgårdsmästare<small>${kr(TJ.trad.pr)} · ${tr ? tr + ' syssl' + (tr > 1 ? 'or' : 'a') + ' väntar' : 'klipper, krattar, skottar och vattnar'}${T.trad ? ' · fast varje lördag' : ''}</small></button>`);
     $('#ph-hund').onclick = () => fastModal('hund');
     $('#ph-trad').onclick = () => fastModal('trad');
+    const larm = hasAlarm(), hundar = (G.pets || []).filter(p => p.kind === 'hund'), otranad = hundar.filter(p => !p.vakthund);
+    ph.insertAdjacentHTML('beforeend', `<button id="ph-larm"><span>🚨</span>Inbrottslarm<small>${larm ? 'Installerat · tjuvar håller sig borta' : kr(TJ.larm.pr) + ' · installeras i dag'}</small></button>
+      <button id="ph-vakt"><span>🐕‍🦺</span>Vakthundskurs<small>${!hundar.length ? 'Ingen hund i familjen' : !otranad.length ? 'Hunden är utbildad vakthund' : kr(TJ.vakt.pr) + ' · instruktören kommer hem'}</small></button>`);
+    $('#ph-larm').onclick = () => { if (callLarm()) closeModal(); };
+    $('#ph-vakt').onclick = () => { if (callVaktkurs()) closeModal(); };
     $('#ph-bv').onclick = () => bvModal();
     $('#ph-svc').onclick = () => { if (callService()) closeModal(); };
   };
@@ -313,4 +318,38 @@ function forskolaMinute() {
     $('#ph-massor').onclick = () => { if (callVisit('massor')) closeModal(); };
     $('#ph-fsk').onclick = () => { T.forskola = !T.forskola; toast(T.forskola ? 'Förskolan är bokad: en dagbarnvakt kommer på vardagar när alla vuxna är borta.' : 'Förskolan är uppsagd.', '🏫'); closeModal(); };
   };
+}
+
+// ---- inbrottsskydd: larmteknikern installerar larmet, hundinstruktören håller en vakthundskurs hemma ----
+Object.assign(TJ, {
+  larm: { e: '🚨', pr: 1500, namn: ['Larmteknikern Sven', 'Larmteknikern Aisha', 'Larmteknikern Tomas'] },
+  vakt: { e: '🐕‍🦺', pr: 1200, namn: ['Hundinstruktören Malin', 'Hundinstruktören Kenneth', 'Hundinstruktören Zara'] },
+});
+A.larmin = () => ({ k: 'larmin', n: 'Installera larm', e: '🚨', user: false });
+EXTRA_PH.larmin = () => { const d = frontDoor(); return [{ k: 'walk', goals: [[d[0], d[1] - 1], [d[0] - 1, d[1] - 1], [d[0] + 1, d[1] - 1]] },
+  { k: 'do', dur: 30, anim: 'use', e: '🔧', end: () => {
+    if (!hasAlarm() && autoPlace('larm', [d[0], d[1] - 1], true)) { worldDirty = true; toast('Inbrottslarmet är installerat. Tjuvar håller sig borta, och om någon ändå försöker larmas polisen.', '🚨'); logEv('Ett inbrottslarm installerades hemma.'); }
+    else if (!hasAlarm()) { earn(TJ.larm.pr); toast('Larmteknikern hittade ingen plats för larmet. Pengarna är tillbaka.', '🚨'); }
+  } }]; };
+function callLarm() {
+  if (hasAlarm()) { toast('Huset har redan ett inbrottslarm.', '🚨'); return false; }
+  if (tjHere('larm')) { toast('Larmteknikern är redan här.', '🚨'); return false; }
+  if (!spend(TJ.larm.pr, true)) return false;
+  const n = tjSpawn('larm', pick(TJ.larm.namn)); tjQ(n, A.larmin()); tjQ(n, A.leave());
+  toast(`${n.name} är på väg för att installera larmet (${kr(TJ.larm.pr)}).`, '📞'); return true;
+}
+A.vaktkurs = p => ({ k: 'vaktkurs', pet: p.id, n: 'Vakthundskurs', e: '🐕‍🦺', user: false });
+EXTRA_PH.vaktkurs = (s, a) => { const p = petById(a.pet); if (!p || p.state !== 'here') return null;
+  return [{ k: 'walk', goals: () => petAround(p) },
+    { k: 'do', dur: 90, anim: 'talk', e: '🐕‍🦺', faceTo: () => [p.x, p.y],
+      start: () => { p.path = null; p.lockUntil = G.t + 92; p.act = { k: 'kurs', anim: 'sit', dur: 90, started: true, t: 0, e: '🎓' }; petBubble(p, '🎓', 3); },
+      end: () => { p.lockUntil = 0; p.vakthund = 1; p.act = { k: 'berom', anim: 'happy', dur: 5, started: true, t: 0 }; petBubble(p, '🏅', 3); petNeed(p, 'lek', 20);
+        toast(`${p.name} är nu en utbildad vakthund och märker tjuvar mycket lättare.`, '🐕‍🦺'); logEv(`${p.name} gick en vakthundskurs.`); } }]; };
+function callVaktkurs() {
+  const dogs = petsHere().filter(p => p.kind === 'hund' && !p.vakthund && !(p.stage === 'unge' && p.age < 1));
+  if (!dogs.length) { toast((G.pets || []).some(p => p.kind === 'hund' && p.vakthund) ? 'Hunden är redan utbildad vakthund.' : 'Det finns ingen hund hemma som kan gå kursen.', '🐕‍🦺'); return false; }
+  if (tjHere('vakt')) { toast('Hundinstruktören är redan här.', '🐕‍🦺'); return false; }
+  if (!spend(TJ.vakt.pr, true)) return false;
+  const n = tjSpawn('vakt', pick(TJ.vakt.namn)); tjQ(n, A.vaktkurs(dogs[0])); tjQ(n, A.leave());
+  toast(`${n.name} kommer och tränar ${dogs[0].name} till vakthund (${kr(TJ.vakt.pr)}).`, '📞'); return true;
 }

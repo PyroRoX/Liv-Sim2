@@ -165,6 +165,8 @@ Senast uppdaterad: 2026-12-24
   - 🧹 **Städaren** (450 kr): gör rent upp till 8 smutsiga möbler, torkar pölar, slänger skämd mat och vattnar växterna. Familjen blir glad (Någon annan städade).
   - 🧸 **Barnvakten** (3 h 450 kr, 6 h 800 kr, 10 h 1 200 kr): matar, byter blöjor, gosar med och nattar bebisen, ger barnen mellanmål och leker med dem. Kan skickas hem i förtid, och kommer tillbaka efter en laddning så länge bokningen gäller.
   - 🦮 **Hundrastaren** (200 kr, eller fast varje vardag kl 12 för 150 kr per gång): hämtar hunden och går en timmes promenad, och hunden kommer hem glad med full lek.
+  - 🚨 **Inbrottslarm** (1 500 kr): larmteknikern kommer och sätter upp larmet innanför ytterdörren
+  - 🐕‍🦺 **Vakthundskurs** (1 200 kr): hundinstruktören tränar hunden hemma i 90 minuter, och den blir en vakthund som märker tjuvar lättare
   - 🌳 **Trädgårdsmästaren** (500 kr, eller fast varje lördag kl 10 för 400 kr per gång): klipper gräset, krattar löven (lövhög till barnen), skottar snö och vattnar växterna. Kommer bara om det finns något att göra.
   - 🏫 **Förskola** (90 kr i timmen): slås på i appen. En dagbarnvakt kommer då av sig själv på vardagar (7–18) när alla vuxna är borta och stannar tills någon kommer hem.
   - 📋 **Ensamma barn:** är bebisar eller barn ensamma hemma i 1,5 timme utan vuxen, tonåring, barnvakt eller förskola ringer en granne socialtjänsten. Ett brev kommer med posten (andra gången om hembesök), och de vuxna blir oroliga (Brev från socialtjänsten, −8). Högst en gång i veckan.
@@ -625,6 +627,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Familjen klappar tillbaka: den som blir hälsad går ner på huk och klappar hunden eller katten
 - Djuren hälsar på gäster: hunden nosar försiktigt och katten tittar på avstånd, och efter några besök hälsar de som på familjen
 - Hunden skäller på inbrottstjuven: springer mot tjuven och skäller tills tjuven är borta, och får beröm efteråt (familjen klappar den, moodlet "Hunden vaktade huset"). Dygnet efter vaktar den vid ytterdörren på kvällen och kollar dörren då och då
+- Vakthundskurs i Hemservice (1 200 kr): instruktören kommer hem och tränar hunden, som sedan märker tjuvar mycket lättare
 - Katten gömmer sig vid inbrott: springer så långt bort som möjligt och kryper ihop och darrar
 
 ## 13. Livet och händelser
@@ -664,6 +667,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-24** – Inbrottslarm och vakthundskurs i appen Hemservice (v332): larmteknikern installerar larmet, och hundinstruktören tränar hunden till vakthund som märker tjuvar lättare.
 - **2026-12-24** – Hunden vaktar efter inbrottet (v331): ett dygn efteråt sitter hunden vid ytterdörren på kvällen och lyssnar, och på dagen går den och kollar dörren då och då.
 - **2026-12-24** – Hunden får beröm efter inbrottet (v330): när tjuven är gripen eller borta får hunden en medalj, viftar, och familjen går fram och klappar den.
 - **2026-12-24** – Katten gömmer sig vid inbrott (v329): springer till hörnet längst från tjuven, helst i ett annat rum, och kryper ihop och darrar tills tjuven är borta.
