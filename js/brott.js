@@ -358,26 +358,3 @@ function crimeHour() {
   };
 }
 
-// ---- grannarna pratar om inbrottet: ett rykte, nyheter i Grannar och några grannar köper larm ----
-function brottPrat(gripen) {
-  if (typeof nlRyStart !== 'function' || !G.npcs || !HB || HB.prat) return;
-  HB.prat = 1;
-  Object.assign(NL_RY, {
-    inbrott: { v: 0, saft: 45, p: .9, t: ['Det var inbrott hos {a}', 'En tjuv bröt sig in hos {a} mitt i natten', 'Hela huset hos {a} blev länsat av tjuvar'] },
-    vakthund: { v: 1, saft: 35, p: .8, t: ['Hunden hos {a} skällde bort en inbrottstjuv', 'Hunden hos {a} fångade en tjuv alldeles själv', '{a} har den modigaste hunden i hela stan'] },
-  });
-  if (typeof NL_RY_TAG !== 'undefined') Object.assign(NL_RY_TAG, { inbrott: 'rykte', vakthund: 'rykte' });
-  const a = hh().find(x => isAdult(x) && present(x)) || hh().find(isAdult); if (!a) return;
-  const pool = G.npcs.filter(n => isAdult(n) && !G.sims.includes(n)), saw = [];
-  for (let i = 0; i < 2 + rnd(2) && pool.length; i++) saw.push(pool.splice(rnd(pool.length), 1)[0]);
-  if (!saw.length) return;
-  const hund = HB.hund ? petById(HB.hund) : null, nm = saw.map(n => n.name), names = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' och ' + nm[nm.length - 1] : nm[0], ids = saw.map(n => n.id).concat(a.id);
-  const R = nlRyStart(hund ? 'vakthund' : 'inbrott', a, null, saw[0]);
-  if (R) for (const n of saw.slice(1)) R.hord[n.id] = { t: G.t, ver: 0, tror: 1, fran: null };
-  nlLog('🚨', `${names} såg polisen hos familjen ${G.name}. Det var inbrott, och tjuven ${gripen ? 'blev gripen' : 'kom undan'}.`, ids, 'rykte');
-  if (hund) nlLog('🐕', `Grannarna berömmer ${hund.name}, som skällde på tjuven hos familjen ${G.name}.`, ids, 'rykte');
-  // oroliga grannar skaffar larm (fler om tjuven kom undan)
-  const kopare = saw.filter(() => chance(gripen ? .35 : .6));
-  for (const n of kopare) nlLog('🔒', `${n.name} har skaffat inbrottslarm efter inbrottet hos familjen ${G.name}.`, [n.id], 'kedja');
-  toast(`${names} såg polisbilen. Snart pratar hela kvarteret om inbrottet${hund ? ` och om ${hund.name}` : ''}.`, '🗣️');
-}
