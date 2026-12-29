@@ -85,6 +85,7 @@ label{display:block;font-weight:800;font-size:13px;margin:12px 0 5px;color:var(-
 .seg{display:flex;gap:4px}.seg button{flex:1;padding:5px 4px;font-size:13px}
 .grade{font-family:Fredoka,sans-serif;font-size:24px}
 .wishes{display:flex;flex-direction:column;gap:6px}.wish{display:flex;gap:8px;align-items:center;border:2.5px solid var(--line);border-radius:var(--r-l);padding:6px 10px;background:linear-gradient(135deg,#fff7d6,#ffe5f0)}.wish span{font-size:22px}.wish b{flex:1}.wish small{font-weight:800;color:#b07a00}.wish button{min-height:28px;padding:0 8px;box-shadow:none}
+.wish b em{display:block;font-style:normal;font-weight:600;font-size:12px;color:var(--mute)}.wish b i{font-style:normal;font-size:11px;background:#fff;border-radius:var(--pill);padding:1px 7px;white-space:nowrap}.wish.mal{background:linear-gradient(135deg,#e6f0ff,#f1e6ff)}
 .traits{display:flex;gap:6px;flex-wrap:wrap}.chip{border:2px solid var(--line);border-radius:var(--pill);padding:3px 10px;background:#fff;font-weight:700;font-size:13px}
 
 /* interaktionsmeny */

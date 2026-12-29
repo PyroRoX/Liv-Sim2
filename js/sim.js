@@ -153,29 +153,22 @@ function emit(s, ev, data = {}) {
   for (const wid of [...s.wishes]) {
     const w = WISHES.find(x => x.id === wid); if (!w || w.ev !== ev) continue;
     if (w.m && Object.keys(w.m).some(k => w.m[k] !== data[k])) continue;
-    s.wishes = s.wishes.filter(x => x !== wid);
-    s.lp += w.p; addMood(s, 'onskan'); sfx('wish');
-    toast(`${s.name}: önskan uppfylld – ${w.t.toLowerCase()} (+${w.p} lyckopoäng)`, w.e, s);
+    if (w.ok && !w.ok(s, data)) continue;
+    wishDone(s, w);
   }
   if (ev === 'skill' && G.stats) G.stats.skills = (G.stats.skills || 0) + 1;
+}
+function wishDone(s, w) {
+  s.wishes = s.wishes.filter(x => x !== w.id);
+  s.lp += w.p; addMood(s, 'onskan'); sfx('wish');
+  toast(`${s.name}: önskan uppfylld – ${w.t.toLowerCase()} (+${w.p} lyckopoäng)`, w.e, s);
 }
 function wishAllowed(s, w) {
   if (w.adult && !isAdult(s)) return false; if (w.kid && !['barn', 'tonaring'].includes(s.stage)) return false;
   if (w.st && stageIdx(s) < STAGE_ORDER.indexOf(w.st)) return false; if (w.need && !w.need(s)) return false;
   return true;
 }
-function refillWishes(s, all) {
-  if (s.role !== 'hh' || s.stage === 'bebis') return;
-  if (all) s.wishes = [];
-  const pool = WISHES.filter(w => wishAllowed(s, w) && !s.wishes.includes(w.id));
-  // aspiration och egenskaper styr lite
-  const bias = { familj: ['w_flort', 'w_kyss', 'w_saga', 'w_grupp'], rikedom: ['w_jobb', 'w_befordran', 'w_salja'], karriar: ['w_befordran', 'w_jobb', 'w_skill'], kunskap: ['w_skill', 'w_las', 'w_schack'], social: ['w_ny', 'w_bjud', 'w_skamt', 'w_kram'], kreativ: ['w_mala', 'w_gitarr', 'w_salja'] }[s.asp] || [];
-  while (s.wishes.length < 3 && pool.length) {
-    let w; const b = pool.filter(x => bias.includes(x.id));
-    w = b.length && chance(.45) ? pick(b) : pick(pool);
-    s.wishes.push(w.id); pool.splice(pool.indexOf(w), 1);
-  }
-}
+function refillWishes() { }   // önskningarna väljs i onskningar.js
 
 // ---- pratbubblor och loggar -------------------------------------------------------------
 function bubble(s, e, sec = 3, kind = 'think') { s.bub = { e, until: G.t + sec * (G.speed > 1 ? G.speed * .7 : 1), k: kind, real: performance.now() + sec * 1000 }; }

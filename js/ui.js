@@ -132,7 +132,7 @@ function tabHtml(s) {
       <p>Arbetsinsats</p><div class="seg" id="effort">${[['lugn', '😌 Lugnt'], ['normal', '🙂 Normalt'], ['hard', '🔥 Hårt']].map(([k, n]) => `<button data-e="${k}" class="${s.job.effort === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="row">${typeof canSkipWork === 'function' && canSkipWork(s) ? '<button id="jskip" class="ghost">🛋️ Skippa idag</button>' : ''}<button id="jquit" class="ghost">Säg upp sig</button></div>`;
     }
-    case 'onsk': return `<p><b>🌟 ${s.lp.toLocaleString('sv-SE')}</b> lyckopoäng</p><div class="wishes">${s.wishes.map(id => { const w = WISHES.find(x => x.id === id); return w ? `<div class="wish"><span>${w.e}</span><b>${w.t}</b><small>+${w.p}</small><button data-wx="${id}" title="Ta bort önskan">✕</button></div>` : ''; }).join('') || '<p class="sub">Inga önskningar just nu.</p>'}</div><div class="row"><button id="rshop" class="primary">🎁 Belöningsbutik</button></div><p class="sub">Livsmål: ${ASPIRATIONS[s.asp] ? ASPIRATIONS[s.asp].e + ' ' + ASPIRATIONS[s.asp].n : '–'}</p>`;
+    case 'onsk': return `<p><b>🌟 ${s.lp.toLocaleString('sv-SE')}</b> lyckopoäng</p><div class="wishes">${onsHtml(s)}</div><div class="row"><button id="rshop" class="primary">🎁 Belöningsbutik</button></div><p class="sub">Livsmål: ${ASPIRATIONS[s.asp] ? ASPIRATIONS[s.asp].e + ' ' + ASPIRATIONS[s.asp].n : '–'}</p>`;
     case 'om': {
       const S = STAGES[s.stage], bd = Math.ceil(daysToBirthday(s));
       return `<p><b>${ageY(s)} år</b> · ${S.n}${G.set.aging !== 'av' ? ` · fyller år om ${bd} ${bd === 1 ? 'dag' : 'dagar'}` : ' · åldrande avstängt'}</p>
