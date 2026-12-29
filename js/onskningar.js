@@ -50,24 +50,40 @@ WISHES.push(...ONS_MAL);
 const ONS_AV = {}; for (const w of WISHES) ONS_AV[w.id] = w;
 // vanliga önskningar som också hör till ett livsmål
 const ONS_VANLIGA = { familj: ['w_flort', 'w_kyss', 'w_saga', 'w_grupp'], rikedom: ['w_jobb', 'w_befordran', 'w_salja'], karriar: ['w_befordran', 'w_jobb', 'w_skill'], kunskap: ['w_skill', 'w_las', 'w_schack'], social: ['w_ny', 'w_bjud', 'w_skamt', 'w_kram'], kreativ: ['w_mala', 'w_gitarr', 'w_salja'] };
-ONS_AV.w_saga.need = () => hh().some(k => k.stage === 'barn');   // utan barn hemma går den inte att uppfylla
+
+// vad som krävs för att en önskan ska gå att uppfylla: någon av handlingarna vid en möbel hemma, eller ett villkor
+const ONS_KRAV = {
+  w_mala: ['mala'], w_tv: ['tv'], w_bad: ['bada'], w_gitarr: ['gitarr'], w_schack: ['schack'], w_vattna: ['vattna'], w_leka: ['leka'], w_laxor: ['laxor'], w_kaffe: ['kaffe'], w_gunga: ['gunga'], w_grilla: ['grilla'],
+  w_salja: s => onsMobel(['mala']) || (stageIdx(s) >= 2 && onsMobel(['skriva'])), l_tal: ['ova_tal'], l_tavlor: ['mala'], l_roman: ['skriva'], l_musik: ['gitarr', 'piano', 'trumma', 'sjunga'],
+  w_dans: s => isAdult(s) || onsMobel(['dansa']),   // vuxna kan också dansa på klubben
+  w_kyss: s => partnersOf(s).length > 0, w_befordran: onsHarJobb, w_saga: () => hh().some(k => k.stage === 'barn'), w_laga: () => onsMobel(['laga']), w_grupp: () => onsMobel(['grupp'])
+};
+const onsMobel = L => G.objs.some(o => { const it = (OBJ[o.t] || {}).it || []; return L.some(id => it.includes(id)); });
+const onsKan = (s, w) => { const K = ONS_KRAV[w.id]; return (!K || (Array.isArray(K) ? onsMobel(K) : !!K(s))) && !(w.kan && !w.kan(s)); };
+// en önskan byts ut efter ett tag: små önskningar efter 5 dagar, stora (300 poäng eller mer) efter 14. Den som är halvvägs får dubbelt så lång tid.
+const ONS_DAGAR = w => w.p >= 300 ? 14 : 5;
+function onsKvar(s, w) { // dagar kvar innan önskan byts
+  const T = s.wishT = s.wishT || {}; if (T[w.id] == null) T[w.id] = G.t;
+  let d = ONS_DAGAR(w); if (w.varde) { const na = onsNa(s, w), v0 = w.mal != null ? 0 : ((s.wishD || {})[w.id] || [0])[0]; if (na > v0 && (w.varde(s) - v0) / (na - v0) >= .5) d *= 2; }
+  return d - (G.t - T[w.id]) / 1440;
+}
 
 const onsMal = (s, w) => !!(w && lmOk(s) && (w.asp ? w.asp === s.asp : (ONS_VANLIGA[s.asp] || []).includes(w.id)));
 // vad en mätt önskan ska nå: fast mål, eller värdet när den kom plus ett steg
 const onsNa = (s, w) => w.mal != null ? w.mal : ((s.wishD || {})[w.id] || [0, 0])[1];
 function onsNy(s, w) {
-  s.wishes.push(w.id);
+  s.wishes.push(w.id); (s.wishT = s.wishT || {})[w.id] = G.t;
   if (w.varde && w.mal == null) { const v = w.varde(s); (s.wishD = s.wishD || {})[w.id] = [v, v + (typeof w.plus === 'function' ? w.plus(s) : w.plus)]; }
 }
 function onsStada(s) { // önskningar som inte längre hör till livsmålet eller inte går att uppfylla försvinner
-  s.wishes = s.wishes.filter(id => { const w = ONS_AV[id]; return w && !(w.asp && (!onsMal(s, w) || (w.kan && !w.kan(s)))); });
-  if (s.wishD) for (const id in s.wishD) if (!s.wishes.includes(id)) delete s.wishD[id];
+  s.wishes = s.wishes.filter(id => { const w = ONS_AV[id]; return w && !(w.asp && !onsMal(s, w)) && onsKan(s, w); });
+  for (const M of [s.wishD, s.wishT]) if (M) for (const id in M) if (!s.wishes.includes(id)) delete M[id];
 }
-refillWishes = function (s, all) {
+refillWishes = function (s, all, utom = []) {
   if (s.role !== 'hh' || s.stage === 'bebis') return;
   if (all) s.wishes = [];
   onsStada(s);
-  const pool = WISHES.filter(w => wishAllowed(s, w) && !s.wishes.includes(w.id) && (!w.asp || onsMal(s, w)) && !(w.varde && w.mal != null && w.varde(s) >= w.mal));
+  const pool = WISHES.filter(w => wishAllowed(s, w) && onsKan(s, w) && !utom.includes(w.id) && !s.wishes.includes(w.id) && (!w.asp || onsMal(s, w)) && !(w.varde && w.mal != null && w.varde(s) >= w.mal));
   while (s.wishes.length < 3 && pool.length) {
     const L = pool.filter(w => onsMal(s, w)), har = s.wishes.some(id => onsMal(s, ONS_AV[id]));
     // minst en som hör till livsmålet, därefter ungefär varannan
@@ -78,8 +94,10 @@ refillWishes = function (s, all) {
 function onsKolla() {
   for (const s of hh()) {
     if (!s.wishes || s.stage === 'bebis') continue;
-    onsStada(s);
-    for (const id of [...s.wishes]) { const w = ONS_AV[id]; if (w && w.varde && w.varde(s) >= onsNa(s, w)) wishDone(s, w); }
+    const fore = [...s.wishes], gamla = []; onsStada(s);
+    for (const id of [...s.wishes]) { const w = ONS_AV[id]; if (w && w.varde && w.varde(s) >= onsNa(s, w)) wishDone(s, w); else if (w && onsKvar(s, w) <= 0) { s.wishes = s.wishes.filter(x => x !== id); gamla.push(id); } }
+    const bort = [...gamla, ...fore.filter(id => !ONS_AV[id] || !onsKan(s, ONS_AV[id]))];
+    if (bort.length && s.wishes.length < 3) refillWishes(s, false, bort);
   }
 }
 { const _mt = minuteTick; minuteTick = function () { const r = _mt.apply(this, arguments); try { if (G && Math.floor(G.t) % 10 === 0) onsKolla(); } catch (e) { console.warn('önskningar', e); } return r; }; }
@@ -97,6 +115,6 @@ function onsHtml(s) {
   return L.map(w => {
     const m = onsMal(s, w), tip = w.tip ? (typeof w.tip === 'function' ? w.tip(s) : w.tip) : ''; let gang = '';
     if (w.varde && onsNa(s, w) > 1) { const na = onsNa(s, w), v = w.varde(s), st = w.mal != null ? 0 : ((s.wishD || {})[w.id] || [0])[0], k = clamp(Math.floor(v - st), 0, na - st), av = Math.round(na - st); if (av > 1) gang = w.enh === 'kr' ? `${kr(k)} av ${kr(av)}` : `${k} av ${av}${w.enh ? ' ' + w.enh : ''}`; }
-    return `<div class="wish${m ? ' mal' : ''}"><span>${w.e}</span><b>${esc(w.t)}${m ? ` <i>${A0.e} Livsmål</i>` : ''}${gang || tip ? `<em>${esc([gang, tip].filter(Boolean).join(' · '))}</em>` : ''}</b><small>+${w.p}</small><button data-wx="${w.id}" title="Ta bort önskan">✕</button></div>`;
+    return `<div class="wish${m ? ' mal' : ''}"><span>${w.e}</span><b>${esc(w.t)}${m ? ` <i>${A0.e} Livsmål</i>` : ''}${gang || tip || onsKvar(s, w) < 1 ? `<em>${esc([gang, tip, onsKvar(s, w) < 1 ? 'Byts snart' : ''].filter(Boolean).join(' · '))}</em>` : ''}</b><small>+${w.p}</small><button data-wx="${w.id}" title="Ta bort önskan">✕</button></div>`;
   }).join('') || '<p class="sub">Inga önskningar just nu.</p>';
 }

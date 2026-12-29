@@ -417,7 +417,7 @@ const WISHES = [
   { id: 'w_tv', t: 'Titta på tv', e: '📺', ev: 'it', m: { id: 'tv' }, p: 60 },
   { id: 'w_dans', t: 'Dansa till musik', e: '🕺', ev: 'it', m: { id: 'dansa' }, p: 100 },
   { id: 'w_trana', t: 'Träna en stund', e: '🏃', ev: 'it', m: { id: 'trana' }, p: 120, st: 'tonaring' },
-  { id: 'w_bad', t: 'Ta ett bubbelbad', e: '🛁', ev: 'it', m: { id: 'bada' }, p: 100 },
+  { id: 'w_bad', t: 'Ta ett bad', e: '🛁', ev: 'it', m: { id: 'bada' }, p: 100 },
   { id: 'w_skamt', t: 'Dra ett skämt', e: '🤣', ev: 'social', m: { id: 'skamta' }, p: 80 },
   { id: 'w_kram', t: 'Krama någon', e: '🤗', ev: 'social', m: { id: 'kram' }, p: 120 },
   { id: 'w_flort', t: 'Flörta med någon', e: '😘', ev: 'social', m: { id: 'flort' }, p: 150, adult: 1 },

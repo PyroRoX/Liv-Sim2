@@ -42,11 +42,11 @@ console.log(`Filer: ${filer.length} st, ${(storlek / 1e6).toFixed(2)} MB`);
   await p.goto(URL0 + 'index.html'); await p.waitForTimeout(600);
   const starta = () => p.evaluate(() => { const i = document.getElementById('intro'); if (i) i.remove(); localStorage.setItem('livsim2-help', '1'); closeModal(); newGame({ sur: 'K', members: [newSimDraft('m', 'vuxen')] }); closeModal(); G.ev.q = []; G.weather = 'regn'; });
   await starta();
-  // mät toppnivån efter limitern
+  // mät toppnivån efter limitern. Bufferten är ca 0,7 s lång och läses var 0,25 s, så att inget ljud hamnar mellan två avläsningar på en långsam maskin
   const mät = (ms, fn) => p.evaluate(async ([ms, fn]) => {
-    ac(); const an = ACX.createAnalyser(); an.fftSize = 2048; MIX.lim.connect(an); const d = new Float32Array(an.fftSize); let top = 0, sum = 0, n = 0;
+    ac(); const an = ACX.createAnalyser(); an.fftSize = 32768; MIX.lim.connect(an); const d = new Float32Array(an.fftSize); let top = 0, sum = 0, n = 0;
     if (fn) (0, eval)(fn);
-    const t0 = performance.now(); while (performance.now() - t0 < ms) { an.getFloatTimeDomainData(d); for (const v of d) { const a = Math.abs(v); if (a > top) top = a; sum += v * v; n++; } await new Promise(r => setTimeout(r, 40)); }
+    const t0 = performance.now(); while (performance.now() - t0 < ms) { an.getFloatTimeDomainData(d); for (const v of d) { const a = Math.abs(v); if (a > top) top = a; sum += v * v; n++; } await new Promise(r => setTimeout(r, 250)); }
     MIX.lim.disconnect(an); return { top: 20 * Math.log10(top || 1e-9), rms: 10 * Math.log10(sum / n || 1e-12) };
   }, [ms, fn]);
   await p.evaluate(() => { QUIET = false; AU.mute = false; AU.sfx = true; AU.music = false; AU.amb = false; ac(); mixApply(true); });
@@ -58,8 +58,8 @@ console.log(`Filer: ${filer.length} st, ${(storlek / 1e6).toFixed(2)} MB`);
     await p.evaluate(async () => { for (const n of Object.keys(LJUD_FILER)) efLadda(n); for (let i = 0; i < 50 && Object.keys(LJUD_FILER).some(n => EF.buf[n] === undefined); i++) await new Promise(r => setTimeout(r, 100)); });
     const saknas = await p.evaluate(() => Object.keys(LJUD_FILER).filter(n => !EF.buf[n]));
     if (saknas.length) fel.push('ljudfiler laddas inte: ' + saknas.join(', '));
-    // effekterna har flera varianter (olika starka) som väljs slumpvis: de som jämförs med musiken mäts tre gånger
-    for (const k of ['click', 'pop', 'money', 'fail', 'wish', 'level', 'bell']) { nivå[k] = -99; for (let i = 0; i < (['money', 'fail', 'wish'].includes(k) ? 3 : 1); i++) nivå[k] = Math.max(nivå[k], (await mät(900, `lastSfx={};sfx('${k}')`)).top); }
+    // effekterna har flera varianter (olika starka) som väljs slumpvis: de som jämförs med musiken mäts sex gånger
+    for (const k of ['click', 'pop', 'money', 'fail', 'wish', 'level', 'bell']) { nivå[k] = -99; for (let i = 0; i < (['money', 'fail', 'wish'].includes(k) ? 6 : 1); i++) nivå[k] = Math.max(nivå[k], (await mät(900, `lastSfx={};sfx('${k}')`)).top); }
     nivå['pengar ut'] = (await mät(900, `lastSfx={};EF.pengar=G.money+100;sfx('money')`)).top;
     // en fast låt (dagens), så att jämförelsen inte beror på vilken låt slumpen väljer
     await p.evaluate(() => { AU.music = true; music(true); if (MUSIK_FILER.dag) musSpela('dag'); });
