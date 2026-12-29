@@ -413,9 +413,11 @@ const LAMP_COL = { warn: '#ffa21a', sign: '#ffad33', door: '#0b0e12', head: '#ff
 function vehLampOn(k, st) { if (st.av) return false; if (k === 'warn') return !!st.wn; return ((k === 'head' || k === 'drl') && !st.park) || k === 'pos' || k === 'sign' || (k === 'door' && st.door) || k === 'side' || k === 'tail' || k === 'roof' || (k === 'brake' && st.brake) || (k === 'blueL' && st.bL) || (k === 'blueR' && st.bR) || (k === 'flash' && st.fl) || (k === 'bl' && st.bl) || (k === 'br' && st.br); }
 function vehLamps(c, id, key, px, py, st) {
   const Ls = typeof CAR_LAMPS !== 'undefined' && CAR_LAMPS[id] && CAR_LAMPS[id][key]; if (!Ls) return;
+  if (BUSS_LJUS[id]) { if (st.door) bussDorrar(c, id, key, px, py); if (!st.av && glow()) bussSkylt(c, id, key, px, py); }
   for (const [k, dx, dy, r] of Ls) {
     if (!vehLampOn(k, st)) continue;
-    if (k === 'door') { c.fillStyle = LAMP_COL.door; c.beginPath(); c.arc(px + dx, py + dy, r * 1.25, 0, 7); c.fill(); continue; } // öppen dörr: mörk, inget sken
+    if (k === 'door') continue; // ritas av bussDorrar (bussljus.js)
+    if (k === 'sign' && BUSS_LJUS[id]) continue; // ritas av bussSkylt (bussljus.js)
     if (k === 'sign') { if (glow()) { c.save(); c.globalAlpha = .22; c.beginPath(); c.arc(px + dx, py + dy, 4, 0, 7); c.fillStyle = LAMP_COL.sign; c.fill(); c.restore(); } continue; } // skylten: texten är orange i spriten, på natten ett svagt sken
     const big = k === 'warn' || k === 'brake' || k === 'bl' || k === 'br' || k === 'blueL' || k === 'blueR' || k === 'flash' || (k === 'tail' && st.brake);
     c.save(); c.globalAlpha = big ? .38 : .2; c.beginPath(); c.arc(px + dx, py + dy, Math.min(r, 3) * (big ? 1.8 : 1.4), 0, 7); c.fillStyle = LAMP_COL[k]; c.fill();

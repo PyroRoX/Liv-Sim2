@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-24
+Senast uppdaterad: 2026-12-29
 
 ---
 
@@ -362,7 +362,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Bilar ritade från lågpolymodeller som förrenderade sprites (`carsprites.js`, `tools/carsprites.js`)
 - **Fordon:** glassbil, brandkår som släcker bränder (man kan också släcka själv), familjens egen bil, matbilar vid torget, taxi, bärgning, bussar, polisbil och ambulans (`fordon.js`)
 - **Glassbilen Frostis:** ljusblå glassbil (egen 3D-modell) i både 2D och 3D. Den kommer till hemgatan soliga dagar och säljer glass med varningsblinkers på. På sommaren kör den bussens slinga runt stan onsdag och lördag kväll (17–20, inte i regn) och stannar och säljer längs gatorna, bland annat vid Parken. Den spelar en egen speldosemelodi när den syns.
-- **Stadsbussen:** röd elbuss från Länstrafiken (egen 3D-modell, `tools/buss.js`) i både 2D och 3D. Destinationsskylten lyser alltid (lampsort `sign`), och dörrarna står öppna medan bussen står vid en hållplats (lampsort `door`). Destinationsskylten ovanför framrutan visar "3 Centrum" och skylten bak visar linje 3. Strålkastare, varselljus, bakljus, bromsljus och blinkers tänds som på de andra fordonen.
+- **Stadsbussen:** röd elbuss från Länstrafiken (egen 3D-modell, `tools/buss.js`) i både 2D och 3D. Destinationsskylten lyser alltid (lampsort `sign`), och dörrarna står öppna medan bussen står vid en hållplats (lampsort `door`). I 2D (`bussljus.js`) syns bussens insida med stång och vikta dörrblad genom de öppna dörrarna, upplyst på natten, och skylttexten lyser klart i mörkret. Samma sak gäller Skolskjuts. Destinationsskylten ovanför framrutan visar "3 Centrum" och skylten bak visar linje 3. Strålkastare, varselljus, bakljus, bromsljus och blinkers tänds som på de andra fordonen.
 - **Polisbilen:** en egen 3D-modell av en svensk polisbil (vit kombi med gul-blå rutor, "POLIS" och blåljusramp på taket). I 2D är den förrenderad i fyra riktningar (`tools/models/polisbil.glb`) och i 3D är den en grövre version med riktiga dekaler och regskylt (`tools/models/polisbil_3d.glb`). Strålkastare, varselljus och bakljus lyser alltid. Under utryckning blinkar blåljusen (ljusrampen, grillen och bakrutan) växelvis vänster och höger med dubbelblixtar, de vita blixtljusen i ljusrampen blixtrar emellanåt, och på natten lyser gatan blått i takt med blåljusen. Utan utryckning är blåljusen släckta.
 - **Flyttbilen:** en egen 3D-modell av en lastbil med röd hytt och vitt skåp ("NORDVIK" på fronten), skalad till 7,2 m så att den passar bredvid husen. Den står parkerad på gatan när någon flyttar in eller ut, med rampen nere bak där bärarna går med lådorna. I 2D är den förrenderad i fyra riktningar och i 3D är den den riktiga modellen (`tools/models/lastbil.glb`). Lamporna följer modellen: när den står parkerad lyser positionsljus, bakljus och de gula markeringsljusen på sidorna, och varningsblinkersen blinkar fram, bak och på sidorna. Halvljus, helljus, dimljus, bromsljus och backljus är släckta.
 - **Postbilen:** en egen 3D-modell (blå skåpbil med "Post" på sidorna) som kör i trafiken på vardagar och stannar vid husen. I 2D är den förrenderad i fyra riktningar och i 3D är den den riktiga modellen (`tools/models/postbil.glb`, `tools/modell3d.js`, `modeller3d.js`). Lamporna följer modellen: halvljus, varselljus, bakljus och gula takljus lyser alltid, bromsljusen (även det höga mitt bak) när den bromsar eller står, blinkers när den svänger och varningsblinkers när den står och lämnar post. Backljuset är släckt. På natten lyser skenet från lamporna.
@@ -379,7 +379,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Plogbilen:** orange lastbil, 7,9 m, med snett plogblad (gul-svarta ränder och plogmarkörer), sandspridare med galler och spridartallrik, texten VÄGDRIFT och varningsljus.
   - **Bärgningsbilen:** gul hytt och flak i aluminium, 7,3 m, med spel och vajer, hjullyft, verktygslådor, BÄRGNING 24H och ljusramp. Den bärgade bilen står på flaket i både 2D och 3D.
   - **Matbilen (7 sorter):** skåpbil med öppen serveringslucka, randig markis, disk med flaskor, menytavla (85:-), fläkt och gasol. Tacos, Falafel, Poké, Crêpes, Pizza, Thai och Burgare har var sin färg och skylt på taket (samma modell, spelet visar sortens skylt).
-  - **Skolbussen Skolskjuts:** gul buss, 8,8 m, med mörkt fönsterband, lysande linjeskylt SKOLSKJUTS, skolbusskylt med barn fram och bak, dubbeldörr fram (mörk när den står öppen), säten och förare som syns genom rutorna i 3D.
+  - **Skolbussen Skolskjuts:** gul buss, 8,8 m, med mörkt fönsterband, lysande linjeskylt SKOLSKJUTS, skolbusskylt med barn fram och bak, dubbeldörr fram (insidan syns när den står öppen), säten och förare som syns genom rutorna i 3D.
   - **Orange varningsljus** (sopbil, plogbil, bärgningsbil) blinkar dubbelt som en roterande lampa, i 2D och 3D. Lamporna på matbilen är släckta när den står och säljer.
   - **Fordonen i rörelse (`fordonfx.js`):** svängarna i korsningar är mjuka. I 2D visas fordonet snett mitt i svängen (åtta riktningar för personbilar, taxi, polis, ambulans, post, bussar, sopbil, plogbil och glassbil, arket `cars4.png`), i 3D vrids det steglöst. I 3D snurrar hjulen efter sträckan, framhjulen styr i svängen, karossen kränger utåt och nigar när fordonet bromsar.
   - **Bussdörrar i 3D:** när stadsbussen eller skolbussen står vid hållplatsen blir dörröppningarna mörka och dörrbladen (med glasruta) svänger mjukt ut, och de stängs igen när bussen kör.
@@ -676,6 +676,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-29** – Bussarnas dörrar och skyltar i 2D (v344): de öppna dörrarna har raka kanter och visar bussens insida, som är tänd på natten, och destinationsskylten lyser i mörkret på både stadsbussen och Skolskjuts.
 - **2026-12-29** – Försörjningsstöd (v343): när pengarna nästan är slut betalar kommunen varje fredag ut det som saknas för mat och boende, så att familjen inte blir utan ström.
 - **2026-12-29** – Barnen frågar efter favoritbarnvakten (v342): en ny önskan, "Träffa favoritbarnvakten", som uppfylls när barnvakten kommer, och barnet frågar föräldrarna på kvällen.
 - **2026-12-29** – Barnen lär känna barnvakten (v341): bandet växer för varje lek och mellanmål. En ny barnvakt gör barnen lite blyga, och favoritbarnvakten hälsas med glädje och vinkas av.
