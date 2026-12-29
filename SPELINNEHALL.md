@@ -694,12 +694,21 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ---
 
+## Bebistiden
+- **Dygnsrytm (`bebis.js`):** korta sömnpass som nyfödd, hela natten mot slutet, och tupplurar på dagen. Gråter bebisen på natten går en vuxen upp, och föräldrarna turas om.
+- **16 första gånger:** leende, skratt, vända sig, gröt, tand, krypa, ord, stå, steg, dansa, kram, säga nej, teckning, potta, mening och sång. De händer när någon umgås med bebisen, ger glädje åt dem som är med och sparas i minnesalbumet. En förälder på jobbet får en film på de första stegen. Listan finns i bebisens flik Behov.
+- **Leka på golvet:** en filt med klossar i rummet. Bebisen sitter först, kryper sedan och går till slut, i både 2D och 3D. Syskon kan också leka. Bebisen har fått behovet Lek.
+- **Promenad med vagnen:** 55 minuter ute, ofta med en tupplur.
+- **17 små stunder**, högst en om dagen, även med hund, katt och syskon.
+- **6 valkort:** BVC, sömnlösa nätter, ärvda bebiskläder, svartsjukt syskon, öppna förskolan och trots.
+
 ## Besked på skärmen
 - **Sorteringen (`notiser.js`):** viktiga besked (födelsedag, inbrott, brand, sjukdom, räkningar, befordran) visas direkt med en ram och stannar längre. Vanliga besked visas ett i taget. Småsaker (skola och jobb, önskningar, nivåer, kramar, tidningen) samlas och sammanfattas kl 12 och 20. Flera i familjen som ska till jobb och skola får ett gemensamt besked.
 - **Senaste händelserna:** lista med de senaste 80 beskeden, i appen Nyheter eller genom att trycka på sammanfattningen.
 - **Inställning:** Besked i spelet: Få, Lagom (standard) eller Alla.
 
 ## Ändringslogg
+- **2026-12-29** – Bebistiden fylls på: dygnsrytm, 16 första gånger, lek på golvet, vagnpromenader, små stunder och 6 valkort (v360).
 - **2026-12-29** – Färre och bättre besked på skärmen: småsaker samlas i en sammanfattning, listan Senaste händelserna och inställningen Besked i spelet. Rättade småfel i texterna (v359).
 - **2026-12-29** – Inbrott lämnar spår: uppbruten ytterdörr och stök på golvet, som familjen, låssmeden eller städaren tar hand om (v358).
 - **2026-12-29** – Familjen kan tacka den som hjälpte till efter ett inbrott, med middag, present eller ett tackmeddelande (v357).

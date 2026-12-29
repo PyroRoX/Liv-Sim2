@@ -86,7 +86,7 @@ function bar(v, col) { return `<span class="bar"><i style="width:${clamp(v, 0, 1
 const needCol = v => v > 60 ? '#5fbf6f' : v > 35 ? '#f6c84d' : v > 15 ? '#f2913f' : '#e2553f';
 function tabHtml(s) {
   if (s.stage === 'bebis' && UI.tab !== 'om') {
-    return `<div class="needs">${[['hunger', 'Mat', '🍼'], ['hygien', 'Blöja', '🧷'], ['socialt', 'Gos', '🤗'], ['energi', 'Sömn', '🌙']].map(([k, n, e]) => `<div class="need"><span>${e} ${n}<b class="nv" style="color:${shade(needCol(s.needs[k]), -.3)}">${Math.round(s.needs[k])}</b></span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div><p class="sub">Klicka på spjälsängen med en vuxen eller tonåring för att ta hand om ${esc(s.name)}. ${s.name} växer upp om ${Math.max(0, Math.ceil(STAGES.bebis.days - s.age))} dagar.</p>`;
+    return `<div class="needs">${[['hunger', 'Mat', '🍼'], ['hygien', 'Blöja', '🧷'], ['socialt', 'Gos', '🤗'], ['energi', 'Sömn', '🌙'], ['noje', 'Lek', '🧸']].map(([k, n, e]) => `<div class="need"><span>${e} ${n}<b class="nv" style="color:${shade(needCol(s.needs[k]), -.3)}">${Math.round(s.needs[k])}</b></span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div><p class="sub">Klicka på spjälsängen med en vuxen eller tonåring för att ta hand om ${esc(s.name)}. ${s.name} växer upp om ${Math.max(0, Math.ceil(STAGES.bebis.days - s.age))} dagar.</p>${typeof bbHtml === 'function' ? bbHtml(s) : ''}`;
   }
   switch (UI.tab) {
     case 'behov': return `<div class="needs">${NEEDS.map(([k, n, e]) => `<div class="need"><span>${e} ${n}<b class="nv" style="color:${shade(needCol(s.needs[k]), -.3)}">${Math.round(s.needs[k])}</b></span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div>`;

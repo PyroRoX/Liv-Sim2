@@ -812,3 +812,4 @@ body.ui-focus #bldfl{display:none!important}
 /* besked på skärmen (notiser.js): det viktiga får en ram, och listan Senaste händelserna */
 .toast.viktig{border-color:var(--pri,#e2553f)}
 .nolog h3{margin:8px 0 0}.nolog .nov{font-weight:800}.nolog .nos{opacity:.75}
+.bblog{max-height:22vh}
