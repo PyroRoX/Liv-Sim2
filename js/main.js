@@ -81,31 +81,12 @@ function runGameMinutesBit(min, done) {
   };
   setTimeout(bit, 0);
 }
-function awayStart() { if (!bgFrom && G) bgFrom = { t: G.t, money: G.money, real: Date.now() }; }
+// ögonblicksbilden sparas i G.borta, så att rutan "Sedan sist" (sedansist.js) stämmer även om sidan stängs medan spelet rullar i bakgrunden
+function awayStart() { if (!bgFrom && G) bgFrom = G.borta = G.borta || sistBild(); }
 function catchUpReal(done) { // kör ikapp den verkliga tiden sedan förra gången
   const now = Date.now(), gap = now - bgClock; bgClock = now;
   if (!G || gap <= 0) { if (done) done(); return; }
   const r = bgRate(); if (r) runGameMinutesBit(gap / 60000 * r, done); else if (done) done();
-}
-function awaySummary() {
-  if (!bgFrom || !G) return; const f = bgFrom; bgFrom = null;
-  const mins = G.t - f.t; if (mins < 30) return;
-  const all = G.log.filter(e => e.t > f.t), dm = G.money - f.money, skills = {};
-  for (const e of all) { const m = /^(.+) blev bättre på (.+) \(nivå (\d+)\)\.$/.exec(e.m); if (m) { const k = m[1]; skills[k] = skills[k] || {}; if (!skills[k][m[2]]) skills[k][m[2]] = m[3]; } }
-  const items = all.filter(e => !/ blev bättre på | kom hem från jobbet/.test(e.m)).slice(0, 12);
-  const pend = evCount();
-  const skl = Object.entries(skills).map(([n, o]) => `<li>📈 <b>${esc(n)}</b>: ${Object.entries(o).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</li>`).join('');
-  const d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = Math.round(mins % 60);
-  const dur = [d ? d + (d === 1 ? ' dygn' : ' dygn') : '', h ? h + ' h' : '', !d && m ? m + ' min' : ''].filter(Boolean).join(' ');
-  const hhm = t => { const tt = Math.floor(t % 1440); return String(Math.floor(tt / 60)).padStart(2, '0') + ':' + String(tt % 60).padStart(2, '0'); };
-  const warn = hh().filter(s => present(s) && s.stage !== 'bebis' && NEEDS.some(([k]) => s.needs[k] < 15)).map(s => s.name);
-  modal(`<h2>⏰ Medan du var borta</h2><p>Familjen ${esc(G.name)} levde vidare i <b>${dur}</b>. Kassan: <b>${dm >= 0 ? '+' : '−'}${kr(Math.abs(dm))}</b>.</p>
-    ${items.length || skl ? `<ul class="away">${items.map(e => `<li><b>Dag ${Math.floor(e.t / 1440) + 1} ${hhm(e.t)}</b> ${esc(e.m)}</li>`).join('')}${skl}</ul>` : '<p class="sub">Inget särskilt hände.</p>'}
-    ${warn.length ? `<p>⚠️ ${esc(warn.join(', '))} behöver hjälp med något.</p>` : ''}
-    ${pend ? `<p>📨 <b>${pend} ${pend === 1 ? 'händelse väntar' : 'händelser väntar'}</b> på ditt val.</p>` : ''}
-    <div class="row end"><button class="primary" id="aw-ok">Okej</button></div>`);
-  $('#aw-ok').onclick = closeModal;
-  hud(); simsBar(); worldDirty = true;
 }
 // medan fliken är dold: kör ikapp varje sekund (webbläsaren kan glesa ut det, då tas allt igen ändå)
 setInterval(() => { if (G && document.hidden) { awayStart(); catchUpReal(); } }, 1000);
@@ -338,6 +319,7 @@ function bootGame() {
     const r = (BG_MODES[G.set.bg] || BG_MODES.lever).rate, gap = Date.now() - G.savedAt;
     if (r && gap > 5000) { awayStart(); bgFrom.real = G.savedAt; runGameMinutesBit(gap / 60000 * r, () => { if (G.over) showGameOver(); else setTimeout(awaySummary, 300); }); }
   }
+  if (!bgFrom && G.borta && !G.over) { bgFrom = G.borta; setTimeout(awaySummary, 300); }
   if (G.over) showGameOver();
   hud();
 }

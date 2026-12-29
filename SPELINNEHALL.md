@@ -641,6 +641,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - Grannvakt: en god vän bland grannarna kan be familjen vakta huset när de reser bort. Familjen tittar till huset varje kväll, kan stoppa en tjuv och får tack och en present när grannen kommer hem. Grannfamiljen är borta på riktigt under resan: de syns inte på gatan och kan inte bjudas hem
 
 ## 13. Livet och händelser
+- **Rutan Sedan sist (`sedansist.js`):** visas när spelaren kommer tillbaka och livet har rullat vidare. Den visar vad som behöver göras nu (hungriga, trötta eller sjuka, obetalda räkningar, trasiga saker och händelser som väntar, med knappar dit), de sex viktigaste händelserna, familjen person för person (humör, nya nivåer och vänner), nytt i kvarteret och hela loggen att fälla ut.
 - **Livshändelser med val (47):** händelsekort och milstolpar. Valen görs automatiskt i bakgrunden om man inte svarar (`events.js`).
 - **Dirigenten** (`dirigent.js`, regler i `DIR`): alla händelser går genom den. Högst 2 vanliga valkort per dag med minst 3 timmar emellan, och samma händelse kommer inte igen inom 7 dagar. Står någon redan vid dörren (dörrklockan, grannärenden, glassbilen) bestämmer figuren själv när det inte blir ett kort. Annars blir händelsen inte av den gången. Livshändelser, nödlägen (spisbrand, Kronofogden) och sådant spelaren själv satt igång blir alltid kort. Sjukdom, högtider och dörrklockan räknas som vardag och får komma igen. Grannarna kommer inte med samma ärende mer än en gång i veckan, och grannfrågor kommer helst från familjer man känner.
 - **Fester för stora livshändelser** (`firande.js`)
@@ -677,6 +678,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-29** – Sedan sist (v346): rutan "Medan du var borta" är ombyggd. Den visar det viktigaste först, vad som behöver göras nu, familjen person för person och nytt i kvarteret, i stället för de senaste loggraderna.
 - **2026-12-29** – Fordonens lampor i 2D (v345): vänster och höger strålkastare och bakljus lyser var för sig i stället för som en enda lampa mitt på fordonet. Det gäller Skolskjuts, personbilarna, taxin, ambulansen, brandbilen, sopbilen, plogbilen, bärgningsbilen och matbilarna.
 - **2026-12-29** – Bussarnas dörrar och skyltar i 2D (v344): de öppna dörrarna har raka kanter och visar bussens insida, som är tänd på natten, och destinationsskylten lyser i mörkret på både stadsbussen och Skolskjuts.
 - **2026-12-29** – Försörjningsstöd (v343): när pengarna nästan är slut betalar kommunen varje fredag ut det som saknas för mat och boende, så att familjen inte blir utan ström.

@@ -12,7 +12,7 @@ const NL_NEWS_CAT = {
   liv: { n: 'Livet', e: '🏡', k: ['varld', 'kedja', 'jobb'] }
 };
 // sammanfattning: hur varje sorts händelse räknas
-const NL_SUM = { van: ['ny vänskap', 'nya vänskaper'], bastis: ['nya bästisar', 'nya bästisar'], ovan: ['ny ovänskap', 'nya ovänskaper'], fiende: ['nya fiender', 'nya fiender'], karlek: ['förälskelse', 'förälskelser'], rykte: ['rykte som går', 'rykten som går'], jobb: ['nytt jobb', 'nya jobb'], svartsjuka: ['svartsjukedrama', 'svartsjukedramer'] };
+const NL_SUM = { van: ['ny vänskap', 'nya vänskaper'], bastis: ['ny bästis', 'nya bästisar'], ovan: ['ny ovänskap', 'nya ovänskaper'], fiende: ['ny fiende', 'nya fiender'], karlek: ['förälskelse', 'förälskelser'], rykte: ['rykte som går', 'rykten som går'], jobb: ['nytt jobb', 'nya jobb'], svartsjuka: ['svartsjukedrama', 'svartsjukedramer'] };
 const nlNews = () => nl().log;
 const nlSeen = () => nl().seen ?? 0;
 const nlUnread = () => nlNews().filter(e => e.t > nlSeen()).length;
