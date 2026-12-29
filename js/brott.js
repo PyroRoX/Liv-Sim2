@@ -345,7 +345,7 @@ function crimeHour() {
   if (HB || dayOf() < 2 || G.t - C.lastHome < 12 * 1440) return;
   const home = hh().filter(s => s.state !== 'away' && s.stage !== 'bebis');
   const fp = famPolice(), fpLvl = fp ? 1 - Math.min(.4, fp.job.lvl * .06) : 1;
-  const mult = crimeRate() * (hasAlarm() ? .35 : 1) * fpLvl;
+  const mult = crimeRate() * (hasAlarm() ? .35 : 1) * (grannKoll() ? .5 : 1) * fpLvl;
   if (h >= 1 && h < 5 && home.length && home.every(asleep) && chance(.012 * mult)) brottInbrott();
   else if (h >= 9 && h < 17 && !home.length && !hh().some(s => s.stage === 'bebis' && s.state !== 'away') && chance(.015 * mult)) brottInbrott();
 }

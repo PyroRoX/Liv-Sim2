@@ -65,6 +65,7 @@ Senast uppdaterad: 2026-12-29
   - **Slår in:** sämre humör i två dygn, eller åtta timmar för sjukdom, mörker och oväder.
   - **Övervinns** efter 10 dagar: gladare i ett dygn och +150 lyckopoäng, eller +250 om det var nära. Nästa rädsla kommer efter några dagar. Rädslan syns under Mål.
 - **Familjen tröstar varandra (`trost.js`):** i läget Full går den som är hemma själv fram till någon i familjen som är orolig, rädd eller riktigt ledsen, och tröstar, kramar eller pratar. Föräldrar går nästan alltid till ett ledset barn, och barn kramar föräldrarna. Trösten gör att det jobbiga går över på halva tiden. Samma person tröstas högst var åttonde timme, och den som sover eller är ovän lämnas i fred.
+- **Hjälp efter inbrott (`brotthjalp.js`):** en vän hör av sig med ett sms (eller en granne med en lapp i brevlådan), någon kommer förbi med mat och tröstar, och en granne lovar hålla koll på huset. Den som bor ensam får två meddelanden. De som tycker bäst om familjen kommer först, men någon ställer upp även utan vänner. Det jobbiga går över på ungefär ett halvt dygn till ett dygn i stället för två, och risken för ett nytt inbrott halveras i 24 dagar.
 - **Hunden och katten tröstar (`trost.js`):** djuret märker när någon i familjen är orolig, rädd eller ledsen, går fram, sätter sig och lägger sig sedan intill en stund. Hunden kommer till alla, katten till den den tycker om (en kelig katt till alla). Personen klappar djuret, oron släpper, det jobbiga går över lite fortare och humöret höjs med "Fick sällskap av djuret" i sex timmar. Högst var åttonde timme per person.
 - **Varför? (`varfor.js`):** ett tryck på känslan i karaktärspanelen öppnar fliken Humör, som förklarar vad som märks mest, vad som drar ner och vad som lyfter humöret (med spelets riktiga siffror), vem ett gräl eller en kram handlade om, hur länge det varar och vad som hjälper. Knappar lägger en passande handling i kön eller öppnar Banken eller jobblistan. "Så räknas humöret" visar uträkningen.
 - **Humör:** räknas från behoven och stämningarna. Stämningar staplas med avtagande effekt: den starkaste räknas fullt, nästa till 65 %, sedan 45 % och så vidare. Negativa stämningar avtar långsammare. Ett vanligt humör ligger runt 40–60, och fester och högtider ger toppar upp mot 80.
@@ -692,6 +693,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-29** – Grannar och vänner hjälper till efter ett inbrott med sms, mat, tröst och extra koll på huset (v356).
 - **2026-12-29** – Den som bor ensam får 6 nya önskningar som går att uppfylla på egen hand, och högst en i taget som kräver någon annan (v355).
 - **2026-12-29** – Hunden och katten tröstar den som är ledsen, och en krasch när grannarna pratat om ett inbrott är rättad (v354).
 - **2026-12-29** – Familjen tröstar varandra (v353): den som är orolig, rädd eller ledsen får själv tröst av någon hemma, och mår bättre fortare.

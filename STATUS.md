@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-29
-Version: livet2-v355 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v356 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -112,6 +112,7 @@ Version: livet2-v355 (cache-versionen i `sw.js`, syns i Inställningar)
 - Kvar att se över: humöret med slösstil i par och fattig (48–50) beror delvis på testspelaren. Den fattiga familjen med slösstil somnar på golvet ca 35 gånger på 60 dagar, för att testspelarens möbler stänger in sängen. Med sparstil händer det aldrig, och en riktig spelare får varningen 🚧. Sparsamma familjer går plus ca 1 000 kr/dag. I stället för att sänka det kostar de stora köpen mer (`PRIS` i `data.js`, v260), så ett eget hus tar några månader. Ryktestexterna är omgjorda (v259). Detaljerna från delarna finns i ändringsloggen i `SPELINNEHALL.md`.
 
 **Kända brister:**
+- Hjälp efter inbrott (v356, `js/brotthjalp.js`, inställningar i `BH`): startar när någon har stämningen `inbrott`, nytt valfritt fält `G.brHjalp`. Ensam vuxen, 60 dagar, tre frön: 2 dagar med humör under 40 (10 före), snitthumör 56–61 (54–61 före). Mätt strax före en sista rättning av gästens tröst.
 - Önskningar för ensamma (v355, `ONS_SJALV`, `onsEnsam`, `onsSall` i `onskningar.js`): ensam vuxen, 60 dagar, tre frön: 0,51 uppfyllda önskningar per dag (0,22 före) och 98 lyckopoäng per dag (52 före). Inbrott är det som sänker humöret mest för den som bor ensam. Samma frö i `balans.js` ger inte alltid exakt samma körning.
 - Djurtröst (v354, `djurTrost` i `js/trost.js`, inställningar i `DJURTROST`): går före `petChoose`, nytt valfritt fält `s.djurTrostT`. Barnfamilj med hund och katt, 60 dagar, två frön: humör 61 och 65 (59 och 62 före).
 - Rättat i v354: `sxRep` kraschade när grannarna fått minnen med rykteskategorin `rykte` (inbrottspratet i `brottprat.js`), som saknas i `NL_TAGS`. `nlRepOf` hoppar nu över okända kategorier. `tools/balans.js` har sedan dess typen `djur` (vuxen och barn med hund, katt, matskål och djurbädd) och en rad om husdjuren. En krasch i spelet visas i kolumnen "fel" med dag, och gamla resultatfiler läses inte in. Mätt på 60 dagar, två frön: humör 62 och 68, djurens humör 74–76, tröstade 10 och 9 gånger.
