@@ -99,15 +99,16 @@ function moodletSum(s) {
   neg.forEach((x, i) => v += x * (MOOD_NEG_W[i] ?? .2));
   return v;
 }
+// ett behovs del i humöret (före vikten .7 i calcMood), används även av förklaringen i varfor.js
+function needMood(s, k) {
+  let n = s.needs[k];
+  if (k === 'hygien' && hasTrait(s, 'slarvig')) n = 50 + n / 2;
+  const v = n >= 50 ? (n - 50) / 50 * 11 : -Math.pow((50 - n) / 50, 1.6) * 24;
+  return k === 'hygien' && hasTrait(s, 'prydlig') && v < 0 ? v * 1.6 : v;
+}
 function calcMood(s) {
   let sc = 0;
-  for (const [k] of NEEDS) {
-    let n = s.needs[k];
-    if (k === 'hygien' && hasTrait(s, 'slarvig')) n = 50 + n / 2;
-    let v = n >= 50 ? (n - 50) / 50 * 11 : -Math.pow((50 - n) / 50, 1.6) * 24;
-    if (k === 'hygien' && hasTrait(s, 'prydlig') && v < 0) v *= 1.6;
-    sc += v;
-  }
+  for (const [k] of NEEDS) sc += needMood(s, k);
   const mv = moodletSum(s);
   let mood = sc * .7 + mv + (hasTrait(s, 'glad') ? 8 : 0) + (hasRew(s, 'r_sol') ? 10 : 0) + 12;
   s.mood = clamp(Math.round(mood), -100, 100);

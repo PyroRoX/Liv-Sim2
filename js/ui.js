@@ -96,8 +96,9 @@ function panel(force) {
   $$('#queue .qi').forEach(b => b.onclick = () => { cancelAction(s, +b.dataset.uid); sfx('click'); panel(true); });
   if (!UI.panel) return;
   $$('#ptabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
-  $('#pbody').innerHTML = tabHtml(s);
-  wireTab(s);
+  // byggs bara om när något ändrats, så att ett tryck på en knapp inte hamnar mitt i en ombyggnad
+  const th = tabHtml(s), tk = s.id + UI.tab + th;
+  if (force || panel.th !== tk || !$('#pbody').firstChild) { panel.th = tk; $('#pbody').innerHTML = th; wireTab(s); }
   // fliken Om: figuren i 3D (ett eget element ovanför innehållet, så att det inte byggs om medan man drar)
   if (typeof figVisa === 'function') {
     let v = $('#pfig'); if (!v) { v = document.createElement('div'); v.id = 'pfig'; v.className = 'prev'; $('#pbody').before(v); }
@@ -113,10 +114,7 @@ function tabHtml(s) {
   }
   switch (UI.tab) {
     case 'behov': return `<div class="needs">${NEEDS.map(([k, n, e]) => `<div class="need"><span>${e} ${n}<b class="nv" style="color:${shade(needCol(s.needs[k]), -.3)}">${Math.round(s.needs[k])}</b></span>${bar(s.needs[k], needCol(s.needs[k]))}</div>`).join('')}</div>`;
-    case 'humor': {
-      const ms = s.moodlets.slice().sort((a, b) => MOODLETS[b.k].v - MOODLETS[a.k].v);
-      return `<p><b>${(EMO[s.emo] || EMO.neutral)[1]} ${(EMO[s.emo] || EMO.neutral)[0]}</b> · humör ${s.mood > 0 ? '+' : ''}${s.mood}</p>` + (ms.length ? `<div class="mlist">${ms.map(m => { const M = MOODLETS[m.k]; return `<div class="ml ${M.v >= 0 ? 'pos' : 'neg'}"><b>${M.v > 0 ? '+' : ''}${M.v}</b> ${M.n}<small>${Math.max(1, Math.round((m.until - G.t) / 60))} h kvar</small></div>`; }).join('')}</div>` : `<p class="sub">Inga särskilda känslor just nu. Ge ${pron(s)} roliga upplevelser!</p>`);
-    }
+    case 'humor': return vfHtml(s);   // varfor.js
     case 'skills': return `<div class="skills">${SKILLS.map(([k, n, e]) => { const L = s.skills[k], p = L >= 10 ? 100 : s.xp[k] / skillXp(L) * 100; return `<div class="sk"><span>${e} ${n}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < L ? 'f' : ''}"></i>`).join('')}</span>${bar(p, '#5b6cff')}</div>`; }).join('')}</div>`;
     case 'rel': {
       const others = [...G.sims.filter(o => o !== s && (o.role === 'hh' || o.role === 'guest')), ...G.npcs.filter(n => !G.sims.some(x => x.id === n.id))]
@@ -150,6 +148,7 @@ function tabHtml(s) {
 }
 function wireTab(s) {
   $$('#pbody .rp').forEach(el => { const o = simById(+el.dataset.pid) || G.npcs.find(n => n.id === +el.dataset.pid); if (o) el.appendChild(portrait(o, 36)); });
+  $$('[data-vf]').forEach(b => b.onclick = () => vfTryck(s, b.dataset.vf));
   const jf = $('#jfind'); if (jf) jf.onclick = () => openJobPicker(s);
   const jsk = $('#jskip'); if (jsk) jsk.onclick = () => skipWorkModal(s);
   const jq = $('#jquit'); if (jq) jq.onclick = () => { if (jq.dataset.c !== '1') { jq.dataset.c = '1'; jq.textContent = 'Säker?'; return; } quitJob(s); panel(true); };
