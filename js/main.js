@@ -154,6 +154,7 @@ function tapAt(sx, sy, pointerType) {
   const tx = Math.floor(wx), ty = Math.floor(wy);
   const pud = G.puddles.find(p => p.x === tx && p.y === ty);
   if (pud && stageIdx(s) >= 2) { showMenu(sx, sy, 'Pöl', [{ n: 'Torka upp', e: '🧽', fn: () => queue(s, A.mop(pud)) }]); return; }
+  if (typeof bsMeny === 'function' && bsMeny(s, sx, sy, tx, ty)) return;   // spår efter ett inbrott (brottspar.js)
   if (s.state === 'away' || s.stage === 'bebis') { toast(`${s.name} kan inte gå någonstans just nu.`, '🙈'); return; }
   hideMenu();
   if (inWalk(tx, ty) && !OCC[ty][tx]) {

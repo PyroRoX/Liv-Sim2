@@ -48,7 +48,7 @@ const ONS_MAL = [
 ];
 // den som bor ensam: sådant man kan göra på egen hand hemma. onsSall = önskningar som kräver en annan människa eller ett stort beslut
 const onsEnsam = s => !hh().some(x => x !== s && x.stage !== 'bebis');
-const onsRent = () => G.puddles.length || G.objs.some(o => !o.hidden && (o.dirt || 0) >= 60) ? 0 : 1;   // samma gräns som när man städar av sig själv (hemmet.js)
+const onsRent = () => G.puddles.length || (G.brSpar && G.brSpar.stok.length) || G.objs.some(o => !o.hidden && (o.dirt || 0) >= 60) ? 0 : 1;   // samma gräns som när man städar av sig själv (hemmet.js)
 const ONS_SJALV = [
   { id: 'e_ring', t: 'Ringa en vän', e: '📞', p: 120, need: s => lmFriends(s, 15) > 0, ev: 'social', ok: (s, d) => d.id === 'prata' && !G.sims.some(x => x.id === d.t), tip: 'Ring från Kontakter i telefonen.' },
   { id: 'e_kokbok', t: 'Läsa en kokbok', e: '📗', p: 100, ev: 'it', m: { id: 'las_kok' } },
