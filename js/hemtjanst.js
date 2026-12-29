@@ -31,13 +31,16 @@ function tjPerson(roll, name) {
     const look = { ...randomLook(g, 'vuxen'), glasses: chance(.25) ? 1 : 0, ...(TJ_KLADER[roll] || {}) };
     T.pers[roll] = { name, g, look };
   }
+  if (!T.pers[roll].id) T.pers[roll].id = ++G.nid;      // fast id: familjens relation till personen finns kvar mellan besöken
   return T.pers[roll];
 }
 function tjSpawn(k, name, roll = k) {
   const P = tjPerson(roll, name);
   const n = newSim({ stage: 'vuxen', role: 'service', name: P.name, g: P.g });
   n.look = JSON.parse(JSON.stringify(P.look));
-  n.id = ++G.nid; n.x = .5; n.y = SIDEWALK + .5; n.service = k; n.tjRoll = roll; G.sims.push(n); return n;
+  n.id = G.sims.some(x => x.id === P.id) ? ++G.nid : P.id; n.x = .5; n.y = SIDEWALK + .5; n.service = k; n.tjRoll = roll; G.sims.push(n);
+  if (k === 'barnvakt') bvHalsa(n);
+  return n;
 }
 Object.assign(MOODLETS, {
   stadat: { n: 'Någon annan städade', v: 5, emo: 'glad', dur: 360 },
@@ -73,6 +76,7 @@ EXTRA_PH.bvkid = (s, a) => {
     end: s2 => {
       if (a.typ === 'mat') k.needs.hunger = clamp(k.needs.hunger + 45, 0, 100);
       else { k.needs.noje = clamp(k.needs.noje + 30, 0, 100); k.needs.socialt = clamp(k.needs.socialt + 30, 0, 100); addMood(k, 'barnvakt'); }
+      bvBand(k, s2, a.typ === 'mat' ? 2 : 5);
       const r = rel(s2, k); r.met = 1; r.f = clamp(r.f + 3, -100, 100); bubble(k, a.typ === 'mat' ? '😋' : '😄', 2);
     } }];
 };
@@ -90,6 +94,24 @@ function bvBook(p) {
   tjSpawn('barnvakt', T.bv.name);
   toast(`${T.bv.name} kommer och passar barnen i ${p.h} timmar (${kr(p.pr)}).`, '🧸'); logEv(`${T.bv.name} passade barnen.`); return true;
 }
+// ---- barnen lär känna barnvakten: bandet växer för varje lek och mellanmål, och en favorit hälsas med glädje ----
+Object.assign(MOODLETS, {
+  favoritbarnvakt: { n: 'Favoritbarnvakten är här', e: '😍', v: 6, emo: 'glad', dur: 240 },
+  okandbarnvakt: { n: 'Ny barnvakt', e: '🙈', v: -2, emo: 'generad', dur: 60 },
+});
+function bvBand(k, s, v) { const r = rel(k, s); r.met = 1; r.f = clamp(r.f + v, -100, 100); }
+function bvHalsa(n) {
+  const kids = tjKids().filter(k => k.stage !== 'bebis' && !asleep(k));
+  let fav = 0;
+  for (const k of kids) {
+    const r = rel(k, n);
+    if (r.f >= 30) { fav++; addMood(k, 'favoritbarnvakt'); bubble(k, '😍', 3, 'say'); }
+    else if (!r.met) { addMood(k, 'okandbarnvakt'); bubble(k, '🙈', 3); r.met = 1; }
+    else bubble(k, '👋', 2, 'say');
+  }
+  if (fav && !QUIET) toast(`${fav > 1 ? 'Barnen' : kids.find(k => rel(k, n).f >= 30).name} blir jätteglad${fav > 1 ? 'a' : ''}: ${n.name.split(' ').pop()} är här!`, '😍');
+}
+function bvHejda(s) { for (const k of tjKids()) if (k.stage !== 'bebis' && !asleep(k) && rel(k, s).f >= 30) bubble(k, '👋', 3, 'say'); }
 function bvNext(s) {
   // bebisen först (det som är lägst), sedan barnen: hungriga får mellanmål, uttråkade får leka
   let best = null, sc = 0;
@@ -103,7 +125,9 @@ function bvNext(s) {
 function bvMinute() {
   const T = tj(), B = T.bv; if (!B) return;
   const s = tjHere('barnvakt');
-  if (G.t >= B.until) { T.bv = null; if (s) { s.q = [A.leave()]; toast(`${s.name} har gått hem.`, '🧸'); } return; }
+  if (G.t >= B.until) { T.bv = null; if (s) { s.q = [A.leave()]; toast(`${s.name} har gått hem.`, '🧸'); bvHejda(s); } return; }
+  // bebisarna knyter an till den som sköter dem
+  if (s && Math.floor(G.t) % 60 === 0) for (const k of tjKids()) if (k.stage === 'bebis') bvBand(k, s, 1);
   if (!s) tjSpawn('barnvakt', B.name, B.roll || 'barnvakt');  // efter en laddning
 }
 {
