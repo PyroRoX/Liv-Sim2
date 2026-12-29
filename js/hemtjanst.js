@@ -14,9 +14,30 @@ const tj = () => G.tjanst || (G.tjanst = { bv: null, svc: 0 });
 const tjHere = k => G.sims.find(x => x.service === k);
 const tjQ = (n, a) => { a.uid = ++G.nid; n.q.push(a); }; // telefonens kö har ett tak på 6, besökarnas lista får vara längre
 const tjKids = () => hh().filter(k => present(k) && (k.stage === 'bebis' || k.stage === 'barn'));
-function tjSpawn(k, name) {
-  const n = newSim({ stage: 'vuxen', role: 'service', name });
-  n.id = ++G.nid; n.x = .5; n.y = SIDEWALK + .5; n.service = k; G.sims.push(n); return n;
+// Varje tjänst har en fast person (sparas i G.tjanst.pers[roll] = { name, g, look }), så samma barnvakt,
+// städare osv. kommer varje gång, med samma utseende och sina arbetskläder.
+const TJ_KVINNOR = new Set(['Aisha', 'Amal', 'Amira', 'Ella', 'Fatima', 'Gun', 'Ingrid', 'Leila', 'Lina', 'Lisa', 'Maja', 'Malin', 'Mirja', 'Nora', 'Rut', 'Saga', 'Stina', 'Sun', 'Tove', 'Vera', 'Yasmin', 'Zara']);
+// arbetskläder per roll: plagg (OUTFITS) och färger (CLOTHC: oc = tröja, pc = byxor)
+const TJ_KLADER = {
+  stad: { outfit: 'overall', oc: 10, pc: 10 }, barnvakt: { outfit: 'cardigan', oc: 7, pc: 4 }, forskola: { outfit: 'tryck', oc: 2, pc: 4 },
+  hemservice: { outfit: 'overall', oc: 4, pc: 8 }, hund: { outfit: 'jacka', oc: 3, pc: 11 }, trad: { outfit: 'flanell', oc: 3, pc: 11 },
+  lax: { outfit: 'cardigan', oc: 11, pc: 8 }, frisor: { outfit: 'skjorta', oc: 8, pc: 8 }, massor: { outfit: 'polo', oc: 9, pc: 9 },
+  kock: { outfit: 'skjorta', oc: 9, pc: 8 }, larm: { outfit: 'polo', oc: 8, pc: 8 }, vakt: { outfit: 'jacka', oc: 1, pc: 8 },
+};
+function tjPerson(roll, name) {
+  const T = tj(); T.pers = T.pers || {};
+  if (!T.pers[roll]) {
+    const g = TJ_KVINNOR.has(String(name).split(' ').pop()) ? 'k' : 'm';
+    const look = { ...randomLook(g, 'vuxen'), glasses: chance(.25) ? 1 : 0, ...(TJ_KLADER[roll] || {}) };
+    T.pers[roll] = { name, g, look };
+  }
+  return T.pers[roll];
+}
+function tjSpawn(k, name, roll = k) {
+  const P = tjPerson(roll, name);
+  const n = newSim({ stage: 'vuxen', role: 'service', name: P.name, g: P.g });
+  n.look = JSON.parse(JSON.stringify(P.look));
+  n.id = ++G.nid; n.x = .5; n.y = SIDEWALK + .5; n.service = k; n.tjRoll = roll; G.sims.push(n); return n;
 }
 Object.assign(MOODLETS, {
   stadat: { n: 'Någon annan städade', v: 5, emo: 'glad', dur: 360 },
@@ -65,7 +86,7 @@ function bvBook(p) {
   const T = tj(); if (T.bv && T.bv.until > G.t) { toast('Barnvakten är redan bokad.', '🧸'); return false; }
   if (!tjKids().length) { toast('Det finns inga barn hemma att passa.', '🧸'); return false; }
   if (!spend(p.pr)) return false;
-  T.bv = { until: G.t + p.h * 60, name: pick(TJ.bv.namn) };
+  T.bv = { until: G.t + p.h * 60, name: tjPerson('barnvakt', pick(TJ.bv.namn)).name, roll: 'barnvakt' };
   tjSpawn('barnvakt', T.bv.name);
   toast(`${T.bv.name} kommer och passar barnen i ${p.h} timmar (${kr(p.pr)}).`, '🧸'); logEv(`${T.bv.name} passade barnen.`); return true;
 }
@@ -83,7 +104,7 @@ function bvMinute() {
   const T = tj(), B = T.bv; if (!B) return;
   const s = tjHere('barnvakt');
   if (G.t >= B.until) { T.bv = null; if (s) { s.q = [A.leave()]; toast(`${s.name} har gått hem.`, '🧸'); } return; }
-  if (!s) tjSpawn('barnvakt', B.name);  // efter en laddning
+  if (!s) tjSpawn('barnvakt', B.name, B.roll || 'barnvakt');  // efter en laddning
 }
 {
   // barnvakten får sköta bebisen, städaren får vattna
@@ -287,7 +308,7 @@ function forskolaMinute() {
     // bokas till den första vuxna kommer hem (högst 10 timmar), betalas per timme
     const back = hh().filter(x => stageIdx(x) >= 2 && x.state === 'away' && x.awayUntil).map(x => x.awayUntil), until = Math.min(G.t + 600, back.length ? Math.min(...back) + 15 : G.t + 240);
     const pr = Math.ceil((until - G.t) / 60) * TJ.forskola.h; spend(pr, false);
-    T.bv = { until, name: pick(TJ.forskola.namn) }; tjSpawn('barnvakt', T.bv.name); T.ensam = 0;
+    T.bv = { until, name: tjPerson('forskola', pick(TJ.forskola.namn)).name, roll: 'forskola' }; tjSpawn('barnvakt', T.bv.name, 'forskola'); T.ensam = 0;
     toast(`${T.bv.name} tar hand om barnen tills någon kommer hem (${kr(pr)}).`, '🏫'); return;
   }
   // ensamma barn: efter 1,5 timme ringer en granne socialtjänsten (högst en gång i veckan)
