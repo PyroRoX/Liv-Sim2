@@ -161,7 +161,7 @@ Senast uppdaterad: 2026-12-24
 - Taklampor som tänds på natten och mildare kvällsljus, även från tv:n
 - **Familjens spår:** teckningar på kylen, längdmätare, fotohylla och minnesträd (`spar.js`)
 
-- **Hemtjänster (appen Hemservice, `hemtjanst.js`):** tjänsterna kommer hem som riktiga besökare och går när de är klara. Varje tjänst har en fast person som kommer varje gång, med samma namn, utseende och sina egna arbetskläder (till exempel städaren i hängselbyxor, barnvakten i kofta, trädgårdsmästaren i rutig skjorta). Barnen lär känna sin barnvakt: första gången är de blyga, och efter några besök blir de jätteglada när favoritbarnvakten kommer.
+- **Hemtjänster (appen Hemservice, `hemtjanst.js`):** tjänsterna kommer hem som riktiga besökare och går när de är klara. Varje tjänst har en fast person som kommer varje gång, med samma namn, utseende och sina egna arbetskläder (till exempel städaren i hängselbyxor, barnvakten i kofta, trädgårdsmästaren i rutig skjorta). Barnen lär känna sin barnvakt: första gången är de blyga, och efter några besök blir de jätteglada när favoritbarnvakten kommer. Barn med en favoritbarnvakt kan få önskan "Träffa favoritbarnvakten" och frågar då föräldrarna på kvällen om hen kan komma.
   - 🧹 **Städaren** (450 kr): gör rent upp till 8 smutsiga möbler, torkar pölar, slänger skämd mat och vattnar växterna. Familjen blir glad (Någon annan städade).
   - 🧸 **Barnvakten** (3 h 450 kr, 6 h 800 kr, 10 h 1 200 kr): matar, byter blöjor, gosar med och nattar bebisen, ger barnen mellanmål och leker med dem. Kan skickas hem i förtid, och kommer tillbaka efter en laddning så länge bokningen gäller.
   - 🦮 **Hundrastaren** (200 kr, eller fast varje vardag kl 12 för 150 kr per gång): hämtar hunden och går en timmes promenad, och hunden kommer hem glad med full lek.
@@ -675,6 +675,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-29** – Barnen frågar efter favoritbarnvakten (v342): en ny önskan, "Träffa favoritbarnvakten", som uppfylls när barnvakten kommer, och barnet frågar föräldrarna på kvällen.
 - **2026-12-29** – Barnen lär känna barnvakten (v341): bandet växer för varje lek och mellanmål. En ny barnvakt gör barnen lite blyga, och favoritbarnvakten hälsas med glädje och vinkas av.
 - **2026-12-29** – Samma person från hemtjänsten varje gång (v340): barnvakten, dagbarnvakten, städaren och de andra är samma person vid varje besök, med samma utseende och arbetskläder som passar jobbet.
 - **2026-12-24** – Skatt och bidrag (v339): skatt på lön, pension och a-kassa med veckobesked, barnbidrag med flerbarnstillägg, föräldrapenning för den som är hemma med en bebis och skatteåterbäring (ränteavdrag) i april.

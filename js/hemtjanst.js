@@ -105,11 +105,29 @@ function bvHalsa(n) {
   let fav = 0;
   for (const k of kids) {
     const r = rel(k, n);
-    if (r.f >= 30) { fav++; addMood(k, 'favoritbarnvakt'); bubble(k, '😍', 3, 'say'); }
+    if (r.f >= 30) { fav++; addMood(k, 'favoritbarnvakt'); bubble(k, '😍', 3, 'say'); emit(k, 'barnvakt'); }
     else if (!r.met) { addMood(k, 'okandbarnvakt'); bubble(k, '🙈', 3); r.met = 1; }
     else bubble(k, '👋', 2, 'say');
   }
   if (fav && !QUIET) toast(`${fav > 1 ? 'Barnen' : kids.find(k => rel(k, n).f >= 30).name} blir jätteglad${fav > 1 ? 'a' : ''}: ${n.name.split(' ').pop()} är här!`, '😍');
+}
+// barnen önskar sig ett besök av favoritbarnvakten (en önskan, och de frågar föräldrarna på kvällen)
+function bvFavorit(k) {
+  const P = (tj().pers || {});
+  for (const roll of ['barnvakt', 'forskola']) { const Q = P[roll]; if (Q && Q.id && ((G.rels[relKey(k.id, Q.id)] || {}).f || 0) >= 30) return Q; }
+  return null;
+}
+WISHES.push({ id: 'w_barnvakt', t: 'Träffa favoritbarnvakten', e: '😍', ev: 'barnvakt', p: 120, kid: 1, need: s => !!bvFavorit(s) });
+function bvFraga() {
+  const B = tj().bv; if (B && B.until > G.t) return;
+  const vuxen = hh().find(x => isAdult(x) && present(x) && !asleep(x)); if (!vuxen) return;
+  for (const k of tjKids()) {
+    if (k.stage === 'bebis' || !present(k) || asleep(k) || !(k.wishes || []).includes('w_barnvakt') || !chance(.5)) continue;
+    const Q = bvFavorit(k); if (!Q) continue;
+    bubble(k, '😍', 3, 'say');
+    if (!QUIET) toast(`${k.name} frågar ${vuxen.name}: "Kan ${Q.name.split(' ').pop()} komma och passa mig snart?"`, '🧸', k);
+    return;      // en fråga per kväll räcker
+  }
 }
 function bvHejda(s) { for (const k of tjKids()) if (k.stage !== 'bebis' && !asleep(k) && rel(k, s).f >= 30) bubble(k, '👋', 3, 'say'); }
 function bvNext(s) {
@@ -164,7 +182,7 @@ function callService() {
   const _bo = breakObj;
   breakObj = function (o) { if ((tj().svc || 0) > G.t && chance(.75)) { o.brokeAt = G.t; return; } return _bo.apply(this, arguments); };
   const _mt = minuteTick;
-  minuteTick = function () { _mt.apply(this, arguments); if (G) try { bvMinute(); fastMinute(); } catch (e) { console.warn(e); } };
+  minuteTick = function () { _mt.apply(this, arguments); if (G) try { bvMinute(); fastMinute(); if (Math.floor(minOfDay()) === 18 * 60 + 30) bvFraga(); } catch (e) { console.warn(e); } };
 }
 
 // ---- telefonen: knapparna i appen Hemservice ----
