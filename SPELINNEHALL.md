@@ -702,12 +702,20 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **17 små stunder**, högst en om dagen, även med hund, katt och syskon.
 - **6 valkort:** BVC, sömnlösa nätter, ärvda bebiskläder, svartsjukt syskon, öppna förskolan och trots.
 
+## Dygnsrytm och kvällar (`fritid.js`, `sim.js`)
+- **Sömnen:** familjen sover till två timmar före jobbet eller skolan (kl. 5–8), annars till 7:30 (barn och äldre 6:30). Minst sju timmar och en kvart före en arbetsdag. En vila på dagen eller efter jobbet slutar vid 70 i energi.
+- **Före jobbet:** ingen joggingtur av fri vilja. Föräldern matar och byter på bebisen innan hen går.
+- **Variation:** lusten till samma nöje sjunker för varje gång samma dag (mindre för egen hobby och det man övar för jobbet).
+- **Tillsammans på kvällen (17–22):** familjen söker sig till varandra, pratar, kramas eller ser på tv ihop. Två stunder ger humöret "En mysig kväll hemma".
+- **Dubbelsängen:** pokaler och souvenirer ställs inte så att ena sidan spärras, och gamla flyttas vid nästa dygnsskifte.
+
 ## Besked på skärmen
 - **Sorteringen (`notiser.js`):** viktiga besked (födelsedag, inbrott, brand, sjukdom, räkningar, befordran) visas direkt med en ram och stannar längre. Vanliga besked visas ett i taget. Småsaker (skola och jobb, önskningar, nivåer, kramar, tidningen) samlas och sammanfattas kl 12 och 20. Flera i familjen som ska till jobb och skola får ett gemensamt besked.
 - **Senaste händelserna:** lista med de senaste 80 beskeden, i appen Nyheter eller genom att trycka på sammanfattningen.
 - **Inställning:** Besked i spelet: Få, Lagom (standard) eller Alla.
 
 ## Ändringslogg
+- **2026-12-29** – Kvällarna: de vuxna sover ut på natten, kommer hem med mer ork, varierar sig och umgås mer. Dubbelsängar som spärrats av en pokal fungerar igen, och bebisen matas före jobbet (v361).
 - **2026-12-29** – Bebistiden fylls på: dygnsrytm, 16 första gånger, lek på golvet, vagnpromenader, små stunder och 6 valkort (v360).
 - **2026-12-29** – Färre och bättre besked på skärmen: småsaker samlas i en sammanfattning, listan Senaste händelserna och inställningen Besked i spelet. Rättade småfel i texterna (v359).
 - **2026-12-29** – Inbrott lämnar spår: uppbruten ytterdörr och stök på golvet, som familjen, låssmeden eller städaren tar hand om (v358).

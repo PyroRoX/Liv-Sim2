@@ -396,7 +396,10 @@ function blocksOthers(o) {
   for (const [x, y] of tiles) OCC[y][x] = 0;
   const without = reachMap();
   for (const [x, y] of tiles) OCC[y][x] = o.id;
-  return G.objs.some(p => p !== o && OBJ[p.t].use && objReach(without, p) && !objReach(withO, p));
+  if (G.objs.some(p => p !== o && OBJ[p.t].use && objReach(without, p) && !objReach(withO, p))) return true;
+  // en dubbelsäng måste gå att nå från båda sidorna, annars kan bara en sova
+  const sida = (m, p, sl) => withLv(objLv(p), () => slotAccess(p, sl).some(([x, y]) => y >= 0 && x >= 0 && y < H && x < W && m[y * W + x]));
+  return G.objs.some(p => p !== o && OBJ[p.t].draw === 'bed' && objLv(p) === objLv(o) && OBJ[p.t].use.length > 1 && OBJ[p.t].use.some(sl => sida(without, p, sl) && !sida(withO, p, sl)));
 }
 // går ytterdörren att nå från trottoaren?
 function doorBlocked() {

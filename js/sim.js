@@ -931,7 +931,7 @@ function autoChoose(s) {
       if (id === 'sova' && (s.needs.energi > 55 || (!isNight() && s.needs.energi > 30))) continue;
       if (id === 'sova' && isAdult(s) && D.kid) continue;
       if (id === 'sova' && isGuest) continue;
-      if (id.startsWith('tupplur') && (s.needs.energi > 35 || (isNight() && s.needs.energi <= 55))) continue;
+      if (id.startsWith('tupplur') && (s.needs.energi > 35 || (isNight() && s.needs.energi <= 55 && G.objs.some(b => OBJ[b.t].it && OBJ[b.t].it.includes('sova') && !(OBJ[b.t].kid && isAdult(s)) && chooseSlot(s, b) != null)))) continue;   // på natten sover man i sängen om någon är ledig, annars i soffan
       if (id === 'toa' && s.needs.blasa > 65) continue;
       if (id === 'dusch' && s.needs.hygien > 70) continue;
       if (D.use && chooseSlot(s, o) == null && !['tv', 'tvspel', 'las', 'las_kok'].includes(id)) continue;
@@ -1027,17 +1027,26 @@ function prepAct(s) {
   if (went === dayOf() || mod < leaveM - 150 || mod >= leaveM) return null;
   if (s.needs.blasa < 60) { const o = nearestObj(s, 'toa'); if (o) return A.use(o, 'toa'); }
   if (s.needs.hygien < 50) { const o = nearestObj(s, 'dusch') || nearestObj(s, 'bada'); if (o) return A.use(o, nearestObj(s, 'dusch') ? 'dusch' : 'bada'); }
+  // bebisen matas och byts på innan man går (sist, så att det räcker så länge som möjligt)
+  if (isAdult(s) && mod >= leaveM - 75) for (const o of G.objs) { const b = o.baby && simById(o.baby); if (!b || G.sims.some(x => x !== s && x.cur && x.cur.obj === o.id)) continue; for (const [k, id] of [['hunger', 'b_mata'], ['hygien', 'b_blojor']]) if (b.needs[k] < 80) return A.use(o, id); }
   return null;
 }
 
+// väckningstid i minuter: två timmar före jobbet eller skolan (5–8), annars 7:30 (barn 6:30, äldre 6:30)
+function vaknTid(s) { const J = s.role === 'hh' && minOfDay() < 12 * 60 ? jobToday(s) : null; return J ? clamp(J.start * 60 - 120, 300, 480) : s.stage === 'barn' || s.stage === 'aldre' ? 390 : 450; }
+function sovKlar(s) {
+  const e = s.needs.energi, m = minOfDay();
+  if (m >= 11 * 60 && m < 20 * 60) return e >= 70;                          // en vila på dagen eller efter jobbet tar inte hela kvällen
+  return e >= 90 && m >= vaknTid(s) && m < 21 * 60;
+}
 // fri vilja kvällen före en arbets- eller skoldag: lägg dig i tid. Senast så att energin hinner bli full till två timmar
-// före start (sömnen ger 0,21 energi per minut), och aldrig senare än en vanlig läggdags (barn 20:30, tonåring 22:30, vuxen 23:30).
+// före start (sömnen ger 0,21 energi per minut, minst sju timmar och en kvart), och aldrig senare än en vanlig läggdags (barn 20:30, tonåring 22:30, vuxen 23:30).
 // Den som är riktigt smutsig duschar först.
 const BED_AT = { barn: 20.5 * 60, tonaring: 22.5 * 60 };
 function bedAct(s) {
   if (!G.set.fw || s.role !== 'hh' || s.stage === 'bebis') return null;
   const mod = minOfDay(), kvall = mod >= 17 * 60, J = jobToday(s, kvall ? G.t + 1440 : G.t); if (!J) return null;
-  const wake = J.start * 60 - 120 + (kvall ? 1440 : 0), need = (100 - s.needs.energi) / .21 + 30;
+  const wake = J.start * 60 - 120 + (kvall ? 1440 : 0), need = Math.max((100 - s.needs.energi) / .21 + 30, 435);
   if (!kvall && mod >= 5 * 60) return null;   // på morgonen lägger man sig inte igen
   const bed = Math.min(wake - need, kvall ? BED_AT[s.stage] ?? 23.5 * 60 : 0);   // efter midnatt har läggdags redan passerat
   if (mod < bed || mod >= wake) return null;   // (efter läggdags lägger man sig igen även om man vaknat utvilad, t.ex. efter ett toabesök)

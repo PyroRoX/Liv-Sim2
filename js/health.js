@@ -186,7 +186,7 @@ function healthOptions(s, opts) {
     if (I.home && isAdult(s) && G.money > 2000 && !s.ill.med && G.objs.every(o => !OBJ[o.t].it || !OBJ[o.t].it.includes('ta_medicin')) && chance(.05)) opts.push({ sc: 40, a: A.trip('lakare') });
     return;
   }
-  if (stageIdx(s) >= 2 && s.needs.energi > 55 && hourOf() > 6 && hourOf() < 20 && !isNight()) {
+  if (stageIdx(s) >= 2 && s.needs.energi > 44 && hourOf() > 6 && hourOf() < 20 && !isNight() && !(jobToday(s) && (s.job ? s.job.went : s.school && s.school.went) !== dayOf())) {   // inte före jobbet eller skolan
     let sc = 6 + (hasTrait(s, 'aktiv') ? 22 : 0) - (hasTrait(s, 'lat') ? 5 : 0) + ((s.health ?? 60) < 45 ? 8 : 0);
     if (G.weather === 'regn' || G.weather === 'sno') sc *= .3;
     if (sc > 2) opts.push({ sc, a: A.trip('jogga') });
