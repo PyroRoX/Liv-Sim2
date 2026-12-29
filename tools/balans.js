@@ -35,12 +35,13 @@ if (TYP === 'alla') {
 function tabell(rader) {
   const kol = [['typ', r => r[0]], ['kr start→slut (lägst)', r => `${r[1].kr0}→${r[1].kr} (${r[1].krMin})`], ['humör snitt (dag min–max)', r => `${r[1].humor} (${r[1].humorMin}–${r[1].humorMax})`],
     ['jobbnivå (nivå 5 dag)', r => `${r[1].niva} (${r[1].niva5 ?? '–'})`], ['sjuk/person', r => r[1].sjuk], ['val/dag (själv, nej)', r => `${r[1].valDag} (${r[1].sjalvDag}, ${r[1].nejDag})`], ['händelser/dag', r => r[1].evDag],
-    ['avis/dag', r => r[1].avisDag], ['notiser/dag', r => r[1].toastDag], ['upprepn. <7 d', r => r[1].upp], ['fel', r => r[1].fel || 0]];
+    ['avis/dag', r => r[1].avisDag], ['notiser/dag', r => r[1].toastDag], ['upprepn. <7 d', r => r[1].upp], ['lyckopoäng/person/dag (önskn.)', r => r[1].lp ? `${r[1].lp.dag} (${r[1].lp.onskDag} st, ${r[1].lp.onskLp} p)` : '–'], ['fel', r => r[1].fel || 0]];
   const rows = rader.map(r => r[1] && !r[1].fel?.length ? kol.map(([, f]) => String(f(r))) : [r[0], 'FEL: ' + JSON.stringify(r[1] && r[1].fel).slice(0, 80)]);
   const w = kol.map((k, i) => Math.max(k[0].length, ...rows.map(r => (r[i] || '').length)));
   const line = r => r.map((c, i) => (c || '').padEnd(w[i])).join(' | ');
   console.log(line(kol.map(k => k[0]))); console.log(w.map(n => '-'.repeat(n)).join('-|-')); rows.forEach(r => console.log(line(r)));
-  console.log(line(['mål', '', MAL.humor, MAL.niva5, MAL.sjuk, MAL.val, '', MAL.avis, '', MAL.upprepning, '0']));
+  console.log(line(['mål', '', MAL.humor, MAL.niva5, MAL.sjuk, MAL.val, '', MAL.avis, '', MAL.upprepning, '', '0']));
+  for (const [t, s] of rader) if (s && s.lp && s.lp.topp) console.log(`${t}: önskningar ${s.lp.topp}`);
   for (const [t, s] of rader) if (s && s.topp) console.log(`${t}: vanligast ${s.topp}${s.uppLista ? ' · upprepade: ' + s.uppLista : ''}`);
   if (process.env.DIAG) for (const [t, s] of rader) if (s && s.diag) console.log(`${t}: ${s.diag}`);
 }
@@ -64,6 +65,8 @@ function tabell(rader) {
     { const _f = evFire; evFire = function (id) { const r = _f.apply(this, arguments); try { if (r) { const d = dayOf(); BAL.ev[id] = (BAL.ev[id] || 0) + 1; if (r === 'kort') { if (BAL.sista[id] != null && d - BAL.sista[id] < 7) BAL.upp[id] = (BAL.upp[id] || 0) + 1; BAL.sista[id] = d; }   // upprepning: kort som spelaren ser
       const E = EVENTS[id]; if (r === 'kort' && E && E.opts && E.opts.length > 1) BAL.val++; if (r === 'sjalv') BAL.sjalv = (BAL.sjalv || 0) + 1; } else BAL.nej = (BAL.nej || 0) + 1; } catch (e) {} return r; }; }   // r: kort, sjalv eller false (dirigent.js)
     wrap('notify', `BAL.avis++; const k = String(arguments[0]).replace(/[A-ZÅÄÖ][a-zåäö]+/g, 'X').replace(/[0-9 ]+/g, ' ').slice(0, 40); BAL.avisK = BAL.avisK || {}; BAL.avisK[k] = (BAL.avisK[k] || 0) + 1;`);
+    // lyckopoäng från önskningar, per önskan (resten kommer från livsmålens steg)
+    wrap('toast', `const w = /önskan uppfylld – (.+) \\(\\+(\\d+)/.exec(String(arguments[0])); if (w) { const O = BAL.onsk = BAL.onsk || {}; (O[w[1]] = O[w[1]] || [0, 0])[0]++; O[w[1]][1] += +w[2]; }`);
     wrap('toast', `BAL.toast++; const k = String(arguments[0]).replace(/[A-ZÅÄÖ][a-zåäöé]+/g, 'X').replace(/[0-9 ]+/g, ' ').slice(0, 34); BAL.toastK = BAL.toastK || {}; BAL.toastK[k] = (BAL.toastK[k] || 0) + 1;`);
     { const _c = catchIll; catchIll = function (s) { const r = _c.apply(this, arguments); if (r !== false && s && s.ill) BAL.sjuk[s.id] = (BAL.sjuk[s.id] || 0) + 1; return r; }; }
     return { fam: hh().map(s => s.name + ':' + s.stage + (s.job ? '/' + s.job.c : '')).join(' '), kr: G.money };
@@ -83,6 +86,7 @@ function tabell(rader) {
           for (const [k] of NEEDS) D.need[k] = (D.need[k] || 0) + s.needs[k];
           const ms = moodletSum(s); D.ms = (D.ms || 0) + ms; D.nd = (D.nd || 0) + (s.mood - ms); D.st = D.st || {}; D.st[s.stage] = D.st[s.stage] || [0, 0, 0, 0, 0, 0]; const A = D.st[s.stage]; A[0] += s.mood; A[1]++; A[2] += s.health ?? 0; A[3] += s.needs.hunger; A[4] += s.needs.energi; A[5] += ms; }
         if (n % 240 === 0) {
+          for (const s of hh()) if (s.stage !== 'bebis') { const L = BAL.lp = BAL.lp || { s: {}, tot: 0, h: 0 }, v = L.s[s.id]; L.h++; if (v != null && s.lp > v) L.tot += s.lp - v; L.s[s.id] = s.lp; }
           // en enkel spelare (varje speltimme): jobb åt vuxna utan jobb, betala räkningar, och köp enligt stilen
           for (const s of hh()) if ((s.stage === 'ung' || s.stage === 'vuxen') && !s.job && !s.retired) takeJob(s, Object.keys(CAREERS)[s.id % Object.keys(CAREERS).length]);
           if (G.bills.length && G.money > G.bills.reduce((a, b) => a + b.amt, 0)) payBills();
@@ -119,6 +123,7 @@ function tabell(rader) {
       kr0: B.kr0, kr: D.length ? D.at(-1).kr : B.kr0, krMin: Math.min(...D.map(d => d.kr)),
       humor: hum.length ? Math.round(hum.reduce((a, b) => a + b, 0) / hum.length) : '–', humorMin: hum.length ? Math.min(...hum) : '–', humorMax: hum.length ? Math.max(...hum) : '–',
       niva: D.length ? D.at(-1).niva : 0, niva5: B.niva5, sjuk: (sjuk.reduce((a, b) => a + b, 0) / per).toFixed(1) + ' (max ' + Math.max(0, ...sjuk) + ')',
+      lp: B.lp ? (() => { const pd = B.lp.h / 24, O = Object.values(B.onsk || {}); return { dag: Math.round(B.lp.tot / pd), onskDag: +(O.reduce((a, x) => a + x[0], 0) / pd).toFixed(2), onskLp: Math.round(O.reduce((a, x) => a + x[1], 0) / pd), topp: Object.entries(B.onsk || {}).sort((a, b) => b[1][1] - a[1][1]).slice(0, 6).map(([k, x]) => `${k} ${x[0]} st ${x[1]} p`).join(', ') }; })() : null,
       valDag: (B.val / n).toFixed(1), sjalvDag: ((B.sjalv || 0) / n).toFixed(1), nejDag: ((B.nej || 0) / n).toFixed(1), evDag: (Object.values(B.ev).reduce((a, b) => a + b, 0) / n).toFixed(1), avisDag: (B.avis / n).toFixed(1), toastDag: (B.toast / n).toFixed(1),
       upp: uppL.reduce((a, [, v]) => a + v, 0), uppLista: uppL.slice(0, 5).map(([k, v]) => k + ' ' + v).join(', '),
       topp: Object.entries(B.ev).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(', '), kop: B.kop + ' köp för ' + B.kopKr + ' kr', fam: hh().length,
