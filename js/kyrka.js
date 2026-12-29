@@ -136,7 +136,7 @@ Object.assign(MOODLETS, {
   vigsel_gast: { n: 'Var på bröllop i kyrkan', v: 8, emo: 'glad', dur: 720 }
 });
 Object.assign(CACTS, {
-  gudstjanst: { n: 'Gå på gudstjänst', e: '⛪', dur: 60, at: ['kyrka'], hours: [10, 13], ok: () => weekday() === 6 || !!kyHoly(), eff: { socialt: .5, komfort: .4 }, anim: 'read', sit: 1, meet: .3, mood: 'kyrka_frid',
+  gudstjanst: { n: 'Gå på gudstjänst', e: '⛪', dur: 60, at: ['kyrka'], hours: [10, 13], ok: () => weekday() === 0 || !!kyHoly(), eff: { socialt: .5, komfort: .4 }, anim: 'read', sit: 1, meet: .3, mood: 'kyrka_frid',
     done: s => vlog(s, pick(['Psalmerna ekade under valven.', 'Prästen talade om att vara snäll mot varandra.', 'Kyrkkaffet efteråt var gott.'])) },
   stillhet: { n: 'Sitta i stillhet', e: '🕊️', dur: 30, at: ['kyrka'], eff: { komfort: .6, energi: .2 }, anim: 'read', sit: 1, mood: 'kyrka_frid', done: s => kySoothe(s, .85) },
   tanda_ljus: { n: 'Tända ett ljus', e: '🕯️', dur: 10, cost: 10, at: ['kyrka'], eff: { komfort: .3 }, anim: 'use', mood: 'ljus_tant',
@@ -228,7 +228,7 @@ function kyrkaBells(m) {
   peopleFor = function (p, s) {
     const L = _pf.apply(this, arguments);
     if (p !== 'kyrka') return L;
-    const busy = weekday() === 6 || kyHoly() || kyEvNow(), out = L.filter(n => n.stage === 'aldre' || busy || chance(.5));
+    const busy = weekday() === 0 || kyHoly() || kyEvNow(), out = L.filter(n => n.stage === 'aldre' || busy || chance(.5));
     if (busy) for (const n of G.npcs) if (out.length < 7 && n.stage === 'aldre' && !atHouse(n) && !out.includes(n) && !city().where[n.id]) out.push(n);
     return out;
   };
@@ -240,7 +240,7 @@ function kyrkaBells(m) {
     _mv.apply(this, arguments);
     try {
       const P = PLACES.kyrka, ref = { k: 'place', id: 'kyrka' }, h = hourOf(), d = dayOf(), X = P.x, Y = P.y;
-      const sv = (weekday() === 6 && ((h >= 10.5 && h < 11) || (h >= 12 && h < 12.5))) || (kyHoly() === 'julbon' && h >= 14.5 && h < 15) || kyEvNow();
+      const sv = (weekday() === 0 && ((h >= 10.5 && h < 11) || (h >= 12 && h < 12.5))) || (kyHoly() === 'julbon' && h >= 14.5 && h < 15) || kyEvNow();
       if (sv) crowdAt(list, ref, X + 12.5, Y + 10.6, 2.6, 1, 9);
       if (h >= 9 && h < 18 && G.kyrka && G.kyrka.graves.length) {
         const pool = (G.npcs || []).filter(n => n.stage === 'aldre' || n.stage === 'vuxen'), L = G.kyrka.graves;
@@ -255,4 +255,4 @@ function kyrkaBells(m) {
 // ljusen i kyrkfönstren på kvällen
 { const _el = emptyLots; emptyLots = function (list) { _el.apply(this, arguments); const P = PLACES.kyrka; if (isOpen(P) || kyEvNow()) cityC.glow.push([P.x + P.w / 2, P.y + P.d + .8, 40, 170, '255,225,160', 'kyrka']); }; }
 // fotgängare på väg till kyrkan
-{ const _pw = pedWhat; pedWhat = function (n, kind) { const h = hourOf(); if (!kind && n.stage !== 'barn' && ((weekday() === 6 && h >= 9.5 && h < 11) || (kyHoly() === 'julbon' && h >= 13.5 && h < 15)) && hash(n.id, dayOf()) < .4) return 'På väg till kyrkan'; return _pw.apply(this, arguments); }; }
+{ const _pw = pedWhat; pedWhat = function (n, kind) { const h = hourOf(); if (!kind && n.stage !== 'barn' && ((weekday() === 0 && h >= 9.5 && h < 11) || (kyHoly() === 'julbon' && h >= 13.5 && h < 15)) && hash(n.id, dayOf()) < .4) return 'På väg till kyrkan'; return _pw.apply(this, arguments); }; }

@@ -10,7 +10,7 @@ const arAdults = () => (G.npcs || []).filter(n => isAdult(n) && !atHouse(n));
 const arSc = n => n && n.stage === 'tonaring' ? 1.6 : n && isAdult(n) ? 1.9 : 1.35;
 const arFig = (c, x, y, n, k, opt = {}) => person(c, x, y, k, R.time, { s: arSc(n), ...(n ? lookCol(n) : {}), ...opt });
 // ledigt från skolan: helg, lov eller efter skoldagen
-const arFree = h => !(weekday() < 5 && h >= 7.5 && h < 14.5) || (typeof holidayOf === 'function' && holidayOf());
+const arFree = h => !(weekday() >= 1 && weekday() <= 5 && h >= 7.5 && h < 14.5) || (typeof holidayOf === 'function' && holidayOf());
 
 // ---- parken --------------------------------------------------------------------------------------------------------
 function arParkPrims(list) {

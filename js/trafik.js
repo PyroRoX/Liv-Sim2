@@ -213,7 +213,7 @@ function trStepCar(car, dt) {
 }
 
 function trafficStep(dc) {
-  const h = hourOf(), tl = trafficLevel(), wd = weekday() < 5;
+  const h = hourOf(), tl = trafficLevel(), wd = weekday() >= 1 && weekday() <= 5;
   if (!TR.init) {
     TR.init = 1;
     // bussarna går i slinga, två åt varje håll
@@ -340,7 +340,7 @@ function trCarNear(X, cw) {
 function trSpawnPeds(dc) {
   if (typeof crowd !== 'function' || typeof pedPool !== 'function') return;
   const want = Math.round(18 * crowd()), pool = pedPool();
-  if (!pool.length || TR.peds.filter(p => !p.fam).length >= want || Math.random() > dc * 2) return;
+  if (!pool.length || TR.peds.filter(p => !p.fam && !p.rut).length >= want || Math.random() > dc * 2) return;
   // mest vid korsningen närmast mitten av skärmen
   let X = pick(TR_SIG);
   if (Math.random() < .45 && R.cw) { const [wx, wy] = screenToWorld(R.cw / 2, R.ch / 2); X = TR_SIG.reduce((b, q) => Math.hypot(q.rx + 2 - wx, q.ry + 2 - wy) < Math.hypot(b.rx + 2 - wx, b.ry + 2 - wy) ? q : b); }
@@ -530,13 +530,14 @@ function trafficPrims(list) {
         P1(list, ref, x - .25, y - .25, x + .25, y + .25, FIG.H * S + 30, c => { c.save(); c.globalAlpha = fade; const [sx, sy] = iso(x, y, 0); drawSim(c, fake, sx, sy, S); if (rain) umbrella(c, x, y, '#e2553f', FIG.H * S + 6); famTag(c, x, y, FIG.H * S + 26, s.id); c.restore(); });
         continue;
       }
-      const n = typeof npcById === 'function' && npcById(p.n); if (!n) continue;
+      const n = rutVem(p.n); if (!n) continue;
       const fade = Math.max(0, Math.min(1, (cityT - p.born) / 1.5, p.fadeOut ? trPedLeft(p) / 1.2 : 1));
       P1(list, ref, x - .25, y - .25, x + .25, y + .25, 44, c => {
         c.save(); c.globalAlpha = fade;
         const sc = n.stage === 'barn' ? 1.35 : n.stage === 'tonaring' ? 1.65 : 1.9;
         person(c, x, y, n.id, moving ? rt * (p.st === 'cross' ? 1.4 : 1) : 0, { s: sc, walk: moving ? 1 : 0, dir: [p.dx || 0, p.dy || 1], ...lookCol(n) });
         if (rain && hash(n.id, 4) < .8) umbrella(c, x, y, ['#e2553f', '#3fa7d6', '#f6d04d', '#3b3b48'][n.id % 4], 37.5 * sc + 6);   // över huvudet (figurgata.js: 37 * sc högt)
+        pedAdd(x, y, 14 * sc, n, p.rut || '');
         c.restore();
       });
     }

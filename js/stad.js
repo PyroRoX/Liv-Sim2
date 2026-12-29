@@ -139,7 +139,7 @@ function buildDay() {
   }
 }
 const buildProg = () => { const B = city().build; return B ? clamp((G.t - dayStart(B.day) - 7 * 60) / ((BUILD_DAYS - 1) * 1440 + 9 * 60), 0, 1) : 0; };
-const workHours = () => { const h = hourOf(), wd = weekday(G.t); return h >= 7 && h < 16 && wd < 5; };
+const workHours = () => { const h = hourOf(), wd = weekday(G.t); return h >= 7 && h < 16 && wd >= 1 && wd <= 5; };
 
 // ---- renovering och nya färger --------------------------------------------------------------------------
 const HOUSE_PAINTS = [['#e9a37a', 'aprikosfärgat'], ['#a7c7e7', 'ljusblått'], ['#c7e2b2', 'mintgrönt'], ['#f4e1c1', 'gräddvitt'], ['#d9b9e8', 'lavendellila'], ['#f7dd72', 'solgult'], ['#e57368', 'falurött'], ['#8ad6d0', 'turkost'], ['#f4f4f6', 'kritvitt'], ['#7d8796', 'skiffergrått']];

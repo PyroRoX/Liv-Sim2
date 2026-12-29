@@ -27,15 +27,9 @@ const BIKE_LINES = [];
 for (const r of RX) for (const [x, d] of [[r + .35, -1], [r + 3.65, 1]]) BIKE_LINES.push({ v: 1, c: x, a: RY_MIN + 1, b: RY_MAX + 3, d });
 for (const r of [RY[0], RY[2]]) for (const [y, d] of [[r + .35, -1], [r + 3.65, 1]]) BIKE_LINES.push({ v: 0, c: y, a: RX_MIN + 1, b: RX_MAX + 3, d });
 
-function pedPool() {
-  if (FL.poolT === Math.floor(G.t / 30) && FL.pool) return FL.pool;
-  FL.poolT = Math.floor(G.t / 30);
-  const h = hourOf(), school = h >= 8 && h < 14;
-  FL.pool = (G.npcs || []).filter(n => n.stage !== 'bebis' && !atHouse(n) && !bortrest(n) && !(school && ['barn', 'tonaring'].includes(n.stage)) && !(n.stage === 'barn' && (h < 7 || h >= 20)));
-  return FL.pool;
-}
+function pedPool() { return []; }   // vilka som är ute på gatan: rutiner.js
 function pedWhat(n, kind) {
-  const h = hourOf();
+  const h = hourOf(), r = RUT.vad(n, kind); if (r) return r;
   if (kind === 'hund') return 'Är ute och går med hunden';
   if (kind === 'jogg') return 'Är ute och joggar';
   if (kind === 'vagn') return 'Är ute och går med barnvagnen';
@@ -243,7 +237,7 @@ function folkPrims(list) {
     if (se !== 'vinter') P1(list, ref, fx - 3.2, fy - 1.6, fx + 3.2, fy + 1.6, 1, c => { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5; poly(c, [iso(fx - 3, fy - 1.5, 0), iso(fx + 3, fy - 1.5, 0), iso(fx + 3, fy + 1.5, 0), iso(fx - 3, fy + 1.5, 0)], null, 'rgba(255,255,255,.75)', 1.5); const a = iso(fx, fy - 1.5, 0), b = iso(fx, fy + 1.5, 0); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); const [cx, cy] = iso(fx, fy, 0); c.beginPath(); c.ellipse(cx, cy, 16, 8, 0, 0, 7); c.stroke(); });
     const busyField = typeof evNow === 'function' && ['midsommar', 'valborg', 'tivoli'].some(evNow);
     if (h >= 9 && h < 20 && wx !== 'regn' && !busyField) {
-      const kids = (G.npcs || []).filter(n => ['barn', 'tonaring'].includes(n.stage) && !atHouse(n) && !bortrest(n)).slice(0, 4), school = h < 14 && weekday() < 5;
+      const kids = (G.npcs || []).filter(n => ['barn', 'tonaring'].includes(n.stage) && !atHouse(n) && !bortrest(n)).slice(0, 4), school = h < 14 && workday();
       const nk = school ? 0 : 4;
       if (se === 'vinter') {
         P1(list, ref, fx - .5, fy - .5, fx + .5, fy + .5, 40, c => { const [sx, sy] = iso(fx, fy, 0); for (const [r, z] of [[10, 9], [7, 24], [5, 35]]) { c.beginPath(); c.arc(sx, sy - z, r, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); } c.fillStyle = '#f2913f'; c.beginPath(); c.moveTo(sx, sy - 36); c.lineTo(sx + 7, sy - 35); c.lineTo(sx, sy - 34); c.fill(); });
@@ -260,7 +254,7 @@ function folkPrims(list) {
     }
   }
   // barn som hoppar hage på trottoaren (kritrutor 1-2-1-2-1-2), en hoppar och en väntar på tur
-  if (se !== 'vinter' && wx !== 'regn' && wx !== 'sno' && ((h >= 14 && h < 19.5) || (weekday() >= 5 && h >= 10 && h < 19.5))) {
+  if (se !== 'vinter' && wx !== 'regn' && wx !== 'sno' && ((h >= 14 && h < 19.5) || (!workday() && h >= 10 && h < 19.5))) {
     const kids = pool.filter(n => n.stage === 'barn');
     HOP_SPOTS.forEach(([x0, y0], i) => {
       // varje barn är bara på ett ställe: barn nr i hoppar vid hage nr i (och nästa barn väntar på tur)
@@ -360,6 +354,7 @@ function birdsDraw() {
       if (best) {
         const n = best.n, s = selSim(), r = s ? G.rels[relKey(s.id, n.id)] : null;
         const what = { cykel: 'Cyklar förbi', fotboll: 'Spelar fotboll i parken' }[best.kind] || pedWhat(n, best.kind);
+        if (n.anon) { showMenu(sx, sy, `${n.name} ${n.sur}`, [{ n: what, e: '🚶', dis: 1, fn: () => {} }]); return; }
         const items = [{ n: what, e: { hund: '🐕', jogg: '🏃', cykel: '🚲', fotboll: '⚽', vagn: '👶', hage: '🧒' }[best.kind] || '🚶', dis: 1, fn: () => {} },
           { n: s ? `${relLabel(r)} till ${s.name}` : 'Granne', e: '💬', dis: 1, fn: () => {} }];
         if (typeof gpItems === 'function') items.push(...gpItems(best, s));

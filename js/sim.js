@@ -11,7 +11,7 @@ const kr = n => Math.round(n).toLocaleString('sv-SE') + ' kr';
 const dayOf = (t = G.t) => Math.floor(t / 1440);
 const minOfDay = (t = G.t) => ((t % 1440) + 1440) % 1440;
 const hourOf = (t = G.t) => minOfDay(t) / 60;
-const weekday = (t = G.t) => (((dayOf(t) + 1) % 7) + 7) % 7;           // dag 0 = måndag
+const weekday = (t = G.t) => (((dayOf(t) + 1) % 7) + 7) % 7;           // 0 = söndag, 1 = måndag … 6 = lördag (dag 0 är en måndag)
 const seasonOf = (t = G.t) => SEASONS[seasonIdx(t)];       // datum och årstider i kalender.js
 const holidayOf = (t = G.t) => HOLIDAYS[holidayKey(dayOf(t))] || null;
 const clockStr = (t = G.t) => { const m = Math.floor(minOfDay(t)); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };

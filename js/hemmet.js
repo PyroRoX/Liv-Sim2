@@ -342,7 +342,7 @@ function readMail(s) {
 }
 function mailMinute() {
   const H = home2(), d = dayOf();
-  if (H.mailDay === d || weekday(G.t) === 6) return;
+  if (H.mailDay === d || weekday(G.t) === 0) return;
   if (!H.mailAt || Math.floor(H.mailAt / 1440) !== d) H.mailAt = d * 1440 + 10 * 60 + rnd(120);
   if (G.t < H.mailAt || G.sims.some(x => x.service === 'post')) return;
   H.mailDay = d;

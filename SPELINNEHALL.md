@@ -436,6 +436,10 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Befolkning:** antal invånare, arbetslösa och hushållens ekonomi per dag.
   - NPC:erna går nu också till restaurangen, salongen, macken, butikerna och kyrkan (6 nya handlingar).
   - Testskript: `node tools/test/stad.js [dagar]` kör speldagar utan grafik och skriver ut pulsen.
+- **Grannarnas dagsrutiner (`rutiner.js`):** varje granne från tonåren har upp till tre fasta vanor efter personlighet och jobb, samma dagar och tider varje vecka. Tio sorters vanor: gå ut med hunden (morgon och kväll), promenad i parken, gym, bibliotek, kafé, torget på lördagar, restaurang på fredagar, klubben på lördagar, kyrkan på söndagar och träffa en vän på söndagar. Vanorna krockar inte med jobbet och kan utebli ibland.
+  - **Går på riktigt:** den som byter plats går från dörr till dörr på trottoarerna (till bussen om hen ska till jobbet), och man kan trycka på hen och se vart hen är på väg. Övriga på gatan är främlingar från andra delar av stan.
+  - **Hemma hos grannen** träffar man de som är hemma och deras gäster. Någon öppnar alltid.
+  - **Vanorna syns** under fliken Vardagen, och i relationskortet när man känner grannen lite (10 av 100).
 - **NPC-liv – grannarna lever egna liv** (`npcliv.js`):
   - **Personlighet:** varje granne har fem drag 0–100 (🗣️ social, 🤝 ärlig, 🚀 ambitiös, 🌋 temperament, 🔍 nyfiken), som bygger på egenskaperna plus slump.
   - **Behov:** ekonomi, socialt och humör.
@@ -680,6 +684,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-29** – Dagsrutiner för grannarna (v349): fasta vanor efter personlighet, grannar som går från dörr till dörr och främlingar på gatan. Rättat: veckodagarna låg en dag fel på flera ställen, så skolvägen, trafiken, posten, gudstjänsten, torghandeln och klubbens helg följer nu rätt dagar.
 - **2026-12-29** – Önskningar som följer livsmålet (v348): 29 nya önskningar för de sex livsmålen, med tips och framsteg. Minst en av tre önskningar hör till livsmålet, och de byts när man byter mål. "Läsa en saga för ett barn" kommer bara när det finns barn hemma.
 - **2026-12-29** – "Varför?" vid humöret (v347): fliken Humör förklarar vad som gör personen glad eller ledsen och vad som hjälper, med knappar som gör det. Tryck på känslan för att öppna den.
 - **2026-12-29** – Sedan sist (v346): rutan "Medan du var borta" är ombyggd. Den visar det viktigaste först, vad som behöver göras nu, familjen person för person och nytt i kvarteret, i stället för de senaste loggraderna.

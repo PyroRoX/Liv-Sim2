@@ -379,7 +379,7 @@ function famCarPrims(list) {
 }
 
 // ---- matbilar vid torget ----------------------------------------------------------------------------------------------
-const foodTrucksNow = () => { const h = hourOf(), wd = weekday(); return (wd >= 4 || (typeof evNow === 'function' && (evNow('skord') || evNow('loppis') || evNow('julmarknad')))) && h >= 11 && h < 20 && G.weather !== 'sno'; };
+const foodTrucksNow = () => { const h = hourOf(), wd = weekday(); return (wd === 0 || wd >= 5 || (typeof evNow === 'function' && (evNow('skord') || evNow('loppis') || evNow('julmarknad')))) && h >= 11 && h < 20 && G.weather !== 'sno'; };
 const truckFoods = () => { const st = Math.floor(hash(dayOf(), 17) * FOODS.length); return [0, 1].map(i => FOODS[(st + i * 3) % FOODS.length]); };
 CACTS.matbil = { n: 'Äta från matbilarna', e: '🌮', dur: 25, cost: 85, at: ['torg'], eff: { hunger: 2.5, noje: .5, socialt: .15 }, anim: 'eat', mood: 'matbil', ok: () => foodTrucksNow() };
 function foodTruckPrims(list) {

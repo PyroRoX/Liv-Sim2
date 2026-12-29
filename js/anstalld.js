@@ -114,7 +114,7 @@ Object.assign(NL_ACT, {
     try {
       const J = n.ftgJobb, u = J && shops()[J.i], T = u && u.spel && u.anst === n.id && SHOP_TYPES[u.type];
       if (T && anstSjuk(u)) return h >= 22 || h < 8 ? [['sova', 1]] : [['hemma', 1]];   // sjuk: stannar hemma
-      if (T && wd !== 6 && h >= T.open[0] && h < T.open[1]) return [['butiksjobb' + (J.i + 1), 1]];
+      if (T && wd !== 0 && h >= T.open[0] && h < T.open[1]) return [['butiksjobb' + (J.i + 1), 1]];
       if (J && !T) delete n.ftgJobb;
     } catch (e) { tyst(e); }
     const out = _ns.apply(this, arguments);

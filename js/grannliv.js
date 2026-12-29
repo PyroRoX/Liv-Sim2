@@ -6,7 +6,7 @@ function sched(seed, h) {
   const work = h ? h.members.some(n => isAdult(n) && n.stage !== 'aldre') : true;
   return { wake: 6 + (seed % 7) * .25, bed: 21.5 + (seed % 9) * .3, leave: 7.1 + (seed % 5) * .3, back: 16 + (seed % 6) * .35, work };
 }
-const workday = () => weekday(G.t) < 5 && !holidayOf();
+const workday = () => weekday(G.t) >= 1 && weekday(G.t) <= 5 && !holidayOf();
 famLit = seed => { const S = sched(seed), h = hourOf(); return h >= S.wake && h < S.bed; };
 // bilen backar ut på morgonen och kommer hem på eftermiddagen
 carOff = (h, q) => {
