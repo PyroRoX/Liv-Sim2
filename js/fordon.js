@@ -149,7 +149,7 @@ function iceMinute() {
 EVENTS.glassbil = { t: 'Glassbilen är här!', w: 0, who: () => false,
   text: (s) => `🎶 Glassbilen spelar sin melodi utanför huset! ${s.stage === 'barn' ? `${s.name} drar i ärmen: ”Snälla, kan vi köpa glass?”` : 'Grannbarnen springer redan ut med mynt i händerna.'}`,
   opts: [
-    { n: 'Glass till alla! (25 kr/st)', w: s => 3 + T(s, 'matalskare', 'glad') * 2, fn: () => { const w = hh().filter(o => present(o) && o.state !== 'away' && !asleep(o) && o.stage !== 'bebis'); for (const o of w) queue(o, A.glassbil(), true); return `Alla springer ut till glassbilen. Det blir ${w.length} glassar!`; } },
+    { n: 'Glass till alla! (25 kr/st)', w: s => 3 + T(s, 'matalskare', 'glad') * 2, fn: () => { const w = hh().filter(o => present(o) && o.state !== 'away' && !asleep(o) && o.stage !== 'bebis'); for (const o of w) queue(o, A.glassbil(), true); return `Alla springer ut till glassbilen. Det blir ${w.length === 1 ? 'en glass!' : w.length + ' glassar!'}`; } },
     { n: 'Bara till barnen', ok: () => hh().some(o => present(o) && (o.stage === 'barn' || o.stage === 'tonaring')), w: s => 2 + T(s, 'snal'), fn: () => { const w = hh().filter(o => present(o) && o.state !== 'away' && !asleep(o) && (o.stage === 'barn' || o.stage === 'tonaring')); for (const o of w) queue(o, A.glassbil(), true); return 'Barnen rusar ut med varsin femtiolapp.'; } },
     { n: 'Inte idag', w: s => 1 + T(s, 'snal') * 3, fn: () => { for (const o of hh()) if (present(o) && o.stage === 'barn') addMood(o, 'ingenglass'); return 'Glassbilen kör vidare till nästa gata.'; } }
   ] };

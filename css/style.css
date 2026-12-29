@@ -809,3 +809,6 @@ body.ui-focus #bldfl{display:none!important}
 @media (max-width:760px){.prevbar .prev.fv,.prevbar .prev.big.fv{width:100%;max-width:none;height:240px;border-radius:16px}}
 #pfig.prev.fv{width:auto;max-width:none;height:230px;margin:4px 10px 6px;flex:none}#pfig[hidden]{display:none}
 #panel:not(.open) #pfig{display:none}
+/* besked på skärmen (notiser.js): det viktiga får en ram, och listan Senaste händelserna */
+.toast.viktig{border-color:var(--pri,#e2553f)}
+.nolog h3{margin:8px 0 0}.nolog .nov{font-weight:800}.nolog .nos{opacity:.75}

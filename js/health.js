@@ -76,7 +76,7 @@ function healthCure(s, how) {
   if (!s.ill) return; const I = ILLS[s.ill.k];
   s.ill = null; s.immune = G.t + 5 * 1440;
   s.moodlets = s.moodlets.filter(m => m.k !== I.mood); addMood(s, 'frisk_igen');
-  toast(`${s.name} är frisk från ${I.n.toLowerCase()}en igen!${how ? ' ' + how : ''}`, '💪', s); logEv(`${s.name} blev frisk.`);
+  toast(`${s.name} är frisk från ${I.n.toLowerCase().replace(/a$/, '')}${/a$/.test(I.n) ? 'an' : /skott$/.test(I.n) ? 'et' : 'en'} igen!${how ? ' ' + how : ''}`, '💪', s); logEv(`${s.name} blev frisk.`);
 }
 
 // ---- per minut och timme -------------------------------------------------------------------------

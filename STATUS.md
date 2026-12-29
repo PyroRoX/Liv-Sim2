@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-29
-Version: livet2-v358 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v359 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -112,6 +112,7 @@ Version: livet2-v358 (cache-versionen i `sw.js`, syns i Inställningar)
 - Kvar att se över: humöret med slösstil i par och fattig (48–50) beror delvis på testspelaren. Den fattiga familjen med slösstil somnar på golvet ca 35 gånger på 60 dagar, för att testspelarens möbler stänger in sängen. Med sparstil händer det aldrig, och en riktig spelare får varningen 🚧. Sparsamma familjer går plus ca 1 000 kr/dag. I stället för att sänka det kostar de stora köpen mer (`PRIS` i `data.js`, v260), så ett eget hus tar några månader. Ryktestexterna är omgjorda (v259). Detaljerna från delarna finns i ändringsloggen i `SPELINNEHALL.md`.
 
 **Kända brister:**
+- Beskeden på skärmen (v359, `js/notiser.js`, `toast` ligger numera där): nya besked får tyngd av mönstren i `NOTIS_GRUPP` och `NOTIS_VIKT` (utan träff = 2, vanligt). Allt som skickas utanför `frameBody` räknas som svar till spelaren och visas direkt. Listan sparas inte i sparfilen och är tom efter omladdning.
 - Spår efter inbrott (v358, `js/brottspar.js`, inställningar i `BS`): nytt valfritt fält `G.brSpar`. Tryck i 2D går via `bsMeny` i `tapAt` (`main.js`), 3D ritas av `bsF3`. I 3D-vyn går det inte att trycka på högarna. En trasig dörr ökar inte risken för nya inbrott.
 - Tack efter inbrott (v357, `EVENTS.tack_hjalp`, `bhTackTick`, `bhMiddag` i `js/brotthjalp.js`, inställningar i `BH_TACK`): läget ligger i `G.brHjalp.tack` och `G.brHjalp.mid`. Kortet går genom dirigenten och försöker igen varannan timme i 4 dagar.
 - Hjälp efter inbrott (v356, `js/brotthjalp.js`, inställningar i `BH`): startar när någon har stämningen `inbrott`, nytt valfritt fält `G.brHjalp`. Ensam vuxen, 60 dagar, tre frön: 2 dagar med humör under 40 (10 före), snitthumör 56–61 (54–61 före). Mätt strax före en sista rättning av gästens tröst.

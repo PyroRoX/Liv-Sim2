@@ -34,7 +34,7 @@ const TEL_APPS = [
   { id: 'butik', n: 'Butik', c: '#f08a24', rows: ['ph-shop', 'ph-car'], extra: [{ id: 'ph-mobler', ic: 'mobler', n: 'Möbler', sub: 'Öppnar Inreda', fn: () => { telClose(); setMode('buy'); } }] },
   { id: 'mat', n: 'Mat', c: '#e5484d', rows: ['ph-pizza'] },
   { id: 'kalender', n: 'Kalender', c: '#6b6ff0', open: () => calModal() },
-  { id: 'nyheter', n: 'Nyheter', c: '#5a55c9', rows: ['ph-news', 'ph-hood', 'ph-lb', 'ph-rep', 'ph-arch'] },
+  { id: 'nyheter', n: 'Nyheter', c: '#5a55c9', rows: ['ph-news', 'ph-hood', 'ph-lb', 'ph-rep', 'ph-arch'], top: [{ id: 'ph-hand', ic: 'nyheter', n: 'Senaste händelserna', sub: 'Allt som hänt hemma, även småsaker', fn: () => notisVisa() }] },
   { id: 'service', n: 'Hemservice', c: '#5b7a99', rows: ['ph-clean', 'ph-bv', 'ph-fsk', 'ph-lax', 'ph-kock', 'ph-hund', 'ph-trad', 'ph-las', 'ph-larm', 'ph-vakt', 'ph-frisor', 'ph-massor', 'ph-svc', 'ph-fix', 'ph-gq', 'ph-tree'] },
   { id: 'husdjur', n: 'Husdjur', c: '#b07a4a', rows: ['ph-pet'] },
   { id: 'installningar', n: 'Inställningar', c: '#6b7280', open: () => mainMenu() },

@@ -694,7 +694,13 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 ---
 
+## Besked på skärmen
+- **Sorteringen (`notiser.js`):** viktiga besked (födelsedag, inbrott, brand, sjukdom, räkningar, befordran) visas direkt med en ram och stannar längre. Vanliga besked visas ett i taget. Småsaker (skola och jobb, önskningar, nivåer, kramar, tidningen) samlas och sammanfattas kl 12 och 20. Flera i familjen som ska till jobb och skola får ett gemensamt besked.
+- **Senaste händelserna:** lista med de senaste 80 beskeden, i appen Nyheter eller genom att trycka på sammanfattningen.
+- **Inställning:** Besked i spelet: Få, Lagom (standard) eller Alla.
+
 ## Ändringslogg
+- **2026-12-29** – Färre och bättre besked på skärmen: småsaker samlas i en sammanfattning, listan Senaste händelserna och inställningen Besked i spelet. Rättade småfel i texterna (v359).
 - **2026-12-29** – Inbrott lämnar spår: uppbruten ytterdörr och stök på golvet, som familjen, låssmeden eller städaren tar hand om (v358).
 - **2026-12-29** – Familjen kan tacka den som hjälpte till efter ett inbrott, med middag, present eller ett tackmeddelande (v357).
 - **2026-12-29** – Grannar och vänner hjälper till efter ett inbrott med sms, mat, tröst och extra koll på huset (v356).

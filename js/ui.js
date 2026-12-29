@@ -6,31 +6,7 @@ const UI = { mode: 'live', paused: false, tab: 'behov', panel: false, buy: { ite
 // ---- modaler och notiser ------------------------------------------------------------------
 function modal(html, cls = '') { const m = $('#modal'); $('#mbox').className = 'mbox ' + cls; $('#mbox').innerHTML = html; m.hidden = false; UI.paused = true; hideMenu(); }
 function closeModal() { $('#modal').hidden = true; UI.paused = false; }
-// småprat och rutinbesked: visas bara när inget annat syns (annars väntar de en stund i kö och glöms sedan)
-const TOAST_LAG = [/nådde nivå \d+ i/, /önskan uppfylld/, /ska (jobba|till skolan) om en timme/, /^[^:]{1,30}: [”"]/, /går hem nu\.$/,
-  /fick en idé|blev nyfiken|ställde massor|strålade och|tog genast upp telefonen|gav .{1,30} ett tips|skrattade|fnissade/];
-const toastQ = [];
-function toast(msg, icon = '💬', sim) {
-  const box = $('#toasts'); if (!box || (typeof QUIET !== 'undefined' && QUIET)) return;
-  if ([...box.children].some(e => !e.classList.contains('out') && e.dataset.m === msg)) return;   // samma besked syns redan
-  const lag = TOAST_LAG.some(r => r.test(msg)), vis = () => [...box.children].filter(e => !e.classList.contains('out')).length;
-  if (lag && vis()) { toastQ.push({ msg, icon, sim, t: Date.now() }); if (toastQ.length > 4) toastQ.shift(); return; }
-  toastShow(box, msg, icon, sim, lag);
-}
-function toastShow(box, msg, icon, sim, lag) {
-  const el = document.createElement('div'); el.className = 'toast'; el.dataset.m = msg;
-  el.innerHTML = `<span class="ti">${icon}</span><span>${esc(msg)}</span>`;
-  if (sim) el.onclick = () => { selectSim(sim.id, true); el.remove(); };
-  // högst två åt gången i stående läge på mobil, annars tre
-  const max = innerWidth < 600 && innerHeight > innerWidth ? 2 : 3;
-  box.prepend(el); while (box.children.length > max) box.lastChild.remove();
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); toastNext(box); }, 400); }, lag ? 3500 : 4500);
-}
-function toastNext(box) {
-  while (toastQ.length && Date.now() - toastQ[0].t > 20000) toastQ.shift();   // för gammalt för att vara intressant
-  if (!toastQ.length || [...box.children].some(e => !e.classList.contains('out'))) return;
-  const q = toastQ.shift(); toastShow(box, q.msg, q.icon, q.sim, true);
-}
+// beskeden på skärmen (toast): se js/notiser.js
 function moneyFx(v) {
   const p = $('#money'); if (!p || Math.abs(v) < 1 || (typeof QUIET !== 'undefined' && QUIET)) return;
   const el = document.createElement('div'); el.className = 'mfx ' + (v >= 0 ? 'plus' : 'minus'); el.textContent = (v >= 0 ? '+' : '−') + kr(Math.abs(v));
@@ -425,6 +401,7 @@ function mainMenu() {
     <div><span>Livshändelser</span><button id="s-ev" class="tog ${st.evAuto !== 'alltid' ? 'on' : ''}">${st.evAuto === 'alltid' ? 'Figurerna väljer alltid själva' : 'Jag väljer (annars de själva)'}</button></div>
     <div><span>När du inte spelar</span><button id="s-bg" class="tog ${st.bg !== 'aktiv' ? 'on' : ''}">${(BG_MODES[st.bg] || BG_MODES.lever).n}</button></div>
     <p class="sub">${st.bg === 'aktiv' ? 'Tiden står still när du stänger spelet.' : 'Familjen fortsätter leva även när spelet är stängt (upp till två veckor). Pausa spelet innan du går så står tiden still.'}</p>
+    ${notisInstHtml()}
     ${ljudInstHtml()}
     <div><span>Version</span><button id="s-upd" class="tog on">🔄 Uppdatera spelet</button></div>
     <p class="sub" id="s-ver">Kollar efter uppdateringar…</p>
@@ -446,6 +423,7 @@ function mainMenu() {
   $('#m-cal').onclick = () => calModal();
   $('#m-tro').onclick = () => trophyModal();
   $('#m-help').onclick = helpModal;
+  $('#s-besk').onclick = () => { notisByt(); mainMenu(); };
   $('#s-fw').onclick = () => { const v = { full: 'behov', behov: 'av', av: 'full' }[fwLv()]; st.fw = v !== 'av'; if (v !== 'av') st.fwl = v; mainMenu(); };   // Full → Behov → Av
   $('#s-age').onclick = () => { const L = ['normal', 'lang', 'kort', 'av']; st.aging = L[(L.indexOf(st.aging) + 1) % 4]; mainMenu(); };
   $('#s-wall').onclick = () => { const L = ['kap', 'upp', 'ned', 'tak']; R.wallMode = st.walls = L[(L.indexOf(R.wallMode) + 1) % 4]; mainMenu(); };
