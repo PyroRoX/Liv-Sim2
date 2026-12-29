@@ -79,15 +79,16 @@ function raddKolla(s) {
 }
 const raddLiten = t => (/^(Förlora|Bli|Hamna|Få|Misslyckas) /.test(t) ? 'att ' : '') + t.charAt(0).toLowerCase() + t.slice(1);   // "rädd för att bli sjuk", "rädd för mörkret …"
 { const _mt = minuteTick; minuteTick = function () { const r = _mt.apply(this, arguments); if (G && Math.floor(G.t) % 10 === 3) for (const s of hh()) try { raddKolla(s); } catch (e) { console.warn('rädslor', e); } return r; }; }
+function raddLugna(x) { // oron släpper ett halvt dygn
+  const nara = x.radd && x.moodlets.some(m => m.k === 'radd_nara'); if (nara) { x.radd.lugn = G.t + RADD.lugn; bubble(x, '😌', 3); }
+  if (nara || raddMood(x, 'radd_liten')) x.moodlets = x.moodlets.filter(m => m.k !== 'radd_nara' && m.k !== 'radd_liten');
+}
 { // en kram eller ett djupt samtal lugnar båda två
   const _em = emit;
   emit = function (s, ev, data = {}) {
     _em.apply(this, arguments);
     if (ev !== 'social' || !['kram', 'krama', 'romkram', 'djupt', 'trosta'].includes(data.id)) return;
-    for (const x of [s, simById(data.t)]) if (x && x.role === 'hh') {
-      const nara = x.radd && x.moodlets.some(m => m.k === 'radd_nara'); if (nara) { x.radd.lugn = G.t + RADD.lugn; bubble(x, '😌', 3); }
-      if (nara || raddMood(x, 'radd_liten')) x.moodlets = x.moodlets.filter(m => m.k !== 'radd_nara' && m.k !== 'radd_liten');
-    }
+    for (const x of [s, simById(data.t)]) if (x && x.role === 'hh') raddLugna(x);
   };
 }
 

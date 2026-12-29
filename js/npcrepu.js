@@ -40,7 +40,7 @@ const NL_TAGS = { hjalp: ['🤝', 'Hjälpsam', 1], gava: ['🎁', 'Generös', 1]
 // poäng per sorts rykte, utifrån grannens minnen om personen
 function nlRepOf(npc, s) {
   const out = {}; if (!npc || !npc.nm) return out;
-  for (const m of npc.nm) if (m.om === s.id && m.tag) out[m.tag] = (out[m.tag] || 0) + m.s;
+  for (const m of npc.nm) if (m.om === s.id && NL_TAGS[m.tag]) out[m.tag] = (out[m.tag] || 0) + m.s;
   return out;
 }
 // den starkaste bilden (eller null om ingen sticker ut)

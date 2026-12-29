@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-29
-Version: livet2-v353 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v354 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -112,7 +112,9 @@ Version: livet2-v353 (cache-versionen i `sw.js`, syns i Inställningar)
 - Kvar att se över: humöret med slösstil i par och fattig (48–50) beror delvis på testspelaren. Den fattiga familjen med slösstil somnar på golvet ca 35 gånger på 60 dagar, för att testspelarens möbler stänger in sängen. Med sparstil händer det aldrig, och en riktig spelare får varningen 🚧. Sparsamma familjer går plus ca 1 000 kr/dag. I stället för att sänka det kostar de stora köpen mer (`PRIS` i `data.js`, v260), så ett eget hus tar några månader. Ryktestexterna är omgjorda (v259). Detaljerna från delarna finns i ändringsloggen i `SPELINNEHALL.md`.
 
 **Kända brister:**
-- Tröst (v353, `js/trost.js`): `trostVal` går före den vanliga fria viljan i `autoChoose`, inställningar i `TROST`. Nytt valfritt fält `s.trostT` (och `s._trostAv`, vem som är på väg). Barnfamilj, 60 dagar, två frön: humör 57 och 59 (55 och 60 före). Gäster och husdjur tröstar inte.
+- Djurtröst (v354, `djurTrost` i `js/trost.js`, inställningar i `DJURTROST`): går före `petChoose`, nytt valfritt fält `s.djurTrostT`. Barnfamilj med hund och katt, 60 dagar, två frön: humör 61 och 65 (59 och 62 före).
+- Rättat i v354: `sxRep` kraschade när grannarna fått minnen med rykteskategorin `rykte` (inbrottspratet i `brottprat.js`), som saknas i `NL_TAGS`. `nlRepOf` hoppar nu över okända kategorier. `tools/balans.js` har ingen familj med husdjur, så husdjurssystemen provas inte där.
+- Tröst (v353, `js/trost.js`): `trostVal` går före den vanliga fria viljan i `autoChoose`, inställningar i `TROST`. Nytt valfritt fält `s.trostT` (och `s._trostAv`, vem som är på väg). Barnfamilj, 60 dagar, två frön: humör 57 och 59 (55 och 60 före). Gäster tröstar inte.
 - Rädslor (v352, `js/radslor.js`): data i `RADSLOR` (`v` vikt, `hande`, `nara`, `kan`), kontroll var tionde spelminut. Nya valfria fält: `s.radd`, `s.raddSist`, `s.raddVila`. Tre familjer i 60 dagar: 36 övervunna, 5 slog in, humöret i stort sett oförändrat. Fri vilja försöker inte undvika rädslorna.
 - Fri vilja och önskningar (v351): `onsVilja` översätter en önskan till samma önskemål som `LM_W`, och `lmLocka` i livsmal.js (delad med livsmålen) höjer alternativen. `ONS_LUST` styr hur ofta (35 % av valen) och hur mycket. Barnfamilj, 60 dagar, två frön: 0,7–0,76 önskningar per person och dag (0,24–0,3 före), 83–100 lyckopoäng, humör 55 och 59 (54 och 56 före).
 - Önskningar som fastnade (v350): kraven ligger i `ONS_KRAV`, tiden i `s.wishT` (nytt valfritt fält) och `ONS_DAGAR`. En familj uppfyllde före ca 0,04 önskningar per person och dag, efter 0,32 (40 lyckopoäng per dag, 60 dagar, ett frö). `tools/balans.js` visar nu lyckopoäng. En spelare som jagar önskningarna aktivt får mer, det är inte mätt.

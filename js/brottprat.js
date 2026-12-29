@@ -8,7 +8,7 @@ function brottPrat(gripen) {
     inbrott: { v: 0, saft: 45, p: .9, t: ['Det var inbrott hos {a}', 'En tjuv bröt sig in hos {a} mitt i natten', 'Hela huset hos {a} blev länsat av tjuvar'] },
     vakthund: { v: 1, saft: 35, p: .8, t: ['Hunden hos {a} skällde bort en inbrottstjuv', 'Hunden hos {a} fångade en tjuv alldeles själv', '{a} har den modigaste hunden i hela stan'] },
   });
-  if (typeof NL_RY_TAG !== 'undefined') Object.assign(NL_RY_TAG, { inbrott: 'rykte', vakthund: 'rykte' });
+  if (typeof NL_RY_TAG !== 'undefined') Object.assign(NL_RY_TAG, { inbrott: null, vakthund: null });
   const a = hh().find(x => isAdult(x) && present(x)) || hh().find(isAdult); if (!a) return;
   const pool = G.npcs.filter(n => isAdult(n) && !G.sims.includes(n)), saw = [];
   for (let i = 0; i < 2 + rnd(2) && pool.length; i++) saw.push(pool.splice(rnd(pool.length), 1)[0]);
