@@ -83,7 +83,7 @@ const raddLiten = t => (/^(Förlora|Bli|Hamna|Få|Misslyckas) /.test(t) ? 'att '
   const _em = emit;
   emit = function (s, ev, data = {}) {
     _em.apply(this, arguments);
-    if (ev !== 'social' || !['kram', 'krama', 'romkram', 'djupt'].includes(data.id)) return;
+    if (ev !== 'social' || !['kram', 'krama', 'romkram', 'djupt', 'trosta'].includes(data.id)) return;
     for (const x of [s, simById(data.t)]) if (x && x.role === 'hh') {
       const nara = x.radd && x.moodlets.some(m => m.k === 'radd_nara'); if (nara) { x.radd.lugn = G.t + RADD.lugn; bubble(x, '😌', 3); }
       if (nara || raddMood(x, 'radd_liten')) x.moodlets = x.moodlets.filter(m => m.k !== 'radd_nara' && m.k !== 'radd_liten');
