@@ -59,6 +59,7 @@ Senast uppdaterad: 2026-12-29
 - **Behov (7):** hunger, energi, hygien, blåsa, nöje, socialt och komfort. Nivån visas med siffror 0–100. Nöje och komfort fylls på långsammare ju närmare 100 de är (halv takt vid 85), och komforten sjunker sakta även när man sitter eller ligger, om inte möbeln ger komfort.
 - **Önskningar som följer livsmålet (`onskningar.js`):** från tonåren hör minst en av de tre önskningarna till livsmålet, och de passar läget (singel, gift, med lån, utan jobb). 29 målönskningar, till exempel Gifta sig och Få ett barn (stor familj), Tjäna ihop 5 000 kr och Betala av lite på lånen (förmögenhet), Prestera över 80 på jobbet (toppkarriär), Lära sig något helt nytt (mästare), Bli sams med någon (populär) och Måla tre tavlor (konstnärssjäl). Listan under Mål visar tips och hur långt man kommit. Bara önskningar som går att uppfylla kommer (rätt möbel, partner eller jobb), och de byts efter 5 dagar, eller 14 för de stora. Den som är halvvägs får dubbelt så lång tid.
   - **Fri vilja:** i läget Full gör familjen ibland något från sin önskelista själv: läser, övar, kramas, lagar familjemiddag eller bjuder hem en vän. Starka behov går först. Köp, giftermål, barn, lån och dejter ute bestämmer spelaren.
+- **Önskningar för den som bor ensam (`ONS_SJALV` i `onskningar.js`):** 6 st som går att uppfylla på egen hand: ringa en vän, läsa en kokbok, spela ett datorspel, laga tre måltider till sig själv, få hemmet skinande rent och ha riktigt roligt på egen hand. Den som bor ensam har högst en önskan i taget som kräver en annan människa eller ett stort beslut, och får inte längre önskan att laga mat åt hela familjen.
 - **Rädslor (`radslor.js`):** alla från barn och uppåt bär på en rädsla i taget som passar läget och personligheten. 14 sorter: förlora jobbet, bli utan pengar, hamna hos Kronofogden, bli lämnad, bli ovän med bästa vännen, bli helt ensam, bli sjuk, få inbrott, brand, att något händer djuret, misslyckas i skolan, att folk pratar illa om familjen, mörkret vid strömavbrott och oväder.
   - **Nära:** personen blir orolig och spelaren får ett besked med tips. En kram, tröst eller ett djupt samtal lugnar i 12 timmar.
   - **Slår in:** sämre humör i två dygn, eller åtta timmar för sjukdom, mörker och oväder.
@@ -691,6 +692,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-29** – Den som bor ensam får 6 nya önskningar som går att uppfylla på egen hand, och högst en i taget som kräver någon annan (v355).
 - **2026-12-29** – Hunden och katten tröstar den som är ledsen, och en krasch när grannarna pratat om ett inbrott är rättad (v354).
 - **2026-12-29** – Familjen tröstar varandra (v353): den som är orolig, rädd eller ledsen får själv tröst av någon hemma, och mår bättre fortare.
 - **2026-12-29** – Rädslor (v352): 14 rädslor som gör personen orolig när de närmar sig, sänker humöret om de slår in och ger lyckopoäng när de övervinns. Visas under Mål.

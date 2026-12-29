@@ -46,7 +46,20 @@ const ONS_MAL = [
   { asp: 'kreativ', id: 'l_tavlor', t: 'Måla tre tavlor', e: '🖼️', p: 300, varde: s => lmCnt(s, 'it:mala'), plus: 3 },
   { asp: 'kreativ', id: 'l_roman', t: 'Skriva vidare på sin roman', e: '✍️', p: 200, need: s => (s.novel || 0) < 80 && stageIdx(s) >= 2, varde: s => (s.novel || 0) + 100 * (G.royalty || []).filter(r => r.who === s.name).length, plus: 15, enh: '%' }
 ];
-WISHES.push(...ONS_MAL);
+// den som bor ensam: sådant man kan göra på egen hand hemma. onsSall = önskningar som kräver en annan människa eller ett stort beslut
+const onsEnsam = s => !hh().some(x => x !== s && x.stage !== 'bebis');
+const onsRent = () => G.puddles.length || G.objs.some(o => !o.hidden && (o.dirt || 0) >= 60) ? 0 : 1;   // samma gräns som när man städar av sig själv (hemmet.js)
+const ONS_SJALV = [
+  { id: 'e_ring', t: 'Ringa en vän', e: '📞', p: 120, need: s => lmFriends(s, 15) > 0, ev: 'social', ok: (s, d) => d.id === 'prata' && !G.sims.some(x => x.id === d.t), tip: 'Ring från Kontakter i telefonen.' },
+  { id: 'e_kokbok', t: 'Läsa en kokbok', e: '📗', p: 100, ev: 'it', m: { id: 'las_kok' } },
+  { id: 'e_spela', t: 'Spela ett datorspel', e: '🎮', p: 80, ev: 'it', m: { id: 'dator_spela' } },
+  { id: 'e_laga', t: 'Laga tre måltider till sig själv', e: '🍲', p: 200, adult: 1, varde: s => lmCnt(s, 'meal'), plus: 3 },
+  { id: 'e_rent', t: 'Få hemmet skinande rent', e: '🧽', p: 120, need: () => !onsRent(), varde: onsRent, mal: 1, tip: 'Torka upp pölar och gör rent det som är smutsigt.' },
+  { id: 'e_kul', t: 'Ha riktigt roligt på egen hand', e: '🥳', p: 100, need: s => s.needs.noje < 60, varde: s => s.needs.noje >= 92 ? 1 : 0, mal: 1, tip: 'Fyll nöjet nästan helt.' }
+];
+for (const w of ONS_SJALV) { const n = w.need; w.ensam = 1; w.need = s => onsEnsam(s) && (!n || n(s)); w.kan = onsEnsam; }
+const onsSall = w => (w.ev === 'social' && !w.ensam) || ['l_karlek', 'l_gifta', 'l_barn', 'w_grupp', 'w_bjud'].includes(w.id);
+WISHES.push(...ONS_MAL, ...ONS_SJALV);
 const ONS_AV = {}; for (const w of WISHES) ONS_AV[w.id] = w;
 // vanliga önskningar som också hör till ett livsmål
 const ONS_VANLIGA = { familj: ['w_flort', 'w_kyss', 'w_saga', 'w_grupp'], rikedom: ['w_jobb', 'w_befordran', 'w_salja'], karriar: ['w_befordran', 'w_jobb', 'w_skill'], kunskap: ['w_skill', 'w_las', 'w_schack'], social: ['w_ny', 'w_bjud', 'w_skamt', 'w_kram'], kreativ: ['w_mala', 'w_gitarr', 'w_salja'] };
@@ -56,7 +69,8 @@ const ONS_KRAV = {
   w_mala: ['mala'], w_tv: ['tv'], w_bad: ['bada'], w_gitarr: ['gitarr'], w_schack: ['schack'], w_vattna: ['vattna'], w_leka: ['leka'], w_laxor: ['laxor'], w_kaffe: ['kaffe'], w_gunga: ['gunga'], w_grilla: ['grilla'],
   w_salja: s => onsMobel(['mala']) || (stageIdx(s) >= 2 && onsMobel(['skriva'])), l_tal: ['ova_tal'], l_tavlor: ['mala'], l_roman: ['skriva'], l_musik: ['gitarr', 'piano', 'trumma', 'sjunga'],
   w_dans: s => isAdult(s) || onsMobel(['dansa']),   // vuxna kan också dansa på klubben
-  w_kyss: s => partnersOf(s).length > 0, w_befordran: onsHarJobb, w_saga: () => hh().some(k => k.stage === 'barn'), w_laga: () => onsMobel(['laga']), w_grupp: () => onsMobel(['grupp'])
+  w_kyss: s => partnersOf(s).length > 0, w_befordran: onsHarJobb, w_saga: () => hh().some(k => k.stage === 'barn'), w_laga: () => onsMobel(['laga']), w_grupp: s => !onsEnsam(s) && onsMobel(['grupp']),
+  e_kokbok: ['las_kok'], e_spela: ['dator_spela'], e_laga: () => onsMobel(['laga'])
 };
 const onsMobel = L => G.objs.some(o => { const it = (OBJ[o.t] || {}).it || []; return L.some(id => it.includes(id)); });
 const onsKan = (s, w) => { const K = ONS_KRAV[w.id]; return (!K || (Array.isArray(K) ? onsMobel(K) : !!K(s))) && !(w.kan && !w.kan(s)); };
@@ -84,7 +98,10 @@ refillWishes = function (s, all, utom = []) {
   if (all) s.wishes = [];
   onsStada(s);
   const pool = WISHES.filter(w => wishAllowed(s, w) && onsKan(s, w) && !utom.includes(w.id) && !s.wishes.includes(w.id) && (!w.asp || onsMal(s, w)) && !(w.varde && w.mal != null && w.varde(s) >= w.mal));
+  const ensam = onsEnsam(s);
   while (s.wishes.length < 3 && pool.length) {
+    // den som bor ensam har högst en önskan i taget som kräver någon annan
+    if (ensam && s.wishes.some(id => onsSall(ONS_AV[id]))) { for (let i = pool.length; i--;) if (onsSall(pool[i])) pool.splice(i, 1); if (!pool.length) break; }
     const L = pool.filter(w => onsMal(s, w)), har = s.wishes.some(id => onsMal(s, ONS_AV[id]));
     // minst en som hör till livsmålet, därefter ungefär varannan
     const eg = L.filter(w => w.asp), w = L.length && (!har || chance(.45)) ? pick(eg.length && chance(.65) ? eg : L) : pick(pool);
@@ -115,7 +132,7 @@ function onsKolla() {
 const ONS_VILJA = {
   w_salja: { it: ['mala', 'skriva'] }, w_grupp: { grupp: 1 }, w_laga: { grupp: 1 }, w_skill: { anysk: 1 }, w_bjud: { inv: 1 },
   l_karlek: { soc: ROM, call: 1 }, l_kram: { soc: ['kram', 'krama', 'romkram'] }, l_van: { soc: VAN, call: 1 }, l_djupt: { soc: ['djupt'] },
-  l_prest: { jobsk: 1 }, l_jobsk: { jobsk: 1 }, l_plugg: { it: ['laxor'] }, l_bocker: { it: ['las'] }, l_tavlor: { it: ['mala'] }, l_roman: { it: ['skriva'] },
+  l_prest: { jobsk: 1 }, l_jobsk: { jobsk: 1 }, l_plugg: { it: ['laxor'] }, l_bocker: { it: ['las'] }, e_ring: { call: 1 }, l_tavlor: { it: ['mala'] }, l_roman: { it: ['skriva'] },
   l_topp: s => ({ sk: [SKILLS.map(x => x[0]).sort((a, b) => s.skills[b] - s.skills[a])[0]] }), l_nytt: s => ({ sk: SKILLS.map(x => x[0]).filter(k => !s.skills[k]) })
 };
 function onsVilja(s, w) {
