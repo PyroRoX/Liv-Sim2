@@ -168,7 +168,26 @@ function loadGLB(file, body = {}, opt = {}) {
     for (const t of tris) t.p = t.p.map(([x, y, z]) => { let X = (x - cx) * k, Z = (z - cz) * k; if (swap) [X, Z] = [-Z, X]; return [X * cy + Z * sy, (y - mn[1]) * k * (opt.hk || 1), -X * sy + Z * cy]; });
     console.log(file, 'storlek', (mx[0] - mn[0]).toFixed(2), (mx[1] - mn[1]).toFixed(2), (mx[2] - mn[2]).toFixed(2), 'skala', k.toFixed(3));
   }
+  if (opt.lamps && EGNA.has(file)) delaLampor(tris);
   return tris;
+}
+// fordonen som byggs i kod (tools/fordon/) har alla lampor av en sort i samma material: dela dem i de lampor som sitter för sig
+// (vänster/höger, fram/bak), annars ritas de som en enda lampa mitt emellan
+const EGNA = new Set(['kombi.glb', 'liten.glb', 'sport.glb', 'coupe.glb', 'sedan.glb', 'taxi.glb', 'ambulans.glb', 'brandbil.glb', 'sopbil.glb', 'plog.glb', 'bargning.glb', 'skolbuss.glb', 'matbil.glb']);
+function delaLampor(tris, lucka = .15) {
+  const delar = new Map(); for (const t of tris) if (t.lamp) { if (!delar.has(t.part)) delar.set(t.part, []); delar.get(t.part).push(t); }
+  for (const [part, T] of delar) {
+    // öar: lådor (min/max) som ligger närmare varandra än lucka meter hör ihop
+    let oar = T.map(t => ({ T: [t], a: [0, 1, 2].map(i => Math.min(...t.p.map(q => q[i]))), b: [0, 1, 2].map(i => Math.max(...t.p.map(q => q[i]))) }));
+    for (let igen = true; igen;) {
+      igen = false;
+      for (let i = 0; i < oar.length; i++) for (let j = oar.length - 1; j > i; j--) {
+        const A = oar[i], B = oar[j]; if ([0, 1, 2].some(k => A.a[k] - B.b[k] > lucka || B.a[k] - A.b[k] > lucka)) continue;
+        A.T.push(...B.T); A.a = A.a.map((v, k) => Math.min(v, B.a[k])); A.b = A.b.map((v, k) => Math.max(v, B.b[k])); oar.splice(j, 1); igen = true;
+      }
+    }
+    oar.forEach((o, i) => { if (i) for (const t of o.T) t.part = part + '_' + i; });
+  }
 }
 
 // ---- rasterisering ------------------------------------------------------------------------------------
@@ -239,8 +258,10 @@ function render(tris, dir, opt = {}) {
     A.n++; A.x += k % w; A.y += Math.floor(k / w);
   }
   const lamps = [];
-  for (const A of lampAcc.values()) {
-    if (A.n < K * K) continue; // bara en strimma syns: räknas inte
+  // en delad lampa (delaLampor) bedöms efter alla sina delar ihop, så att smala bakljus inte försvinner
+  const helN = {}, hel = q => String(q).split('_')[0]; for (const [q, A] of lampAcc) helN[hel(q)] = (helN[hel(q)] || 0) + A.n;
+  for (const [q, A] of lampAcc) {
+    if (helN[hel(q)] < K * K || A.n < K * K / 6) continue; // bara en strimma syns: räknas inte
     let kind = A.kind; if (kind === 'blink') kind = A.side > 0 ? 'bl' : 'br'; // modellens +X är vänster sida
     lamps.push([kind, +(((A.x / A.n + .5) - (-ox)) / SS / RES).toFixed(1), +(((A.y / A.n + .5) - (-oy)) / SS / RES).toFixed(1), +Math.max(1, Math.sqrt(A.n) / SS / RES * .6).toFixed(1)]);
   }

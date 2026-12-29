@@ -382,6 +382,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
   - **Skolbussen Skolskjuts:** gul buss, 8,8 m, med mörkt fönsterband, lysande linjeskylt SKOLSKJUTS, skolbusskylt med barn fram och bak, dubbeldörr fram (insidan syns när den står öppen), säten och förare som syns genom rutorna i 3D.
   - **Orange varningsljus** (sopbil, plogbil, bärgningsbil) blinkar dubbelt som en roterande lampa, i 2D och 3D. Lamporna på matbilen är släckta när den står och säljer.
   - **Fordonen i rörelse (`fordonfx.js`):** svängarna i korsningar är mjuka. I 2D visas fordonet snett mitt i svängen (åtta riktningar för personbilar, taxi, polis, ambulans, post, bussar, sopbil, plogbil och glassbil, arket `cars4.png`), i 3D vrids det steglöst. I 3D snurrar hjulen efter sträckan, framhjulen styr i svängen, karossen kränger utåt och nigar när fordonet bromsar.
+  - **Lampor i 2D:** varje strålkastare, bakljus, blinkers och sidomarkering tänds på sin egen plats på personbilarna, taxin, ambulansen, brandbilen, sopbilen, plogbilen, bärgningsbilen, matbilarna och Skolskjuts.
   - **Bussdörrar i 3D:** när stadsbussen eller skolbussen står vid hållplatsen blir dörröppningarna mörka och dörrbladen (med glasruta) svänger mjukt ut, och de stängs igen när bussen kör.
   - **Lampor i trafiken:** alla personbilar i trafiken har modellens bromsljus och blinkers (i 2D och 3D), också polisen och ambulansen när de inte kör på utryckning.
   - **Avgaser, stänk och snö:** fordonen släpper ut avgaser (mer i kyla, inte elbussen), hjulen kastar upp vattenstänk i regn och snörök i snö, och plogbilen kastar snö åt sidan, i både 2D och 3D.
@@ -676,6 +677,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-29** – Fordonens lampor i 2D (v345): vänster och höger strålkastare och bakljus lyser var för sig i stället för som en enda lampa mitt på fordonet. Det gäller Skolskjuts, personbilarna, taxin, ambulansen, brandbilen, sopbilen, plogbilen, bärgningsbilen och matbilarna.
 - **2026-12-29** – Bussarnas dörrar och skyltar i 2D (v344): de öppna dörrarna har raka kanter och visar bussens insida, som är tänd på natten, och destinationsskylten lyser i mörkret på både stadsbussen och Skolskjuts.
 - **2026-12-29** – Försörjningsstöd (v343): när pengarna nästan är slut betalar kommunen varje fredag ut det som saknas för mat och boende, så att familjen inte blir utan ström.
 - **2026-12-29** – Barnen frågar efter favoritbarnvakten (v342): en ny önskan, "Träffa favoritbarnvakten", som uppfylls när barnvakten kommer, och barnet frågar föräldrarna på kvällen.
