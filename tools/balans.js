@@ -3,14 +3,15 @@
 // före och efter en ändring (så länge koden drar slumptal i samma ordning).
 //
 // Kör:  node tools/balans.js [dagar=60] [frö=1] [typ=barn] [stil=spar] [utfil.json]
-//       node tools/balans.js [dagar] [frö] alla [stil]     – alla fem familjetyperna, tre åt gången, och en samlad tabell
-// Typer: ensam (en vuxen), par (två vuxna), barn (två vuxna och två barn), pension (två äldre), fattig (en vuxen och ett barn, 1 500 kr)
+//       node tools/balans.js [dagar] [frö] alla [stil]     – alla sex familjetyperna, tre åt gången, och en samlad tabell
+// Typer: ensam (en vuxen), par (två vuxna), barn (två vuxna och två barn), pension (två äldre), fattig (en vuxen och ett barn, 1 500 kr),
+//        djur (en vuxen och ett barn med hund, katt, matskål och djurbädd). Raden "husdjur" visar djurens humör, svält och hur ofta de tröstat
 // Stil:  spar (betalar räkningar, köper billigaste bilen med god marginal) eller slos (köper möbler och dyrare bil så fort det går)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os');
 const DAYS = +(process.argv[2] || 60), SEED = +(process.argv[3] || 1), TYP = process.argv[4] || 'barn', STIL = process.argv[5] || 'spar';
 const FW = process.env.FW || 'full';   // fri vilja: full, behov eller av (FW=behov node tools/balans.js ...)
 const OUT = process.argv[6] || path.join(os.tmpdir(), `balans_${TYP}_${STIL}_${SEED}_${FW}.json`);
-const TYPER = ['ensam', 'par', 'barn', 'pension', 'fattig'];
+const TYPER = ['ensam', 'par', 'barn', 'pension', 'fattig', 'djur'];
 // målvärden (från uppdraget): skrivs ut bredvid resultatet
 const MAL = { humor: '55–65', niva5: '≥ dag 60', sjuk: '≤ 2 per person', val: '1–2/dag', avis: '≤ 10/dag', upprepning: '0 (utom vardagliga)' };
 
@@ -19,7 +20,7 @@ if (TYP === 'alla') {
   const { spawn } = require('child_process');
   const kö = TYPER.slice(), res = {};
   const kör = t => new Promise(ok => {
-    const ut = path.join(os.tmpdir(), `balans_${t}_${STIL}_${SEED}_${FW}.json`);
+    const ut = path.join(os.tmpdir(), `balans_${t}_${STIL}_${SEED}_${FW}.json`); fs.rmSync(ut, { force: true });   // annars kan en gammal fil dölja en krasch
     const pr = spawn(process.execPath, [__filename, DAYS, SEED, t, STIL, ut], { stdio: ['ignore', 'pipe', 'inherit'] });
     let sist = ''; pr.stdout.on('data', d => { sist = String(d).trim().split('\n').pop(); });
     pr.on('close', () => { try { res[t] = JSON.parse(fs.readFileSync(ut, 'utf8')).sum; } catch (e) { res[t] = { fel: 'ingen fil: ' + sist }; } ok(); });
@@ -42,6 +43,7 @@ function tabell(rader) {
   console.log(line(kol.map(k => k[0]))); console.log(w.map(n => '-'.repeat(n)).join('-|-')); rows.forEach(r => console.log(line(r)));
   console.log(line(['mål', '', MAL.humor, MAL.niva5, MAL.sjuk, MAL.val, '', MAL.avis, '', MAL.upprepning, '', '0']));
   for (const [t, s] of rader) if (s && s.lp && s.lp.topp) console.log(`${t}: önskningar ${s.lp.topp}`);
+  for (const [t, s] of rader) if (s && s.djur) console.log(`${t}: husdjur ${s.djur}`);
   for (const [t, s] of rader) if (s && s.topp) console.log(`${t}: vanligast ${s.topp}${s.uppLista ? ' · upprepade: ' + s.uppLista : ''}`);
   if (process.env.DIAG) for (const [t, s] of rader) if (s && s.diag) console.log(`${t}: ${s.diag}`);
 }
@@ -55,9 +57,14 @@ function tabell(rader) {
     // slumpgenerator med frö (mulberry32): samma frö ger samma körning
     let a = (seed * 2654435761) >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     localStorage.setItem('livsim2-help', '1'); closeModal();
-    const M = { ensam: [['k', 'vuxen']], par: [['k', 'vuxen'], ['m', 'vuxen']], barn: [['k', 'vuxen'], ['m', 'vuxen'], ['m', 'barn'], ['k', 'barn']], pension: [['k', 'aldre'], ['m', 'aldre']], fattig: [['k', 'vuxen'], ['m', 'barn']] }[typ];
+    const M = { ensam: [['k', 'vuxen']], par: [['k', 'vuxen'], ['m', 'vuxen']], barn: [['k', 'vuxen'], ['m', 'vuxen'], ['m', 'barn'], ['k', 'barn']], pension: [['k', 'aldre'], ['m', 'aldre']], fattig: [['k', 'vuxen'], ['m', 'barn']], djur: [['k', 'vuxen'], ['m', 'barn']] }[typ];
     newGame({ sur: 'Bal', members: M.map(([g, st]) => newSimDraft(g, st)) }); closeModal();
     if (typ === 'fattig') G.money = 1500;
+    if (typ === 'djur') {
+      for (const k of ['hund', 'katt']) adoptPet(newPet({ kind: k, stage: 'vuxen', name: k === 'hund' ? 'Rex' : 'Misse' }));
+      for (const f of [D => D.bowl, D => D.petbed]) { const t = Object.keys(OBJ).filter(t => f(OBJ[t])).sort((a, b) => OBJ[a].pr - OBJ[b].pr)[0]; ute: for (let y = 1; y < LOT_H; y++) for (let x = 1; x < W; x++) if (roomAt(x, y) > 0 && canPlace(t, x, y, 0).ok) { const o = addObj(t, x, y, 0); if (blocksOthers(o) || doorBlocked()) { removeObj(o); continue; } if (OBJ[t].bowl) o.food = OBJ[t].bowl; break ute; } }
+      rebuildWorld();
+    }
     QUIET = true; setSpeed(0); G.set.evAuto = 'alltid'; G.set.fw = fw !== 'av'; G.set.fwl = fw === 'behov' ? 'behov' : 'full';
     const C = Object.keys(CAREERS); hh().filter(s => s.stage === 'vuxen' || s.stage === 'ung').forEach((s, i) => takeJob(s, typ === 'fattig' ? 'kock' : C[(seed + i) % C.length]));
     const L = window.BAL = { ev: {}, evDag: {}, sista: {}, upp: {}, val: 0, avis: 0, toast: 0, sjuk: {}, days: [], kop: 0, kopKr: 0, kr0: Math.round(G.money), niva5: null };
@@ -67,7 +74,8 @@ function tabell(rader) {
     wrap('notify', `BAL.avis++; const k = String(arguments[0]).replace(/[A-ZÅÄÖ][a-zåäö]+/g, 'X').replace(/[0-9 ]+/g, ' ').slice(0, 40); BAL.avisK = BAL.avisK || {}; BAL.avisK[k] = (BAL.avisK[k] || 0) + 1;`);
     // lyckopoäng från önskningar, per önskan (resten kommer från livsmålens steg)
     wrap('toast', `const w = /önskan uppfylld – (.+) \\(\\+(\\d+)/.exec(String(arguments[0])); if (w) { const O = BAL.onsk = BAL.onsk || {}; (O[w[1]] = O[w[1]] || [0, 0])[0]++; O[w[1]][1] += +w[2]; }`);
-    wrap('toast', `BAL.toast++; const k = String(arguments[0]).replace(/[A-ZÅÄÖ][a-zåäöé]+/g, 'X').replace(/[0-9 ]+/g, ' ').slice(0, 34); BAL.toastK = BAL.toastK || {}; BAL.toastK[k] = (BAL.toastK[k] || 0) + 1;`);
+    if (typeof djurTrostKlar === 'function') wrap('djurTrostKlar', 'BAL.djurtrost = (BAL.djurtrost || 0) + 1;');
+    wrap('toast', `if (/^Grannen gav .+ mat/.test(String(arguments[0]))) BAL.svalt = (BAL.svalt || 0) + 1; BAL.toast++; const k = String(arguments[0]).replace(/[A-ZÅÄÖ][a-zåäöé]+/g, 'X').replace(/[0-9 ]+/g, ' ').slice(0, 34); BAL.toastK = BAL.toastK || {}; BAL.toastK[k] = (BAL.toastK[k] || 0) + 1;`);
     { const _c = catchIll; catchIll = function (s) { const r = _c.apply(this, arguments); if (r !== false && s && s.ill) BAL.sjuk[s.id] = (BAL.sjuk[s.id] || 0) + 1; return r; }; }
     return { fam: hh().map(s => s.name + ':' + s.stage + (s.job ? '/' + s.job.c : '')).join(' '), kr: G.money };
   }, [SEED, TYP, STIL, FW]);
@@ -79,6 +87,7 @@ function tabell(rader) {
       const end = (Math.floor(G.t / 1440) + 1) * 1440, moods = []; let n = 0;
       while (G.t < end && !G.over) {
         simStep(.25); if ((++n & 3) === 0) tickCars(.25);
+        if (n % 240 === 0) for (const q of G.pets || []) { const P = BAL.djur = BAL.djur || {}, A = P[q.name] = P[q.name] || [0, 0]; A[0] += petMood(q); A[1]++; }
         if (n % 240 === 0) for (const s of hh()) if (s.state !== 'away') { moods.push(s.mood);
           // diagnos: stämningarnas och behovens bidrag till humöret, summerat per timme
           const D = BAL.diag || (BAL.diag = { n: 0, ml: {}, need: {} }); D.n++;
@@ -110,7 +119,8 @@ function tabell(rader) {
       const niva = vuxna.length ? Math.max(...vuxna.map(s => s.job.lvl)) : 0; if (niva >= 5 && BAL.niva5 == null) BAL.niva5 = dayOf();
       const day = { d: dayOf(), kr: Math.round(G.money), humor: moods.length ? Math.round(moods.reduce((a, b) => a + b, 0) / moods.length) : null, niva, over: !!G.over, fam: hh().length };
       BAL.days.push(day); return day;
-    }, STIL);
+    }, STIL).catch(e => { errs.unshift(`dag ${d}: ${String(e.message || e).split('\n').slice(0, 3).join(' ')}`); return null; });
+    if (!r) break;   // spelet kraschade: visa felet i tabellen
     if (d % 10 === 9 || r.over) console.log(JSON.stringify(r), ((Date.now() - t0) / 1000).toFixed(0) + 's');
     if (r.over) break;
   }
@@ -126,7 +136,7 @@ function tabell(rader) {
       lp: B.lp ? (() => { const pd = B.lp.h / 24, O = Object.values(B.onsk || {}); return { dag: Math.round(B.lp.tot / pd), onskDag: +(O.reduce((a, x) => a + x[0], 0) / pd).toFixed(2), onskLp: Math.round(O.reduce((a, x) => a + x[1], 0) / pd), topp: Object.entries(B.onsk || {}).sort((a, b) => b[1][1] - a[1][1]).slice(0, 6).map(([k, x]) => `${k} ${x[0]} st ${x[1]} p`).join(', ') }; })() : null,
       valDag: (B.val / n).toFixed(1), sjalvDag: ((B.sjalv || 0) / n).toFixed(1), nejDag: ((B.nej || 0) / n).toFixed(1), evDag: (Object.values(B.ev).reduce((a, b) => a + b, 0) / n).toFixed(1), avisDag: (B.avis / n).toFixed(1), toastDag: (B.toast / n).toFixed(1),
       upp: uppL.reduce((a, [, v]) => a + v, 0), uppLista: uppL.slice(0, 5).map(([k, v]) => k + ' ' + v).join(', '),
-      topp: Object.entries(B.ev).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(', '), kop: B.kop + ' köp för ' + B.kopKr + ' kr', fam: hh().length,
+      topp: Object.entries(B.ev).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v).join(', '), djur: B.djur ? `humör ${Object.entries(B.djur).map(([k, a]) => k + ' ' + Math.round(a[0] / a[1])).join(', ')} · kvar ${(G.pets || []).length} · grannen matade ${B.svalt || 0} · tröstade ${B.djurtrost || 0}` : null, kop: B.kop + ' köp för ' + B.kopKr + ' kr', fam: hh().length,
       diag: B.diag ? `notiser: ${Object.entries(B.toastK || {}).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => k.trim() + ' ' + v).join(' | ')}\n  aviseringar: ${Object.entries(B.avisK || {}).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => k.trim() + ' ' + v).join(' | ')}\n  humör = behov ${(B.diag.nd / B.diag.n).toFixed(1)} + stämningar ${(B.diag.ms / B.diag.n).toFixed(1)} · per fas ${Object.entries(B.diag.st).map(([k, v]) => `${k} ${Math.round(v[0] / v[1])} (hälsa ${Math.round(v[2] / v[1])}, hunger ${Math.round(v[3] / v[1])}, energi ${Math.round(v[4] / v[1])}, stämn. ${Math.round(v[5] / v[1])})`).join(', ')}\n  ` + 'behov ' + Object.entries(B.diag.need).map(([k, v]) => k + ' ' + Math.round(v / B.diag.n)).join(', ') + '\n  stämningar (snittbidrag/timme): ' + Object.entries(B.diag.ml).map(([k, v]) => [k, v / B.diag.n]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 14).map(([k, v]) => k + ' ' + v.toFixed(1)).join(', ') : ''
     };
     return B;
