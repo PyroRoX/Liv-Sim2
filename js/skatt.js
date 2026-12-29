@@ -10,6 +10,7 @@ const SKATT = {
   bb: 250, flerbarn: [0, 0, 30, 120, 260],      // barnbidrag per barn och vecka, flerbarnstillägg för 0–4 barn (+200 per barn till)
   ranteavdrag: .30, fp: .80,                    // ränteavdrag på lånens räntor, föräldrapenning (andel av lönen)
   aterbaring: [4, 15],                          // skatteåterbäringen kommer 15 april
+  fs: { grans: 3000, max: 5000 },               // försörjningsstöd: bara om pengar + sparkonto + fond är under gränsen, högst så mycket i veckan
 };
 const BB_STAGES = ['bebis', 'barn', 'tonaring'];
 
@@ -41,6 +42,15 @@ function barnbidrag() {
   return n * SKATT.bb + (n < SKATT.flerbarn.length ? SKATT.flerbarn[n] : SKATT.flerbarn[SKATT.flerbarn.length - 1] + (n - SKATT.flerbarn.length + 1) * 200);
 }
 
+// ---- försörjningsstöd: kommunen fyller upp till det familjen behöver för mat och boende när pengarna nästan är slut ----
+// Behovet = mat (som i budgeten) + fasta räkningar utom lån; inkomsten = budgetens inkomster minus skatt. Lån räknas inte (som i verkligheten).
+function forsorjningsstod() {
+  const E = typeof eco === 'function' ? eco() : {}, kassa = G.money + (E.save || 0) + (E.fund || 0);
+  if (kassa >= SKATT.fs.grans) return { stod: 0, kassa };
+  const B = rakBudget(), behov = B.food + B.fix.filter(([, , k]) => k !== 'lan' && k !== 'skatt').reduce((a, [, v]) => a + v, 0);
+  const skatten = B.fix.filter(([, , k]) => k === 'skatt').reduce((a, [, v]) => a + v, 0), inkomst = B.ti - skatten;
+  return { stod: Math.round(clamp(behov - inkomst, 0, SKATT.fs.max)), kassa, behov, inkomst };
+}
 // ---- föräldrapenning: en förälder med jobb kan vara hemma medan barnet är bebis ----
 const flDag = s => { const C = s.job && CAREERS[s.job.c]; return C ? Math.round(C.pay[s.job.lvl] * C.hrs * (1 + (s.job.raise || 0)) * SKATT.fp) : 0; };
 function flAktiv(s) {
@@ -97,6 +107,16 @@ function skattMinut() {
   if (wd === 5 && m === 9 * 60 && S.bbDag !== d) {
     S.bbDag = d; const bb = barnbidrag();
     if (bb) { earn(bb); if (!QUIET) toast(`Barnbidraget kom: ${kr(bb)}.`, '👶'); if (typeof lanLog === 'function') lanLog('👶', 'Barnbidrag', bb); }
+  }
+  // försörjningsstöd fredag kl 9.30 (efter barnbidraget)
+  if (wd === 5 && m === 9 * 60 + 30 && S.fsDag !== d) {
+    S.fsDag = d; const F = forsorjningsstod();
+    if (F.stod > 0) {
+      earn(F.stod); S.fsN = (S.fsN || 0) + 1;
+      if (!QUIET) toast(`Kommunen betalar ut ${kr(F.stod)} i försörjningsstöd, så att det räcker till mat och boende den här veckan.`, '🏛️');
+      if (typeof lanLog === 'function') lanLog('🏛️', 'Försörjningsstöd', F.stod);
+      if (S.fsN === 1) logEv('Familjen fick försörjningsstöd från kommunen.');
+    }
   }
   // lönebesked fredag kl 18: veckans brutto, skatt och netto
   if (wd === 5 && m === 18 * 60 && S.besked !== d) {

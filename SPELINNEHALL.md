@@ -544,6 +544,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Skatt (`skatt.js`):** dras när lönen, pensionen, a-kassan och föräldrapenningen betalas ut. 30 % kommunalskatt (20 % på Lätt, 32 % på Realistisk) efter ett grundavdrag, och 20 % statlig skatt på den del av en dagslön som är över 2 000 kr. Varje fredag kommer ett besked om veckans inkomster, skatt och vad som blev kvar, och skatten syns i budgeten.
 - **Barnbidrag:** 250 kr i veckan per barn (bebis, barn och tonåring) med flerbarnstillägg, utbetalt varje fredag.
 - **Föräldrapenning:** när ett barn föds kan en förälder med jobb bli föräldraledig. Hen stannar hemma så länge barnet är bebis och får 80 % av lönen.
+- **Försörjningsstöd:** när familjens pengar, sparkonto och fond tillsammans är under 3 000 kr fyller kommunen varje fredag upp skillnaden mellan vad familjen behöver för mat och boende och vad den tjänar efter skatt (högst 5 000 kr i veckan). Lån räknas inte.
 - **Skatteåterbäring:** den 15 april får familjen tillbaka 30 % av räntorna på lånen (ränteavdrag).
 
 ## 9a. Räkningar och budget (`rakningar.js`, inställningar i `rakdata.js`)
@@ -675,6 +676,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 ---
 
 ## Ändringslogg
+- **2026-12-29** – Försörjningsstöd (v343): när pengarna nästan är slut betalar kommunen varje fredag ut det som saknas för mat och boende, så att familjen inte blir utan ström.
 - **2026-12-29** – Barnen frågar efter favoritbarnvakten (v342): en ny önskan, "Träffa favoritbarnvakten", som uppfylls när barnvakten kommer, och barnet frågar föräldrarna på kvällen.
 - **2026-12-29** – Barnen lär känna barnvakten (v341): bandet växer för varje lek och mellanmål. En ny barnvakt gör barnen lite blyga, och favoritbarnvakten hälsas med glädje och vinkas av.
 - **2026-12-29** – Samma person från hemtjänsten varje gång (v340): barnvakten, dagbarnvakten, städaren och de andra är samma person vid varje besök, med samma utseende och arbetskläder som passar jobbet.
