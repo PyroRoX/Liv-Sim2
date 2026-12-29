@@ -12,7 +12,7 @@ const onsSpar = () => (typeof eco === 'function' && eco().save) || 0;
 const ONS_MAL = [
   // stor familj
   { asp: 'familj', id: 'l_karlek', t: 'Hitta kärleken', e: '💕', p: 400, adult: 1, need: s => !lmPartner(s), varde: lmPartner, mal: 1, tip: 'Flörta, gå på dejt eller prova Hjärtsvep.' },
-  { asp: 'familj', id: 'l_dejt', t: 'Gå på en riktig dejt', e: '🌹', p: 250, adult: 1, ev: 'social', m: { id: 'dejt' }, tip: 'Välj ”Bjud ut på en riktig dejt” när ni pratar.' },
+  { asp: 'familj', id: 'l_dejt', t: 'Gå på en riktig dejt', e: '🌹', p: 250, adult: 1, ev: 'social', m: { id: 'dejt', ute: 1 }, tip: 'Välj ”Bjud ut på en riktig dejt” när ni pratar.' },
   { asp: 'familj', id: 'l_gifta', t: 'Gifta sig', e: '💒', p: 600, adult: 1, need: s => lmPartner(s) && !lmMarried(s), kan: s => lmPartner(s), varde: lmMarried, mal: 1, tip: 'Fria när romantiken är hög.' },
   { asp: 'familj', id: 'l_barn', t: 'Få ett barn', e: '👶', p: 600, adult: 1, need: s => lmPartner(s) && s.stage !== 'aldre', kan: s => s.stage !== 'aldre', varde: lmKids, plus: 1 },
   { asp: 'familj', id: 'l_kram', t: 'Krama någon i familjen', e: '🤗', p: 120, need: s => hh().filter(x => x.stage !== 'bebis').length > 1, kan: () => hh().length > 1, ev: 'social', ok: (s, d) => ['kram', 'krama', 'romkram'].includes(d.id) && (simById(d.t) || {}).role === 'hh' },
@@ -107,6 +107,41 @@ function onsKolla() {
     const r = _lp.apply(this, arguments), fore = s.asp;
     $$('[data-lm]').forEach(b => { const f = b.onclick; b.onclick = e => { f(e); if (s.asp === fore) return; onsStada(s); if (s.wishes.length > 2 && !s.wishes.some(id => onsMal(s, ONS_AV[id]))) s.wishes.pop(); refillWishes(s); panel(true); }; });
     return r;
+  };
+}
+
+// ---- fri vilja: ibland gör man något från sin önskelista ------------------------------------------------------
+// samma slags önskemål som LM_W i livsmal.js. Önskningar som kostar pengar eller är stora beslut (köpa, pizza, gifta sig, barn, lån) väljer spelaren.
+const ONS_VILJA = {
+  w_salja: { it: ['mala', 'skriva'] }, w_grupp: { grupp: 1 }, w_laga: { grupp: 1 }, w_skill: { anysk: 1 }, w_bjud: { inv: 1 },
+  l_karlek: { soc: ROM, call: 1 }, l_kram: { soc: ['kram', 'krama', 'romkram'] }, l_van: { soc: VAN, call: 1 }, l_djupt: { soc: ['djupt'] },
+  l_prest: { jobsk: 1 }, l_jobsk: { jobsk: 1 }, l_plugg: { it: ['laxor'] }, l_bocker: { it: ['las'] }, l_tavlor: { it: ['mala'] }, l_roman: { it: ['skriva'] },
+  l_topp: s => ({ sk: [SKILLS.map(x => x[0]).sort((a, b) => s.skills[b] - s.skills[a])[0]] }), l_nytt: s => ({ sk: SKILLS.map(x => x[0]).filter(k => !s.skills[k]) })
+};
+function onsVilja(s, w) {
+  const V = ONS_VILJA[w.id]; if (V) return typeof V === 'function' ? V(s) : V;
+  const ute = !['regn', 'sno', 'storm'].includes(G.weather);
+  if (w.id === 'w_grilla' && !(ute && s.needs.hunger < 75)) return null;
+  if (w.id === 'l_dejt') return null;   // en riktig dejt ute bestämmer spelaren
+  if (w.id === 'w_gunga' && !ute) return null;
+  if (w.ev === 'it' && w.m) return { it: [w.m.id] };
+  if (w.ev === 'social' && w.m) return { soc: [w.m.id] };
+  if (w.ev === 'skill' && w.m && w.m.k) return { sk: [w.m.k] };
+  return null;
+}
+const ONS_LUST = { chans: .35, bonus: 16, tak: 45 };   // hur ofta önskningarna får vara med när man väljer själv, och hur mycket de lockar (minst och högst)
+{
+  const _lo = lmOptions;
+  lmOptions = function (s, opts) {
+    _lo.apply(this, arguments);
+    try {
+      const h = hourOf(), N0 = s.needs;
+      if (s.role !== 'hh' || s.state !== 'here' || s.ill || h < 7 || h >= 22 || !chance(ONS_LUST.chans) || ['hunger', 'energi', 'blasa', 'hygien'].some(k => N0[k] < 40)) return;
+      const open = (s.wishes || []).map(id => ONS_AV[id]).filter(Boolean).map(w => ({ w: onsVilja(s, w), g: { e: w.e } })).filter(o => o.w);
+      // autoChoose lottar bland de tre bästa: önskan ska nå dit, men taket gör att starka behov ändå vinner
+      const tredje = opts.map(o => o.sc).sort((a, b) => b - a)[2] || 0;
+      if (open.length) lmLocka(s, opts, open, clamp(tredje * 1.1, ONS_LUST.bonus, ONS_LUST.tak) * (hasTrait(s, 'lat') ? .7 : 1), true);
+    } catch (e) { console.warn('önskningar', e); }
   };
 }
 

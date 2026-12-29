@@ -138,7 +138,11 @@ function lmOptions(s, opts) {
   const N0 = s.needs; if (['hunger', 'energi', 'blasa', 'hygien'].some(k => N0[k] < 30)) return;
   const open = lmOpen(s); if (!open.length) return;
   const focus = (1 + (hasTrait(s, 'ambitios') ? .4 : 0) - (hasTrait(s, 'lat') ? .3 : 0)) * (N0.noje < 25 ? .6 : 1), bonus = 16 * focus;
-  const its = new Map(), socs = new Map(), sks = new Map(); let call = null, grupp = null, anysk = null, inv = null;
+  lmLocka(s, opts, open, bonus);
+}
+// gör det som önskemålen i open ({ w: som i LM_W, g: { e } }) pekar på mer lockande (används också av önskningarna, onskningar.js)
+function lmLocka(s, opts, open, bonus, trogen) {
+  const N0 = s.needs, its = new Map(), socs = new Map(), sks = new Map(); let call = null, grupp = null, anysk = null, inv = null;
   for (const o of open) {
     const w = o.w, e = o.g.e;
     (w.it || []).forEach(id => its.set(id, e)); (w.soc || []).forEach(id => socs.set(id, e)); (w.sk || []).forEach(k => sks.set(k, e));
@@ -156,7 +160,7 @@ function lmOptions(s, opts) {
   // aktiviteter som inte görs av sig själva (som att skriva på romanen) blir också ett alternativ
   for (const [id, e] of its) {
     const I = IT[id]; if (!I || opts.some(o => o.a.k === 'use' && o.a.it === id) || (I.cost && G.money < I.cost)) continue;
-    const ob = G.objs.filter(o => !o.hidden && (OBJ[o.t].it || []).includes(id) && itAllowed(s, id, o) && (!OBJ[o.t].use || chooseSlot(s, o) != null))
+    const ob = G.objs.filter(o => !o.hidden && (OBJ[o.t].it || []).includes(id) && itAllowed(s, id, o) && (!OBJ[o.t].use || ['tv', 'tvspel', 'las', 'las_kok'].includes(id) || chooseSlot(s, o) != null))   // tv och böcker har sin plats i soffan
       .sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
     if (ob) { const a = A.use(ob, id); a.lmE = e; opts.push({ sc: bonus * 1.1, a }); }
   }
@@ -167,7 +171,7 @@ function lmOptions(s, opts) {
       if (added >= 2) break;
       if (t === s || !present(t) || t.stage === 'bebis' || !['hh', 'guest'].includes(t.role) || asleep(t) || (t.cur && t.cur.k === 'social')) continue;
       if (Math.hypot(t.x - s.x, t.y - s.y) > 12) continue;
-      const r = rel(s, t), ok = SOCIAL.filter(D => socs.has(D.id) && D.req(r, s, t)); if (!ok.length) continue;
+      const r = rel(s, t), ok = SOCIAL.filter(D => socs.has(D.id) && D.req(r, s, t) && !(trogen && D.g === 'Romantisk' && partnersOf(s).length && !r.st)); if (!ok.length) continue;
       // undvik det man nyss gjorde med samma person (annars blir det kram efter kram)
       const fresh = typeof sxRecent === 'function' ? ok.filter(D => !sxRecent(r, D.id)) : ok, pool = fresh.length ? fresh : ok;
       const D = chance(.5) ? pool[pool.length - 1] : pick(pool); // oftast det mest avancerade som går, ibland något annat

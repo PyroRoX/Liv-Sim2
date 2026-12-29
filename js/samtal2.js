@@ -270,7 +270,7 @@ function sxDateEnd(s, d) {
   if (r.dejter === 1 && typeof memory === 'function') memory(both.filter(x => x.role), '🌹', `${s.name} och ${o.name} gick på sin första dejt: ${P.n.toLowerCase()}.`, { k: 'karlek', quiet: true });
   if (grade[0] === 'Fantastisk' && !r.st && r.r >= 55 && !partnersOf(s).length && !partnersOf(o).length) { r.st = 'partner'; extra += ` På vägen hem frågade ${o.name} om de skulle bli ihop – nu är de ett par! 💞`; logEv(`${s.name} och ${o.name} blev ett par efter en dejt.`); }
   else if (grade[0] === 'Fantastisk' && r.st === 'partner' && r.r >= 75) extra += ` Kanske är det dags att fria? 💍`;
-  emit(s, 'social', { id: 'dejt', t: o.id });
+  emit(s, 'social', { id: 'dejt', t: o.id, ute: 1 });
   const msg = `Dejten med ${o.name} (${P.n.toLowerCase()}) var ${grade[0].toLowerCase()} ${grade[1]}.${extra}`;
   logEv(`${s.name}: ${msg}`); toast(`${s.name} är hemma. ${msg}`, grade[1], s);
 }
