@@ -19,6 +19,7 @@ const NOTIS_GRUPP = [
 ];
 const NOTIS_VIKT = [
   [2, / bestämde själv: /],
+  [1, /tar hand om .+ tills någon kommer hem|lämnade .+ på förskolan \(|hämtade .+ på förskolan\.|^Förskolan: /],
   [3, /Grattis!|fyller \d+ år|blev (vuxen|senior|tonåring)|föddes|väntar barn|adopt|bröllop|gifte sig|förlova|gjorde slut|blev ett par|somnade in|befordrad till|förlorade jobbet|fick sparken|pension|(för första gången|(sitt|sin|sina) första )/],
   [3, /brinner|branden|inbrott|brutit sig in|stulit|ringer 112|ambulans|sjukhus|bränt sig illa|somnade på golvet|socialtjänsten|utmattning|svimmade|strömmen (gick|är)|gått sönder|läcker/i],
   [3, /räkningar i brevlådan|förfall|Kronofogden|inkasso|betalningsanmärkning|vräk|Uppsägning|svartsjuk|livsmål|lotto|ärvde|har fått (förkylning|influensa|magsjuka|feber)/],

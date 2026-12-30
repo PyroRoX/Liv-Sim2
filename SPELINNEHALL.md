@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-29
+Senast uppdaterad: 2026-12-30
 
 ---
 
@@ -561,7 +561,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 
 - **Skatt (`skatt.js`):** dras när lönen, pensionen, a-kassan och föräldrapenningen betalas ut. 30 % kommunalskatt (20 % på Lätt, 32 % på Realistisk) efter ett grundavdrag, och 20 % statlig skatt på den del av en dagslön som är över 2 000 kr. Varje fredag kommer ett besked om veckans inkomster, skatt och vad som blev kvar, och skatten syns i budgeten.
 - **Barnbidrag:** 250 kr i veckan per barn (bebis, barn och tonåring) med flerbarnstillägg, utbetalt varje fredag.
-- **Föräldrapenning:** när ett barn föds kan en förälder med jobb bli föräldraledig. Hen stannar hemma så länge barnet är bebis och får 80 % av lönen.
+- **Föräldrapenning:** den som är föräldraledig stannar hemma så länge barnet är bebis och får 80 % av lönen (valet görs i frågan "Vem är hemma?", se Bebisens omsorg).
 - **Försörjningsstöd:** när familjens pengar, sparkonto och fond tillsammans är under 3 000 kr fyller kommunen varje fredag upp skillnaden mellan vad familjen behöver för mat och boende och vad den tjänar efter skatt (högst 5 000 kr i veckan). Lån räknas inte.
 - **Skatteåterbäring:** den 15 april får familjen tillbaka 30 % av räntorna på lånen (ränteavdrag).
 
@@ -702,6 +702,13 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **17 små stunder**, högst en om dagen, även med hund, katt och syskon.
 - **6 valkort:** BVC, sömnlösa nätter, ärvda bebiskläder, svartsjukt syskon, öppna förskolan och trots.
 
+## Bebisens omsorg (`omsorg.js`)
+- **Frågan "Vem är hemma?"** kommer när familjen fått en bebis och någon jobbar: en förälder är föräldraledig, dagbarnvakt och sedan förskola, eller dagbarnvakt hela tiden. Valet kan ändras i appen Hemservice.
+- **Aldrig ensam:** när den sista vuxna går kommer en dagbarnvakt av sig själv, alla dagar och tider (90 kr i timmen, högst 250 kr per arbetsdag).
+- **Förskolan (från 1 år, 120 kr om dagen):** bebisen lämnas på vägen till jobbet på vardagar och hämtas efteråt. Första dagen blir ett minne, och förskolan berättar ibland om dagen (8 besked).
+- **Ont om pengar:** räcker de inte till passningen stannar föräldern hemma den dagen med föräldrapenning.
+- **Hundpromenaden:** bebisen följer med i vagnen om ingen annan är hemma. Ingen joggar eller går bort av fri vilja om bebisen skulle bli ensam.
+
 ## Dygnsrytm och kvällar (`fritid.js`, `sim.js`)
 - **Sömnen:** familjen sover till två timmar före jobbet eller skolan (kl. 5–8), annars till 7:30 (barn och äldre 6:30). Minst sju timmar och en kvart före en arbetsdag. En vila på dagen eller efter jobbet slutar vid 70 i energi.
 - **Före jobbet:** ingen joggingtur av fri vilja. Föräldern matar och byter på bebisen innan hen går.
@@ -715,6 +722,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Inställning:** Besked i spelet: Få, Lagom (standard) eller Alla.
 
 ## Ändringslogg
+- **2026-12-30** – Bebisen lämnas aldrig ensam: föräldraledighet, dagbarnvakt eller förskola från 1 år. Socialtjänsten hör inte längre av sig när barnvakten under en resa är betald (v362).
 - **2026-12-29** – Kvällarna: de vuxna sover ut på natten, kommer hem med mer ork, varierar sig och umgås mer. Dubbelsängar som spärrats av en pokal fungerar igen, och bebisen matas före jobbet (v361).
 - **2026-12-29** – Bebistiden fylls på: dygnsrytm, 16 första gånger, lek på golvet, vagnpromenader, små stunder och 6 valkort (v360).
 - **2026-12-29** – Färre och bättre besked på skärmen: småsaker samlas i en sammanfattning, listan Senaste händelserna och inställningen Besked i spelet. Rättade småfel i texterna (v359).

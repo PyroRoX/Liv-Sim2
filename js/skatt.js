@@ -63,27 +63,8 @@ function flAktiv(s) {
   }
   return true;
 }
-function flFraga(bid) {
-  const b = simById(bid); if (!b || b.stage !== 'bebis') return true;
-  const par = (b.parents || []).map(simById).filter(p => p && hh().includes(p) && p.job && !p.fl);
-  if (!par.length) return true;
-  modal(`<h2>👶 Föräldraledigt?</h2><p class="sub">Vill någon vara hemma med ${esc(b.name)} medan ${b.g === 'k' ? 'hon' : 'han'} är bebis? Den som är föräldraledig jobbar inte och får ${Math.round(SKATT.fp * 100)} % av lönen i föräldrapenning.</p>
-    <div class="phone">${par.map(p => `<button data-fl="${p.id}"><span>🍼</span>${esc(p.name)}<small>${kr(flDag(p))} om dagen före skatt i stället för ${kr(Math.round(flDag(p) / SKATT.fp))}</small></button>`).join('')}
-    <button data-fl="0"><span>💼</span>Ingen, alla jobbar som vanligt<small>Bebisen sköts ändå av familjen</small></button></div>`);
-  document.querySelectorAll('[data-fl]').forEach(el => el.onclick = () => {
-    const p = simById(+el.dataset.fl);
-    if (p) { p.fl = b.id; toast(`${p.name} är föräldraledig och är hemma med ${b.name}.`, '🍼', p); logEv(`${p.name} blev föräldraledig.`); }
-    closeModal();
-  });
-  return true;
-}
+// frågan om vem som är hemma ställs i omsorg.js
 {
-  const _db = deliverBaby;
-  deliverBaby = function () {
-    const fore = new Set(hh().map(s => s.id)), r = _db.apply(this, arguments);
-    try { const b = hh().find(s => !fore.has(s.id) && s.stage === 'bebis'); if (b) skatt().fl = b.id; } catch (e) { console.warn(e); }
-    return r;
-  };
   // föräldralediga åker inte till jobbet
   const _jt = jobToday;
   jobToday = function (s) {
@@ -95,8 +76,6 @@ function flFraga(bid) {
 // ---- varje minut: utbetalningar och besked på bestämda tider ----
 function skattMinut() {
   const S = skatt(), m = Math.floor(minOfDay()), d = dayOf(), wd = weekday();
-  // frågan om föräldraledighet när namnrutan är stängd
-  if (S.fl && !QUIET && $('#modal').hidden) { const id = S.fl; S.fl = null; flFraga(id); }
   // föräldrapenning kl 17 på arbetsdagarna
   if (m === 17 * 60) for (const s of hh()) {
     if (!flAktiv(s) || holidayOf(G.t)) continue;

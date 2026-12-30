@@ -48,7 +48,7 @@ function awayText(s) {
   const w = typeof tripWhere === 'function' ? tripWhere(s) : s.awayKind === 'work' ? 'på jobbet' : 'i skolan';
   return s.awayKind === 'stad' || !s.awayUntil || s.awayUntil - G.t > 20 * 60 ? w : `${w} till kl ${clockStr(s.awayUntil)}`;
 }
-const awayIcon = s => s.awayKind === 'work' || s.awayKind === 'school' ? '🚌' : s.awayKind === 'stad' ? '📍' : s.awayKind === 'promenad' ? '🦮' : '🚶';
+const awayIcon = s => s.awayKind === 'work' || s.awayKind === 'school' ? '🚌' : s.awayKind === 'stad' ? '📍' : s.awayKind === 'promenad' ? '🦮' : s.awayKind === 'forskola' ? '🏫' : s.awayKind === 'vagn' ? '🌳' : '🚶';
 function selectSim(id, center) {
   const s = simById(id); if (!s || s.role !== 'hh') return;
   G.sel = id; UI.simsKey = ''; UI.lastPanel = 0; sfx('click');

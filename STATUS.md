@@ -1,7 +1,7 @@
 # STATUS – Liv Sim 2
 
 Senast uppdaterad: 2026-12-29
-Version: livet2-v361 (cache-versionen i `sw.js`, syns i Inställningar)
+Version: livet2-v362 (cache-versionen i `sw.js`, syns i Inställningar)
 
 **Fungerar:** behov och stats, ekonomi, relationer och samtal, händelser, hemmet med våningar och inredning, staden med trafik, bussar och gatuliv, bostadsmarknad (mäklare, budgivning, hyra, porttelefon, lägenhetshus), telefonens appar, dejtingappen Hjärtsvep och fler dejtingval i samtal, 3D-vyn, egna fordonsmodeller (lastbil, polisbil, post, stadsbuss och glassbil), riktig kalender (365 dagar, datum, helgdagar, evenemang och pynt på riktiga datum, månadsbläddring), levnadsår (ålder, födelsedagar, graviditet, lån i år), Heliga Kors kyrka med kyrkogård (klar och testad: krocktest 0, inga konsolfel). Hela listan finns i `SPELINNEHALL.md`.
 
@@ -135,7 +135,7 @@ Version: livet2-v361 (cache-versionen i `sw.js`, syns i Inställningar)
   - Färdigheterna: klart (v250). Nivå 5 tar ca ett flitigt levnadsår, toppen av karriären ca 9–12 levnadsår med bara fri vilja.
   - Notiserna: klart (v251). Högst två i stående läge, småprat bara när inget annat syns (`TOAST_LAG` i ui.js).
   - Humöret: inget fel. Provspelet mätte först bara stämningarna (`moodletSum`). Det verkliga humöret (`s.mood`) ligger i snitt kring 50: Glad 74 % av timmarna, Strålande 22 %, Okej 4 % och aldrig Missnöjd. Möjligen för lätt, men det är ett designval.
-  - Toa och dusch före jobbet: klart (v252, `prepAct` i sim.js). Läggdags före arbetsdagar: klart (v253, `bedAct` i sim.js, sömnen fortsätter 21–05). Orken efter jobbet: klart (v361, `vaknTid`/`sovKlar` i sim.js och `fritid.js`), de vuxna kommer hem med ca 53–61 i energi. Kvar att se över: stunderna tillsammans är ännu bara 20–35 minuter per kväll, och en ensam förälders bebis gråter mest när den är ensam hemma under arbetsdagen.
+  - Toa och dusch före jobbet: klart (v252, `prepAct` i sim.js). Läggdags före arbetsdagar: klart (v253, `bedAct` i sim.js, sömnen fortsätter 21–05). Orken efter jobbet: klart (v361, `vaknTid`/`sovKlar` i sim.js och `fritid.js`), de vuxna kommer hem med ca 53–61 i energi. Kvar att se över: stunderna tillsammans är ännu bara 20–35 minuter per kväll. Bebisen under arbetsdagen: klart (v362, `omsorg.js`).
 - Bussarna i 2D: klart (v344, `js/bussljus.js`: `bussDorrar` och `bussSkylt`, anropas från `vehLamps`). Lamporna: klart (v345, `delaLampor` i `tools/carsprites.js` delar lampor med samma material efter var de sitter, för modellerna i `EGNA`; lägg till nya egna modeller där).
 - Bebisfasen är 21 dagar och påfylld i v360 (`js/bebis.js`, allt i det valfria fältet `bebis.bb`). Mätt i tre familjer: dagar utan besked om bebisen 17–18 → 1–4, gråt 15–30 % → 4–7 %, sömn på natten 11–22 % → 66–72 %. Vagnpromenaden syns inte på gatan (figurerna är borta under tiden, som med hunden).
 

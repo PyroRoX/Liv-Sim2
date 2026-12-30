@@ -343,8 +343,9 @@ function callChef() {
 // ---- förskolan: dagbarnvakt som kommer av sig själv på vardagar när alla vuxna är borta, och följden för ensamma barn ----
 const tjVuxenHemma = () => hh().some(x => present(x) && stageIdx(x) >= 2);
 function forskolaMinute() {
-  const T = tj(), kids = tjKids(); if (!kids.length || tjVuxenHemma()) { T.ensam = 0; return; }
+  const T = tj(), kids = tjKids(); if (!kids.length || tjVuxenHemma() || G.sitterUntil > G.t) { T.ensam = 0; return; }   // (barnvakten under en resa är redan betald, travel.js)
   if (T.bv && T.bv.until > G.t) return;   // barnvakten är här
+  if (omsPassa()) return;   // en bebis passas alltid (omsorg.js)
   const wd = weekday(), h = hourOf();
   if (T.forskola && wd >= 1 && wd <= 5 && h >= 7 && h < 18) {
     // bokas till den första vuxna kommer hem (högst 10 timmar), betalas per timme
