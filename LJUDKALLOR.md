@@ -72,18 +72,18 @@ Alla ljudfiler i spelet och i ljudproven, med källa, upphovsperson och licens. 
 ### Musik (`ljud/musik/`)
 | Fil | Källa | Upphov | Licens |
 |---|---|---|---|
-| bebis.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| begravning.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| brollop.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| dag.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| examen.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| fest.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| inredning.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| jul.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| kvall.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| midsommar.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| morgon.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| natt.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| sorg.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
-| stan.mp3 | Egen komposition, noter i `tools/musik/latar.js`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |
+| bebis.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| begravning.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| brollop.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| dag.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| examen.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| fest.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| inredning.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| jul.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| kvall.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| midsommar.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| morgon.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| natt.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| sorg.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
+| stan.mp3 | Egen komposition, noter i `tools/musik/gitarr.py`, egna syntinstrument i `tools/musik/synt.py` (inga samplingar) | Liv Sim 2 | CC0 1.0 |
 <!-- spelet:slut -->

@@ -13,7 +13,7 @@ const KENNEY = {
 // typ: en (ett ljud), steg (n korta varianter ur en inspelning), slinga (går runt utan skarv)
 // k: [paket, filnamn] från Kenney · f: [id, upphov, titel] från Freesound · ss/t: klipp i sekunder · g: nivå i spelet (0–1)
 const FX = require('./fx.json');
-const LATAR_MP3 = { kbps: 40, sr: 32000 };
+const LATAR_MP3 = { kbps: 56, sr: 32000 };
 
 const sh = (cmd, args, o = {}) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 30, ...o });
 fs.mkdirSync(KALLA, { recursive: true });
@@ -113,7 +113,7 @@ if (VAD !== 'fx') {
   const musik = fs.existsSync(path.join(ROOT, 'ljud', 'musik')) ? fs.readdirSync(path.join(ROOT, 'ljud', 'musik')).filter(f => f.endsWith('.mp3')) : [];
   const rad = fx => fx.k ? `| ${fx.namn}.mp3 | ${(fx.kv || [fx.k[1]]).join(', ')} | Kenney, ${KENNEY[fx.k[0]][1]}, ${KENNEY[fx.k[0]][2]} | Kenney (www.kenney.nl) | CC0 1.0 |`
     : `| ${fx.namn}.mp3 | ${fx.f[2]} | https://freesound.org/people/${fx.f[1]}/sounds/${fx.f[0]}/ | ${fx.f[1]} | CC0 1.0 |`;
-  const tab = `<!-- spelet:start -->\n### Effekter och miljöljud (\`ljud/fx/\`, \`ljud/miljo/\`)\n| Fil | Original | Källa | Upphov | Licens |\n|---|---|---|---|---|\n${FX.map(rad).join('\n')}\n\n### Musik (\`ljud/musik/\`)\n| Fil | Källa | Upphov | Licens |\n|---|---|---|---|\n${musik.map(f => `| ${f} | Egen komposition, noter i \`tools/musik/latar.js\`, renderad med mojulo 3.3.0 (Apache-2.0) | Liv Sim 2 | CC0 1.0 |`).join('\n')}\n<!-- spelet:slut -->`;
+  const tab = `<!-- spelet:start -->\n### Effekter och miljöljud (\`ljud/fx/\`, \`ljud/miljo/\`)\n| Fil | Original | Källa | Upphov | Licens |\n|---|---|---|---|---|\n${FX.map(rad).join('\n')}\n\n### Musik (\`ljud/musik/\`)\n| Fil | Källa | Upphov | Licens |\n|---|---|---|---|\n${musik.map(f => `| ${f} | Egen komposition, noter i \`tools/musik/gitarr.py\`, egna syntinstrument i \`tools/musik/synt.py\` (inga samplingar) | Liv Sim 2 | CC0 1.0 |`).join('\n')}\n<!-- spelet:slut -->`;
   s = s.includes('<!-- spelet:start -->') ? s.replace(/<!-- spelet:start -->[\s\S]*<!-- spelet:slut -->/, tab) : s.replace(/Inga ljudfiler än\.[^\n]*\n?/, tab + '\n');
   fs.writeFileSync(p, s);
 }

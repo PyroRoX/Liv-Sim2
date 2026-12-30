@@ -69,7 +69,7 @@ class Lat:
         i = max(0, int((t + rng.normal(0, manskligt)) * SR)); A = s.sp.setdefault(sp, np.zeros((2, s.n + SR * 9))); a = (pan + 1) * np.pi / 4
         A[0, i:i + len(y)] += y * np.cos(a); A[1, i:i + len(y)] += y * np.sin(a)
     def ton(s, sp, f, n, takt, slag, d, v, pan=0, h=.008, **k): s.lagg(sp, f(n, d * s.b, v * rng.uniform(.9, 1.08), **k), s.t(takt, slag), pan, h)
-    def mix(s, niva, rum, ut, duk=(), brus=.0, tak=9000, rt=2.2, wow=.0012, ljus=9):  # ljus: dB lyft i diskanten, så att melodin hörs i en mobilhögtalare
+    def mix(s, niva, rum, ut, duk=(), brus=.0, tak=9000, rt=2.2, wow=.0012, ljus=9, slut=True):  # ljus: dB lyft i diskanten, så att melodin hörs i en mobilhögtalare
         N = s.n; torr = np.zeros((2, N)); vat = np.zeros((2, N))
         g = np.ones(N)
         for k in s.kick:
@@ -88,7 +88,7 @@ class Lat:
         x = np.stack([spektrum(x[c], lambda f: 10 ** ((ljus * np.clip(np.log2(np.maximum(f, 1) / 450) / 2.2, 0, 1) - 3 * np.clip(np.log2(260 / np.maximum(f, 1)), 0, 1)) / 20)) for c in (0, 1)])
         if wow: tt = np.arange(N); w = tt + SR * wow * (np.sin(2 * np.pi * .43 * tt / SR) + .35 * np.sin(2 * np.pi * 1.9 * tt / SR + 1)); x = np.stack([np.interp(w, tt, x[c]) for c in (0, 1)])
         x = np.stack([hogpass(lagpass(x[c], tak, 1), 38) for c in (0, 1)]); x /= np.percentile(np.abs(x), 99.9); x = np.tanh(x * .75) / .75
-        f = np.ones(N); m = int(3.5 * SR); f[-m:] = np.cos(np.linspace(0, np.pi / 2, m)) ** 2; x *= f; x *= .8 / np.abs(x).max()
+        f = np.ones(N); m = int((3.5 if slut else .5) * SR); f[-m:] = np.cos(np.linspace(0, np.pi / 2, m)) ** 2; x *= f; x *= .8 / np.abs(x).max()
         with wave.open(ut, 'wb') as W: W.setnchannels(2); W.setsampwidth(2); W.setframerate(SR); W.writeframes((x.T * 32767).astype('<i2').tobytes())
 
 def mel(L, sp, f, takt0, takter, v, pan=0, **k):

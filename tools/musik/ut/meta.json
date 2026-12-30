@@ -1,56 +1,56 @@
 {
  "morgon": {
-  "bpm": 72,
-  "takter": 32,
-  "titel": "Morgonkaffe"
+  "bpm": 80,
+  "takter": 27,
+  "titel": "Sol på balkongen"
  },
  "dag": {
-  "bpm": 80,
-  "takter": 32,
+  "bpm": 88,
+  "takter": 29,
   "titel": "Ärenden"
  },
  "kvall": {
   "bpm": 70,
-  "takter": 32,
+  "takter": 24,
   "titel": "Skymning"
  },
  "natt": {
-  "bpm": 64,
-  "takter": 32,
+  "bpm": 60,
+  "takter": 21,
   "titel": "Nattlampa"
  },
  "stan": {
-  "bpm": 84,
-  "takter": 32,
+  "bpm": 96,
+  "takter": 33,
   "titel": "Kvarteret"
  },
  "inredning": {
   "bpm": 76,
-  "takter": 32,
+  "takter": 25,
   "titel": "Ny tapet"
  },
  "fest": {
-  "bpm": 92,
-  "takter": 48,
+  "bpm": 104,
+  "takter": 36,
   "titel": "Grannfest"
  },
  "sorg": {
-  "bpm": 60,
-  "takter": 32,
+  "bpm": 58,
+  "takter": 20,
   "titel": "Minnen"
  },
  "jul": {
-  "bpm": 70,
-  "takter": 32,
+  "bpm": 68,
+  "takter": 24,
   "titel": "Snöfall"
  },
  "midsommar": {
-  "bpm": 84,
-  "takter": 32,
+  "bpm": 92,
+  "takter": 31,
   "titel": "Midsommarvind"
  },
  "brollop": {
-  "bpm": 80,
+  "bpm": 76,
   "takter": 4,
   "titel": "Bröllop",
   "slinga": true
@@ -62,7 +62,7 @@
   "slinga": true
  },
  "examen": {
-  "bpm": 88,
+  "bpm": 92,
   "takter": 4,
   "titel": "Examen",
   "slinga": true
