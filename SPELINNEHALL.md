@@ -716,12 +716,17 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Tillsammans på kvällen (17–22):** familjen söker sig till varandra, pratar, kramas eller ser på tv ihop. Två stunder ger humöret "En mysig kväll hemma".
 - **Dubbelsängen:** pokaler och souvenirer ställs inte så att ena sidan spärras, och gamla flyttas vid nästa dygnsskifte.
 
+## Bildhastigheten (`matare.js`)
+- **Inställningar → Bildhastighet:** en liten ruta visar bilder per sekund och den längsta bilden. Av från början.
+- **Rapporten** (tryck på rutan): bilder per sekund, ryck per minut och längsta stoppet för hemmet, staden, 3D-vyn, byggandet och menyerna, med en förklaring. Knapparna Kopiera och Börja om.
+
 ## Besked på skärmen
 - **Sorteringen (`notiser.js`):** viktiga besked (födelsedag, inbrott, brand, sjukdom, räkningar, befordran) visas direkt med en ram och stannar längre. Vanliga besked visas ett i taget. Småsaker (skola och jobb, önskningar, nivåer, kramar, tidningen) samlas och sammanfattas kl 12 och 20. Flera i familjen som ska till jobb och skola får ett gemensamt besked.
 - **Senaste händelserna:** lista med de senaste 80 beskeden, i appen Nyheter eller genom att trycka på sammanfattningen.
 - **Inställning:** Besked i spelet: Få, Lagom (standard) eller Alla.
 
 ## Ändringslogg
+- **2026-12-30** – Ny bildhastighetsmätare i Inställningar, med en rapport som går att kopiera (v364).
 - **2026-12-30** – Mindre lagg: zoomning, årstidsbyten och ombyggnader i staden hackar mycket mindre. Allt ser likadant ut (v363).
 - **2026-12-30** – Bebisen lämnas aldrig ensam: föräldraledighet, dagbarnvakt eller förskola från 1 år. Socialtjänsten hör inte längre av sig när barnvakten under en resa är betald (v362).
 - **2026-12-29** – Kvällarna: de vuxna sover ut på natten, kommer hem med mer ork, varierar sig och umgås mer. Dubbelsängar som spärrats av en pokal fungerar igen, och bebisen matas före jobbet (v361).
