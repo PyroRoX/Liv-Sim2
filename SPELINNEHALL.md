@@ -726,6 +726,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Inställning:** Besked i spelet: Få, Lagom (standard) eller Alla.
 
 ## Ändringslogg
+- **2026-12-30** – Mindre ryck när man panorerar i staden: fordonens bilder packas upp i bakgrunden, och det som ligger strax utanför skärmen ritas i förväg (v365).
 - **2026-12-30** – Ny bildhastighetsmätare i Inställningar, med en rapport som går att kopiera (v364).
 - **2026-12-30** – Mindre lagg: zoomning, årstidsbyten och ombyggnader i staden hackar mycket mindre. Allt ser likadant ut (v363).
 - **2026-12-30** – Bebisen lämnas aldrig ensam: föräldraledighet, dagbarnvakt eller förskola från 1 år. Socialtjänsten hör inte längre av sig när barnvakten under en resa är betald (v362).

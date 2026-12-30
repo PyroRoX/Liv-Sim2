@@ -1,5 +1,5 @@
 // Letar ryck: vilka bildrutor tar mycket längre tid än vanligt, och vilken funktion är det?
-// node tools/test/hack.js [handelse|spel|alla] [broms] [rot]   (mobil 390×844, processorn bromsad 4× som standard; rot = annan kopia av spelet)
+// node tools/test/hack.js [handelse|spel|pan|alla] [broms] [rot]   (mobil 390×844, processorn bromsad 4× som standard; rot = annan kopia av spelet)
 const { chromium } = require('playwright'), path = require('path'); const [, , DEL = 'alla', BR = '4', ROT = path.join(__dirname, '..', '..')] = process.argv;
 const FN = ['bldAll', 'worldFix', 'homePrims', 'placePrims', 'emptyLots', 'buildGrid', 'groundCache', 'groundChunk', 'cityVisible', 'movers', 'drawGround', 'sortPrims', 'simStep', 'minuteTick', 'newDay', 'hud', 'simsBar', 'panel', 'rebuildWorld', 'save', 'evPump', 'tickCars', 'resize', 'mfCached', 'figGataBild', 'wallPrims', 'drawRugs', 'drawFx', 'cityFresh', 'stadBit', 'vZones', 'vSandboxPrims'];
 async function oppna(b) {
@@ -36,5 +36,10 @@ async function matt(p, namn, gor, ms = 1800) {
     await p.evaluate(() => { window.__c = {}; const L = v => { const s = (new Error().stack || '').split('\n').slice(3, 6).map(x => x.trim().split(' ')[1]).join('<'); __c[v + ' ' + s] = (__c[v + ' ' + s] || 0) + 1; }; let l = BLD.list; Object.defineProperty(BLD, 'list', { get: () => l, set(v) { if (!v && l) L('BLD.list'); l = v; } }); });
     for (let i = 0; i < 20; i++) { await p.waitForTimeout(1500); await p.evaluate(() => { closeModal(); if (!G.speed) setSpeed(3); }); } const [F, c, d] = await p.evaluate(() => [__H.fr, __c, dayOf()]), m = med(F.map(f => f.tot)), L = F.filter(f => f.tot > m * 1.7).sort((a, b) => b.tot - a.tot);
     console.log(`spelet på fart 3 i stan, 30 s (dag ${d}): ${F.length} bilder, vanlig ${m.toFixed(0)} ms, ryck (> 1,7×) ${L.length}`); for (const f of L.slice(0, 14)) console.log(`    ${f.tot.toFixed(0)} ms: ${topp(f)}`); console.log('  staden byggs om av:', JSON.stringify(c)); await p.close(); };
-  if (DEL !== 'spel') await A(); if (DEL !== 'handelse') await S(); await b.close();
+  // panorera över staden i 6 s: första gången (allt ska ritas) och en gång till
+  const P = async () => { const p = await oppna(b); await p.waitForTimeout(1500);
+    for (const v of ['kall', 'varm']) { await p.evaluate(() => stan(9, 24, .8)); await p.waitForTimeout(3000);
+      const F = await p.evaluate(() => new Promise(r => { __H.fr = []; const s = performance.now(), x = R.cam.x, y = R.cam.y, t = setInterval(() => { const k = (performance.now() - s) / 1000; R.cam.x = x + k * 420; R.cam.y = y + Math.min(k, 6 - k) * 200; clampCam(); if (k > 6) { clearInterval(t); r(__H.fr); } }, 8); })), L = F.sort((a, c) => c.tot - a.tot);
+      console.log(`panorera 6 s, ${v}: ${F.length} bilder, median ${med(F.map(f => f.tot)).toFixed(0)} ms, 95 % under ${L[Math.floor(L.length * .05)].tot.toFixed(0)} ms, längsta ${L.slice(0, 4).map(f => f.tot.toFixed(0)).join('/')} ms`); for (const f of L.slice(0, 2)) console.log(`    ${f.tot.toFixed(0)} ms: ${topp(f)}`); } await p.close(); };
+  if (DEL === 'handelse' || DEL === 'alla') await A(); if (DEL === 'pan' || DEL === 'alla') await P(); if (DEL === 'spel' || DEL === 'alla') await S(); await b.close();
 })();

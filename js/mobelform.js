@@ -151,7 +151,9 @@ function mfWBox(o, u, v, w, d) { const [ax, ay] = tf(o, u, v), [bx, by] = tf(o, 
 const MF_C = new Map();   // skala -> Map(nyckel -> { cv, ox, oy })
 let MF_CACHE = true;
 // vattnet sjunker hela tiden: bara torr eller inte (under 25) syns på växten
-function mfOKey(o) { let k = ''; for (const f in o) if (f !== 'id' && f !== 'x' && f !== 'y' && f !== 'lv') { const v = o[f]; if (v != null && typeof v !== 'object' && typeof v !== 'function') k += f + ':' + (f === 'water' ? v < 25 : v) + ','; } return k; }
+// smutsen och klockslagen syns inte på själva möbeln (dammet ritas ovanpå, hemmet.js): annars ritas hela möbeln om varje gång någon använder den
+const MF_EJ = new Set(['id', 'x', 'y', 'lv', 'dirt', 'shine', 'brokeAt']);
+function mfOKey(o) { let k = ''; for (const f in o) if (!MF_EJ.has(f)) { const v = o[f]; if (v != null && typeof v !== 'object' && typeof v !== 'function') k += f + ':' + (f === 'water' ? v < 25 : v) + ','; } return k; }
 const MF_PX = { n: 0, max: 8e6 };   // bildpunkter i alla färdiga bilder (4 byte styck)
 function mfFree(e) { if (!e) return; MF_PX.n -= e.cv.width * e.cv.height; e.cv.width = 0; e.cv.height = 0; }   // nollställd duk frigörs direkt (Safari)
 function mfDrop(sk) { const M = MF_C.get(sk); if (!M) return; for (const e of M.values()) mfFree(e); MF_C.delete(sk); }
@@ -190,7 +192,7 @@ function mfAdd2(B, o) {
   const P = B.P, okey = o.t + '|' + mfOKey(o) + (OBJ[o.t] && OBJ[o.t].sz ? seasonOf()[0] : ''); let pi = 0;   // sz: ser olika ut per årstid
   const push = (x0, y0, x1, y1, z0, z1, draw, live) => {
     const k = okey + '|' + (pi++);
-    B.prims.push({ x0, y0, x1, y1, z0, z1, ref: { k: 'obj', id: o.id }, draw: live ? draw : c => {
+    B.prims.push({ x0, y0, x1, y1, z0, z1, ref: { k: 'obj', id: o.id }, mf: !live, draw: live ? draw : c => {
       const sx0 = iso(x0, y1, 0)[0] - 10, sx1 = iso(x1, y0, 0)[0] + 10, sy0 = (x0 + y0) * HHt - z1 - ZOFF - 12, sy1 = (x1 + y1) * HHt - z0 - ZOFF + 10;
       const [ox, oy] = tf(o, 0, 0), [ax, ay] = iso(ox, oy, 0);
       mfCached(c, k + (mfLod2() ? '' : '|L'), sx0, sy0, sx1, sy1, ax, ay, draw);

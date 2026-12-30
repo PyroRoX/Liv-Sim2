@@ -203,16 +203,18 @@ function groundCache() {
   for (let i = 0; i < P.length; i++) { const col = g[i]; if (!col) continue; let v = F.get(col); if (v == null) { const n = parseInt(shade(col, 0).slice(1), 16); F.set(col, v = (255 << 24 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0); } P[i] = v; }
   c.putImageData(I, 0, 0); return (cityC.cache = cv);
 }
-function cityMarks(c) {
+function cityMarks(c, bx0 = -1e9, by0 = -1e9, bx1 = 1e9, by1 = 1e9) { // b: bara det som syns i den här rutan (skärmens enheter)
+  const syns = (a, b, m = 12) => Math.max(a[0], b[0]) > bx0 - m && Math.min(a[0], b[0]) < bx1 + m && Math.max(a[1], b[1]) > by0 - m && Math.min(a[1], b[1]) < by1 + m;
   c.save(); c.strokeStyle = '#f4f1ea'; c.lineWidth = 2; c.setLineDash([10, 12]); c.beginPath();
   // mittlinjen mellan korsningarna (gatunätet är slutet: inga linjer ut mot kanten)
   const xs = [...RX].sort((a, b) => a - b).flatMap(r => [r - 1, r + 5]).slice(1, -1), ys = [...RY].sort((a, b) => a - b).flatMap(r => [r - 1, r + 5]).slice(1, -1);
-  for (const r of RY) for (let i = 0; i < xs.length; i += 2) { const a = iso(xs[i], r + 2), b = iso(xs[i + 1], r + 2); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
-  for (const r of RX) for (let i = 0; i < ys.length; i += 2) { const a = iso(r + 2, ys[i]), b = iso(r + 2, ys[i + 1]); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
+  for (const r of RY) for (let i = 0; i < xs.length; i += 2) { const a = iso(xs[i], r + 2), b = iso(xs[i + 1], r + 2); if (!syns(a, b)) continue; c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
+  for (const r of RX) for (let i = 0; i < ys.length; i += 2) { const a = iso(r + 2, ys[i]), b = iso(r + 2, ys[i + 1]); if (!syns(a, b)) continue; c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }
   c.stroke(); c.setLineDash([]);
   // övergångsställen vid varje korsning
   const Z = '#f1eee6';
   for (const rx of RX) for (const ry of RY) {
+    const mi = iso(rx + 2, ry + 2); if (!syns(mi, mi, 12 * HW)) continue;
     // T-korsningar och hörn i kanterna: inget övergångsställe där gatan inte fortsätter
     for (const x of [rx - 1, rx + 4]) for (let k = 0; k < 12; k++) {
       if ((x < rx && rx === RX_MIN) || (x > rx && rx === RX_MAX)) break;
@@ -253,7 +255,7 @@ function groundChunk(i, j) {
     const col = cellCol(x, y); if (col) poly(c, tilePts(x, y), col, col, .8);
   }
   groundDetail(c, x0, x1, y0, y1);
-  cityMarks(c);
+  cityMarks(c, i * S, j * S, (i + 1) * S, (j + 1) * S);
   const e = { cv, n, pad };
   GCH.map.set(k, e); while (GCH.map.size > GCH.max) { const k0 = GCH.map.keys().next().value; gchFree(GCH.map.get(k0)); GCH.map.delete(k0); }
   return e;
@@ -386,7 +388,7 @@ function carSprite(c, x, y, vert, col, flip, siren, opt) {
   const img = typeof carImg === 'function' ? carImg(S) : CAR_IMG; if (!img) return false;
   const [sx, sy, w, h, ax, ay] = S, k = CAR_SPRITE_RES, [px, py] = iso(x, y, 0);
   vehShadow(c, x, y, key, 1.55, .7); // mjuk skugga under bilen
-  if (!(LB && carLagerDraw(c, LB, key, px, py, opt))) c.drawImage(img, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
+  if (!(LB && carLagerDraw(c, LB, key, px, py, opt))) cbRita(c, img, S, px - ax / k, py - ay / k, w / k, h / k);
   // lampor från modellen: i trafiken (opt.car) bromsljus och blinkers efter bilens läge, polis och ambulans med blåljus
   const lc = opt && opt.car, pol = id === 'polis' || id === 'ambulans';
   if (opt && opt.park) { /* parkerad: lamporna är släckta */ }
@@ -437,7 +439,7 @@ function vehSprite(c, x, y, v, d, id, car) {
   const img = typeof carImg === 'function' ? carImg(S) : CAR_IMG; if (!img) return false;
   const [sx, sy, w, h, ax, ay] = S, k = CAR_SPRITE_RES, [px, py] = iso(x, y, 0), hl = (car && car.hl) || 1.8, hw = .78;
   vehShadow(c, x, y, key, hl, hw);
-  c.drawImage(img, sx, sy, w, h, px - ax / k, py - ay / k, w / k, h / k);
+  cbRita(c, img, S, px - ax / k, py - ay / k, w / k, h / k);
   vehLamps(c, id, key, px, py, vehLampState(car));
   return true;
 }

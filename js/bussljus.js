@@ -46,6 +46,6 @@ function bussSkylt(c, id, key, px, py) {
   c.save(); c.beginPath();
   for (const [x, y] of [[f[1] - w, f[2] - lut * w - M.hog], [l[1] + w, l[2] + lut * w - M.hog], [l[1] + w, l[2] + lut * w + M.hog], [f[1] - w, f[2] - lut * w + M.hog]]) c.lineTo(px + x, py + y);
   c.closePath(); c.clip(); c.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 2; i++) c.drawImage(img, sx, sy, sw, sh, px - ax / k, py - ay / k, sw / k, sh / k);
+  for (let i = 0; i < 2; i++) cbRita(c, img, S, px - ax / k, py - ay / k, sw / k, sh / k);
   c.restore();
 }
