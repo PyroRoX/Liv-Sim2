@@ -155,24 +155,33 @@ function mfOKey(o) { let k = ''; for (const f in o) if (f !== 'id' && f !== 'x' 
 const MF_PX = { n: 0, max: 8e6 };   // bildpunkter i alla färdiga bilder (4 byte styck)
 function mfFree(e) { if (!e) return; MF_PX.n -= e.cv.width * e.cv.height; e.cv.width = 0; e.cv.height = 0; }   // nollställd duk frigörs direkt (Safari)
 function mfDrop(sk) { const M = MF_C.get(sk); if (!M) return; for (const e of M.values()) mfFree(e); MF_C.delete(sk); }
+const MF_TID = { on: false, t: 0, ms: 5, zoom: false, z: 0, vid: 0 };   // on: bara i spelslingan (main.js), t: tid för nya bilder i bildrutan, zoom: kameran zoomar just nu
+function mfBildruta(nu) { const z = R.cam.z * R.dpr; if (Math.abs(z - MF_TID.z) > 1e-6) { MF_TID.z = z; MF_TID.vid = nu; } MF_TID.zoom = nu - MF_TID.vid < 160; MF_TID.t = 0; MF_TID.on = true; }
+function mfSkala(c, T, e, ax, ay) { const q = T.a / e.s; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(e.cv, T.a * (ax + e.ox) + T.e - q, T.d * (ay + e.oy) + T.f - q, e.cv.width * q, e.cv.height * q); c.setTransform(T.a, T.b, T.c, T.d, T.e, T.f); }
 function mfCached(c, key, x0, y0, x1, y1, ax, ay, f) {
   const T = c.getTransform();
   if (!MF_CACHE || T.b || T.c || Math.abs(T.a - T.d) > 1e-6 || T.a < .15) { f(c); return; }
-  const sk = T.a.toFixed(4); let M = MF_C.get(sk);
-  if (!M) { M = new Map(); MF_C.set(sk, M); if (MF_C.size > 3) mfDrop(MF_C.keys().next().value); }
-  let e = M.get(key);
+  let sk = T.a.toFixed(4), M = MF_C.get(sk), e = M && M.get(key), s = T.a; const tid = MF_TID.on && c === R.c;
+  // medan man zoomar, eller när bildrutans tid för nya bilder är slut: låna bilden från en annan zoomnivå
+  if (!e && tid && (MF_TID.zoom || MF_TID.t > MF_TID.ms)) {
+    const k2 = key.endsWith('|L') ? key.slice(0, -2) : key + '|L';
+    for (const M2 of [...MF_C.values()].reverse()) { const e2 = M2 !== M && (M2.get(key) || M2.get(k2)); if (e2) { mfSkala(c, T, e2, ax, ay); return; } }
+    if (MF_TID.zoom && MF_C.size) { sk = [...MF_C.keys()].pop(); M = MF_C.get(sk); s = M.s; e = M.get(key); }   // saknas överallt: rita i den senaste nivån i stället för en ny per bildruta
+  }
+  if (!M) { M = new Map(); M.s = s; MF_C.set(sk, M); if (MF_C.size > 3) mfDrop(MF_C.keys().next().value); }
   if (!e) {
-    const s = T.a, w = Math.ceil((x1 - x0) * s) + 2, h = Math.ceil((y1 - y0) * s) + 2;
+    const t0 = tid ? performance.now() : 0, w = Math.ceil((x1 - x0) * s) + 2, h = Math.ceil((y1 - y0) * s) + 2;
     if (w * h > 2e6 || w < 1 || h < 1) { f(c); return; }
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
     g.setTransform(s, 0, 0, s, -x0 * s + 1, -y0 * s + 1); g.lineJoin = 'round'; g.lineCap = 'round';
     try { f(g); } catch (er) { tyst(er); }
-    e = { cv, ox: x0 - ax, oy: y0 - ay }; M.set(key, e); MF_PX.n += w * h;
+    e = { cv, s, ox: x0 - ax, oy: y0 - ay }; M.set(key, e); if (tid) MF_TID.t += performance.now() - t0; MF_PX.n += w * h;
     if (M.size > 2500) { const k0 = M.keys().next().value, e0 = M.get(k0); M.delete(k0); mfFree(e0); }
     // tak på minnet (ca 32 MB): släpp först andra zoomnivåer, sedan de äldsta bilderna (de ritas om vid behov, likadana)
     while (MF_PX.n > MF_PX.max && MF_C.size > 1 && MF_C.keys().next().value !== sk) mfDrop(MF_C.keys().next().value);
     while (MF_PX.n > MF_PX.max && M.size > 1) { const k0 = M.keys().next().value, e0 = M.get(k0); M.delete(k0); mfFree(e0); }
   }
+  if (e.s !== T.a && Math.abs(e.s - T.a) > 1e-4) { mfSkala(c, T, e, ax, ay); return; }
   c.setTransform(1, 0, 0, 1, 0, 0);   // bara transformen ändras: sätt tillbaka den i stället för save/restore (som kopierar hela läget)
   c.drawImage(e.cv, Math.round(T.a * (ax + e.ox) + T.e - 1), Math.round(T.d * (ay + e.oy) + T.f - 1)); c.setTransform(T.a, T.b, T.c, T.d, T.e, T.f);   // sex tal är 3–4× snabbare än att ge matrisen
 }

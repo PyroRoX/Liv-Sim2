@@ -70,25 +70,27 @@ const FIG_BILD = { max: 500, hojd: 120, bilder: new Map() };
 function figGataBild(c, f, sx, sy, S, opt) {
   const tr = c.getTransform(); if (tr.b || tr.c || tr.a <= 0 || Math.abs(tr.a - tr.d) > 1e-6) return false;
   const k = tr.a * S, H = figMatt(figKon(f)).L * FIG.k * k; if (H > FIG_BILD.hojd || H < 4) return false;
+  // medan man zoomar används några få fasta storlekar som skalas, i stället för nya bilder i varje bildruta
+  const q = MF_TID.on && MF_TID.zoom ? k / Math.exp(Math.round(Math.log(k) * 6) / 6) : 1, kb = k / q;
   // läget i rörelsen: gången i 8 steg, annars 10 bilder i sekunden för prat och dans, stilla en bild
   const J = rorPose(f, 0, false), st = J.st || rorStAv(f), TP = Math.PI * 2;
   const fas = f.anim === 'walk' || f.pose === 'run' ? 'g' + Math.floor(((((st && st.fas) || 0) % TP) + TP) % TP / TP * 8) : f.anim ? 'a' + Math.floor(R.time * 6) % 12 : 's';
   const d = f.dir, rikt = (d[0] - d[1] >= 0 ? 'h' : 'v') + (d[0] + d[1] < -.05 ? 'b' : 'f');
   if (f.lookRef !== f.look) { f.lookRef = f.look; f.sig = JSON.stringify(f.look) + f.stage + f.g; }   // ett nytt utseende (fits läggs till av wornLook första gången)
-  const key = f.id + '|' + f.sig + '|' + rikt + fas + '|' + k.toFixed(3) + '|' + (G && G.weather) + '|' + f.emo;
+  const key = f.id + '|' + f.sig + '|' + rikt + fas + '|' + kb.toFixed(3) + '|' + (G && G.weather) + '|' + f.emo;
   const B = FIG_BILD.bilder;
   let b = B.get(key);
   if (b) { B.delete(key); B.set(key, b); }
   else {
-    const w = Math.ceil(64 * k) + 4, h = Math.ceil(100 * k) + 4, ox = w / 2, oy = h - Math.ceil(12 * k) - 2;
+    const w = Math.ceil(64 * kb) + 4, h = Math.ceil(100 * kb) + 4, ox = w / 2, oy = h - Math.ceil(12 * kb) - 2;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    const g = cv.getContext('2d'); g.setTransform(tr.a, 0, 0, tr.a, ox, oy); g.lineJoin = g.lineCap = 'round';
+    const g = cv.getContext('2d'); g.setTransform(tr.a / q, 0, 0, tr.a / q, ox, oy); g.lineJoin = g.lineCap = 'round';
     figRita(g, f, 0, 0, S);
     b = { cv, ox, oy }; B.set(key, b);
-    if (B.size > FIG_BILD.max) B.delete(B.keys().next().value);
+    if (B.size > FIG_BILD.max) { const k0 = B.keys().next().value, g0 = B.get(k0); B.delete(k0); g0.cv.width = 0; g0.cv.height = 0; }   // nollställd duk frigörs direkt (Safari)
   }
-  const px = tr.a * sx + tr.e - b.ox, py = tr.a * sy + tr.f - b.oy;
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(b.cv, Math.round(px), Math.round(py)); c.restore();
+  const px = tr.a * sx + tr.e - b.ox * q, py = tr.a * sy + tr.f - b.oy * q;
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); if (q === 1) c.drawImage(b.cv, Math.round(px), Math.round(py)); else c.drawImage(b.cv, px, py, b.cv.width * q, b.cv.height * q); c.restore();
   return true;
 }
 

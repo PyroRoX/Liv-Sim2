@@ -722,6 +722,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Inställning:** Besked i spelet: Få, Lagom (standard) eller Alla.
 
 ## Ändringslogg
+- **2026-12-30** – Mindre lagg: zoomning, årstidsbyten och ombyggnader i staden hackar mycket mindre. Allt ser likadant ut (v363).
 - **2026-12-30** – Bebisen lämnas aldrig ensam: föräldraledighet, dagbarnvakt eller förskola från 1 år. Socialtjänsten hör inte längre av sig när barnvakten under en resa är betald (v362).
 - **2026-12-29** – Kvällarna: de vuxna sover ut på natten, kommer hem med mer ork, varierar sig och umgås mer. Dubbelsängar som spärrats av en pokal fungerar igen, och bebisen matas före jobbet (v361).
 - **2026-12-29** – Bebistiden fylls på: dygnsrytm, 16 första gånger, lek på golvet, vagnpromenader, små stunder och 6 valkort (v360).

@@ -47,7 +47,7 @@ const stall = (p, S) => p.evaluate(([nm, m, d, h, w, kam, mode]) => {
   const y = 1 + (m < 6 ? 1 : 0); G.t = calDay(y, m - 1, d) * 1440 + h * 60; G.weather = w; G.lastDay = dayOf();
   if (kam === 'hem') { if (typeof camHome === 'function') camHome(); R.cam.z = 1; }
   else { const [x, y2, z] = kam === 'stan' ? [9, 24, .55] : kam; const [px, py] = iso(x, y2); R.cam.x = px; R.cam.y = py; R.cam.z = z; }
-  R.camT = null; R.follow = null; R.time = 100; render(0); render(0);
+  R.camT = null; R.follow = null; R.time = 100; render(0); render(0); for (let i = 0; i < 400 && (!cityC.prims || i < 30); i++) render(0);   // staden och marken byggs i bitar (city.js)
 }, S);
 // ritar en bild med fast tid och ger pixlarna
 const bild = (p, t) => p.evaluate(t => { R.time = t; render(1 / 60); return R.cv.toDataURL('image/png'); }, t);

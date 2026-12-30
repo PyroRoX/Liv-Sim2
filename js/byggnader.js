@@ -686,7 +686,7 @@ function bldFloorRect(c, B, r, z = 0) {
 function bldFloors(c) {
   const z = R.cam.z, vx0 = R.cam.x - R.cw / 2 / z - 200, vx1 = R.cam.x + R.cw / 2 / z + 200, vy0 = R.cam.y - R.ch / 2 / z - 200, vy1 = R.cam.y + R.ch / 2 / z + 200;
   const open = bldOpenSet();
-  for (const B of bldAll()) {
+  for (const B of cityC.vila && cityC.vila === R.ritar && BLD.list && cityC.old ? BLD.list : bldAll()) {
     if (B.ground.length) bldGround(c, B, vx0, vx1, vy0, vy1);
     if (!open.has(B.ref.id) || B.walls === false || bldView(B) > 0) continue;
     const [ax] = iso(B.x, B.y + B.d), [bx] = iso(B.x + B.w, B.y), [, ty] = iso(B.x, B.y), [, by] = iso(B.x + B.w, B.y + B.d);
@@ -714,7 +714,7 @@ function bldFloors(c) {
       const area = Math.max(1e-4, (p.x1 - p.x0) * (p.y1 - p.y0)); return ox * oy / area > .5;
     });
     for (let i = list.length - 1; i >= 0; i--) if (inside(list[i])) list.splice(i, 1);
-    if (!BLD.utanHus) for (const B of Bs) { bldPrims(B, list); bldClosed(B, list); }   // worldFix (varld.js) läser inte husdelarna
+    BLD.husPos = list.length; if (!BLD.utanHus) for (const B of Bs) { bldPrims(B, list); bldClosed(B, list); }   // worldFix (varld.js) läser inte husdelarna
   };
   const _dg = drawGround;
   drawGround = function (c) { _dg.apply(this, arguments); try { bldFloors(c); } catch (e) { tyst(e); } };

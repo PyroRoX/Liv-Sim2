@@ -22,21 +22,21 @@ const V_COL = {
   '#c9a27a': VZ.TERRASS, '#bf9670': VZ.TERRASS, '#b5865a': VZ.TERRASS
 };
 const V_GROUND = { asfalt: VZ.PARKERING, parkering: VZ.PARKERING, trall: VZ.TERRASS, plattor: VZ.GANG, grus: VZ.GANG, sand: VZ.GANG };
-function vBuildZones() {
-  const z = new Uint8Array(GNX * GNY), idx = (x, y) => (y - GY0) * GNX + (x - GX0);
+// gator, trottoarer och sjön ändras aldrig: räknas en gång (255 = mark, avgörs av färgen)
+function vFastZon() {
+  if (vFastZon.z) return vFastZon.z; const z = new Uint8Array(GNX * GNY).fill(255);
   for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) {
-    const out = x < CB.x0 - 1 || x > CB.x1 + 1 || y < CB.y0 - 1 || y > CB.y1 + 1;
-    const road = isRoadV(x, y) || isRoadH(x, y);
-    let k;
-    if (road) k = (isRoadX(x) && isRoadY(y)) ? VZ.VAG : (isWalkX(x) || isWalkY(y)) && !out ? VZ.OVER : VZ.VAG;
+    const out = x < CB.x0 - 1 || x > CB.x1 + 1 || y < CB.y0 - 1 || y > CB.y1 + 1; let k = 255;
+    if (isRoadV(x, y) || isRoadH(x, y)) k = (isRoadX(x) && isRoadY(y)) ? VZ.VAG : (isWalkX(x) || isWalkY(y)) && !out ? VZ.OVER : VZ.VAG;
     else if (!out && (isWalkV(x, y) || isWalkH(x, y))) k = VZ.TROTT;
     else if (inLake(x + .5, y + .5)) k = VZ.VATTEN;
-    else {
-      const col = cityC.grid ? cellCol(x, y) : null, grass = !col || col === shade(grassColor(x, y), out ? -.08 : 0);
-      k = grass ? VZ.TOMT : (V_COL[col] || VZ.GANG);
-    }
-    z[idx(x, y)] = k;
+    z[(y - GY0) * GNX + (x - GX0)] = k;
   }
+  return (vFastZon.z = z);
+}
+function vBuildZones() {
+  const z = vFastZon().slice(), idx = (x, y) => (y - GY0) * GNX + (x - GX0), g = cityC.grid, bas = cityC.bas && cityC.bas.g;
+  for (let i = 0; i < z.length; i++) if (z[i] === 255) { const col = g ? g[i] : null; z[i] = !col || (bas && col === bas[i]) ? VZ.TOMT : (V_COL[col] || VZ.GANG); }
   const rect = (x0, y0, x1, y1, k, keep) => { for (let y = Math.floor(y0); y < Math.ceil(y1); y++) for (let x = Math.floor(x0); x < Math.ceil(x1); x++) { if (x < GX0 || x >= GX1 || y < GY0 || y >= GY1) continue; const i = idx(x, y); if (keep && !keep(z[i])) continue; z[i] = k; } };
   // parken och torget
   for (const k of ['park', 'torg']) { const P = PLACES[k]; if (P) rect(P.x, P.y, P.x + P.w, P.y + P.d, VZ.PARK, v => v === VZ.TOMT || k === 'torg'); }
@@ -336,8 +336,10 @@ BLD_LAYOUTS.gatudetaljer = () => {
   const _ba = bldAll;
   bldAll = function () {
     const L = _ba.apply(this, arguments);
+    // medan den gamla staden visas (stadBit i city.js) får rättningen vänta till nästa bildruta, så att allt inte hamnar i en
+    if (R.ritar && cityC.old && !cityC.prims && !GFX.fp && !VW.busy) { if (VW.nyVer !== BLD.ver) { VW.nyVer = BLD.ver; VW.nyBild = R.ritar; } if (VW.nyBild === R.ritar) return L; }
     if (VW.fixed !== BLD.ver && !VW.busy && cityC.grid) {
-      VW.busy = 1; VW.fixed = BLD.ver;
+      VW.busy = 1; VW.fixed = BLD.ver; VW.fixBild = R.ritar;
       try { VW.z = null; VW.bldX = null; worldFix(L); VW.z = null; } catch (e) { console.warn('worldFix', e); } finally { VW.busy = 0; }
     }
     return L;

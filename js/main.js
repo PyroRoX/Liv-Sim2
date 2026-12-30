@@ -27,7 +27,7 @@ function frameBody(now) {
     const P = frame.perf || (frame.perf = { ema: 12, acc: 0, n: 0, t: 0 });
     if (P.skip && (P.n++ & 1)) P.acc += rdt;
     else {
-      const t0 = performance.now(); render(rdt + P.acc); P.acc = 0;
+      const t0 = performance.now(); mfBildruta(now); R.ritar = P.nr = (P.nr || 0) + 1; try { render(rdt + P.acc); } finally { MF_TID.on = false; R.ritar = 0; } P.acc = 0;
       P.ema = P.ema * .94 + (performance.now() - t0) * .06;
     }
     if ((P.t += rdt) > 2) {

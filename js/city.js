@@ -120,25 +120,38 @@ function traitWords(h) {
 // marken når ut i utkanten där polisen (norr), sjukhuset (söder) och taxistationen (väster) ligger
 const GX0 = CB.x0 - 14, GX1 = CB.x1 + 24, GY0 = CB.y0 - 9, GY1 = CB.y1 + 14, GNX = GX1 - GX0, GNY = GY1 - GY0;
 const ROAD = '#5d5d6b', WALK = '#d4d2da';
-const cityC = { key: '', grid: null, cache: null, prims: null, glow: [], old: null, steg: 0 };
-// när stadens ritdelar kastas sparas de gamla, så att de kan ritas medan de nya byggs över två bildrutor (neighborPrims)
-{ let pr = null; Object.defineProperty(cityC, 'prims', { enumerable: true, get: () => pr, set(v) { if (!v && pr) cityC.old = pr; pr = v; } }); }
+const cityC = { key: '', grid: null, cache: null, prims: null, glow: [], old: null, jobb: null, gen: 0, gver: 0, bas: null };
+// när stadens ritdelar kastas sparas de gamla, så att de kan ritas medan de nya byggs i bitar (neighborPrims)
+{ let pr = null; Object.defineProperty(cityC, 'prims', { enumerable: true, get: () => pr, set(v) { if (!v) { cityC.gen++; if (pr) cityC.old = pr; } pr = v; } }); }
 // husets frö beror bara på efternamnet (samma som homeStyle(h).seed), så nyckeln behöver inte räkna fram hela stilen varje bild
 const surSeed = sur => [...sur].reduce((a, c) => a + c.charCodeAt(0), 0);
 const cityKeyNow = () => seasonOf()[0] + '|' + households().map(h => h.slot + h.sur + surSeed(h.sur)).join(',');
 function cityFresh() {
-  const k = cityKeyNow(); if (k === cityC.key) return;
-  cityC.key = k; cityC.grid = buildGrid(); if (cityC.cache && cityC.cache.cv) { cityC.cache.cv.width = 0; cityC.cache.cv.height = 0; } cityC.cache = null; cityC.prims = null;
+  const k = cityKeyNow(); if (k === cityC.key) return; cityC.vila = cityC.key && R.ritar && !GFX.fp ? R.ritar : 0;
+  const G0 = cityC.grid; cityC.key = k; cityC.grid = buildGrid(); gridNytt(G0, cityC.grid); cityC.prims = null;
+}
+// bara markbitarna där något ändrats ritas om (en ny uppfart), allt om årstiden bytts
+function gridNytt(a, b) {
+  const D = []; if (a && a.length === b.length) { for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) { D.push(i); if (D.length > 1500) break; } if (!D.length) return; }
+  if (cityC.cache) { cityC.cache.width = 0; cityC.cache = null; }
+  if (!D.length || D.length > 1500) { cityC.gver++; return; }
+  gchSlapp(GCH.prev); GCH.prev = null; const S = GCH.S, bort = new Set();
+  for (const i of D) { const x = GX0 + i % GNX, y = GY0 + (i / GNX | 0), px = (x - y) * HW, py = (x + y) * HHt; for (const qx of [px - HW - 12, px + HW + 12]) for (const qy of [py - 12, py + 2 * HHt + 12]) bort.add(Math.floor(qx / S) + ',' + Math.floor(qy / S)); }
+  for (const k of bort) { const e = GCH.map.get(k); if (e) { gchFree(e); GCH.map.delete(k); } }
 }
 function buildGrid() {
   const g = new Array(GNX * GNY);
   const set = (x, y, col) => { if (x < GX0 || x >= GX1 || y < GY0 || y >= GY1) return; if (x >= 0 && x < W && y >= 0 && y < H) return; g[(y - GY0) * GNX + (x - GX0)] = col; };
   const rect = (x0, y0, x1, y1, f) => { for (let y = Math.floor(y0); y < Math.ceil(y1); y++) for (let x = Math.floor(x0); x < Math.ceil(x1); x++) set(x, y, typeof f === 'function' ? f(x, y) : f); };
-  for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) {
-    const out = x < CB.x0 - 1 || x > CB.x1 + 1 || y < CB.y0 - 1 || y > CB.y1 + 1;
-    const road = isRoadV(x, y) || isRoadH(x, y);
-    set(x, y, road ? ROAD : !out && (isWalkV(x, y) || isWalkH(x, y)) ? WALK : shade(grassColor(x, y), out ? -.08 : 0));
-  }
+  // gator, trottoarer och gräs är desamma hela årstiden: räknas en gång
+  const se = seasonOf()[0]; if (!cityC.bas || cityC.bas.se !== se) {
+    for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) {
+      const out = x < CB.x0 - 1 || x > CB.x1 + 1 || y < CB.y0 - 1 || y > CB.y1 + 1;
+      const road = isRoadV(x, y) || isRoadH(x, y);
+      set(x, y, road ? ROAD : !out && (isWalkV(x, y) || isWalkH(x, y)) ? WALK : shade(grassColor(x, y), out ? -.08 : 0));
+    }
+    cityC.bas = { se, g: g.slice() };
+  } else for (let i = 0; i < g.length; i++) g[i] = cityC.bas.g[i];
   // grannarnas tomter: uppfart, gång och altan
   for (const h of households()) homeGround(homeGeo(h), rect);
   // klubben, kaféet, gymmet, biblioteket, torget, parken och skolan
@@ -182,17 +195,13 @@ function groundDetail(c, x0 = GX0, x1 = GX1, y0 = GY0, y1 = GY1) {
   }
   c.lineCap = 'butt';
 }
+// hela stans mark som en liten bild, en bildpunkt per ruta: läggs under de bitar som inte hunnit ritas än
 function groundCache() {
   if (cityC.cache) return cityC.cache;
-  const px0 = (GX0 - GY1) * HW, px1 = (GX1 - GY0) * HW, py0 = (GX0 + GY0) * HHt, py1 = (GX1 + GY1) * HHt;
-  // mobiler klarar inte bilder större än 4096 px: skala ner så hela stan får plats
-  const s = Math.min(.45, 4000 / (px1 - px0), 4000 / (py1 - py0));
-  const cv = document.createElement('canvas'); cv.width = Math.ceil((px1 - px0) * s); cv.height = Math.ceil((py1 - py0) * s);
-  const c = cv.getContext('2d'); if (!c) return (cityC.cache = { cv: null, px0, py0, w: px1 - px0, h: py1 - py0 });
-  c.setTransform(s, 0, 0, s, -px0 * s, -py0 * s);
-  for (let y = GY0; y < GY1; y++) for (let x = GX0; x < GX1; x++) { const col = cellCol(x, y); if (col) { const p = tilePts(x, y); poly(c, p, col, col, 1.2); } }
-  groundDetail(c);
-  return (cityC.cache = { cv, px0, py0, w: px1 - px0, h: py1 - py0 });
+  const cv = document.createElement('canvas'); cv.width = GNX; cv.height = GNY; const c = cv.getContext('2d'); if (!c) return null;
+  const I = c.createImageData(GNX, GNY), P = new Uint32Array(I.data.buffer), F = new Map(), g = cityC.grid;
+  for (let i = 0; i < P.length; i++) { const col = g[i]; if (!col) continue; let v = F.get(col); if (v == null) { const n = parseInt(shade(col, 0).slice(1), 16); F.set(col, v = (255 << 24 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0); } P[i] = v; }
+  c.putImageData(I, 0, 0); return (cityC.cache = cv);
 }
 function cityMarks(c) {
   c.save(); c.strokeStyle = '#f4f1ea'; c.lineWidth = 2; c.setLineDash([10, 12]); c.beginPath();
@@ -221,14 +230,15 @@ function cityMarks(c) {
   c.restore();
 }
 // marken i stan ritas i förväg i rutor (bilder) som sparas: gator, gräs, markeringar och övergångsställen
-const GCH = { key: '', s: 0, S: 256, map: new Map(), built: 0, max: 32 };
+const GCH = { key: '', s: 0, S: 256, map: new Map(), max: 32, prev: null, t: 0, ms: 5 };   // prev: bitarna från förra zoomnivån, ms: så länge får nya bitar ta per bildruta
 // en bortslängd canvas frigörs inte direkt på alla mobiler (särskilt iPhone): nolla storleken så minnet släpps
 const gchFree = e => { if (e && e.cv) { e.cv.width = 0; e.cv.height = 0; } };
+const gchSlapp = P => { if (P) for (const e of P.map.values()) gchFree(e); };
 function groundChunk(i, j) {
   const k = i + ',' + j, old = GCH.map.get(k);
   if (old) { GCH.map.delete(k); GCH.map.set(k, old); return old; }   // senast använd sist
-  if (GCH.built >= 4) return null;   // högst fyra nya per bildruta, så panorering inte hackar
-  GCH.built++;
+  if (GCH.t && R.ritar && performance.now() > GCH.t) return null;   // resten får vänta till nästa bildruta, så panorering inte hackar
+  if (!GCH.t) GCH.t = performance.now() + GCH.ms;
   const s = GCH.s, S = GCH.S, pad = 1, n = Math.ceil(S * s) + pad * 2;
   const cv = document.createElement('canvas'); cv.width = cv.height = n;
   const c = cv.getContext('2d');
@@ -250,20 +260,17 @@ function groundChunk(i, j) {
 }
 function drawCityGround(c) {
   const z = R.cam.z, want = z * R.dpr, s = want > 1.05 ? 2 : want > .52 ? 1 : .5;
-  if (GCH.key !== cityC.key || GCH.s !== s) { GCH.key = cityC.key; GCH.s = s; GCH.S = Math.round(512 / s); for (const e of GCH.map.values()) gchFree(e); GCH.map.clear(); }
-  GCH.built = 0;
+  if (GCH.key !== cityC.gver) { gchSlapp(GCH); GCH.map = new Map(); gchSlapp(GCH.prev); GCH.prev = null; GCH.key = cityC.gver; GCH.s = 0; }
+  if (GCH.s !== s) { if (GCH.map.size) { gchSlapp(GCH.prev); GCH.prev = { map: GCH.map, s: GCH.s, S: GCH.S }; } GCH.map = new Map(); GCH.s = s; GCH.S = Math.round(512 / s); }
+  GCH.t = 0;
   const S = GCH.S, vx0 = R.cam.x - R.cw / 2 / z, vx1 = R.cam.x + R.cw / 2 / z, vy0 = R.cam.y - R.ch / 2 / z, vy1 = R.cam.y + R.ch / 2 / z;
-  let miss = false;
-  for (let j = Math.floor(vy0 / S); j <= Math.floor(vy1 / S); j++) for (let i = Math.floor(vx0 / S); i <= Math.floor(vx1 / S); i++) {
-    const e = groundChunk(i, j);
-    if (e) { const o = e.pad / s; c.drawImage(e.cv, i * S - o, j * S - o, e.n / s, e.n / s); }
-    else {
-      // inte färdig än: ta den grova bilden av hela stan för just den biten
-      if (!miss) { miss = true; }
-      const C = groundCache(); if (!C.cv) continue;
-      const sc = C.cv.width / C.w; try { c.drawImage(C.cv, (i * S - C.px0) * sc, (j * S - C.py0) * sc, S * sc, S * sc, i * S, j * S, S, S); } catch (e) { tyst(e); }
-    }
-  }
+  const klara = []; let miss = false;
+  for (let j = Math.floor(vy0 / S); j <= Math.floor(vy1 / S); j++) for (let i = Math.floor(vx0 / S); i <= Math.floor(vx1 / S); i++) { const e = groundChunk(i, j); if (e) klara.push([e, i, j]); else miss = true; }
+  if (miss) { // under det som saknas: den lilla bilden av hela stan, och bitarna från förra zoomnivån
+    const cv = groundCache(); if (cv) { c.save(); c.imageSmoothingEnabled = false; c.transform(HW, HHt, -HW, HHt, (GX0 - GY0) * HW, (GX0 + GY0) * HHt); c.drawImage(cv, 0, 0); c.restore(); }
+    const P = GCH.prev; if (P) for (const [k, e] of P.map) { const [i, j] = k.split(','), px = i * P.S, py = j * P.S, o = e.pad / P.s; if (px < vx1 && px + P.S > vx0 && py < vy1 && py + P.S > vy0) c.drawImage(e.cv, px - o, py - o, e.n / P.s, e.n / P.s); }
+  } else if (GCH.prev) { gchSlapp(GCH.prev); GCH.prev = null; }
+  for (const [e, i, j] of klara) { const o = e.pad / s; c.drawImage(e.cv, i * S - o, j * S - o, e.n / s, e.n / s); }
   return miss;
 }
 drawGround = function (c) {
@@ -732,14 +739,31 @@ function movers(list) {
   // fordonen sköts av trafik.js: avstånd, trafikljus och svängar
   if (typeof trafficStep === 'function') { try { trafficStep(dc); trafficPrims(list); } catch (e) { console.warn(e); } }
 }
+function stadKlar() { const L = []; cityC.glow = []; homePrims(L); placePrims(L); streetPrims(L); emptyLots(L); stadByt(L); }
+function stadByt(L) { cityC.jobb = null; cityC.prims = L; cityC.old = null; }
+const STAD_MS = 5;   // så länge får husens ritdelar ta per bildruta
+function stadBit() {
+  if (cityC.vila && cityC.vila === R.ritar) return;   // marken räknades om i den här bildrutan
+  const Bs = bldAll(); let J = cityC.jobb;
+  if (VW.fixed !== BLD.ver || VW.fixBild === R.ritar) { cityC.jobb = null; return; }   // byggnaderna byggdes om eller rättades i den här bildrutan
+  if (J && J.gen === cityC.gen && J.ver === BLD.ver && J.klar) return stadByt(J.klar);
+  const g = cityC.glow, t = performance.now();
+  try {
+    if (!J || J.gen !== cityC.gen || J.ver !== BLD.ver) {
+      J = cityC.jobb = { gen: cityC.gen, ver: BLD.ver, L: [], ut: [], glow: cityC.glow = [], i: 0 }; BLD.utanHus = 1; BLD.husPos = 0;
+      homePrims(J.L); placePrims(J.L); streetPrims(J.L); emptyLots(J.L); J.pos = BLD.husPos;
+    } else {
+      cityC.glow = J.glow; while (J.i < Bs.length && performance.now() - t < STAD_MS) { const B = Bs[J.i++]; bldPrims(B, J.ut); bldClosed(B, J.ut); }
+      if (J.i >= Bs.length) J.klar = [...J.L.slice(0, J.pos), ...J.ut, ...J.L.slice(J.pos)];
+    }
+  } finally { BLD.utanHus = 0; if (J.klar) J.glow = cityC.glow; cityC.glow = J.klar ? J.glow : g; }
+}
 neighborPrims = function (list) {
   cityFresh();
   if (!cityC.prims) {
-    // ombyggnaden delas på två bildrutor: först byggnaderna (bldAll med worldFix), sedan ritdelarna. Under tiden ritas den gamla staden.
-    // Bara i den vanliga 2D-vyn när det finns en gammal stad att visa; annars allt på en gång som förut.
-    let vanta = false;
-    if (cityC.old && cityC.steg !== 1 && !GFX.fp && typeof bldAll === 'function' && !(typeof CATCH !== 'undefined' && CATCH.on)) { bldAll(); if (BLD.ver !== cityC.bv) { cityC.steg = 1; vanta = true; } }   // byggnaderna byggdes om i den här bildrutan (här eller i golven)
-    if (!vanta) { const L = []; cityC.glow = []; homePrims(L); placePrims(L); streetPrims(L); emptyLots(L); cityC.prims = L; cityC.old = null; cityC.steg = 0; cityC.bv = typeof BLD !== 'undefined' ? BLD.ver : 0; }
+    // Ombyggnaden görs i bitar: byggnaderna (bldAll med worldFix), platserna, husens ritdelar några i taget, och sist byts staden.
+    // Under tiden ritas den gamla staden. Bara i spelslingans 2D-vy (R.ritar) när det finns en gammal stad att visa; annars allt på en gång.
+    if (cityC.old && R.ritar && !GFX.fp && typeof bldAll === 'function' && !(typeof CATCH !== 'undefined' && CATCH.on)) stadBit(); else stadKlar();
   }
   const P = cityC.prims || cityC.old;
   if (R.cullCity) cityVisible(list, P); else list.push(...P);
