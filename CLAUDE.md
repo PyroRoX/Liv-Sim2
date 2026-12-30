@@ -63,6 +63,7 @@
   - `node tools/test/krockar.js`: världens krockkontroll, ska ge 0 krockar
   - `node tools/test/trafik.js [sek]`: trafik och bussar rullar utan fel
   - `node tools/test/telefon.js`: varje knapp i telefonens appar fungerar även andra gången
+  - `node tools/test/autogiro.js`: autogirot betalar så fort pengarna finns, och strömmen följer elräkningen
   - `node tools/test/ljud.js [sek]`: ljudfilerna (licens, nivå), mixerns nivåer och att ljudnoderna inte växer
   - `node tools/test/dubbletter.js`: ingen global funktion deklareras i två filer (den sista skriver tyst över den första)
   - `node tools/test/flytt.js`: hus i två våningar behåller övervåningen, möblerna och trappan vid flytt och köp, och i alla grannhus och färdiga hus går varje möbel att nå

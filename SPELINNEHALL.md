@@ -569,7 +569,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Återkommande räkningar (6):** boendeavgift (Ekbacken Bostäder AB), el (Nordel Energi, dyrare på vintern), mobilabonnemang (Ringo Mobil, per person från tonåren), bredband (Fiberlina), hemförsäkring (Trygga Försäkringar) och streaming (Flimmer, bara med tv). De kommer i brevlådan varje måndag kl 9 och förfaller på fredagen. De ersätter den gamla räkningen var tredje dag.
 - **Engångsräkningar (6 typer):** tandläkare, reparation, böter, parkeringsavgift, köp på faktura och gamla räkningar. Händelser som skickar räkningar: Tandvärk, Vattenläcka, Parkeringsavgift och Fortkörning.
 - **Banken – fliken Räkningar:** obetalt och förfallet, Betala alla, varje obetald räkning med avsändare, förfallodag och knappen Betala (förfallna i rött), autogiro av/på för varje återkommande räkning och de senast betalda. Fliken visar antal obetalda räkningar.
-- **Autogiro:** betalar räkningen på förfallodagen om pengarna räcker, annars kommer en notis.
+- **Autogiro:** betalar räkningen på förfallodagen. Räcker inte pengarna kommer en notis, och banken försöker igen varje timme tills det går (elen först, sedan boendet). Slås autogirot på när en räkning redan är sen betalas den direkt. En elräkning med avbetalningsplan eller som är bestridd stänger inte av strömmen.
 - **Banken – fliken Budget:** inkomster per person, fasta utgifter (räkningarna och lånen), mat och vardag och vad som blir kvar varje vecka, med staplar för in och ut.
 - **Strömmen:** stängs av när elräkningen är mer än 3 dagar sen (i stället för vid tre obetalda räkningar) och kommer tillbaka när den är betald.
 - **Kedjan när man inte betalar (`inkasso.js`):** dagen efter förfallodagen kommer ett sms och dröjsmålsränta börjar räknas (10,5 % per spelår). Två dagar senare kommer en betalningspåminnelse med påminnelseavgift (60 kr) och fem dagar att betala. Därefter kommer ett inkassokrav från Nordkredit Inkasso AB med inkassoavgift (180 kr), ärendenummer och åtta dagar att betala, och sedan en sista påminnelse inför Kronofogden.
@@ -726,6 +726,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Inställning:** Besked i spelet: Få, Lagom (standard) eller Alla.
 
 ## Ändringslogg
+- **2026-12-30** – Autogirot rättat: det försökte bara en gång, kl. 9 på förfallodagen, så elen kunde stängas av trots pengar på kontot. Nu försöker banken igen tills det går, med elen först (v367).
 - **2026-12-30** – Ny bakgrundsmusik: tio lugna gitarrlåtar och fyra nya händelseslingor, med mjukare instrument och bättre ljudkvalitet (v366).
 - **2026-12-30** – Mindre ryck när man panorerar i staden: fordonens bilder packas upp i bakgrunden, och det som ligger strax utanför skärmen ritas i förväg (v365).
 - **2026-12-30** – Ny bildhastighetsmätare i Inställningar, med en rapport som går att kopiera (v364).

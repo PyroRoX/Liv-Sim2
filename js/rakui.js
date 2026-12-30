@@ -47,7 +47,7 @@ function rakTimeline(b) {
 
 // ---- Räkningar: tidslinje under varje skuld, förklaring och svårighetsgrad ----------------------------------------
 const RAK_HOW = [
-  ['🧾', 'Räkningar kommer varje måndag och ska betalas senast fredag. Slå på autogiro så betalas de automatiskt.'],
+  ['🧾', 'Räkningar kommer varje måndag och ska betalas senast fredag. Slå på autogiro så betalas de automatiskt. Räcker inte pengarna försöker banken igen tills det går.'],
   ['⏰', 'Dagen efter förfallodagen börjar ränta räknas, och efter ett par dagar kommer en påminnelse med avgift.'],
   ['📮', 'Betalar man inte påminnelsen går skulden till inkasso. Då kan man få en avbetalningsplan.'],
   ['🏛️', 'Efter inkasso kan skulden gå till Kronofogden. Då kommer betalningsanmärkning, löneutmätning och besök.'],

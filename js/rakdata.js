@@ -9,6 +9,9 @@ const RAK = {
   postHour: 9,          // klockslag då posten kommer
   dueDays: 4,           // dagar från ankomst till förfallodag
   elCut: 3,             // dagar efter förfallodagen innan elbolaget stänger av strömmen
+  elLugn: ['plan', 'tvist', 'domstol'],   // en elräkning i de här lägena stänger inte av strömmen
+  giroForst: ['el', 'hyra'],   // autogirot betalar de här först när pengarna inte räcker till allt
+  giroEj: ['plan', 'tvist', 'domstol', 'kfm'],   // räkningar i de här lägena rör autogirot inte
 
   // återkommande räkningar. amt(c) räknar ut beloppet per period. c = { val, adults, kids, phones, season, tv }
   types: {
@@ -47,8 +50,8 @@ const RAK = {
 
   txt: {
     post: n => n > 1 ? `Det har kommit ${n} räkningar i brevlådan.` : 'Det har kommit en räkning i brevlådan.',
-    autoOk: (b) => `Autogiro: ${b.n.toLowerCase()} på ${kr(b.amt)} är betald.`,
-    autoFail: (b) => `Autogirot för ${b.n.toLowerCase()} gick inte igenom. Det fanns inte ${kr(b.amt)} på kontot.`,
+    autoOk: (b) => `Autogiro: ${b.n.toLowerCase()} på ${kr(rakOwe(b))} är betald.`,
+    autoFail: (b) => `Autogirot för ${b.n.toLowerCase()} gick inte igenom. Det fanns inte ${kr(b.amt)} på kontot. Banken försöker igen så fort det finns pengar.`,
     dueSoon: (b) => `${b.n} på ${kr(b.amt)} förfaller i morgon.`,
     overdue: (b) => `${b.n} från ${b.from} har passerat förfallodagen.`,
     elCut: 'Nordel Energi har stängt av strömmen på grund av en obetald elräkning.',

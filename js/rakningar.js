@@ -64,11 +64,23 @@ payBills = function () {
 newBill = function () { G.billDay = dayOf(); };
 
 // ---- strömmen: elbolaget stänger av när elräkningen är för sen -----------------------------------------------
-function billPowerOk() { return !rakOpen().some(b => b.k === 'el' && dayOf() - b.due > rakT(RAK.elCut)); }
+// (en elräkning med avbetalningsplan eller som är bestridd stänger inte av strömmen)
+function billPowerOk() { return !rakOpen().some(b => b.k === 'el' && !RAK.elLugn.includes(b.st) && dayOf() - b.due > rakT(RAK.elCut)); }
 function rakPower() {
   const ok = billPowerOk();
   if (!ok && G.power) { G.power = false; toast(RAK.txt.elCut, '🔌'); logEv('Strömmen stängdes av på grund av en obetald elräkning.'); }
   else if (ok && !G.power && !(G.nat && G.nat.out)) { G.power = true; toast(RAK.txt.elBack, '💡'); }
+}
+
+// ---- autogiro: dras kl. 9 på förfallodagen. Saknas pengar försöker banken igen varje timme tills det går -------------
+function rakGiro(ny) {
+  const R = rak(), d = dayOf(), nr = b => { const i = RAK.giroForst.indexOf(b.k); return i < 0 ? 99 : i; };
+  const L = rakOpen().filter(b => R.auto[b.k] && !RAK.giroEj.includes(b.st) && (b.due < d || (b.due === d && hourOf() >= RAK.postHour)));
+  for (const b of L.sort((a, b) => nr(a) - nr(b) || a.due - b.due)) {
+    if (rakPay(b, true)) toast(RAK.txt.autoOk(b), '🏦');
+    else if (ny && b.due === d) { toast(RAK.txt.autoFail(b), '⚠️'); if (typeof lanNote === 'function') lanNote('⚠️', RAK.txt.autoFail(b)); }
+  }
+  if (!G.power && billPowerOk()) rakPower();
 }
 
 // ---- posten varje morgon --------------------------------------------------------------------------------------
@@ -82,15 +94,15 @@ function rakPost() {
     if (list.length) { toast(`${RAK.txt.post(list.length)} Totalt ${kr(rakSum(list))}, förfaller ${rakDayStr(list[0].due)}.`, '📬'); notify(RAK.txt.post(list.length)); }
   }
   // autogiro på förfallodagen, påminnelse dagen innan och notis när förfallodagen har passerat
+  rakGiro(true);
   for (const b of rakOpen().slice()) {
     if (b.st && b.st !== 'open') continue;
-    if (b.due === d && R.auto[b.k]) { if (rakPay(b, true)) toast(RAK.txt.autoOk(b), '🏦'); else { toast(RAK.txt.autoFail(b), '⚠️'); if (typeof lanNote === 'function') lanNote('⚠️', RAK.txt.autoFail(b)); } }
-    else if (b.due === d + 1 && !R.auto[b.k]) { if (typeof lanNote === 'function') lanNote('📅', RAK.txt.dueSoon(b)); }
+    if (b.due === d + 1 && !R.auto[b.k]) { if (typeof lanNote === 'function') lanNote('📅', RAK.txt.dueSoon(b)); }
     else if (b.due === d - 1) { if (typeof lanNote === 'function') lanNote('🔴', RAK.txt.overdue(b)); }
   }
   rakPower();
 }
-{ const _eh = evHour; evHour = function () { _eh.apply(this, arguments); if (G && hourOf() === RAK.postHour) try { rakPost(); } catch (e) { console.warn('rakPost', e); } }; }
+{ const _eh = evHour; evHour = function () { _eh.apply(this, arguments); if (G) try { if (hourOf() === RAK.postHour) rakPost(); else rakGiro(); } catch (e) { console.warn('rakPost', e); } }; }
 
 // ---- budget -----------------------------------------------------------------------------------------------------
 function rakBudget() {
@@ -120,7 +132,7 @@ function rakTab() {
       <div class="bcard"><span>💰 Saldo</span><b>${kr(G.money)}</b><small class="sub">Nästa post ${rakDayStr(dayOf() + ((RAK.arrive - weekday() + 7) % 7 || 7))}</small></div></div>
     ${open.length ? `<div class="row lan-acts"><button id="rak-all" class="primary" ${G.money < Math.min(...open.map(rakOwe)) ? 'disabled' : ''}>Betala alla (${kr(rakSum(open))})</button></div>` : ''}
     <h4>Obetalda</h4>${open.length ? open.map(row).join('') : '<p class="sub">Inga obetalda räkningar. 🎉</p>'}
-    <h4>Återkommande varje vecka</h4><p class="sub">Med autogiro betalas räkningen automatiskt på förfallodagen, om pengarna räcker.</p>
+    <h4>Återkommande varje vecka</h4><p class="sub">Med autogiro betalas räkningen automatiskt på förfallodagen. Räcker inte pengarna försöker banken igen tills det går, med elen och boendet först.</p>
     ${types.map(([k, T]) => `<div class="rak-bill"><span class="rak-e">${T.e}</span><div><b>${esc(T.n)}</b><small>${esc(T.from)} · ca ${kr(rakAmt(k, c))}/vecka</small></div><button class="rak-ag ${R.auto[k] ? 'on' : ''}" data-ag="${k}" aria-pressed="${!!R.auto[k]}">${R.auto[k] ? 'Autogiro på' : 'Autogiro av'}</button></div>`).join('')}
     ${R.hist.length ? `<h4>Senast betalda</h4><ul class="lan-log">${R.hist.slice(-6).reverse().map(h => `<li><span>${h.e}</span><div>${esc(h.n)}<small>Dag ${h.d + 1}${h.late ? ' · betald sent' : ''}</small></div><b class="down">−${kr(h.amt)}</b></li>`).join('')}</ul>` : ''}`;
 }
@@ -137,7 +149,7 @@ function budTab() {
 }
 function rakWire() {
   $$('#mbox [data-rp]').forEach(b => b.onclick = () => { const x = rakOpen().find(y => y.id === +b.dataset.rp); if (x && rakPay(x)) { sfx('money'); toast(`${x.n} på ${kr(x.amt)} är betald.`, '🧾'); } lanModal('rak'); });
-  $$('#mbox [data-ag]').forEach(b => b.onclick = () => { const R = rak(), k = b.dataset.ag; R.auto[k] = !R.auto[k]; toast(`Autogiro för ${RAK.types[k].n.toLowerCase()} är ${R.auto[k] ? 'på' : 'av'}.`, '🏦'); lanModal('rak'); });
+  $$('#mbox [data-ag]').forEach(b => b.onclick = () => { const R = rak(), k = b.dataset.ag; R.auto[k] = !R.auto[k]; toast(`Autogiro för ${RAK.types[k].n.toLowerCase()} är ${R.auto[k] ? 'på' : 'av'}.`, '🏦'); if (R.auto[k]) rakGiro(); lanModal('rak'); });
   const a = $('#rak-all'); if (a) a.onclick = () => { payBills(); lanModal('rak'); };
 }
 
