@@ -362,3 +362,9 @@ button.gsw::after{content:'';position:absolute;inset:-8px -4px}
 .svep-h,.svep-v{--sv-l:0px;--sv-r:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--sv-l),#000 calc(100% - var(--sv-r)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--sv-l),#000 calc(100% - var(--sv-r)),transparent 100%)}
 .svep-h{--sv-r:34px}.svep-v{--sv-l:34px}
 #catalog .citem small .cbon{font-style:normal;color:#d9a21b;margin-left:3px;letter-spacing:-2px}
+
+/* var personen är (varikon.js): uppe till vänster på porträttet, varningen sitter till höger */
+.pbtn.away{opacity:1}.pbtn.away canvas{opacity:.55}
+.pvar{position:absolute;left:-1px;top:-2px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#2b2b3a;box-shadow:0 1px 4px rgba(20,16,40,.35);pointer-events:none}
+.pvar svg{width:14px;height:14px;margin:0}
+.pbtn.pet .pvar{width:18px;height:18px}.pbtn.pet .pvar svg{width:12px;height:12px}
