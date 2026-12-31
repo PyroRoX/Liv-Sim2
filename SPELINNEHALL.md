@@ -2,7 +2,7 @@
 
 En kategoriserad översikt över allt som är byggt hittills. **Listan uppdateras varje gång något läggs till eller ändras.** Siffrorna i parentes visar hur många det finns. Filnamnen visar var i koden saker bor.
 
-Senast uppdaterad: 2026-12-30
+Senast uppdaterad: 2026-12-31
 
 ---
 
@@ -33,6 +33,7 @@ Senast uppdaterad: 2026-12-30
   - **Toppbar** (`js/glasui.js`): fristående glaschips utan stor glasplatta bakom – porträtt och namn på den valda personen, pengar, kompakt tid ("08:00 · Lör d6 · ☀️", tryck för hela texten och igen för kalendern), hastighet som segmenterad knapp, Hem och Inreda som små ikonknappar, väggar, zoom, fokusöga och meny. Ikonerna är enkla linjeikoner. Baren anpassar sig automatiskt: alltid två rader i stående läge och en rad i liggande. Får inte allt plats krymps den stegvis (snabbspolning blir bara ⚡, tätare avstånd, namnet bort, zoomen bort, mindre knappar, bara klockslaget, väggknappen bort).
   - **Telefonen:** en rund glasknapp nere till höger, den mest framträdande knappen (flyttar upp till vänster när katalogen tar hela botten i stående läge).
   - **Karaktärspanel:** en liten glasflik nere till vänster med porträtt, namn, humörikon och en tunn humörstapel, och det personen gör just nu som en liten chip ("+2" om fler saker står i kön). Tryck på fliken så glider hela panelen upp, tryck på namnet igen så fälls den ihop.
+  - **Byta karaktär (`js/figurbyte.js`):** tryck på ett porträtt (eller Tab). Kameran åker till personen om hen inte syns, menyn för den förra stängs, rätt våning visas, och är en platspanel i stan öppen visar den den nya personens plats eller stängs. Ett andra tryck centrerar.
   - **Visa i gränssnittet** (menyn ☰): glasströmbrytare för att dölja tid och väder, pengar, hastighet, zoom, porträttraden, karaktärspanelen, handlingskön och tankebubblorna. Valen sparas i webbläsaren och delarna tonas in och ut.
   - **Fokusläge:** ögat 👁 i toppbaren (eller tangenten F) döljer allt utom ögat och telefonen. Tryck igen för att få tillbaka allt.
   - **Anpassat efter skärm:** toppbaren tar högst två rader i stående läge och en rad annars. På pekskärmar i mobilstorlek zoomar man med två fingrar och zoomknapparna ger plats. Den utfällda panelen krockar inte med porträttraden eller telefonen, och väggknappen och telefonen har linjeikoner. Kontrollerat på 360×640, 390×844, 667×375, 844×390, 768×1024, 1024×768, 1280×720 och 1920×1080.
@@ -726,6 +727,7 @@ Möblerna finns i nivåer: dyrare möbler ger mer och ser lyxigare ut.
 - **Inställning:** Besked i spelet: Få, Lagom (standard) eller Alla.
 
 ## Ändringslogg
+- **2026-12-31** – Byta karaktär rättat: kameran släpper den förra personen och åker till den nya om hen inte syns, platspanelen i stan byter person eller stängs, och på Granvägen visas rätt våning (v368).
 - **2026-12-30** – Autogirot rättat: det försökte bara en gång, kl. 9 på förfallodagen, så elen kunde stängas av trots pengar på kontot. Nu försöker banken igen tills det går, med elen först (v367).
 - **2026-12-30** – Ny bakgrundsmusik: tio lugna gitarrlåtar och fyra nya händelseslingor, med mjukare instrument och bättre ljudkvalitet (v366).
 - **2026-12-30** – Mindre ryck när man panorerar i staden: fordonens bilder packas upp i bakgrunden, och det som ligger strax utanför skärmen ritas i förväg (v365).

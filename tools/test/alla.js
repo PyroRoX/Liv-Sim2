@@ -1,11 +1,11 @@
 // Kör de snabba testerna efter varandra och skriver en sammanställning. Kör: node tools/test/alla.js [--lang]
-// --lang tar också med de långa genomspelningarna (stad, företag, bygghus).
+// --lang tar också med de långa genomspelningarna (figurbyte, stad, företag, bygghus).
 // fordon.js, fordon3d.js och sprites.js tar en fordonssort och körs för sig.
 const { spawnSync } = require('child_process'), path = require('path');
 const lang = process.argv.includes('--lang');
 const T = [
   ['dubbletter', []], ['krockar', []], ['telefon', []], ['autogiro', []], ['flytt', []], ['trafik', ['10']], ['ljud', ['10']],
-  ...(lang ? [['stad', ['60']], ['foretag', []], ['bygghus', []]] : []),
+  ...(lang ? [['figurbyte', []], ['stad', ['60']], ['foretag', []], ['bygghus', []]] : []),
 ];
 const res = [];
 for (const [n, arg] of T) {
