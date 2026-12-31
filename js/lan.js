@@ -208,6 +208,7 @@ function lanDay() {
 function lanPayday() {
   const L = lan(); if (!L.loans.length) { L.miss = 0; return; }
   const due = L.loans.map(l => [l, lanDue(l)]), sum = due.reduce((a, [, x]) => a + x.sum, 0);
+  const sp = typeof rakSpar === 'function' ? rakSpar(sum) : 0; if (sp) toast(`Lånen: ${RAK.txt.autoSpar(sp)}`, '🏦');   // valet i Banken → Räkningar
   if (G.money >= sum) {
     spend(sum, false); if (typeof skattRanta === 'function') skattRanta(due.reduce((a, [, x]) => a + x.int, 0));      // ränteavdraget i april
     for (const [l, x] of due) { l.left -= x.am; if (!['bo', 'tomt', 'bygg'].includes(l.typ)) l.n = Math.max(1, l.n - 1); }

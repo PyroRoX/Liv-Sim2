@@ -2,7 +2,7 @@
    streaming) kommer varje vecka med förfallodag, engångsräkningar kommer från händelser. Räkningarna ligger i
    G.bills (obetalda) och syns i Banken-appen under Räkningar, där man kan betala eller slå på autogiro.
    Fliken Budget visar inkomster, fasta utgifter och vad som blir kvar. Inställningar i rakdata.js.
-   Sparas i G.rak = { nid, auto: {typ: true}, hist: [betalda], cyc, day, diff }. */
+   Sparas i G.rak = { nid, auto: {typ: true}, spar: autogirot får ta från sparkontot, hist: [betalda], cyc, day, diff }. */
 'use strict';
 
 function rak() {
@@ -73,11 +73,18 @@ function rakPower() {
 }
 
 // ---- autogiro: dras kl. 9 på förfallodagen. Saknas pengar försöker banken igen varje timme tills det går -------------
+// valet "Ta från sparkontot": flyttar precis så mycket som saknas, och bara om det räcker till hela betalningen
+function rakSpar(summa) {
+  const E = eco(), fattas = Math.ceil(summa - G.money);
+  if (!rak().spar || fattas <= 0 || (E.save || 0) < fattas) return 0;
+  E.save -= fattas; G.money += fattas; return fattas;
+}
 function rakGiro(ny) {
   const R = rak(), d = dayOf(), nr = b => { const i = RAK.giroForst.indexOf(b.k); return i < 0 ? 99 : i; };
   const L = rakOpen().filter(b => R.auto[b.k] && !RAK.giroEj.includes(b.st) && (b.due < d || (b.due === d && hourOf() >= RAK.postHour)));
   for (const b of L.sort((a, b) => nr(a) - nr(b) || a.due - b.due)) {
-    if (rakPay(b, true)) toast(RAK.txt.autoOk(b), '🏦');
+    const sp = rakSpar(rakOwe(b));
+    if (rakPay(b, true)) toast(RAK.txt.autoOk(b) + (sp ? ' ' + RAK.txt.autoSpar(sp) : ''), '🏦');
     else if (ny && b.due === d) { toast(RAK.txt.autoFail(b), '⚠️'); if (typeof lanNote === 'function') lanNote('⚠️', RAK.txt.autoFail(b)); }
   }
   if (!G.power && billPowerOk()) rakPower();
@@ -133,7 +140,9 @@ function rakTab() {
     ${open.length ? `<div class="row lan-acts"><button id="rak-all" class="primary" ${G.money < Math.min(...open.map(rakOwe)) ? 'disabled' : ''}>Betala alla (${kr(rakSum(open))})</button></div>` : ''}
     <h4>Obetalda</h4>${open.length ? open.map(row).join('') : '<p class="sub">Inga obetalda räkningar. 🎉</p>'}
     <h4>Återkommande varje vecka</h4><p class="sub">Med autogiro betalas räkningen automatiskt på förfallodagen. Räcker inte pengarna försöker banken igen tills det går, med elen och boendet först.</p>
-    ${types.map(([k, T]) => `<div class="rak-bill"><span class="rak-e">${T.e}</span><div><b>${esc(T.n)}</b><small>${esc(T.from)} · ca ${kr(rakAmt(k, c))}/vecka</small></div><button class="rak-ag ${R.auto[k] ? 'on' : ''}" data-ag="${k}" aria-pressed="${!!R.auto[k]}">${R.auto[k] ? 'Autogiro på' : 'Autogiro av'}</button></div>`).join('')}
+    ${types.map(([k, T]) => `<div class="rak-bill"><span class="rak-e">${T.e}</span><div><b>${esc(T.n)}</b><small>${kr(rakAmt(k, c))}/vecka · ${esc(T.from)}</small></div><button class="rak-ag ${R.auto[k] ? 'on' : ''}" data-ag="${k}" aria-pressed="${!!R.auto[k]}">${R.auto[k] ? 'Autogiro på' : 'Autogiro av'}</button></div>`).join('')}
+    <div class="rak-bill"><span class="rak-e">🐷</span><div><b>Ta från sparkontot</b><small>Där finns ${kr(eco().save || 0)}</small></div><button class="rak-ag ${R.spar ? 'on' : ''}" id="rak-spar" aria-pressed="${!!R.spar}">${R.spar ? 'På' : 'Av'}</button></div>
+    <p class="sub">Räcker inte kontot till autogirot eller lånen tas det som fattas från sparkontot.</p>
     ${R.hist.length ? `<h4>Senast betalda</h4><ul class="lan-log">${R.hist.slice(-6).reverse().map(h => `<li><span>${h.e}</span><div>${esc(h.n)}<small>Dag ${h.d + 1}${h.late ? ' · betald sent' : ''}</small></div><b class="down">−${kr(h.amt)}</b></li>`).join('')}</ul>` : ''}`;
 }
 function budTab() {
@@ -150,6 +159,7 @@ function budTab() {
 function rakWire() {
   $$('#mbox [data-rp]').forEach(b => b.onclick = () => { const x = rakOpen().find(y => y.id === +b.dataset.rp); if (x && rakPay(x)) { sfx('money'); toast(`${x.n} på ${kr(x.amt)} är betald.`, '🧾'); } lanModal('rak'); });
   $$('#mbox [data-ag]').forEach(b => b.onclick = () => { const R = rak(), k = b.dataset.ag; R.auto[k] = !R.auto[k]; toast(`Autogiro för ${RAK.types[k].n.toLowerCase()} är ${R.auto[k] ? 'på' : 'av'}.`, '🏦'); if (R.auto[k]) rakGiro(); lanModal('rak'); });
+  const sp = $('#rak-spar'); if (sp) sp.onclick = () => { const R = rak(); R.spar = !R.spar; toast(`Autogirot ${R.spar ? 'får ta' : 'tar inte'} från sparkontot när kontot är tomt.`, '🐷'); if (R.spar) rakGiro(); lanModal('rak'); };
   const a = $('#rak-all'); if (a) a.onclick = () => { payBills(); lanModal('rak'); };
 }
 

@@ -35,6 +35,13 @@ const { starta } = require('./spel');
     // lånen dras på fredagen
     ny(REK, 50000); const L = lan(); L.loans = [{ id: 1, typ: 'privat', left: 5000, n: 20, term: 20, rate: 6, start: 5000, amt: 5000 }]; if (!LT.privat) L.loans[0].typ = Object.keys(LT).find(k => !['bo', 'tomt', 'bygg'].includes(k));
     { let d = dayOf() + 1; while (weekday(d * 1440) !== 5) d++; G.t = d * 1440 + 5; const v = L.loans[0].left; lanPayday(); koll('lånet dras på fredagen', L.miss === 0 && (!L.loans[0] || L.loans[0].left < v), JSON.stringify(L.loans)); L.loans = []; }
+    // valet "Ta från sparkontot"
+    const sum = () => G.bills.reduce((a, b) => a + rakOwe(b), 0);
+    ny(REK, 0); eco().save = 50000; ga(24 * 6); koll('utan valet rörs inte sparkontot', G.bills.length === REK.length && eco().save >= 50000, kvar() + ' ' + eco().save);
+    lanModal('rak'); document.querySelector('#rak-spar').click(); closeModal(); koll('valet betalar sena räkningar direkt', !G.bills.some(b => b.due < dayOf()) && G.money === 0 && eco().save < 50000, kvar() + ' ' + G.money);
+    ny(REK, 300); G.rak.spar = true; eco().save = 50000; ga(24 * 4); { const s0 = sum(), sp0 = eco().save, m0 = G.money; ga(24 - 5); koll('bara det som saknas tas från sparkontot', !G.bills.length && G.money === 0 && sp0 - eco().save === s0 - m0, kvar() + ` ${s0} ${m0} ${sp0 - eco().save} ${G.money}`); }
+    ny(REK, 5); G.rak.spar = true; eco().save = 1; ga(24 * 5); koll('räcker inte sparpengarna rörs de inte', eco().save === 1 && G.bills.length === REK.length, kvar() + ' ' + eco().save);
+    ny([], 0); G.rak.spar = true; eco().save = 9000; L.miss = 0; L.loans = [{ id: 1, typ: Object.keys(LT).find(k => !['bo', 'tomt', 'bygg'].includes(k)), left: 5000, n: 20, term: 20, rate: 6, start: 5000, amt: 5000 }]; lanPayday(); koll('lånet kan också ta från sparkontot', L.miss === 0 && eco().save < 9000 && G.money === 0, L.miss + ' ' + eco().save + ' ' + G.money); L.loans = []; eco().save = 0;
     return fel;
   });
   console.log(fel.length ? 'Fel:\n  ' + fel.join('\n  ') : 'Autogirot OK');

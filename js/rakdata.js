@@ -51,6 +51,7 @@ const RAK = {
   txt: {
     post: n => n > 1 ? `Det har kommit ${n} räkningar i brevlådan.` : 'Det har kommit en räkning i brevlådan.',
     autoOk: (b) => `Autogiro: ${b.n.toLowerCase()} på ${kr(rakOwe(b))} är betald.`,
+    autoSpar: v => `${kr(v)} togs från sparkontot.`,
     autoFail: (b) => `Autogirot för ${b.n.toLowerCase()} gick inte igenom. Det fanns inte ${kr(b.amt)} på kontot. Banken försöker igen så fort det finns pengar.`,
     dueSoon: (b) => `${b.n} på ${kr(b.amt)} förfaller i morgon.`,
     overdue: (b) => `${b.n} från ${b.from} har passerat förfallodagen.`,
